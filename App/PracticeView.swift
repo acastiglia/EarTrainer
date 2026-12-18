@@ -33,11 +33,11 @@ private struct PracticeContent: View {
         .focusable()
         .focused($isFocused)
         .focusEffectDisabled()
-        .onKeyPress(.space, phases: .down) {
+        .onKeyPress(.space) {
             session.replayNote()
             return .handled
         }
-        .onKeyPress(.return, phases: .down) {
+        .onKeyPress(.return) {
             guard session.isAnswered else { return .ignored }
             session.next()
             return .handled
