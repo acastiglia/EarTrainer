@@ -37,12 +37,7 @@ capture_scenes() {
 }
 
 make_landscape() {
-    local file=$1 width height
-    width=$(sips -g pixelWidth "$file" | awk '/pixelWidth/ {print $2}')
-    height=$(sips -g pixelHeight "$file" | awk '/pixelHeight/ {print $2}')
-    if (( height > width )); then
-        sips -r 270 "$file" > /dev/null
-    fi
+    sips -r 90 "$1" > /dev/null
 }
 
 capture_device() {
