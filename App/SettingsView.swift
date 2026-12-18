@@ -37,6 +37,7 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
+        .readableWidth()
         .navigationTitle("Settings")
         .confirmationDialog("Reset all progress?", isPresented: $confirmingReset) {
             Button("Reset Progress", role: .destructive) { model.resetStatistics() }

@@ -30,7 +30,9 @@ capture_scenes() {
         sleep "$wait"
         file="$output_dir/$slug-$scene.png"
         xcrun simctl io "$udid" screenshot "$file"
-        [[ $orientation == landscape ]] && make_landscape "$file"
+        if [[ $orientation == landscape ]]; then
+            make_landscape "$file"
+        fi
     done
 }
 

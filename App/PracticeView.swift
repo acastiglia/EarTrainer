@@ -22,9 +22,10 @@ private struct PracticeContent: View {
     var body: some View {
         GeometryReader { proxy in
             VStack(spacing: 16) {
+                Spacer(minLength: 0)
                 questionPanel
                 Spacer(minLength: 0)
-                keyboard(height: Self.keyboardHeight(forWidth: proxy.size.width))
+                keyboard(height: Self.keyboardHeight(for: proxy.size))
             }
             .padding()
         }
@@ -55,8 +56,8 @@ private struct PracticeContent: View {
         }
     }
 
-    private static func keyboardHeight(forWidth width: CGFloat) -> CGFloat {
-        min(max(width * 0.3, 200), 360)
+    private static func keyboardHeight(for size: CGSize) -> CGFloat {
+        min(max(size.width * 0.35, 200), max(size.height * 0.5, 200), 480)
     }
 
     private var questionPanel: some View {
