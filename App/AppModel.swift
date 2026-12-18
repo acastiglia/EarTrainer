@@ -2,11 +2,11 @@ import EarTrainerCore
 import Foundation
 import Observation
 
-/// App-wide state: exercise settings and lifetime statistics, saved to UserDefaults.
+/// App-wide state: practice settings and lifetime statistics, saved to UserDefaults.
 @MainActor
 @Observable
 final class AppModel {
-    var settings: ExerciseSettings {
+    var settings: PracticeSettings {
         didSet { save(settings, forKey: Keys.settings) }
     }
 
@@ -19,18 +19,18 @@ final class AppModel {
     private let defaults: UserDefaults
 
     private enum Keys {
-        static let settings = "exerciseSettings"
+        static let settings = "practiceSettings"
         static let statistics = "statistics"
     }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        settings = Self.load(ExerciseSettings.self, forKey: Keys.settings, from: defaults) ?? .default
+        settings = Self.load(PracticeSettings.self, forKey: Keys.settings, from: defaults) ?? .default
         statistics = Self.load(Statistics.self, forKey: Keys.statistics, from: defaults) ?? Statistics()
     }
 
-    func record(question: Question, given: Answer) {
-        statistics.record(question: question, given: given)
+    func record(expected: ScaleDegree, answered: ScaleDegree) {
+        statistics.record(expected: expected, answered: answered)
     }
 
     func resetStatistics() {

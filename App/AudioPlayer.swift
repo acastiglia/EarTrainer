@@ -1,7 +1,7 @@
 import AVFoundation
 import EarTrainerCore
 
-/// Plays rendered questions through AVAudioEngine.
+/// Plays note events through AVAudioEngine.
 @MainActor
 final class AudioPlayer {
     private let engine = AVAudioEngine()
@@ -13,10 +13,6 @@ final class AudioPlayer {
         format = AVAudioFormat(standardFormatWithSampleRate: renderer.sampleRate, channels: 1)!
         engine.attach(player)
         engine.connect(player, to: engine.mainMixerNode, format: format)
-    }
-
-    func play(_ question: Question) {
-        play(question.events)
     }
 
     func play(_ events: [NoteEvent]) {
@@ -49,7 +45,6 @@ final class AudioPlayer {
     private func startEngineIfNeeded() throws {
         guard !engine.isRunning else { return }
         #if os(iOS)
-        // .playback so exercises are audible with the ring/silent switch on.
         try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
         try AVAudioSession.sharedInstance().setActive(true)
         #endif
