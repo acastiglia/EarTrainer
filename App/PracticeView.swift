@@ -86,7 +86,7 @@ private struct PracticeContent: View {
             Button { session.replayNote() } label: {
                 Label("Replay Note", systemImage: "speaker.wave.2")
             }
-            Button { session.replayCadence() } label: {
+            Button { session.replayContext() } label: {
                 Label("Replay Key", systemImage: "music.note.list")
             }
         }

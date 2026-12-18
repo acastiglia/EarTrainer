@@ -29,11 +29,12 @@ final class PracticeSession {
     }
 
     private var noteDuration: Double { model.settings.noteDuration }
+    private var context: KeyContext { model.settings.context }
 
     func start() {
         guard !hasStarted else { return }
         hasStarted = true
-        model.audio.play(question.promptEvents(noteDuration: noteDuration))
+        model.audio.play(question.promptEvents(context: context, noteDuration: noteDuration))
     }
 
     func next() {
@@ -42,15 +43,15 @@ final class PracticeSession {
         answeredPitch = nil
         generator.preset = model.settings.preset
         question = generator.next()
-        model.audio.play(question.promptEvents(noteDuration: noteDuration))
+        model.audio.play(question.promptEvents(context: context, noteDuration: noteDuration))
     }
 
-    func replayCadence() {
-        model.audio.play(question.cadenceEvents(noteDuration: noteDuration))
+    func replayContext() {
+        model.audio.play(question.contextEvents(context, noteDuration: noteDuration))
     }
 
     func replayNote() {
-        model.audio.play(question.targetEvents(noteDuration: noteDuration))
+        model.audio.play(question.targetEvents(context: context, noteDuration: noteDuration))
     }
 
     func answer(_ pitch: Pitch) {
@@ -60,7 +61,7 @@ final class PracticeSession {
         score.record(correct: correct)
         model.record(expected: question.degree, answered: question.key.degree(of: pitch))
 
-        let events = question.resolutionEvents(noteDuration: noteDuration)
+        let events = question.resolutionEvents(context: context, noteDuration: noteDuration)
         model.audio.play(events)
         light(events)
     }

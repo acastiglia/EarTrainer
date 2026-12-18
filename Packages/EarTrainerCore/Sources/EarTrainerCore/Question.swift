@@ -20,32 +20,50 @@ public struct Question: Identifiable, Sendable {
         key.degree(of: pitch) == degree
     }
 
-    public func cadenceEvents(noteDuration: Double) -> [NoteEvent] {
-        Cadence.events(in: key, noteDuration: noteDuration)
-    }
-
-    public func targetEvents(noteDuration: Double) -> [NoteEvent] {
-        [NoteEvent(pitches: [target], start: 0, duration: 1.5 * noteDuration)]
-    }
-
-    /// The cadence, a rest of one `noteDuration`, then the target.
-    public func promptEvents(noteDuration: Double) -> [NoteEvent] {
-        let cadence = cadenceEvents(noteDuration: noteDuration)
-        let targetStart = (cadence.last?.end ?? 0) + noteDuration
-        let target = targetEvents(noteDuration: noteDuration).map {
-            NoteEvent(pitches: $0.pitches, start: targetStart, duration: $0.duration)
+    public func contextEvents(_ context: KeyContext, noteDuration: Double) -> [NoteEvent] {
+        switch context {
+        case .cadence: Cadence.events(in: key, noteDuration: noteDuration)
+        case .drone: Drone.events(in: key, start: 0, duration: 4 * noteDuration)
         }
-        return cadence + target
+    }
+
+    public func targetEvents(context: KeyContext, noteDuration: Double) -> [NoteEvent] {
+        let target = targetNote(start: 0, noteDuration: noteDuration)
+        switch context {
+        case .cadence: return [target]
+        case .drone: return [target] + Drone.events(in: key, start: 0, duration: target.end + Drone.hold)
+        }
+    }
+
+    /// The context, a rest of one `noteDuration` (cadence) or two (drone), then the target.
+    public func promptEvents(context: KeyContext, noteDuration: Double) -> [NoteEvent] {
+        switch context {
+        case .cadence:
+            let cadence = contextEvents(.cadence, noteDuration: noteDuration)
+            let targetStart = (cadence.last?.end ?? 0) + noteDuration
+            return cadence + [targetNote(start: targetStart, noteDuration: noteDuration)]
+        case .drone:
+            let target = targetNote(start: 2 * noteDuration, noteDuration: noteDuration)
+            return Drone.events(in: key, start: 0, duration: target.end + Drone.hold) + [target]
+        }
     }
 
     /// One event per resolution pitch; the last is held for two `noteDuration`s.
-    public func resolutionEvents(noteDuration: Double) -> [NoteEvent] {
+    public func resolutionEvents(context: KeyContext, noteDuration: Double) -> [NoteEvent] {
         let pitches = resolution
-        return pitches.enumerated().map { index, pitch in
+        let notes = pitches.enumerated().map { index, pitch in
             let isLast = index == pitches.count - 1
             return NoteEvent(pitches: [pitch],
                              start: Double(index) * noteDuration,
                              duration: isLast ? 2 * noteDuration : noteDuration)
         }
+        switch context {
+        case .cadence: return notes
+        case .drone: return notes + Drone.events(in: key, start: 0, duration: notes.last?.end ?? 0)
+        }
+    }
+
+    private func targetNote(start: Double, noteDuration: Double) -> NoteEvent {
+        NoteEvent(pitches: [target], start: start, duration: 1.5 * noteDuration)
     }
 }

@@ -16,6 +16,13 @@ struct SettingsView: View {
                     }
                 }
             }
+            Section("Key") {
+                Picker("Key context", selection: $model.settings.context) {
+                    ForEach(KeyContext.allCases) { context in
+                        Text(context.title).tag(context)
+                    }
+                }
+            }
             Section("Playback") {
                 LabeledContent("Note length") {
                     Slider(value: $model.settings.noteDuration, in: 0.3...1.0, step: 0.05)
