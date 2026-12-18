@@ -20,15 +20,14 @@ private struct PracticeContent: View {
     }
 
     var body: some View {
-        VStack(spacing: 16) {
-            header
-            controls
-            ScoreView(score: session.score)
-            feedback
-            Spacer(minLength: 0)
-            keyboard
+        GeometryReader { proxy in
+            VStack(spacing: 16) {
+                questionPanel
+                Spacer(minLength: 0)
+                keyboard(height: Self.keyboardHeight(forWidth: proxy.size.width))
+            }
+            .padding()
         }
-        .padding()
         .navigationTitle("Practice")
         .focusable()
         .focused($isFocused)
@@ -42,17 +41,29 @@ private struct PracticeContent: View {
             session.next()
             return .handled
         }
-        #if os(macOS)
         .onKeyPress(characters: TypingKeyboard.characters, phases: .down) { press in
             guard let pitch = TypingKeyboard.pitch(for: press.characters) else { return .ignored }
             session.answer(pitch)
             return .handled
         }
-        #endif
         .task {
             isFocused = true
             session.start()
         }
+    }
+
+    private static func keyboardHeight(forWidth width: CGFloat) -> CGFloat {
+        min(max(width * 0.3, 200), 360)
+    }
+
+    private var questionPanel: some View {
+        VStack(spacing: 16) {
+            header
+            controls
+            ScoreView(score: session.score)
+            feedback
+        }
+        .frame(maxWidth: 640)
     }
 
     private var header: some View {
@@ -98,7 +109,7 @@ private struct PracticeContent: View {
         }
     }
 
-    private var keyboard: some View {
+    private func keyboard(height: CGFloat) -> some View {
         PianoKeyboardView(
             key: session.question.key,
             labelStyle: model.settings.labelStyle,
@@ -107,8 +118,7 @@ private struct PracticeContent: View {
             answeredCorrectly: session.answeredCorrectly,
             onPress: session.answer
         )
-        .frame(maxWidth: 900)
-        .frame(height: 200)
+        .frame(height: height)
     }
 }
 
@@ -151,7 +161,6 @@ private struct AnswerFeedbackView: View {
     }
 }
 
-#if os(macOS)
 private enum TypingKeyboard {
     static let semitones: [Character: Int] = [
         "a": 0, "w": 1, "s": 2, "e": 3, "d": 4, "f": 5, "t": 6,
@@ -165,7 +174,6 @@ private enum TypingKeyboard {
         return Pitch.middleC.transposed(by: offset)
     }
 }
-#endif
 
 #Preview {
     NavigationStack { PracticeView() }

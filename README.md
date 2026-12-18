@@ -19,7 +19,7 @@ The key changes every five questions, so no fixed pitch becomes a crutch.
 - Keys labelled with solfège, scale-degree numbers or note names.
 - Session score and streak, and lifetime accuracy per degree, including the degrees you most often confuse.
 - A small built-in synthesizer, so the app ships no audio files.
-- On Mac, the A–K row of the computer keyboard plays the piano keys, Space replays the note and Return moves to the next question.
+- On Mac, and on iPad with a hardware keyboard, the A–K row plays the piano keys, Space replays the note and Return moves to the next question.
 
 ## Project layout
 
