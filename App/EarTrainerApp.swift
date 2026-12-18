@@ -11,7 +11,9 @@ struct EarTrainerApp: App {
         }
         #if os(macOS)
         .defaultSize(width: 900, height: 620)
+        #endif
 
+        #if os(macOS)
         Settings {
             SettingsView()
                 .environment(model)
