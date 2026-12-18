@@ -36,9 +36,9 @@ enum AppTab {
 
     static var launchTab: AppTab {
         #if DEBUG
-        ScreenshotMode.scene?.tab ?? .practice
+        return ScreenshotMode.scene?.tab ?? .practice
         #else
-        .practice
+        return .practice
         #endif
     }
 }
