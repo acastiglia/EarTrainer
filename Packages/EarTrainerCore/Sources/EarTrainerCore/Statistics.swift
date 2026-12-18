@@ -1,70 +1,54 @@
-/// Running score for the current practice session.
-public struct SessionScore: Equatable, Sendable {
-    public private(set) var answered = 0
-    public private(set) var correct = 0
-    public private(set) var streak = 0
-    public private(set) var bestStreak = 0
-
-    public init() {}
-
-    public var accuracy: Double? {
-        answered == 0 ? nil : Double(correct) / Double(answered)
-    }
-
-    public mutating func record(correct isCorrect: Bool) {
-        answered += 1
-        if isCorrect {
-            correct += 1
-            streak += 1
-            bestStreak = max(bestStreak, streak)
-        } else {
-            streak = 0
-        }
-    }
-}
-
-/// Lifetime results per answer, so the app can show what needs work. Codable for persistence.
+/// Lifetime results per scale degree, so the app can show what needs work. Codable for persistence.
 public struct Statistics: Codable, Equatable, Sendable {
     public struct Record: Codable, Equatable, Sendable {
         public var attempts = 0
         public var correct = 0
-        /// How often each wrong answer was given for this item, keyed by answer id.
-        public var confusions: [String: Int] = [:]
+        /// How often each wrong answer was given for this degree.
+        public var confusions: [ScaleDegree: Int] = [:]
+
+        public init() {}
 
         public var accuracy: Double? {
             attempts == 0 ? nil : Double(correct) / Double(attempts)
         }
     }
 
-    public private(set) var records: [String: Record] = [:]
+    public struct Confusion: Equatable, Sendable {
+        public let expected: ScaleDegree
+        public let answered: ScaleDegree
+        public let count: Int
+    }
+
+    private var records: [ScaleDegree: Record] = [:]
 
     public init() {}
 
-    public mutating func record(question: Question, given: Answer) {
-        var record = records[question.correctAnswer.id, default: Record()]
+    public var isEmpty: Bool { records.isEmpty }
+
+    public mutating func record(expected: ScaleDegree, answered: ScaleDegree) {
+        var record = records[expected, default: Record()]
         record.attempts += 1
-        if question.isCorrect(given) {
+        if expected == answered {
             record.correct += 1
         } else {
-            record.confusions[given.id, default: 0] += 1
+            record.confusions[answered, default: 0] += 1
         }
-        records[question.correctAnswer.id] = record
+        records[expected] = record
     }
 
-    public func record(for answer: Answer) -> Record {
-        records[answer.id] ?? Record()
+    public func record(for degree: ScaleDegree) -> Record {
+        records[degree] ?? Record()
     }
 
-    /// Answers with the lowest accuracy first, ignoring ones tried fewer than `minimumAttempts` times.
-    public func weakest(among answers: [Answer], minimumAttempts: Int = 5) -> [Answer] {
-        answers
-            .compactMap { answer -> (Answer, Double)? in
-                let record = record(for: answer)
-                guard record.attempts >= minimumAttempts, let accuracy = record.accuracy else { return nil }
-                return (answer, accuracy)
-            }
-            .sorted { $0.1 < $1.1 }
-            .map(\.0)
+    /// The most frequent wrong answers, highest count first; ties order by degree.
+    public func mostCommonConfusions(limit: Int) -> [Confusion] {
+        let all = records.flatMap { expected, record in
+            record.confusions.map { Confusion(expected: expected, answered: $0.key, count: $0.value) }
+        }
+        let sorted = all.sorted {
+            ($1.count, $0.expected.rawValue, $0.answered.rawValue) < ($0.count, $1.expected.rawValue, $1.answered.rawValue)
+        }
+        return Array(sorted.prefix(limit))
     }
 
     public mutating func reset() {

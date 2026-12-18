@@ -1,0 +1,83 @@
+import EarTrainerCore
+import Foundation
+import Observation
+
+/// Drives the practice loop: asks a question, grades the answer and plays the resolution.
+@MainActor
+@Observable
+final class PracticeSession {
+    private(set) var question: Question
+    private(set) var score = SessionScore()
+    private(set) var answeredPitch: Pitch?
+    private(set) var litPitches: Set<Pitch> = []
+
+    @ObservationIgnored private var generator: RandomQuestionGenerator
+    @ObservationIgnored private var lightingTask: Task<Void, Never>?
+    @ObservationIgnored private var hasStarted = false
+    @ObservationIgnored private let model: AppModel
+
+    init(model: AppModel) {
+        self.model = model
+        generator = RandomQuestionGenerator(preset: model.settings.preset)
+        question = generator.next()
+    }
+
+    var isAnswered: Bool { answeredPitch != nil }
+
+    var answeredCorrectly: Bool {
+        answeredPitch.map(question.isCorrect) ?? false
+    }
+
+    private var noteDuration: Double { model.settings.noteDuration }
+
+    func start() {
+        guard !hasStarted else { return }
+        hasStarted = true
+        model.audio.play(question.promptEvents(noteDuration: noteDuration))
+    }
+
+    func next() {
+        lightingTask?.cancel()
+        litPitches = []
+        answeredPitch = nil
+        generator.preset = model.settings.preset
+        question = generator.next()
+        model.audio.play(question.promptEvents(noteDuration: noteDuration))
+    }
+
+    func replayCadence() {
+        model.audio.play(question.cadenceEvents(noteDuration: noteDuration))
+    }
+
+    func replayNote() {
+        model.audio.play(question.targetEvents(noteDuration: noteDuration))
+    }
+
+    func answer(_ pitch: Pitch) {
+        guard !isAnswered else { return }
+        answeredPitch = pitch
+        let correct = question.isCorrect(pitch)
+        score.record(correct: correct)
+        model.record(expected: question.degree, answered: question.key.degree(of: pitch))
+
+        let events = question.resolutionEvents(noteDuration: noteDuration)
+        model.audio.play(events)
+        light(events)
+    }
+
+    private func light(_ events: [NoteEvent]) {
+        lightingTask?.cancel()
+        lightingTask = Task { [weak self] in
+            var elapsed = 0.0
+            for event in events {
+                do {
+                    try await Task.sleep(for: .seconds(max(0, event.start - elapsed)))
+                } catch {
+                    return
+                }
+                elapsed = event.start
+                self?.litPitches = Set(event.pitches)
+            }
+        }
+    }
+}
