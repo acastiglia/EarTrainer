@@ -1,39 +1,36 @@
 # Ear Trainer
 
-An ear training app for iPhone, iPad and Mac, built with SwiftUI. It plays an interval, chord or scale and asks you to name it, keeping score in the current session and tracking your accuracy for each item over time.
+A functional ear training app for iPhone, iPad and Mac, built with SwiftUI. It teaches you to hear each note as a scale degree within a key, the way movable-do solfège does, rather than as an interval from the previous note.
+
+## How it works
+
+Each question:
+
+1. Plays an I–IV–V–I cadence to establish a major key.
+2. Plays one note in that key.
+3. You press the key on the on-screen piano keyboard where you think the note sits. Any octave counts.
+4. The note resolves stepwise to the nearest tonic, lighting each key as it sounds, whether you were right or wrong.
+
+The key changes every five questions, so no fixed pitch becomes a crutch.
 
 ## Features
 
-- **Intervals**: minor second through octave, played ascending, descending or together.
-- **Chords**: triads (major, minor, diminished, augmented) and seventh chords (dominant, major, minor, half-diminished, diminished).
-- **Scales**: major, the three minors, the modes, both pentatonics and blues.
-- **Settings**: choose which items and playback styles each exercise uses, plus note length and register.
-- **Progress**: lifetime accuracy for every item, saved on the device.
-- Sound comes from a small built-in synthesizer, so the app ships no audio files.
-- Keyboard shortcuts on Mac: <kbd>Space</kbd> replays, <kbd>Return</kbd> moves to the next question.
+- Three practice sets: do–mi–sol, all diatonic degrees, and all twelve chromatic degrees.
+- Keys labelled with solfège, scale-degree numbers or note names.
+- Session score and streak, and lifetime accuracy per degree, including the degrees you most often confuse.
+- A small built-in synthesizer, so the app ships no audio files.
+- On Mac, the A–K row of the computer keyboard plays the piano keys, Space replays the note and Return moves to the next question.
 
 ## Project layout
 
 ```
 project.yml                  XcodeGen spec: one multiplatform app target (iOS 17+, macOS 14+)
 App/                         SwiftUI app shared by iOS and macOS
-  EarTrainerApp.swift        App entry point; macOS gets a Settings window
-  AppModel.swift             Settings and statistics, saved to UserDefaults
-  AudioPlayer.swift          Plays rendered audio through AVAudioEngine
-  ContentView.swift          Sidebar navigation
-  ExerciseView.swift         The quiz screen
-  SettingsView.swift         Exercise and playback options
-  ProgressScreen.swift       Per-item accuracy
-Packages/EarTrainerCore/     Platform-independent Swift package
-  Pitch.swift                MIDI pitches, names, frequencies
-  Theory.swift               Intervals, chord qualities, scale types
-  Exercise.swift             Exercise kinds, answers, questions, settings
-  QuestionGenerator.swift    Random question generation (seedable)
-  Statistics.swift           Session score and lifetime statistics
-  ToneRenderer.swift         Additive synth that renders notes to PCM samples
+Packages/EarTrainerCore/     Foundation-only Swift package: keys, scale degrees, cadences,
+                             resolutions, question generation, statistics and the synthesizer
 ```
 
-All music logic lives in `EarTrainerCore`, which depends only on Foundation. It builds and tests on macOS and Linux without Xcode.
+All music and training logic lives in `EarTrainerCore`, which builds and tests on macOS and Linux without Xcode. The app layer handles screens, input and audio playback.
 
 ## Getting started
 
@@ -67,10 +64,6 @@ They also run from Xcode with **Product › Test** on the EarTrainer scheme.
 
 CI (`.github/workflows/ci.yml`) runs the core tests on Linux and builds the app for the iOS Simulator and for macOS.
 
-## Ideas for next steps
+## Roadmap
 
-- Let the user tap any choice after answering to hear it from the same root.
-- Melodic dictation and chord progressions (I–IV–V–I and so on).
-- Spaced repetition that weights questions toward weak items (`Statistics.weakest(among:)` is a start).
-- Sampled piano sound through `AVAudioUnitSampler`.
-- iCloud sync of progress.
+The MVP covers single notes in major keys. Later phases add minor keys and a drone, melodies, chord functions and progressions, a sampled piano, and answering by MIDI controller or by singing.
