@@ -49,6 +49,9 @@ private struct PracticeContent: View {
         .task {
             isFocused = true
             session.start()
+            #if DEBUG
+            await ScreenshotMode.answerWronglyIfNeeded(session)
+            #endif
         }
     }
 

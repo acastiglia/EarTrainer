@@ -64,6 +64,10 @@ They also run from Xcode with **Product › Test** on the EarTrainer scheme.
 
 CI (`.github/workflows/ci.yml`) runs the core tests on Linux and builds the app for the iOS Simulator and for macOS.
 
+### Screenshots
+
+To see the UI without a Mac, run the **Screenshots** workflow from the Actions tab, or open a pull request that touches the app. Download the `screenshots` artifact from the run: it holds iPhone and iPad simulator screenshots of the practice, answered, progress and settings screens. Debug builds accept `-screenshot <scene>` as a launch argument to produce them.
+
 ## Roadmap
 
 The MVP covers single notes in major keys. Later phases add minor keys and a drone, melodies, chord functions and progressions, a sampled piano, and answering by MIDI controller or by singing.
