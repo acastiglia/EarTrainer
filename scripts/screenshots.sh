@@ -23,12 +23,11 @@ pick_device() {
 
 capture_landscape() {
     local udid=$1 prefix=$2
-    xcodebuild test-without-building \
+    TEST_RUNNER_SCREENSHOT_DIR="$output_dir" TEST_RUNNER_SCREENSHOT_PREFIX="$prefix" \
+        xcodebuild test-without-building \
         -xctestrun "$xctestrun" \
         -destination "id=$udid" \
-        -only-testing:EarTrainerUITests/LandscapeScreenshotTests \
-        TEST_RUNNER_SCREENSHOT_DIR="$output_dir" \
-        TEST_RUNNER_SCREENSHOT_PREFIX="$prefix"
+        -only-testing:EarTrainerUITests/LandscapeScreenshotTests
 }
 
 capture_device() {
