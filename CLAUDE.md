@@ -11,3 +11,5 @@ SwiftUI ear training app for iOS 17+ and macOS 14+, with one multiplatform targe
 ## Delegation
 
 Delegate implementation tasks with a settled design to the `code-writer` agent, choosing its model per task as its description says. Keep design and orchestration in the main session.
+
+Run independent tasks in parallel, each in its own git worktree, so runs don't share files or `.build` folders. Before starting them, define in the briefs any interface the tasks share. When they finish, merge the branches and run the full test suite once.
