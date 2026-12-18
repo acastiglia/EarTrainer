@@ -1,9 +1,6 @@
 #if DEBUG
 import EarTrainerCore
 import Foundation
-#if os(iOS)
-import UIKit
-#endif
 
 enum ScreenshotMode {
     enum Scene: String {
@@ -19,7 +16,6 @@ enum ScreenshotMode {
     }
 
     static let scene = UserDefaults.standard.string(forKey: "screenshot").flatMap(Scene.init)
-    static let isLandscape = UserDefaults.standard.string(forKey: "orientation") == "landscape"
 
     @MainActor
     static func makeModel() -> AppModel? {
@@ -41,16 +37,6 @@ enum ScreenshotMode {
         try? await Task.sleep(for: .seconds(0.5))
         session.answer(session.question.target.transposed(by: 2))
     }
-
-    #if os(iOS)
-    @MainActor
-    static func applyOrientation() {
-        guard isLandscape,
-              let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene
-        else { return }
-        windowScene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight))
-    }
-    #endif
 
     private static let sampleAnswers: [(ScaleDegree, ScaleDegree)] = [
         (.one, .one), (.one, .one), (.one, .one), (.one, .one), (.one, .one), (.one, .five),

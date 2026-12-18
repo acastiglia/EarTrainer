@@ -66,7 +66,7 @@ CI (`.github/workflows/ci.yml`) runs the core tests on Linux and builds the app 
 
 ### Screenshots
 
-To see the UI without a Mac, run the **Screenshots** workflow from the Actions tab, or open a pull request that touches the app. Download the `screenshots` artifact from the run: it holds iPhone and iPad simulator screenshots of the practice, answered, progress and settings screens, with the iPad in both portrait and landscape. Debug builds accept `-screenshot <scene>` and `-orientation landscape` as launch arguments to produce them.
+To see the UI without a Mac, run the **Screenshots** workflow from the Actions tab, or open a pull request that touches the app. Download the `screenshots` artifact from the run: it holds iPhone and iPad simulator screenshots of the practice, answered, progress and settings screens, with the iPad in both portrait and landscape. Debug builds accept `-screenshot <scene>` as a launch argument to produce them; the landscape shots come from the `EarTrainerUITests` UI test, which rotates the simulator.
 
 ## Roadmap
 

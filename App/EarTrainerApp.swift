@@ -60,8 +60,5 @@ private struct MainTabView: View {
                 .tag(AppTab.settings)
             #endif
         }
-        #if DEBUG && os(iOS)
-        .task { ScreenshotMode.applyOrientation() }
-        #endif
     }
 }

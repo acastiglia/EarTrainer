@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Usage: scripts/screenshots.sh <path/to/EarTrainer.app> <output-dir>
+# Usage: scripts/screenshots.sh <path/to/EarTrainer.app> <output-dir> <path/to/Screenshots.xctestrun>
 set -euo pipefail
 
 app_path=$1
-output_dir=$2
+output_dir=$(mkdir -p "$2" && cd "$2" && pwd)
+xctestrun=$3
 bundle_id=com.acastiglia.EarTrainer
 scenes=(practice answered progress settings)
 
@@ -20,40 +21,34 @@ pick_device() {
         | sort_by([.version, .rank]) | last | "\(.udid)\t\(.name)"'
 }
 
-capture_scenes() {
-    local udid=$1 slug=$2 orientation=$3 scene wait file
-    for scene in "${scenes[@]}"; do
-        wait=3
-        [[ $scene == answered ]] && wait=6
-        xcrun simctl launch --terminate-running-process "$udid" "$bundle_id" \
-            -screenshot "$scene" -orientation "$orientation"
-        sleep "$wait"
-        file="$output_dir/$slug-$scene.png"
-        xcrun simctl io "$udid" screenshot "$file"
-        if [[ $orientation == landscape ]]; then
-            make_landscape "$file"
-        fi
-    done
-}
-
-make_landscape() {
-    sips -r 90 "$1" > /dev/null
+capture_landscape() {
+    local udid=$1 prefix=$2
+    xcodebuild test-without-building \
+        -xctestrun "$xctestrun" \
+        -destination "id=$udid" \
+        -only-testing:EarTrainerUITests/LandscapeScreenshotTests \
+        TEST_RUNNER_SCREENSHOT_DIR="$output_dir" \
+        TEST_RUNNER_SCREENSHOT_PREFIX="$prefix"
 }
 
 capture_device() {
-    local udid=$1 slug=$2
-    shift 2
+    local udid=$1 slug=$2 scene wait
     xcrun simctl bootstatus "$udid" -b
     xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100
     xcrun simctl install "$udid" "$app_path"
-    capture_scenes "$udid" "$slug" portrait
-    if [[ ${1:-} == --landscape ]]; then
-        capture_scenes "$udid" "$slug-landscape" landscape
+    for scene in "${scenes[@]}"; do
+        wait=3
+        [[ $scene == answered ]] && wait=6
+        xcrun simctl launch --terminate-running-process "$udid" "$bundle_id" -screenshot "$scene"
+        sleep "$wait"
+        xcrun simctl io "$udid" screenshot "$output_dir/$slug-$scene.png"
+    done
+    if [[ ${3:-} == --landscape ]]; then
+        capture_landscape "$udid" "$slug-landscape"
     fi
     xcrun simctl shutdown "$udid"
 }
 
-mkdir -p "$output_dir"
 IFS=$'\t' read -r iphone_udid iphone_name <<< "$(pick_device iPhone '^iPhone (1[0-9]|[2-9][0-9])( Pro)?$')"
 IFS=$'\t' read -r ipad_udid ipad_name <<< "$(pick_device iPad 'iPad Pro')"
 echo "Using $iphone_name and $ipad_name"

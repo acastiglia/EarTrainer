@@ -48,6 +48,20 @@ targets:
         "ENABLE_HARDENED_RUNTIME[sdk=macosx*]": YES
         CODE_SIGN_STYLE: Automatic
 
+  EarTrainerUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: UITests
+    dependencies:
+      - target: EarTrainer
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.acastiglia.EarTrainerUITests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: EarTrainer
+
 schemes:
   EarTrainer:
     build:
@@ -61,3 +75,12 @@ schemes:
         - package: EarTrainerCore/EarTrainerCoreTests
     archive:
       config: Release
+  Screenshots:
+    build:
+      targets:
+        EarTrainer: all
+        EarTrainerUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - EarTrainerUITests
