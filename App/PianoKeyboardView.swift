@@ -80,6 +80,8 @@ private struct PianoKeyView: View {
         Button { onPress(pitch) } label: {
             ZStack(alignment: .bottom) {
                 UnevenRoundedRectangle(bottomLeadingRadius: 4, bottomTrailingRadius: 4)
+                    .fill(isBlack ? .black : .white)
+                UnevenRoundedRectangle(bottomLeadingRadius: 4, bottomTrailingRadius: 4)
                     .fill(fill)
                     .overlay(
                         UnevenRoundedRectangle(bottomLeadingRadius: 4, bottomTrailingRadius: 4)
