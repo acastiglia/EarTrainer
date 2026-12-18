@@ -43,7 +43,6 @@ public struct ToneRenderer: Sendable {
             }
         }
 
-        // Normalise so chords and single notes play at the same level without clipping.
         let maxAmplitude = samples.reduce(Float(0)) { max($0, abs($1)) }
         if maxAmplitude > 0 {
             let gain = peak / maxAmplitude
