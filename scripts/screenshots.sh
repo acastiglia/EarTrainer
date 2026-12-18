@@ -20,18 +20,39 @@ pick_device() {
         | sort_by([.version, .rank]) | last | "\(.udid)\t\(.name)"'
 }
 
-capture_device() {
-    local udid=$1 slug=$2 scene wait
-    xcrun simctl bootstatus "$udid" -b
-    xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100
-    xcrun simctl install "$udid" "$app_path"
+capture_scenes() {
+    local udid=$1 slug=$2 orientation=$3 scene wait file
     for scene in "${scenes[@]}"; do
         wait=3
         [[ $scene == answered ]] && wait=6
-        xcrun simctl launch --terminate-running-process "$udid" "$bundle_id" -screenshot "$scene"
+        xcrun simctl launch --terminate-running-process "$udid" "$bundle_id" \
+            -screenshot "$scene" -orientation "$orientation"
         sleep "$wait"
-        xcrun simctl io "$udid" screenshot "$output_dir/$slug-$scene.png"
+        file="$output_dir/$slug-$scene.png"
+        xcrun simctl io "$udid" screenshot "$file"
+        [[ $orientation == landscape ]] && make_landscape "$file"
     done
+}
+
+make_landscape() {
+    local file=$1 width height
+    width=$(sips -g pixelWidth "$file" | awk '/pixelWidth/ {print $2}')
+    height=$(sips -g pixelHeight "$file" | awk '/pixelHeight/ {print $2}')
+    if (( height > width )); then
+        sips -r 270 "$file" > /dev/null
+    fi
+}
+
+capture_device() {
+    local udid=$1 slug=$2
+    shift 2
+    xcrun simctl bootstatus "$udid" -b
+    xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100
+    xcrun simctl install "$udid" "$app_path"
+    capture_scenes "$udid" "$slug" portrait
+    if [[ ${1:-} == --landscape ]]; then
+        capture_scenes "$udid" "$slug-landscape" landscape
+    fi
     xcrun simctl shutdown "$udid"
 }
 
@@ -40,4 +61,4 @@ IFS=$'\t' read -r iphone_udid iphone_name <<< "$(pick_device iPhone '^iPhone (1[
 IFS=$'\t' read -r ipad_udid ipad_name <<< "$(pick_device iPad 'iPad Pro')"
 echo "Using $iphone_name and $ipad_name"
 capture_device "$iphone_udid" iphone
-capture_device "$ipad_udid" ipad
+capture_device "$ipad_udid" ipad --landscape
