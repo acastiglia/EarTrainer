@@ -28,6 +28,9 @@ capture_landscape() {
         -xctestrun "$xctestrun" \
         -destination "id=$udid" \
         -only-testing:EarTrainerUITests/LandscapeScreenshotTests
+    for file in "$output_dir/$prefix"-*.png; do
+        sips -r 270 "$file" > /dev/null
+    done
 }
 
 capture_device() {
