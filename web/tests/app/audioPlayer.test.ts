@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ToneRenderer, noteEvent } from "../../src/core";
 import { AudioPlayer } from "../../src/app/audioPlayer";
+import type { PageLifecycle } from "../../src/app/audioPlayer";
 
 class FakeSource {
   buffer: unknown;
@@ -17,12 +18,17 @@ class FakeSource {
 
 class FakeContext {
   state = "suspended";
+  /** Whether resume makes the context run; false models a context iOS leaves stuck. */
+  resumes = true;
   destination = {};
   sources: FakeSource[] = [];
   bufferLengths: number[] = [];
   bufferRates: number[] = [];
   resume = vi.fn(async () => {
-    this.state = "running";
+    if (this.resumes) this.state = "running";
+  });
+  close = vi.fn(async () => {
+    this.state = "closed";
   });
   createBuffer(_channels: number, length: number, sampleRate: number) {
     this.bufferLengths.push(length);
@@ -37,11 +43,31 @@ class FakeContext {
   }
 }
 
-function makePlayer() {
-  const context = new FakeContext();
-  const factory = vi.fn(() => context as unknown as AudioContext);
-  return { context, factory, player: new AudioPlayer(factory) };
+class FakePage implements PageLifecycle {
+  visibilityState: DocumentVisibilityState = "visible";
+  private listeners = new Map<string, (() => void)[]>();
+  addEventListener(type: string, listener: () => void): void {
+    this.listeners.set(type, [...(this.listeners.get(type) ?? []), listener]);
+  }
+  dispatch(type: string): void {
+    for (const listener of this.listeners.get(type) ?? []) listener();
+  }
 }
+
+function makePlayer() {
+  // The first context exists up front so tests can hold it; later ones are made on demand.
+  const pending = [new FakeContext()];
+  const contexts: FakeContext[] = [];
+  const factory = vi.fn(() => {
+    const created = pending.shift() ?? new FakeContext();
+    contexts.push(created);
+    return created as unknown as AudioContext;
+  });
+  const page = new FakePage();
+  return { context: pending[0]!, contexts, factory, page, player: new AudioPlayer(factory, undefined, page) };
+}
+
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 const events = [noteEvent([60], 0, 0.5)];
 
@@ -101,5 +127,86 @@ describe("AudioPlayer", () => {
     player.play(events);
     await player.unlock();
     expect(context.sources).toHaveLength(0);
+  });
+
+  describe("after the page loses focus", () => {
+    it("resumes an interrupted context when playing", async () => {
+      const { context, player } = makePlayer();
+      await player.unlock();
+      context.state = "interrupted";
+      player.play(events);
+      expect(context.resume).toHaveBeenCalledTimes(2);
+      await settle();
+      expect(context.state).toBe("running");
+      expect(context.sources[0]!.started).toBe(true);
+    });
+
+    it("resumes when the page becomes visible again", async () => {
+      const { context, page, player } = makePlayer();
+      await player.unlock();
+      context.state = "suspended";
+      page.visibilityState = "hidden";
+      page.dispatch("visibilitychange");
+      expect(context.resume).toHaveBeenCalledTimes(1);
+      page.visibilityState = "visible";
+      page.dispatch("visibilitychange");
+      page.dispatch("pageshow");
+      await settle();
+      expect(context.resume).toHaveBeenCalledTimes(2);
+      expect(context.state).toBe("running");
+    });
+
+    it("replaces a context that won't resume on the next play", async () => {
+      const { contexts, player } = makePlayer();
+      await player.unlock();
+      const stuck = contexts[0]!;
+      stuck.state = "interrupted";
+      stuck.resumes = false;
+      player.play(events);
+      await settle();
+      expect(contexts).toHaveLength(1);
+      player.play(events);
+      expect(contexts).toHaveLength(2);
+      expect(stuck.close).toHaveBeenCalled();
+      const fresh = contexts[1]!;
+      expect(fresh.resume).toHaveBeenCalled();
+      expect(fresh.sources).toHaveLength(1);
+      await settle();
+      expect(fresh.state).toBe("running");
+    });
+
+    it("doesn't replace a context that only failed to resume without a gesture", async () => {
+      const { contexts, page, player } = makePlayer();
+      await player.unlock();
+      contexts[0]!.state = "interrupted";
+      contexts[0]!.resumes = false;
+      page.dispatch("visibilitychange");
+      await settle();
+      contexts[0]!.resumes = true;
+      player.play(events);
+      expect(contexts).toHaveLength(1);
+      await settle();
+      expect(contexts[0]!.state).toBe("running");
+    });
+
+    it("replaces a closed context when playing", async () => {
+      const { contexts, player } = makePlayer();
+      await player.unlock();
+      contexts[0]!.state = "closed";
+      player.play(events);
+      expect(contexts).toHaveLength(2);
+      expect(contexts[0]!.close).not.toHaveBeenCalled();
+      expect(contexts[1]!.sources).toHaveLength(1);
+    });
+
+    it("tolerates stopping a source whose context has closed", async () => {
+      const { context, player } = makePlayer();
+      await player.unlock();
+      player.play(events);
+      context.sources[0]!.stop = () => {
+        throw new Error("InvalidStateError");
+      };
+      expect(() => player.stop()).not.toThrow();
+    });
   });
 });
