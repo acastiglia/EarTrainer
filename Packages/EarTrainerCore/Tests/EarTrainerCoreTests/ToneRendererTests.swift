@@ -145,6 +145,19 @@ final class ToneRendererTests: XCTestCase {
         XCTAssertEqual(Array(withHammer[hammerEnd...]), Array(withoutHammer[hammerEnd...]))
     }
 
+    func testHammerNoiseRisesAndFallsSmoothly() {
+        let note = [NoteEvent(pitches: [.a4], start: 0.25, duration: 0.5)]
+        let withHammer = ToneRenderer(sampleRate: rate, reverbLevel: 0).render(note)
+        let withoutHammer = ToneRenderer(sampleRate: rate, hammerLevel: 0, reverbLevel: 0).render(note)
+        let hammer = zip(withHammer, withoutHammer).map { $0 - $1 }
+        let onset = Int(0.25 * rate)
+        XCTAssertEqual(hammer[onset], 0, accuracy: 1e-7)
+        let hammerPeak = hammer.map(abs).max()!
+        let rise = Int(ToneRenderer().hammerDuration * rate / 12)
+        XCTAssertLessThan(hammer[onset..<onset + rise].map(abs).max()!, 0.1 * hammerPeak)
+        XCTAssertLessThan(hammerPeak, 0.1 * withoutHammer.map(abs).max()!)
+    }
+
     func testReverbRingsAfterTheReleaseAndFadesBeforeTheEnd() {
         let renderer = ToneRenderer(sampleRate: rate)
         let samples = renderer.render([NoteEvent(pitches: [.a4], start: 0, duration: 0.5)])

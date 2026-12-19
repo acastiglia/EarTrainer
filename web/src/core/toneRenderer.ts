@@ -55,14 +55,17 @@ const defaultOptions: ToneRendererOptions = {
   spectralCutoff: 2_500,
   unisonDetune: 1,
   unisonPartials: 3,
-  hammerLevel: 0.3,
-  hammerDuration: 0.006,
+  hammerLevel: 0.1,
+  hammerDuration: 0.012,
   reverbLevel: 0.2,
   reverbTime: 1,
 };
 
 /** Mixes louder than this are scaled down to it, so they don't clip. */
 export const toneCeiling = 1;
+
+/** Cutoff of the two low-pass stages that soften the hammer noise into a thump. */
+const hammerCutoff = 1200;
 
 interface StringPartial {
   frequency: number;
@@ -242,22 +245,25 @@ export class ToneRenderer implements ToneRendererOptions {
   }
 
   /**
-   * Low-passed noise fading out over `hammerDuration`, the thump of the hammer on the string.
+   * Noise, low-passed twice and shaped by a smooth rise and fall over `hammerDuration`: the soft thump of the hammer on the string.
    * Seeded from the note, so a render is reproducible and matches the Swift core.
    */
   private addHammer(seed: bigint, level: number, count: number, first: number, mix: Float64Array): void {
     const length = Math.min(Math.trunc(this.hammerDuration * this.sampleRate), count);
     if (this.hammerLevel <= 0 || length <= 0) return;
     const generator = new SeededRandomNumberGenerator(seed);
-    const smoothing = 1 - Math.exp((-2 * Math.PI * this.spectralCutoff) / this.sampleRate);
-    let filtered = 0;
+    const smoothing = 1 - Math.exp((-2 * Math.PI * hammerCutoff) / this.sampleRate);
+    let low = 0;
+    let lower = 0;
     for (let offset = 0; offset < length; offset++) {
       const white = generator.nextFloat() * 2 - 1;
-      filtered += smoothing * (white - filtered);
-      const fade = 1 - offset / length;
-      mix[first + offset] += this.hammerLevel * level * filtered * fade * fade;
+      low += smoothing * (white - low);
+      lower += smoothing * (low - lower);
+      const window = Math.sin((Math.PI * offset) / length);
+      mix[first + offset] += this.hammerLevel * level * lower * window * window;
     }
   }
+
 
   /** A small Schroeder reverb: parallel damped combs, then allpasses in series to diffuse them. */
   private addReverb(mix: Float64Array): void {

@@ -162,6 +162,19 @@ describe("ToneRenderer", () => {
     expect(withHammer.slice(hammerEnd)).toEqual(withoutHammer.slice(hammerEnd));
   });
 
+  it("makes the hammer noise rise and fall smoothly", () => {
+    const note = [noteEvent([a4], 0.25, 0.5)];
+    const withHammer = new ToneRenderer({ sampleRate: rate, reverbLevel: 0 }).render(note);
+    const withoutHammer = new ToneRenderer({ sampleRate: rate, hammerLevel: 0, reverbLevel: 0 }).render(note);
+    const hammer = withHammer.map((sample, index) => sample - withoutHammer[index]);
+    const onset = Math.trunc(0.25 * rate);
+    expect(Math.abs(hammer[onset])).toBeLessThan(1e-7);
+    const peak = (samples: Float32Array) => samples.reduce((most, sample) => Math.max(most, Math.abs(sample)), 0);
+    const rise = Math.trunc((new ToneRenderer().hammerDuration * rate) / 12);
+    expect(peak(hammer.slice(onset, onset + rise))).toBeLessThan(0.1 * peak(hammer));
+    expect(peak(hammer)).toBeLessThan(0.1 * peak(withoutHammer));
+  });
+
   it("lets the reverb ring after the release and fade before the end", () => {
     const renderer = new ToneRenderer({ sampleRate: rate });
     const samples = renderer.render([noteEvent([a4], 0, 0.5)]);

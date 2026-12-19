@@ -57,8 +57,8 @@ public struct ToneRenderer: Sendable {
         spectralCutoff: Double = 2_500,
         unisonDetune: Double = 1,
         unisonPartials: Int = 3,
-        hammerLevel: Double = 0.3,
-        hammerDuration: Double = 0.006,
+        hammerLevel: Double = 0.1,
+        hammerDuration: Double = 0.012,
         reverbLevel: Double = 0.2,
         reverbTime: Double = 1
     ) {
@@ -193,25 +193,30 @@ public struct ToneRenderer: Sendable {
         }
     }
 
-    /// Low-passed noise fading out over `hammerDuration`, the thump of the hammer on the string.
+    /// Noise, low-passed twice and shaped by a smooth rise and fall over `hammerDuration`: the soft thump of the hammer on the string.
     /// Seeded from the note, so a render is reproducible and matches the web port.
     private func addHammer(seed: UInt64, level: Double, count: Int, at first: Int, into mix: inout [Double]) {
         let length = min(Int(hammerDuration * sampleRate), count)
         guard hammerLevel > 0, length > 0 else { return }
         var generator = SeededRandomNumberGenerator(seed: seed)
-        let smoothing = 1 - exp(-2 * Double.pi * spectralCutoff / sampleRate)
-        var filtered = 0.0
+        let smoothing = 1 - exp(-2 * Double.pi * Self.hammerCutoff / sampleRate)
+        var low = 0.0
+        var lower = 0.0
         for offset in 0..<length {
             let white = Double(generator.next() >> 11) / 0x1p53 * 2 - 1
-            filtered += smoothing * (white - filtered)
-            let fade = 1 - Double(offset) / Double(length)
-            mix[first + offset] += hammerLevel * level * filtered * fade * fade
+            low += smoothing * (white - low)
+            lower += smoothing * (low - lower)
+            let window = sin(Double.pi * Double(offset) / Double(length))
+            mix[first + offset] += hammerLevel * level * lower * window * window
         }
     }
+
 
     // MARK: - Reverb
 
     /// Freeverb's first four comb and two allpass delays, in samples at 44.1 kHz.
+    /// Cutoff of the two low-pass stages that soften the hammer noise into a thump.
+    private static let hammerCutoff = 1200.0
     private static let combDelays = [1116, 1188, 1277, 1356]
     private static let allpassDelays = [556, 441]
     private static let combDamping = 0.2
