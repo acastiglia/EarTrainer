@@ -27,6 +27,9 @@ targets:
       macOS: "14.0"
     sources:
       - path: App
+      - path: web/public/samples/piano
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: EarTrainerCore
     settings:
