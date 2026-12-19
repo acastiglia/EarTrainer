@@ -1,4 +1,4 @@
-import { QuestionGenerator, SessionScore, arpeggioEvents, degreeOf, noteEvent, noteEventEnd, systemRandomSource } from "../core";
+import { QuestionGenerator, SessionScore, arpeggioEvents, degreeOf, noteEvent, noteEventEnd, noteSetOf, systemRandomSource } from "../core";
 import type { Key, NoteEvent, Pitch, Question, RandomSource } from "../core";
 import { changeEvent } from "./contracts";
 import type { AppModelApi, PracticeSessionApi } from "./contracts";
@@ -40,7 +40,7 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     private readonly timers: Timers = systemTimers,
   ) {
     super();
-    this.generator = new QuestionGenerator(model.settings.preset, questionsPerKey, random);
+    this.generator = new QuestionGenerator(noteSetOf(model.settings), questionsPerKey, random);
     this.question = this.generator.next();
   }
 
@@ -54,12 +54,12 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
 
   start(): Promise<void> {
     if (this.hasStarted) return Promise.resolve();
-    const { practiceKey, questionCount, preset } = this.model.settings;
+    const { practiceKey, questionCount } = this.model.settings;
     this.hasStarted = true;
     this.questionCount = questionCount;
     this.questionNumber = 1;
     this.score = new SessionScore();
-    this.generator.preset = preset;
+    this.generator.noteSet = noteSetOf(this.model.settings);
     this.generator.fixedKey = practiceKey === "random" ? undefined : practiceKey;
     // The question shown before Start, or the last one of the previous session, mustn't
     // count toward the first key, or that key would be cut short.
@@ -79,7 +79,7 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     }
     this.clearQuestionState();
     this.questionNumber += 1;
-    this.generator.preset = this.model.settings.preset;
+    this.generator.noteSet = noteSetOf(this.model.settings);
     this.question = this.generator.next();
     this.playPrompt();
     this.notify();

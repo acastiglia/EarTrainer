@@ -84,6 +84,34 @@ final class FixtureTests: XCTestCase {
                          expected: PianoRenderFixture(notes: notes, render: RenderFixture(events: events, samples: samples)))
     }
 
+    func testNoteSetsFixture() throws {
+        let cases: [[PresetNote]] = [
+            [PresetNote(.two, octave: 1), PresetNote(.seven), PresetNote(.one, octave: 1), PresetNote(.three)],
+            [PresetNote(.five), PresetNote(.one), PresetNote(.five)],
+            [PresetNote(.one), PresetNote(.one, octave: 1)],
+            [PresetNote(.one), PresetNote(.three, octave: 2)],
+            [PresetNote(.one), PresetNote(.three, octave: -1)],
+            [],
+        ]
+        let exercises = NoteSet.builtIns.flatMap { noteSet in
+            KeyContext.allCases.flatMap { context in
+                KeyboardRange.allCases.map { range in
+                    ExerciseFixture(noteSet: noteSet.id, context: context.rawValue, cadenceFrequency: CadenceFrequency.every.rawValue,
+                                    targetRange: range.rawValue,
+                                    identity: noteSet.exerciseIdentity(context: context, cadenceFrequency: .every, targetRange: range))
+                }
+            }
+        }
+        let fixture = NoteSetsFixture(
+            builtIns: NoteSet.builtIns.map(NoteSetFixture.init),
+            normalization: cases.map { notes in
+                NormalizationFixture(notes: notes.map(NoteFixture.init),
+                                     normalized: NoteSet(id: "case", title: "Case", notes: notes)?.notes.map(NoteFixture.init))
+            },
+            exercises: exercises)
+        try checkFixture(named: "note-sets", expected: fixture)
+    }
+
     private func eventLists(for question: Question, context: KeyContext, noteDuration: Double) -> EventListsFixture {
         EventListsFixture(
             context: question.contextEvents(context, noteDuration: noteDuration).map(EventFixture.init),
@@ -131,6 +159,50 @@ private struct QuestionFixture: Codable {
     let octave: Int
     let target: Int
     let resolution: [Int]
+}
+
+private struct NoteFixture: Codable {
+    let degree: Int
+    let octave: Int
+
+    init(_ note: PresetNote) {
+        degree = note.degree.rawValue
+        octave = note.octave
+    }
+}
+
+private struct NoteSetFixture: Codable {
+    let id: String
+    let title: String
+    let notes: [NoteFixture]
+    let degrees: [Int]
+
+    init(_ noteSet: NoteSet) {
+        id = noteSet.id
+        title = noteSet.title
+        notes = noteSet.notes.map(NoteFixture.init)
+        degrees = noteSet.degrees.map(\.rawValue)
+    }
+}
+
+/// `normalized` is absent when the notes don't make a valid note set.
+private struct NormalizationFixture: Codable {
+    let notes: [NoteFixture]
+    let normalized: [NoteFixture]?
+}
+
+private struct ExerciseFixture: Codable {
+    let noteSet: String
+    let context: String
+    let cadenceFrequency: String
+    let targetRange: String
+    let identity: String
+}
+
+private struct NoteSetsFixture: Codable {
+    let builtIns: [NoteSetFixture]
+    let normalization: [NormalizationFixture]
+    let exercises: [ExerciseFixture]
 }
 
 private struct EventFixture: Codable {

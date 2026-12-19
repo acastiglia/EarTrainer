@@ -11,10 +11,15 @@ import {
   allKeys,
   allScaleDegrees,
   arpeggioEvents,
+  builtInNoteSet,
+  builtInNoteSets,
+  exerciseIdentity,
   frequency,
   keyName,
+  makeNoteSet,
   noteName,
 } from "../src/core";
+import type { CadenceFrequency, KeyContext, KeyboardRange, PresetNote } from "../src/core";
 import { fixtureExists, loadFixture } from "./fixtures";
 
 const tolerance = 1e-9;
@@ -152,5 +157,33 @@ describe.skipIf(!fixtureExists("piano-render.json"))("piano render fixture", () 
     const fixture = loadFixture<{ notes: SineNoteFixture[]; render: RenderFixture }>("piano-render.json");
     const piano = new PianoRenderer(new PianoSamples(fixture.notes.map(sineNote)));
     expectRender(piano.render(fixture.render.events), fixture.render);
+  });
+});
+
+interface NoteSetsFixture {
+  builtIns: { id: string; title: string; notes: PresetNote[]; degrees: ScaleDegree[] }[];
+  normalization: { notes: PresetNote[]; normalized?: PresetNote[] }[];
+  exercises: { noteSet: string; context: KeyContext; cadenceFrequency: CadenceFrequency; targetRange: KeyboardRange; identity: string }[];
+}
+
+describe.skipIf(!fixtureExists("note-sets.json"))("note sets fixture", () => {
+  const fixture = () => loadFixture<NoteSetsFixture>("note-sets.json");
+
+  it("matches the built-in note sets", () => {
+    expect(builtInNoteSets).toEqual(fixture().builtIns);
+  });
+
+  it("matches normalization and validation", () => {
+    for (const { notes, normalized } of fixture().normalization) {
+      expect(makeNoteSet("case", "Case", notes)?.notes).toEqual(normalized);
+    }
+  });
+
+  it("matches exercise identities", () => {
+    const { exercises } = fixture();
+    expect(exercises).toHaveLength(24);
+    for (const { noteSet, context, cadenceFrequency, targetRange, identity } of exercises) {
+      expect(exerciseIdentity(builtInNoteSet(noteSet)!, context, cadenceFrequency, targetRange)).toBe(identity);
+    }
   });
 });

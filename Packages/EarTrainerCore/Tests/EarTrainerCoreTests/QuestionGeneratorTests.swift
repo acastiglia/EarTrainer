@@ -3,9 +3,9 @@ import XCTest
 
 final class QuestionGeneratorTests: XCTestCase {
     private func makeGenerator(
-        preset: DegreePreset = .diatonic, questionsPerKey: Int = 5, seed: UInt64 = 1
+        noteSet: NoteSet = .diatonic, questionsPerKey: Int = 5, seed: UInt64 = 1
     ) -> QuestionGenerator<SeededRandomNumberGenerator> {
-        QuestionGenerator(preset: preset, questionsPerKey: questionsPerKey, rng: SeededRandomNumberGenerator(seed: seed))
+        QuestionGenerator(noteSet: noteSet, questionsPerKey: questionsPerKey, rng: SeededRandomNumberGenerator(seed: seed))
     }
 
     func testKeyChangesEveryQuestionsPerKey() {
@@ -38,8 +38,8 @@ final class QuestionGeneratorTests: XCTestCase {
     }
 
     func testDegreeNeverRepeatsInARow() {
-        for preset in DegreePreset.allCases {
-            var generator = makeGenerator(preset: preset, seed: 3)
+        for noteSet in NoteSet.builtIns {
+            var generator = makeGenerator(noteSet: noteSet, seed: 3)
             var previous = generator.next().degree
             for _ in 0..<200 {
                 let degree = generator.next().degree
@@ -50,9 +50,9 @@ final class QuestionGeneratorTests: XCTestCase {
     }
 
     func testDoMiSolDoAsksEachDegreeEquallyOften() {
-        var generator = makeGenerator(preset: .doMiSolDo, seed: 11)
+        var generator = makeGenerator(noteSet: .doMiSolDo, seed: 11)
         let questions = (0..<6_000).map { _ in generator.next() }
-        for degree in DegreePreset.doMiSolDo.degrees {
+        for degree in NoteSet.doMiSolDo.degrees {
             let share = Double(questions.filter { $0.degree == degree }.count) / Double(questions.count)
             XCTAssertEqual(share, 1.0 / 3, accuracy: 0.03, "\(degree)")
         }
@@ -61,17 +61,17 @@ final class QuestionGeneratorTests: XCTestCase {
         XCTAssertEqual(upperShare, 0.5, accuracy: 0.05)
     }
 
-    func testNotesComeFromPreset() {
-        for preset in DegreePreset.allCases {
-            var generator = makeGenerator(preset: preset, seed: 5)
+    func testNotesComeFromNoteSet() {
+        for noteSet in NoteSet.builtIns {
+            var generator = makeGenerator(noteSet: noteSet, seed: 5)
             for _ in 0..<100 {
-                XCTAssertTrue(preset.notes.contains(note(of: generator.next())))
+                XCTAssertTrue(noteSet.notes.contains(note(of: generator.next())))
             }
         }
     }
 
     func testDoMiSolDoAsksForTheUpperDo() {
-        var generator = makeGenerator(preset: .doMiSolDo, seed: 9)
+        var generator = makeGenerator(noteSet: .doMiSolDo, seed: 9)
         let questions = (0..<100).map { _ in generator.next() }
         let upper = questions.filter { $0.octave == 1 }
         XCTAssertFalse(upper.isEmpty)
@@ -81,16 +81,26 @@ final class QuestionGeneratorTests: XCTestCase {
         }
     }
 
+    func testTwoDegreeSetAlternates() {
+        let noteSet = NoteSet(id: "custom", title: "Ti, Re", notes: [PresetNote(.seven), PresetNote(.two, octave: 1)])!
+        var generator = makeGenerator(noteSet: noteSet, seed: 7)
+        let degrees = (0..<20).map { _ in generator.next().degree }
+        for (previous, degree) in zip(degrees, degrees.dropFirst()) {
+            XCTAssertNotEqual(previous, degree)
+        }
+        XCTAssertEqual(Set(degrees), [.seven, .two])
+    }
+
     private func note(of question: Question) -> PresetNote {
         PresetNote(question.degree, octave: question.octave)
     }
 
-    func testChangingPresetAppliesToNextQuestion() {
-        var generator = makeGenerator(preset: .chromatic)
+    func testChangingNoteSetAppliesToNextQuestion() {
+        var generator = makeGenerator(noteSet: .chromatic)
         _ = generator.next()
-        generator.preset = .doMiSol
+        generator.noteSet = .doMiSol
         for _ in 0..<50 {
-            XCTAssertTrue(DegreePreset.doMiSol.degrees.contains(generator.next().degree))
+            XCTAssertTrue(NoteSet.doMiSol.degrees.contains(generator.next().degree))
         }
     }
 
@@ -105,7 +115,7 @@ final class QuestionGeneratorTests: XCTestCase {
     }
 
     func testSystemGeneratorProducesQuestions() {
-        var generator = RandomQuestionGenerator(preset: .doMiSol)
-        XCTAssertTrue(DegreePreset.doMiSol.degrees.contains(generator.next().degree))
+        var generator = RandomQuestionGenerator(noteSet: .doMiSol)
+        XCTAssertTrue(NoteSet.doMiSol.degrees.contains(generator.next().degree))
     }
 }

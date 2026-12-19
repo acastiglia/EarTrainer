@@ -4,7 +4,7 @@ Last updated 19 Dec 2026.
 
 ## Built
 
-- **Core (Swift and TypeScript):** major keys; cadence and drone contexts; resolutions; the presets do–mi–sol, do–mi–sol–do, do–re–mi–fa, sol–la–ti–do, diatonic and chromatic; degree-first question generation; the key arpeggio prompt; statistics and confusions; the additive `ToneRenderer`. Both cores are checked against `fixtures/`.
+- **Core (Swift and TypeScript):** major keys; cadence and drone contexts; resolutions; note sets, with built-ins do–mi–sol, do–mi–sol–do, do–re–mi–fa, sol–la–ti–do, diatonic and chromatic, and exercise identities; degree-first question generation; the key arpeggio prompt; statistics and confusions; the additive `ToneRenderer`. Both cores are checked against `fixtures/`.
 - **Native app (iOS, iPadOS, macOS):** Practice, Progress and Settings; on-screen keyboard and A–K typing row; solfège, number and note-name labels; iPad layouts in both orientations.
 - **Web app** (<https://acastiglia.github.io/EarTrainer/>): the same screens, plus practice options the native app lacks: practice key, question count, ending a session early, auto-advance, playable keys after an answer, the key arpeggio with Replay Arpeggio, one- or two-octave keyboard, several labels at once, dimmed keys and reset of progress.
 - **Sound:** a recorded grand piano (Salamander, 18 samples) played by a sampler in both cores, with the piano-like synthesizer for drones, as the fallback and as a Sound setting. The native app builds in CI but hasn't been listened to on a device.
@@ -14,13 +14,13 @@ Last updated 19 Dec 2026.
 
 - Check on a real iPhone that web audio comes back after Safari loses focus.
 - The native app doesn't have the web app's practice options yet.
-- Presets spanning more than one octave would need the keyboard range to follow the preset.
+- Note sets with octave-1 notes other than upper do need two octaves; the keyboard range doesn't follow the note set yet.
 - Listen to the recorded piano on an iPhone, an iPad and a Mac, in both apps.
 - Drone prompts can exceed the gain ceiling (with the synth as well as the piano), which scales the whole clip down, so the target is quieter than alone. Lower `peak` or the drone and voice levels.
 
 ## Next steps
 
-- Custom note sets, then levels and paths, in the order of the [implementation plan](../proposals/note-sets-and-levels.md#implementation-plan). Step 1 (note sets in the core) is next.
+- Custom note sets, then levels and paths, in the order of the [implementation plan](../proposals/note-sets-and-levels.md#implementation-plan). Step 1 (note sets in the core) is done; step 2 (custom note sets on the web) is next.
 - Web step 4: PWA manifest and service worker for offline use, and Playwright end-to-end tests.
 - Native parity for the practice options.
 - Render at 22.05 kHz instead of 44.1 kHz to halve render time. The synthesizer has almost nothing above 10 kHz; the recordings have a little more, so compare clips at both rates before switching.

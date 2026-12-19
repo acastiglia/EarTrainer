@@ -28,10 +28,11 @@ Settled decisions and the reason for each, newest last. Change one only after di
 
 ## Practice
 
-- **Degree first, then octave.** The question generator picks a degree uniformly (never the previous one), then one of that degree's notes, so presets with two dos don't favour the tonic. This scales to presets spanning more octaves.
+- **Degree first, then octave.** The question generator picks a degree uniformly (never the previous one), then one of that degree's notes, so note sets with two dos don't favour the tonic. This scales to sets spanning more octaves.
 - **New key every five questions**, any of the 12 tonics. Each practice session starts a fresh key, so with 10, 20, 30 or 50 questions every key gets a full five.
 - **Arpeggio prompt order.** With the key arpeggio on, a new key plays cadence, arpeggio, cadence, then the target (or drone with the arpeggio over it), so the arpeggio doesn't give the answer away.
-- **One-octave keyboard by default** for beginners, with two octaves as a setting. Notes outside the exercise are dimmed by default.
+- **One-octave keyboard by default** for beginners, with two octaves as a setting. Both run up from the tonic of the current key (widened to a white key at each end), so any note in octave 0 or 1 is on the keyboard. Notes outside the exercise are dimmed by default.
+- **Note sets replace presets.** The notes an exercise asks for are a `NoteSet` (id, title, notes in octave 0 or 1, at least two distinct degrees, sorted by pitch above the tonic). The old presets are built-in sets with the same ids. Settings store `noteSetID`, read the old `preset` key, and an unknown id falls back to Do, Mi, Sol. An exercise's identity is its notes, context, cadence frequency and target range, for example `0.0,4.0,7.0|cadence|every|oneOctave`. See [the proposal](../proposals/note-sets-and-levels.md).
 
 ## Process
 

@@ -6,7 +6,7 @@ import { FakeStorage } from "./fakes";
 describe("storage", () => {
   it("round-trips settings under earTrainer.settings", () => {
     const storage = new FakeStorage();
-    const settings = { ...defaultPracticeSettings, preset: "chromatic" as const, noteDuration: 0.9 };
+    const settings = { ...defaultPracticeSettings, noteSetID: "chromatic", noteDuration: 0.9 };
     saveSettings(storage, settings);
     expect(storage.items.has("earTrainer.settings")).toBe(true);
     expect(loadSettings(storage)).toEqual(settings);
@@ -29,9 +29,21 @@ describe("storage", () => {
 
   it("loads settings saved before the sound could be chosen with the piano", () => {
     const storage = new FakeStorage();
-    const { instrument: _, ...older } = { ...defaultPracticeSettings, preset: "chromatic" as const };
+    const { instrument: _, ...older } = { ...defaultPracticeSettings, noteSetID: "chromatic" };
     storage.setItem("earTrainer.settings", JSON.stringify(older));
-    expect(loadSettings(storage)).toEqual({ ...defaultPracticeSettings, preset: "chromatic" });
+    expect(loadSettings(storage)).toEqual({ ...defaultPracticeSettings, noteSetID: "chromatic" });
+  });
+
+  it("loads settings saved with a preset as the same note set, and saves them under noteSetID", () => {
+    const storage = new FakeStorage();
+    const { noteSetID: _, ...rest } = defaultPracticeSettings;
+    storage.setItem("earTrainer.settings", JSON.stringify({ ...rest, preset: "solLaTiDo" }));
+    const settings = loadSettings(storage);
+    expect(settings).toEqual({ ...defaultPracticeSettings, noteSetID: "solLaTiDo" });
+    saveSettings(storage, settings);
+    const saved = JSON.parse(storage.getItem("earTrainer.settings")!);
+    expect(saved.noteSetID).toBe("solLaTiDo");
+    expect(saved).not.toHaveProperty("preset");
   });
 
   it("returns defaults for malformed data", () => {
