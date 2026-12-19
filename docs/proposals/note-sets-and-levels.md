@@ -45,7 +45,7 @@ An **exercise** is what a session practises and what the session history compare
 | `newNotes` | Which of its notes are new at this level, for the demonstration and the weighting |
 | `context`, `cadenceEvery` | Cadence or drone; cadence before every question or only on a key change |
 | `noteDuration`, `targetRange` | Optional; absent means the learner's own settings |
-| `unlock` | The unlock rule: accuracy over a window of answers, accuracy per degree over a smaller window, number of days. Defaults 90% of 30, 80% of 10, 2 days |
+| `unlock` | The unlock rule, judged on the learner's most recent sessions of the level (see [Deciding when to move on](#deciding-when-to-move-on)). Default: the last 3 sessions, 90% overall, every session at least 80%, every degree at least 80%, on 2 different days |
 
 | Path field | Contents |
 | --- | --- |
@@ -56,6 +56,47 @@ An **exercise** is what a session practises and what the session history compare
 The built-in path is read-only; to change it, the learner duplicates it. Progress is kept per path: the current level and the levels passed. A level, once passed, stays passed, even if its rule is later made stricter.
 
 Whether a level is passed is worked out from the session history, from sessions of the level's exercise, wherever they were practised. So practising "Do, Re, Mi, Sol" in free practice counts toward a level with those notes, and moving or editing a level never loses the answers already given.
+
+## Deciding when to move on
+
+Lifetime accuracy is the wrong signal for moving up. It mixes the first, fumbling sessions on a level with today's, so a learner who now hears every degree can still read 70% for weeks; and when a degree slips, a long good record hides it. The question a level asks is "can you do this reliably now?", so the rule looks only at a trailing window of recent sessions, and lifetime figures stay on the Progress screen as context. This replaces the answer-count windows (last 30 answers, last 10 per degree) in the progressive exercises proposal.
+
+### The window
+
+The window is the learner's **last 3 sessions** of the level's exercise, wherever they were practised (on the path or in free practice):
+
+- Only sessions with at least **10 answers** count, so a session ended after a few questions neither passes nor blocks a level.
+- If those sessions hold fewer than **30 answers** in all (short sessions), the window reaches back to earlier sessions until it has 30, up to 6 sessions.
+- Older sessions fall out as new ones arrive, so a bad day stops counting after three more sessions, and so does a lucky one.
+
+Sessions, rather than a count of answers, are the unit because they match how people practise: one tired evening is one data point, not a third of the evidence, and "pass your last three sessions" is easy to understand and to see on the level card.
+
+### The rule
+
+A level is passed when, over the window:
+
+| Check | Standard | Why |
+| --- | --- | --- |
+| **Overall accuracy** | At least 90% | The main measure |
+| **Every session** | Each at least 80% | Consistency: one excellent session can't carry two weak ones |
+| **Every degree** | Each of the level's degrees at least 80%, with at least 4 answers | A strong degree can't hide a weak one. A degree with fewer than 4 answers in the window is judged on its last 4 answers instead |
+| **Days** | Sessions on at least 2 different days | Passing should reflect what was remembered, not one long sitting |
+
+The rule presets in the level editor set these together:
+
+| Preset | Sessions | Overall | Each session | Each degree | Days |
+| --- | --- | --- | --- | --- | --- |
+| Relaxed | Last 2 | 85% | 75% | 70% | 1 |
+| Standard | Last 3 | 90% | 80% | 80% | 2 |
+| Strict | Last 4 | 95% | 90% | 90% | 3 |
+
+The same window drives the other feedback, so it all tells one story:
+
+- **Slipping:** on a passed level, a degree below 70% over the window is flagged on the Progress screen and weighted up, though the level stays passed.
+- **Weighting:** "weak" in the weighted generator means below 80% over the window.
+- **Test-out checks** are a single session, so they use only the overall and per-degree thresholds.
+
+All of this is a pure function of the session history and the rule, in both cores, with fixtures covering the edge cases: short sessions, too few answers for a degree, sessions on one day, and a weak session leaving the window.
 
 ## UI
 
@@ -82,9 +123,10 @@ On **Path**, the card shows the current level instead of the Notes picker:
 │  Do  Re  Mi  Fa•  Sol  La          │  ← chips; • marks the new note
 │                                    │
 │  To unlock Level 7                 │
-│  Accuracy     87% of last 30  ▓▓▓░ │
-│  Weakest      fa 7 of 10      ▓▓▓░ │
-│  Days         1 of 2          ▓▓░░ │
+│  Last 3 sessions   92%  85%  —     │  ← one per session; — not yet
+│  Overall      88% (90% needed)     │
+│  Weakest      fa 75% (80% needed)  │
+│  Days         1 of 2               │
 │                                    │
 │  Key        [ Random        ▾ ]    │
 │  Questions  [ 20            ▾ ]    │
@@ -94,7 +136,7 @@ On **Path**, the card shows the current level instead of the Notes picker:
 └────────────────────────────────────┘
 ```
 
-- The three meters are the unlock rule, so the learner always knows what passing takes. Before a level has 30 answers, the accuracy meter reads "12 of 30 answers".
+- The rows are the unlock rule, so the learner always knows what passing takes. Each session's score is shown, so a learner can see a weak session about to drop out of the window.
 - **All levels ›** opens the Path screen.
 - Key and question count stay, as now.
 
@@ -106,7 +148,7 @@ During a question, the header shows the key and, on the right, either the note s
 
 ### The end-of-session summary
 
-On the path, the summary adds the unlock meters with how this session moved them ("Accuracy 84% → 88%"). When a level unlocks:
+On the path, the summary adds the unlock rows with how this session moved them ("Overall 84% → 88%; fa 70% → 75%"). When a level unlocks:
 
 ```
 ┌────────────────────────────────────┐
@@ -210,12 +252,13 @@ Tapping a level while editing opens the level editor:
 │                                    │
 │ TO UNLOCK THE NEXT LEVEL           │
 │ Rule        [ Standard ▾ ]         │  ← Relaxed, Standard, Strict, Custom
-│   90% of last 30 · each note 80%   │
-│   of last 10 · 2 days              │
+│   Last 3 sessions · 90% overall ·  │
+│   each session and degree 80% ·    │
+│   2 days                           │
 └────────────────────────────────────┘
 ```
 
-- The rule presets cover most needs: Relaxed (80% of 20, each 70% of 8, 1 day), Standard (90% of 30, each 80% of 10, 2 days), Strict (95% of 40, each 90% of 10, 3 days). **Custom** reveals the five numbers.
+- The rule presets cover most needs (see [Deciding when to move on](#deciding-when-to-move-on)). **Custom** reveals the numbers.
 - **New** defaults to the notes this level adds over the previous one.
 
 ### Settings while on the path
