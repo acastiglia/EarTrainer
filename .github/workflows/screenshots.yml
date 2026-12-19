@@ -1,0 +1,39 @@
+name: Screenshots
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "App/**"
+      - "Packages/**"
+      - "UITests/**"
+      - project.yml
+      - scripts/screenshots.sh
+      - .github/workflows/screenshots.yml
+
+jobs:
+  screenshots:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - name: Build
+        run: >
+          xcodebuild build-for-testing
+          -project EarTrainer.xcodeproj
+          -scheme Screenshots
+          -configuration Debug
+          -destination 'generic/platform=iOS Simulator'
+          -derivedDataPath build
+          CODE_SIGNING_ALLOWED=NO
+      - name: Take screenshots
+        run: >
+          scripts/screenshots.sh
+          build/Build/Products/Debug-iphonesimulator/EarTrainer.app
+          screenshots
+          build/Build/Products/Screenshots_*.xctestrun
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshots/*.png

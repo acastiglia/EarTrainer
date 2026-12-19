@@ -39,7 +39,8 @@ public struct ToneRenderer: Sendable {
         for event in events {
             for pitch in event.pitches {
                 addNote(frequency: pitch.frequency(concertA: concertA), start: event.start,
-                        duration: event.duration, into: &samples)
+                        duration: event.duration, level: event.level,
+                        isSustained: event.isSustained, into: &samples)
             }
         }
 
@@ -51,7 +52,8 @@ public struct ToneRenderer: Sendable {
         return samples
     }
 
-    private func addNote(frequency: Double, start: Double, duration: Double, into samples: inout [Float]) {
+    private func addNote(frequency: Double, start: Double, duration: Double, level: Double, isSustained: Bool,
+                         into samples: inout [Float]) {
         let first = Int(start * sampleRate)
         let held = Int(duration * sampleRate)
         let count = held + Int(release * sampleRate)
@@ -62,7 +64,7 @@ public struct ToneRenderer: Sendable {
             guard index < samples.count else { break }
             let t = Double(offset) / sampleRate
 
-            var envelope = min(1, t / attack) * exp(-decay * t)
+            var envelope = min(1, t / attack) * (isSustained ? 1 : exp(-decay * t))
             if offset >= held {
                 let releaseProgress = Double(offset - held) / (release * sampleRate)
                 envelope *= max(0, 1 - releaseProgress)
@@ -74,7 +76,7 @@ public struct ToneRenderer: Sendable {
                 guard partial < nyquist else { break }
                 value += strength * sin(2 * .pi * partial * t)
             }
-            samples[index] += Float(value * envelope)
+            samples[index] += Float(value * envelope * level)
         }
     }
 }

@@ -23,15 +23,16 @@ struct PianoKeyboardView: View {
     var body: some View {
         GeometryReader { proxy in
             let whiteWidth = proxy.size.width / CGFloat(Self.whitePitches.count)
+            let labelSize = min(max(whiteWidth * 0.28, 12), 22)
             ZStack(alignment: .topLeading) {
                 HStack(spacing: 0) {
                     ForEach(Self.whitePitches, id: \.midi) { pitch in
-                        keyView(pitch, isBlack: false)
+                        keyView(pitch, isBlack: false, labelSize: labelSize)
                             .frame(width: whiteWidth)
                     }
                 }
                 ForEach(Self.blackPitches, id: \.midi) { pitch in
-                    keyView(pitch, isBlack: true)
+                    keyView(pitch, isBlack: true, labelSize: labelSize * 0.8)
                         .frame(width: whiteWidth * 0.6, height: proxy.size.height * 0.6)
                         .offset(x: blackKeyOffset(of: pitch, whiteWidth: whiteWidth))
                 }
@@ -44,11 +45,12 @@ struct PianoKeyboardView: View {
         return CGFloat(whitesToTheLeft) * whiteWidth - whiteWidth * 0.3
     }
 
-    private func keyView(_ pitch: Pitch, isBlack: Bool) -> some View {
+    private func keyView(_ pitch: Pitch, isBlack: Bool, labelSize: CGFloat) -> some View {
         PianoKeyView(
             pitch: pitch,
             label: labelStyle.label(for: key.degree(of: pitch), in: key),
             isBlack: isBlack,
+            labelSize: labelSize,
             state: state(of: pitch),
             isTonic: key.degree(of: pitch) == .one,
             onPress: onPress
@@ -69,6 +71,7 @@ private struct PianoKeyView: View {
     let pitch: Pitch
     let label: String
     let isBlack: Bool
+    let labelSize: CGFloat
     let state: KeyState
     let isTonic: Bool
     let onPress: (Pitch) -> Void
@@ -77,17 +80,19 @@ private struct PianoKeyView: View {
         Button { onPress(pitch) } label: {
             ZStack(alignment: .bottom) {
                 UnevenRoundedRectangle(bottomLeadingRadius: 4, bottomTrailingRadius: 4)
+                    .fill(isBlack ? .black : .white)
+                UnevenRoundedRectangle(bottomLeadingRadius: 4, bottomTrailingRadius: 4)
                     .fill(fill)
                     .overlay(
                         UnevenRoundedRectangle(bottomLeadingRadius: 4, bottomTrailingRadius: 4)
                             .stroke(Color.black.opacity(0.6), lineWidth: 1)
                     )
                 Text(label)
-                    .font(.system(size: isBlack ? 9 : 12, weight: isTonic ? .bold : .regular))
+                    .font(.system(size: labelSize, weight: isTonic ? .bold : .regular))
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
                     .foregroundStyle(textColor)
-                    .padding(.bottom, 6)
+                    .padding(.bottom, labelSize * 0.5)
             }
         }
         .buttonStyle(.plain)

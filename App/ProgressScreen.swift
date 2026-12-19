@@ -17,6 +17,7 @@ struct ProgressScreen: View {
             }
             confusionsSection
         }
+        .readableWidth()
         .navigationTitle("Progress")
         .overlay {
             if model.statistics.isEmpty {

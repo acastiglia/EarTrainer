@@ -17,27 +17,55 @@ final class QuestionTests: XCTestCase {
         XCTAssertFalse(question.isCorrect(Pitch(midi: 60)))
     }
 
-    func testTargetEvents() {
-        XCTAssertEqual(question.targetEvents(noteDuration: 0.4),
+    func testCadenceTargetEvents() {
+        XCTAssertEqual(question.targetEvents(context: .cadence, noteDuration: 0.4),
                        [NoteEvent(pitches: [Pitch(midi: 67)], start: 0, duration: 1.5 * 0.4)])
     }
 
-    func testPromptIsCadenceRestThenTarget() {
-        let events = question.promptEvents(noteDuration: 0.5)
+    func testCadenceContextEvents() {
+        XCTAssertEqual(question.contextEvents(.cadence, noteDuration: 0.5),
+                       Cadence.events(in: question.key, noteDuration: 0.5))
+    }
+
+    func testCadencePromptIsCadenceRestThenTarget() {
+        let events = question.promptEvents(context: .cadence, noteDuration: 0.5)
         XCTAssertEqual(events.count, 5)
-        XCTAssertEqual(Array(events.prefix(4)), question.cadenceEvents(noteDuration: 0.5))
+        XCTAssertEqual(Array(events.prefix(4)), question.contextEvents(.cadence, noteDuration: 0.5))
         XCTAssertEqual(events[4], NoteEvent(pitches: [Pitch(midi: 67)], start: 2.5, duration: 0.75))
     }
 
-    func testResolutionEventsAreSpacedAndLastIsHeld() {
-        let events = question.resolutionEvents(noteDuration: 0.5)
+    func testDroneContextEventsLastAsLongAsCadence() {
+        XCTAssertEqual(question.contextEvents(.drone, noteDuration: 0.5),
+                       Drone.events(in: question.key, start: 0, duration: 2))
+    }
+
+    func testDroneTargetEventsHoldDroneAfterTarget() {
+        let events = question.targetEvents(context: .drone, noteDuration: 0.5)
+        XCTAssertEqual(events, [NoteEvent(pitches: [Pitch(midi: 67)], start: 0, duration: 0.75)]
+                       + Drone.events(in: question.key, start: 0, duration: 0.75 + Drone.hold))
+    }
+
+    func testDronePromptStartsTargetAfterTwoNoteDurations() {
+        let events = question.promptEvents(context: .drone, noteDuration: 0.5)
+        XCTAssertEqual(events, Drone.events(in: question.key, start: 0, duration: 1.75 + Drone.hold)
+                       + [NoteEvent(pitches: [Pitch(midi: 67)], start: 1, duration: 0.75)])
+    }
+
+    func testCadenceResolutionEventsAreSpacedAndLastIsHeld() {
+        let events = question.resolutionEvents(context: .cadence, noteDuration: 0.5)
         XCTAssertEqual(events.map(\.start), [0, 0.5, 1, 1.5])
         XCTAssertEqual(events.map(\.duration), [0.5, 0.5, 0.5, 1])
         XCTAssertEqual(events.flatMap(\.pitches), question.resolution)
     }
 
+    func testDroneResolutionAddsDroneUntilLastNoteEnds() {
+        let events = question.resolutionEvents(context: .drone, noteDuration: 0.5)
+        XCTAssertEqual(Array(events.prefix(4)), question.resolutionEvents(context: .cadence, noteDuration: 0.5))
+        XCTAssertEqual(Array(events.dropFirst(4)), Drone.events(in: question.key, start: 0, duration: 2.5))
+    }
+
     func testTonicResolutionIsSingleHeldNote() {
-        let events = Question(key: Key(tonic: 3), degree: .one).resolutionEvents(noteDuration: 0.6)
+        let events = Question(key: Key(tonic: 3), degree: .one).resolutionEvents(context: .cadence, noteDuration: 0.6)
         XCTAssertEqual(events, [NoteEvent(pitches: [Pitch(midi: 63)], start: 0, duration: 1.2)])
     }
 }
