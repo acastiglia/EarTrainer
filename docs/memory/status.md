@@ -24,4 +24,5 @@ Last updated 19 Dec 2026.
 - Web step 4: PWA manifest and service worker for offline use, and Playwright end-to-end tests.
 - Native parity for the practice options.
 - Recorded piano samples (option 1), after the synthesizer work.
+- Render at 22.05 kHz instead of 44.1 kHz. The piano-like synthesizer has almost nothing above 10 kHz, so this would halve render time (about 30 ms instead of 60–65 ms for a 12–14 s prompt in Node) with little audible change. Compare clips at both rates before switching; the hammer click and reverb may lose a little brightness.
 - Phase 2 of the proposal: minor keys, melodies, levels and adaptive weighting.
