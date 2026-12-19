@@ -171,3 +171,24 @@ Added 19 Dec 2026. The built-in synthesizer is the only sound today. Three ways 
 | Licence | CC-BY 3.0, credit in the app | MIT | None |
 
 **Recommendation.** Option 1 for the piano, keeping option 3's synthesizer for the drone and as the fallback if samples fail to load. This replaces the phase 2 plan above of a large SoundFont in `AVAudioUnitSampler`: a sampler of our own keeps the web and native apps sounding the same.
+
+**Status, 19 Dec 2026.** Options 3 and 1 are built: struck notes play recordings of the Salamander Grand Piano (velocity layer 10 of 16), and the synthesizer plays the drone and is the fallback. Option 2 remains future work.
+
+### Future update: velocity layers
+
+The Salamander piano was recorded at 16 velocities. A softer layer is darker and rounder; a louder one is brighter, with a harder hammer strike. The app sets each note's volume itself, so the choice of layer changes the tone, not the loudness. Measured on A4, the brightness of the first 50 ms (spectral centroid) rises with the layer:
+
+| Layer | Brightness | Character |
+| --- | --- | --- |
+| 4 | 622 Hz | Soft and mellow; the hammer is barely heard |
+| 7 | 775 Hz | Warm and gentle |
+| 10 (shipped) | 869 Hz | Medium; a clear but not hard attack |
+| 13 | 971 Hz | Brighter and more articulate |
+| 16 | 1258 Hz | Hard and bright; a clear hammer strike |
+
+Two updates are possible:
+
+1. **A different single layer.** Rerun `scripts/make-piano-samples.sh` with another layer. The size stays about 800 KB and no code changes.
+2. **A soft layer for quiet notes.** Add layer 4 (or similar) and play notes below a loudness threshold from it, such as the cadence chords at 0.35, so the accompaniment sounds gently played and the target stands out. This adds about 800 KB, a second set of files, and a layer choice in `PianoSamples` (by `event.level`) in both cores, covered by the cross-core fixture.
+
+Comparison clips of each layer, and of soft chords with medium notes, were rendered on 19 Dec 2026; the choice is still open.
