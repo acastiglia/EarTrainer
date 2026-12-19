@@ -1,4 +1,4 @@
-import { QuestionGenerator, SessionScore, degreeOf, systemRandomSource } from "../core";
+import { QuestionGenerator, SessionScore, degreeOf, noteEvent, systemRandomSource } from "../core";
 import type { NoteEvent, Pitch, Question, RandomSource } from "../core";
 import { changeEvent } from "./contracts";
 import type { AppModelApi, PracticeSessionApi } from "./contracts";
@@ -96,8 +96,12 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     this.model.player.play(this.question.targetEvents(context, noteDuration));
   }
 
+  /** Grades the first answer to a question; once answered, keys just sound their note. */
   answer(pitch: Pitch): void {
-    if (this.isAnswered) return;
+    if (this.isAnswered) {
+      this.playPitch(pitch);
+      return;
+    }
     this.answeredPitch = pitch;
     this.score.record(this.question.isCorrect(pitch));
     this.model.record(this.question.degree, degreeOf(this.question.key, pitch));
@@ -107,6 +111,18 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     this.model.player.play(events);
     this.notify();
     this.light(events, 0, 0);
+  }
+
+  private playPitch(pitch: Pitch): void {
+    const event = noteEvent([pitch], 0, 1.5 * this.model.settings.noteDuration);
+    this.cancelLighting();
+    this.model.player.play([event]);
+    this.litPitches = new Set([pitch]);
+    this.notify();
+    this.lightingHandle = this.timers.set(() => {
+      this.litPitches = new Set();
+      this.notify();
+    }, event.duration);
   }
 
   private get isLastQuestion(): boolean {

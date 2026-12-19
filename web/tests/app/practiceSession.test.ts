@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { degreeOf, seededRandomSource } from "../../src/core";
+import { degreeOf, noteEvent, seededRandomSource } from "../../src/core";
 import { AppModel } from "../../src/app/appModel";
 import { changeEvent } from "../../src/app/contracts";
 import { PracticeSession, systemTimers } from "../../src/app/practiceSession";
@@ -61,14 +61,31 @@ describe("PracticeSession", () => {
     expect(confusions.get(degreeOf(session.question.key, pitch))).toBe(1);
   });
 
-  it("ignores a second answer", () => {
-    const { session, player } = makeSession();
+  it("plays and briefly lights a key pressed after answering, without grading it", () => {
+    const { session, model, player } = makeSession();
     session.answer(session.question.target);
-    const playedCount = player.played.length;
-    session.answer(wrongPitch(session));
+    const pitch = wrongPitch(session);
+    session.answer(pitch);
     expect(session.score.answered).toBe(1);
     expect(session.answeredPitch).toBe(session.question.target);
-    expect(player.played).toHaveLength(playedCount);
+    expect(model.statistics.recordFor(session.question.degree).attempts).toBe(1);
+    const duration = 1.5 * model.settings.noteDuration;
+    expect(player.played.at(-1)).toEqual([noteEvent([pitch], 0, duration)]);
+    expect([...session.litPitches]).toEqual([pitch]);
+    vi.advanceTimersByTime(duration * 1000);
+    expect(session.litPitches.size).toBe(0);
+  });
+
+  it("stops lighting the resolution when a key is pressed", () => {
+    const { session, model } = makeSession();
+    session.answer(session.question.target);
+    const pitch = wrongPitch(session);
+    session.answer(pitch);
+    const events = session.question.resolutionEvents(model.settings.context, model.settings.noteDuration);
+    vi.advanceTimersByTime(1.5 * model.settings.noteDuration * 1000 + 1);
+    expect(session.litPitches.size).toBe(0);
+    vi.advanceTimersByTime(events.at(-1)!.start * 1000 + 1000);
+    expect(session.litPitches.size).toBe(0);
   });
 
   it("plays the resolution and lights each event at its start time", () => {
