@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import "../../src/ui";
 import type { PracticeScreen } from "../../src/ui/practiceScreen";
-import { Question, ScaleDegree } from "../../src/core";
+import { Question, ScaleDegree, makeNoteSet } from "../../src/core";
+import type { NoteSetEditor } from "../../src/ui/noteSetEditor";
 import { FakeModel, FakeSession, mount, press } from "./fakes";
 
 function setup(started = true) {
@@ -33,6 +34,7 @@ describe("practice-screen", () => {
     expect(screen.querySelector<HTMLSelectElement>("[data-role=noteSet]")!.value).toBe("doMiSol");
     expect([...screen.querySelectorAll("[data-role=noteSet] option")].map((option) => option.textContent)).toEqual([
       "Do, Mi, Sol", "Do, Mi, Sol, Do", "Do, Mi, Sol + Fa, Ti", "Do, Re, Mi, Fa", "Sol, La, Ti, Do", "Diatonic", "Chromatic",
+      "New Note Set…",
     ]);
     expect(screen.querySelector(".question-panel")).toBeNull();
     expect(screen.querySelector("piano-keyboard")!.hasAttribute("hidden")).toBe(true);
@@ -66,6 +68,83 @@ describe("practice-screen", () => {
       { practiceKey: "random" },
       { noteSetID: "diatonic" },
     ]);
+  });
+
+  describe("note sets", () => {
+    const miFaTi = makeNoteSet("custom-1", "Mi, Fa, Ti", [{ degree: 4, octave: 0 }, { degree: 5, octave: 0 }, { degree: 11, octave: 0 }])!;
+    const withUpperRe = makeNoteSet("custom-2", "Do, Re", [{ degree: 0, octave: 0 }, { degree: 2, octave: 1 }])!;
+    const picker = (screen: HTMLElement) => screen.querySelector<HTMLSelectElement>("[data-role=noteSet]")!;
+    const editor = (screen: HTMLElement) => screen.querySelector("note-set-editor") as NoteSetEditor;
+    const choose = (screen: HTMLElement, value: string) => {
+      picker(screen).value = value;
+      picker(screen).dispatchEvent(new Event("change", { bubbles: true }));
+    };
+
+    it("groups built-in sets, then the learner's own, then New Note Set…", () => {
+      const { model, screen } = setup(false);
+      model.saveNoteSet(miFaTi);
+      const groups = [...picker(screen).querySelectorAll("optgroup")];
+      expect(groups.map((group) => group.label)).toEqual(["Built-in", "My Note Sets"]);
+      expect(groups[0].querySelectorAll("option")).toHaveLength(7);
+      expect([...groups[1].querySelectorAll("option")].map((option) => option.textContent)).toEqual(["Mi, Fa, Ti"]);
+      expect(picker(screen).lastElementChild!.textContent).toBe("New Note Set…");
+      expect(picker(screen).querySelector<HTMLOptionElement>("option[selected]")!.value).toBe("custom-1");
+    });
+
+    it("leaves out the learner's group when there are no custom sets", () => {
+      const { screen } = setup(false);
+      expect([...picker(screen).querySelectorAll("optgroup")].map((group) => group.label)).toEqual(["Built-in"]);
+    });
+
+    it("shows Edit only while a custom set is selected", () => {
+      const { model, screen } = setup(false);
+      expect(screen.querySelector("[data-action=edit-note-set]")).toBeNull();
+      model.saveNoteSet(miFaTi);
+      expect(button(screen, "Edit")).toBeDefined();
+      choose(screen, "diatonic");
+      expect(screen.querySelector("[data-action=edit-note-set]")).toBeNull();
+    });
+
+    it("selects a custom set from the picker", () => {
+      const { model, screen } = setup(false);
+      model.saveNoteSet(miFaTi);
+      choose(screen, "doMiSol");
+      choose(screen, "custom-1");
+      expect(model.settings.noteSetID).toBe("custom-1");
+    });
+
+    it("opens an empty editor for New Note Set… and keeps the current selection", () => {
+      const { model, screen } = setup(false);
+      choose(screen, "new");
+      expect(editor(screen).isOpen).toBe(true);
+      expect(editor(screen).querySelector("h2")!.textContent).toBe("New Note Set");
+      expect(model.updates).toEqual([]);
+      expect(picker(screen).value).toBe("doMiSol");
+    });
+
+    it("opens the editor on the selected set with Edit", () => {
+      const { model, screen } = setup(false);
+      model.saveNoteSet(miFaTi);
+      button(screen, "Edit").click();
+      expect(editor(screen).isOpen).toBe(true);
+      expect(editor(screen).querySelector<HTMLInputElement>("[name=title]")!.value).toBe("Mi, Fa, Ti");
+    });
+
+    it("offers custom sets but not New Note Set… during a question", () => {
+      const { model, screen } = setup();
+      model.saveNoteSet(miFaTi);
+      const titles = [...picker(screen).querySelectorAll("option")].map((option) => option.textContent);
+      expect(titles).toContain("Mi, Fa, Ti");
+      expect(titles).not.toContain("New Note Set…");
+    });
+
+    it("shows two octaves while the set has an octave-1 note other than upper do", () => {
+      const { model, screen } = setup();
+      model.saveNoteSet(withUpperRe);
+      expect(screen.querySelectorAll(".piano-key.white")).toHaveLength(15);
+      choose(screen, "doMiSolDo");
+      expect(screen.querySelectorAll(".piano-key.white")).toHaveLength(8);
+    });
   });
 
   it("shows the question number without a limit when unlimited", () => {

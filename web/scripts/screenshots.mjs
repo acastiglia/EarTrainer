@@ -38,6 +38,11 @@ try {
     };
 
     await page.goto(baseUrl);
+    await page.locator("[data-role=noteSet]").selectOption("new");
+    await page.getByRole("button", { name: "Triad" }).click();
+    await page.getByRole("button", { name: "Upper re" }).click();
+    await shoot("note-set-editor");
+    await page.getByRole("button", { name: "Cancel" }).click();
     await page.getByRole("button", { name: "Start" }).click();
     await page.getByText("Which note was it?").waitFor();
     await shoot("practice");
