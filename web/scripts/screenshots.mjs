@@ -49,6 +49,13 @@ try {
     await page.keyboard.press("s");
     await page.locator(".feedback.answer").waitFor();
     await shoot("answered");
+    for (let question = 2; question <= 5; question++) {
+      await page.keyboard.press("Enter");
+      await page.keyboard.press("s");
+    }
+    await page.keyboard.press("Escape");
+    await page.getByText("Session ended").waitFor();
+    await shoot("summary");
     await page.getByRole("link", { name: "Progress" }).click();
     await shoot("progress");
     await page.getByRole("link", { name: "Settings" }).click();

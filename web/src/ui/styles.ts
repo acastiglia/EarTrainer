@@ -101,6 +101,9 @@ practice-screen {
 .card { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; max-width: 360px; text-align: center; }
 .card .group { width: 100%; text-align: left; }
 .card .result { margin: 0; font-size: 18px; }
+.card .comparison { margin: 0; font-size: 15px; }
+.card .personal-best { margin: 0; font-size: 15px; font-weight: 600; }
+.moved-degrees { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin: 0; padding: 0; list-style: none; font-size: 14px; color: var(--secondary); font-variant-numeric: tabular-nums; }
 .start-button { font-size: 20px; padding: 14px 40px; border-radius: 12px; }
 .question-panel { display: flex; flex-direction: column; gap: 16px; align-items: center; width: 100%; max-width: 640px; }
 .question-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; }
@@ -114,7 +117,7 @@ button.secondary-button { background: none; border: 1px solid var(--separator); 
 .prompt { display: flex; align-items: center; justify-content: center; font-weight: 600; color: var(--secondary); }
 .answer { display: flex; align-items: center; gap: 12px; }
 .answer .icon { font-size: 28px; font-weight: 700; }
-.answer.correct .icon { color: var(--green); }
+.answer.correct .icon { }
 .answer.wrong .icon { color: var(--red); }
 .verdict { display: flex; flex-direction: column; flex: 1; }
 .verdict span { font-size: 14px; color: var(--secondary); }
