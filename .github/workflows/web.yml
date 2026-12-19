@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths: ["web/**", "fixtures/**", ".github/workflows/web.yml"]
   pull_request:
-    paths: ["web/**", "fixtures/**", ".github/workflows/web.yml"]
+    paths: ["web/**", "fixtures/**", ".github/workflows/web.yml", "scripts/publish-screenshots.sh"]
   workflow_dispatch:
 
 concurrency:
@@ -32,6 +32,40 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web/dist
+
+  screenshots:
+    name: Web screenshots
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - name: Take screenshots
+        run: npm run screenshots -- "$RUNNER_TEMP/web-screenshots"
+        working-directory: web
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-screenshots
+          path: ${{ runner.temp }}/web-screenshots
+      - name: Post screenshots to the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          scripts/publish-screenshots.sh "$RUNNER_TEMP/web-screenshots"
+          ${{ github.event.pull_request.number }} ${{ github.event.pull_request.head.sha }} web
 
   deploy:
     name: Deploy to GitHub Pages

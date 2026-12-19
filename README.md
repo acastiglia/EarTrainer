@@ -86,6 +86,8 @@ UPDATE_FIXTURES=1 swift test --package-path Packages/EarTrainerCore
 
 To see the UI without a Mac, open a pull request that touches the app: the **Screenshots** workflow posts a comment on it showing every screen, and updates that comment on each push. The images are kept on the `screenshots` branch, one folder per pull request. The workflow can also be run from the Actions tab; the full-size images are in the run's `screenshots` artifact, which holds iPhone and iPad simulator screenshots of the practice, answered, progress and settings screens, with the iPad in both portrait and landscape. Debug builds accept `-screenshot <scene>` as a launch argument to produce them; the landscape shots come from the `EarTrainerUITests` UI test, which rotates the simulator.
 
+Pull requests that touch `web/` get a second comment, **Web screenshots**, from the Web workflow: the same four screens of the web app in Chromium at phone, iPad-landscape and desktop sizes. To take them locally, run `npm run build` and then `npm run screenshots -- <output-dir>` in `web/`.
+
 ## Roadmap
 
 The MVP covers single notes in major keys. Later phases add minor keys, melodies, chord functions and progressions, a sampled piano, and answering by MIDI controller or by singing.
