@@ -97,7 +97,7 @@ describe("QuestionGenerator", () => {
     }
   });
 
-  it("asks only the five degrees of Do, Mi, Sol + Fa, Ti", () => {
+  it("asks only the five degrees of Do, Mi, Fa, Sol, Ti", () => {
     const generator = makeGenerator(noteSet("doMiSolFaTi"), 5, 13n);
     const questions = Array.from({ length: 200 }, () => generator.next());
     expect(new Set(questions.map((question) => question.degree))).toEqual(

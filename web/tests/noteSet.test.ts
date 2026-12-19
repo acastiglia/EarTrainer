@@ -8,7 +8,7 @@ describe("NoteSet", () => {
   it("has the built-in ids and titles in order", () => {
     expect(builtInNoteSets.map((set) => set.id)).toEqual(["doMiSol", "doMiSolDo", "doMiSolFaTi", "doReMiFa", "solLaTiDo", "diatonic", "chromatic"]);
     expect(builtInNoteSets.map((set) => set.title)).toEqual([
-      "Do, Mi, Sol", "Do, Mi, Sol, Do", "Do, Mi, Sol + Fa, Ti", "Do, Re, Mi, Fa", "Sol, La, Ti, Do", "Diatonic", "Chromatic",
+      "Do, Mi, Sol", "Do, Mi, Sol, Do", "Do, Mi, Fa, Sol, Ti", "Do, Re, Mi, Fa", "Sol, La, Ti, Do", "Diatonic", "Chromatic",
     ]);
     expect(defaultNoteSet.id).toBe("doMiSol");
   });

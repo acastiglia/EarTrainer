@@ -22,7 +22,7 @@ public struct NoteSet: Hashable, Sendable, Identifiable {
     public static let doMiSol = builtIn("doMiSol", "Do, Mi, Sol", [.one, .three, .five])
     public static let doMiSolDo = NoteSet(id: "doMiSolDo", title: "Do, Mi, Sol, Do",
                                           notes: [PresetNote(.one), PresetNote(.three), PresetNote(.five), PresetNote(.one, octave: 1)])!
-    public static let doMiSolFaTi = builtIn("doMiSolFaTi", "Do, Mi, Sol + Fa, Ti", [.one, .three, .four, .five, .seven])
+    public static let doMiSolFaTi = builtIn("doMiSolFaTi", "Do, Mi, Fa, Sol, Ti", [.one, .three, .four, .five, .seven])
     public static let doReMiFa = builtIn("doReMiFa", "Do, Re, Mi, Fa", [.one, .two, .three, .four])
     public static let solLaTiDo = builtIn("solLaTiDo", "Sol, La, Ti, Do", [.one, .five, .six, .seven])
     public static let diatonic = builtIn("diatonic", "Diatonic", ScaleDegree.diatonic)
