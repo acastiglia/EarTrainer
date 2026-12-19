@@ -84,6 +84,46 @@ final class FixtureTests: XCTestCase {
                          expected: PianoRenderFixture(notes: notes, render: RenderFixture(events: events, samples: samples)))
     }
 
+    func testNoteSetsFixture() throws {
+        let cases: [[PresetNote]] = [
+            [PresetNote(.two, octave: 1), PresetNote(.seven), PresetNote(.one, octave: 1), PresetNote(.three)],
+            [PresetNote(.five), PresetNote(.one), PresetNote(.five)],
+            [PresetNote(.one), PresetNote(.one, octave: 1)],
+            [PresetNote(.one), PresetNote(.three, octave: 2)],
+            [PresetNote(.one), PresetNote(.three, octave: -1)],
+            [],
+        ]
+        let exercises = NoteSet.builtIns.flatMap { noteSet in
+            KeyContext.allCases.flatMap { context in
+                KeyboardRange.allCases.map { range in
+                    ExerciseFixture(noteSet: noteSet.id, context: context.rawValue, cadenceFrequency: CadenceFrequency.every.rawValue,
+                                    targetRange: range.rawValue,
+                                    identity: noteSet.exerciseIdentity(context: context, cadenceFrequency: .every, targetRange: range))
+                }
+            }
+        }
+        let fixture = NoteSetsFixture(
+            builtIns: NoteSet.builtIns.map(NoteSetFixture.init),
+            normalization: cases.map { notes in
+                NormalizationFixture(notes: notes.map(NoteFixture.init),
+                                     normalized: NoteSet(id: "case", title: "Case", notes: notes)?.notes.map(NoteFixture.init))
+            },
+            exercises: exercises)
+        try checkFixture(named: "note-sets", expected: fixture)
+    }
+
+    func testSessionHistoryFixture() throws {
+        let history = SessionHistory(records: SessionHistoryFixture.sampleRecords())
+        let exercises = SessionHistoryFixture.exercises
+        let fixture = SessionHistoryFixture(
+            records: history.records,
+            sessions: exercises.map { ExerciseSessionsFixture(exercise: $0, ids: history.sessions(for: $0).map(\.id)) },
+            comparisons: history.records.map { ComparisonFixture(sessionID: $0.id, comparison: history.comparison(for: $0)) },
+            movedDegrees: exercises.map { MovedDegreesFixture(exercise: $0, moved: history.movedDegrees(for: $0)) },
+            trends: exercises.map { TrendFixture(exercise: $0, points: history.trend(for: $0)) })
+        try checkFixture(named: "session-history", expected: fixture)
+    }
+
     private func eventLists(for question: Question, context: KeyContext, noteDuration: Double) -> EventListsFixture {
         EventListsFixture(
             context: question.contextEvents(context, noteDuration: noteDuration).map(EventFixture.init),
@@ -131,6 +171,50 @@ private struct QuestionFixture: Codable {
     let octave: Int
     let target: Int
     let resolution: [Int]
+}
+
+private struct NoteFixture: Codable {
+    let degree: Int
+    let octave: Int
+
+    init(_ note: PresetNote) {
+        degree = note.degree.rawValue
+        octave = note.octave
+    }
+}
+
+private struct NoteSetFixture: Codable {
+    let id: String
+    let title: String
+    let notes: [NoteFixture]
+    let degrees: [Int]
+
+    init(_ noteSet: NoteSet) {
+        id = noteSet.id
+        title = noteSet.title
+        notes = noteSet.notes.map(NoteFixture.init)
+        degrees = noteSet.degrees.map(\.rawValue)
+    }
+}
+
+/// `normalized` is absent when the notes don't make a valid note set.
+private struct NormalizationFixture: Codable {
+    let notes: [NoteFixture]
+    let normalized: [NoteFixture]?
+}
+
+private struct ExerciseFixture: Codable {
+    let noteSet: String
+    let context: String
+    let cadenceFrequency: String
+    let targetRange: String
+    let identity: String
+}
+
+private struct NoteSetsFixture: Codable {
+    let builtIns: [NoteSetFixture]
+    let normalization: [NormalizationFixture]
+    let exercises: [ExerciseFixture]
 }
 
 private struct EventFixture: Codable {
@@ -222,4 +306,79 @@ private struct SineNoteFixture: Codable {
 private struct PianoRenderFixture: Codable {
     let notes: [SineNoteFixture]
     let render: RenderFixture
+}
+
+private struct ExerciseSessionsFixture: Codable {
+    let exercise: String
+    let ids: [String]
+}
+
+/// `comparison` is absent when the session is too short to compare.
+private struct ComparisonFixture: Codable {
+    let sessionID: String
+    let comparison: SessionComparison?
+}
+
+private struct MovedDegreesFixture: Codable {
+    let exercise: String
+    let moved: [MovedDegree]
+}
+
+private struct TrendFixture: Codable {
+    let exercise: String
+    let points: [TrendPoint]
+}
+
+private struct SessionHistoryFixture: Codable {
+    let records: [SessionRecord]
+    let sessions: [ExerciseSessionsFixture]
+    let comparisons: [ComparisonFixture]
+    let movedDegrees: [MovedDegreesFixture]
+    let trends: [TrendFixture]
+
+    static let exercises = [
+        NoteSet.doReMiFa.exerciseIdentity(context: .cadence, cadenceFrequency: .every, targetRange: .oneOctave),
+        NoteSet.doMiSolDo.exerciseIdentity(context: .drone, cadenceFrequency: .every, targetRange: .oneOctave),
+        NoteSet.chromatic.exerciseIdentity(context: .cadence, cadenceFrequency: .every, targetRange: .oneOctave),
+    ]
+
+    /// Interleaved sessions of Do, Re, Mi, Fa with a cadence, where re improves and fa slips, and of
+    /// Do, Mi, Sol, Do with a drone, including short and early-ended sessions. Uses `next()` directly,
+    /// not `random(in:using:)`, so the samples don't depend on the standard library's algorithms.
+    static func sampleRecords() -> [SessionRecord] {
+        var generator = SeededRandomNumberGenerator(seed: 2026)
+        func roll(_ bound: Int) -> Int { Int(generator.next() % UInt64(bound)) }
+        let lengths = [20, 20, 3, 20, 10, 20, 20, 5, 20, 20, 20, 4, 20, 20, 20, 20, 20, 20, 20, 20]
+        var records: [SessionRecord] = []
+        for (index, length) in lengths.enumerated() {
+            let progress = Double(index) / Double(lengths.count - 1)
+            let isDrone = index % 4 == 3
+            let noteSet = isDrone ? NoteSet.doMiSolDo : NoteSet.doReMiFa
+            let context: KeyContext = isDrone ? .drone : .cadence
+            let answers = (0..<length).map { _ -> AnswerRecord in
+                let note = noteSet.notes[roll(noteSet.notes.count)]
+                let chance = switch note.degree {
+                case .two: 20 + Int(80 * progress)
+                case .four: 100 - Int(80 * progress)
+                default: 85
+                }
+                let isCorrect = roll(100) < chance
+                let others = noteSet.degrees.filter { $0 != note.degree }
+                return AnswerRecord(key: Key(tonic: roll(12)), degree: note.degree, octave: note.octave,
+                                    answered: isCorrect ? note.degree : others[roll(others.count)],
+                                    replays: roll(4) == 0 ? 1 + roll(2) : 0, seconds: Double(roll(60)) / 10)
+            }
+            let day = String(format: "%02d", index + 1)
+            let questionCount = index == 4 ? nil : 20
+            let settings = SessionRecord.Settings(
+                noteSet: .init(noteSet), context: context, keyboardRange: isDrone ? .twoOctaves : .oneOctave,
+                practiceKey: index % 5 == 0 ? 7 : nil, questionCount: questionCount, playKeyArpeggio: index % 2 == 0,
+                level: index == 6 ? "majorKeys.4" : nil)
+            records.append(SessionRecord(
+                id: "session-\(day)", startedAt: "2026-12-\(day)T09:00:00.000Z", endedAt: "2026-12-\(day)T09:10:00.000Z",
+                exercise: noteSet.exerciseIdentity(context: context, cadenceFrequency: .every, targetRange: .oneOctave),
+                settings: settings, answers: answers, endedEarly: questionCount != nil && length < 20))
+        }
+        return records
+    }
 }

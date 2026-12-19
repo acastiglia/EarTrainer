@@ -18,7 +18,7 @@ final class PracticeSession {
 
     init(model: AppModel) {
         self.model = model
-        generator = RandomQuestionGenerator(preset: model.settings.preset)
+        generator = RandomQuestionGenerator(noteSet: model.settings.noteSet)
         question = generator.next()
     }
 
@@ -41,7 +41,7 @@ final class PracticeSession {
         lightingTask?.cancel()
         litPitches = []
         answeredPitch = nil
-        generator.preset = model.settings.preset
+        generator.noteSet = model.settings.noteSet
         question = generator.next()
         model.audio.play(question.promptEvents(context: context, noteDuration: noteDuration))
     }

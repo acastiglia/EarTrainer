@@ -76,9 +76,9 @@ private struct PracticeContent: View {
             Text(session.question.key.name)
                 .font(.title2.bold())
             Spacer()
-            Picker("Notes", selection: $model.settings.preset) {
-                ForEach(DegreePreset.allCases) { preset in
-                    Text(preset.title).tag(preset)
+            Picker("Notes", selection: $model.settings.noteSet) {
+                ForEach(NoteSet.builtIns) { noteSet in
+                    Text(noteSet.title).tag(noteSet)
                 }
             }
             .pickerStyle(.menu)

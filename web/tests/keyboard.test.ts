@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isKeyboardRange, keyboardPitches, keyboardRangeTitle, keyboardRanges, twoOctaveRange } from "../src/core";
+import { isKeyboardRange, keyboardPitches, keyboardRangeTitle, keyboardRanges } from "../src/core";
 
 describe("keyboardPitches", () => {
   it("spans tonic to tonic+12 when both are white keys", () => {
@@ -22,8 +22,19 @@ describe("keyboardPitches", () => {
     }
   });
 
-  it("returns the fixed range for two octaves", () => {
-    expect(keyboardPitches("twoOctaves", 5)).toEqual(twoOctaveRange);
+  it("spans tonic to tonic+24 for two octaves, widened at black-key ends", () => {
+    expect(keyboardPitches("twoOctaves", 0)).toEqual({ lowest: 60, highest: 84 });
+    expect(keyboardPitches("twoOctaves", 11)).toEqual({ lowest: 71, highest: 95 });
+    expect(keyboardPitches("twoOctaves", 1)).toEqual({ lowest: 60, highest: 86 });
+    expect(keyboardPitches("twoOctaves", 6)).toEqual({ lowest: 65, highest: 91 });
+  });
+
+  it("covers every two-octave target and resolution for every key", () => {
+    for (let key = 0; key < 12; key++) {
+      const { lowest, highest } = keyboardPitches("twoOctaves", key);
+      expect(lowest).toBeLessThanOrEqual(60 + key);
+      expect(highest).toBeGreaterThanOrEqual(84 + key);
+    }
   });
 });
 

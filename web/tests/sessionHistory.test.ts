@@ -1,0 +1,205 @@
+import { describe, expect, it } from "vitest";
+import { ScaleDegree as D, SessionHistory, builtInNoteSet, exerciseIdentity, parseSessionRecord, sessionAccuracy } from "../src/core";
+import type { ScaleDegree, SessionRecord } from "../src/core";
+
+const doMiSolSet = builtInNoteSet("doMiSol")!;
+const doMiSol = exerciseIdentity(doMiSolSet, "cadence", "every", "oneOctave");
+const doMiSolDrone = exerciseIdentity(doMiSolSet, "drone", "every", "oneOctave");
+
+function degreeSession(id: string, degree: ScaleDegree, results: boolean[], exercise = doMiSol): SessionRecord {
+  const { title, notes } = doMiSolSet;
+  return {
+    id,
+    startedAt: "2026-12-19T10:00:00.000Z",
+    endedAt: "2026-12-19T10:05:00.000Z",
+    exercise,
+    settings: {
+      noteSet: { id: "doMiSol", title, notes: [...notes] },
+      context: "cadence",
+      cadenceFrequency: "every",
+      keyboardRange: "oneOctave",
+      questionCount: 20,
+      playKeyArpeggio: false,
+    },
+    answers: results.map((correct) => ({ key: 2, degree, octave: 0, answered: correct ? degree : D.two, replays: 1, seconds: 1.2 })),
+    endedEarly: false,
+  };
+}
+
+function session(id: string, correct: number, count: number, exercise = doMiSol): SessionRecord {
+  const results = [...Array<boolean>(correct).fill(true), ...Array<boolean>(count - correct).fill(false)];
+  return degreeSession(id, D.one, results, exercise);
+}
+
+const window = (correct: number): boolean[] => [
+  ...Array<boolean>(SessionHistory.degreeWindow - correct).fill(false),
+  ...Array<boolean>(correct).fill(true),
+];
+
+describe("session records", () => {
+  it("round-trips through JSON", () => {
+    const record = session("a", 3, 4);
+    expect(parseSessionRecord(JSON.parse(JSON.stringify(record)))).toEqual(record);
+  });
+
+  it("accepts a level and a practice key", () => {
+    const record = session("a", 3, 4);
+    const withLevel = { ...record, settings: { ...record.settings, level: "majorKeys.4", practiceKey: 7 } };
+    expect(parseSessionRecord(withLevel)).toEqual(withLevel);
+  });
+
+  it.each([
+    ["a missing id", (record: SessionRecord) => ({ ...record, id: undefined })],
+    ["an invalid key", (record: SessionRecord) => ({ ...record, answers: [{ ...record.answers[0], key: 12 }] })],
+    ["an invalid answered degree", (record: SessionRecord) => ({ ...record, answers: [{ ...record.answers[0], answered: 12 }] })],
+    ["negative replays", (record: SessionRecord) => ({ ...record, answers: [{ ...record.answers[0], replays: -1 }] })],
+    ["negative seconds", (record: SessionRecord) => ({ ...record, answers: [{ ...record.answers[0], seconds: -1 }] })],
+    ["an unknown context", (record: SessionRecord) => ({ ...record, settings: { ...record.settings, context: "choir" } })],
+    ["a null question count", (record: SessionRecord) => ({ ...record, settings: { ...record.settings, questionCount: null } })],
+    ["a note set without notes", (record: SessionRecord) => ({ ...record, settings: { ...record.settings, noteSet: { id: "x", title: "X" } } })],
+    ["answers that aren't a list", (record: SessionRecord) => ({ ...record, answers: {} })],
+  ])("rejects %s", (_, corrupt) => {
+    expect(parseSessionRecord(corrupt(session("a", 3, 4)))).toBeUndefined();
+  });
+
+  it("rejects values that aren't records", () => {
+    expect(parseSessionRecord(null)).toBeUndefined();
+    expect(parseSessionRecord([])).toBeUndefined();
+    expect(parseSessionRecord("session")).toBeUndefined();
+  });
+
+  it("has no accuracy without answers", () => {
+    expect(sessionAccuracy(session("a", 0, 0))).toBeUndefined();
+    expect(sessionAccuracy(session("a", 3, 4))).toBe(0.75);
+  });
+});
+
+describe("SessionHistory", () => {
+  it("keeps the most recent records when adding", () => {
+    const history = new SessionHistory();
+    for (let index = 0; index <= SessionHistory.limit; index++) history.add(session(String(index), 1, 1));
+    expect(history.records).toHaveLength(SessionHistory.limit);
+    expect(history.records[0].id).toBe("1");
+    expect(history.records.at(-1)!.id).toBe(String(SessionHistory.limit));
+  });
+
+  it("keeps the most recent records it is given", () => {
+    const records = Array.from({ length: SessionHistory.limit + 1 }, (_, index) => session(String(index), 1, 1));
+    expect(new SessionHistory(records).records[0].id).toBe("1");
+  });
+
+  it("lists an exercise's sessions in order", () => {
+    const history = new SessionHistory([session("a", 1, 5), session("b", 1, 5, doMiSolDrone), session("c", 1, 5)]);
+    expect(history.sessionsFor(doMiSol).map(({ id }) => id)).toEqual(["a", "c"]);
+    expect(history.sessionsFor("other")).toEqual([]);
+  });
+
+  describe("comparison", () => {
+    it("says a first session has nothing to compare", () => {
+      const first = session("a", 4, 5);
+      expect(new SessionHistory([first]).comparison(first)).toEqual({ accuracy: 0.8, previousSessionCount: 0, isPersonalBest: false });
+    });
+
+    it("doesn't compare short sessions", () => {
+      const short = session("b", 4, 4);
+      expect(new SessionHistory([session("a", 1, 5), short]).comparison(short)).toBeUndefined();
+    });
+
+    it("ignores earlier short sessions", () => {
+      const latest = session("c", 5, 5);
+      const history = new SessionHistory([session("a", 1, 4), session("b", 0, 4), latest]);
+      expect(history.comparison(latest)?.previousSessionCount).toBe(0);
+    });
+
+    it("compares with the mean of the last five sessions of the exercise", () => {
+      const earlier = [0, 1, 2, 3, 4, 5].map((index) => session(`e${index}`, index % 2 === 0 ? 5 : 3, 10));
+      const latest = session("latest", 9, 10);
+      const history = new SessionHistory([...earlier, session("drone", 0, 10, doMiSolDrone), latest]);
+      const comparison = history.comparison(latest)!;
+      expect(comparison.previousSessionCount).toBe(5);
+      expect(comparison.previousAccuracy).toBeCloseTo((0.3 + 0.5 + 0.3 + 0.5 + 0.3) / 5, 12);
+      expect(comparison.accuracy).toBe(0.9);
+    });
+
+    it("compares only with sessions before it", () => {
+      const middle = session("b", 5, 10);
+      const history = new SessionHistory([session("a", 2, 10), middle, session("c", 10, 10)]);
+      expect(history.comparison(middle)).toMatchObject({ previousAccuracy: 0.2, previousSessionCount: 1 });
+    });
+
+    it("compares a session outside the history with all of it", () => {
+      const history = new SessionHistory([session("a", 2, 10), session("b", 4, 10)]);
+      expect(history.comparison(session("new", 5, 10))?.previousSessionCount).toBe(2);
+    });
+
+    it("finds a personal best against earlier sessions with as many answers", () => {
+      const best = session("best", 9, 10);
+      const history = new SessionHistory([session("a", 8, 10), session("short", 5, 5), best]);
+      expect(history.comparison(best)?.isPersonalBest).toBe(true);
+    });
+
+    it("doesn't count a tie as a personal best", () => {
+      const tie = session("tie", 8, 10);
+      expect(new SessionHistory([session("a", 16, 20), tie]).comparison(tie)?.isPersonalBest).toBe(false);
+    });
+
+    it("needs an earlier session as long for a personal best", () => {
+      const long = session("long", 20, 20);
+      expect(new SessionHistory([session("a", 5, 10), long]).comparison(long)?.isPersonalBest).toBe(false);
+    });
+  });
+
+  describe("moved degrees", () => {
+    it("need two full windows", () => {
+      const history = new SessionHistory([degreeSession("a", D.three, [...window(0), ...window(19).slice(1)])]);
+      expect(history.movedDegrees(doMiSol)).toEqual([]);
+    });
+
+    it("compare the last twenty answers with the twenty before", () => {
+      const old = Array<boolean>(10).fill(true);
+      const previous = [...Array<boolean>(9).fill(false), ...Array<boolean>(11).fill(true)];
+      const recent = [...Array<boolean>(5).fill(false), ...Array<boolean>(15).fill(true)];
+      const history = new SessionHistory([degreeSession("a", D.three, [...old, ...previous]), degreeSession("b", D.three, recent)]);
+      expect(history.movedDegrees(doMiSol)).toEqual([{ degree: D.three, previousAccuracy: 0.55, recentAccuracy: 0.75 }]);
+    });
+
+    it("leave out changes under twenty points", () => {
+      const history = new SessionHistory([degreeSession("a", D.three, [...window(10), ...window(13)])]);
+      expect(history.movedDegrees(doMiSol)).toEqual([]);
+    });
+
+    it("list improvements first, then larger changes, then lower degrees, at most three", () => {
+      const history = new SessionHistory([
+        degreeSession("one", D.one, [...window(20), ...window(4)]),
+        degreeSession("three", D.three, [...window(10), ...window(14)]),
+        degreeSession("five", D.five, [...window(10), ...window(18)]),
+        degreeSession("seven", D.seven, [...window(2), ...window(6)]),
+      ]);
+      expect(history.movedDegrees(doMiSol).map(({ degree }) => degree)).toEqual([D.five, D.three, D.seven]);
+    });
+
+    it("count only the exercise's answers", () => {
+      const history = new SessionHistory([
+        degreeSession("a", D.three, window(0)),
+        degreeSession("b", D.three, window(20), doMiSolDrone),
+      ]);
+      expect(history.movedDegrees(doMiSol)).toEqual([]);
+    });
+  });
+
+  describe("trend", () => {
+    it("has a rolling mean over five comparable sessions", () => {
+      const records = [2, 4, 6, 8, 10, 10].map((correct) => session(`s${correct}`, correct, 10));
+      const trend = new SessionHistory([session("short", 0, 4), ...records]).trend(doMiSol);
+      expect(trend.map(({ sessionID }) => sessionID)).toEqual(records.map(({ id }) => id));
+      expect(trend.map(({ accuracy }) => accuracy)).toEqual([0.2, 0.4, 0.6, 0.8, 1, 1]);
+      expect(trend[0].rollingMean).toBeCloseTo(0.2, 12);
+      expect(trend[1].rollingMean).toBeCloseTo(0.3, 12);
+      expect(trend[5].rollingMean).toBeCloseTo(0.76, 12);
+    });
+
+    it("is empty without sessions", () => {
+      expect(new SessionHistory().trend(doMiSol)).toEqual([]);
+    });
+  });
+});

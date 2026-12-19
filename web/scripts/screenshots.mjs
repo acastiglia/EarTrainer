@@ -38,12 +38,24 @@ try {
     };
 
     await page.goto(baseUrl);
+    await page.locator("[data-role=noteSet]").selectOption("new");
+    await page.getByRole("button", { name: "Triad" }).click();
+    await page.getByRole("button", { name: "Upper re" }).click();
+    await shoot("note-set-editor");
+    await page.getByRole("button", { name: "Cancel" }).click();
     await page.getByRole("button", { name: "Start" }).click();
     await page.getByText("Which note was it?").waitFor();
     await shoot("practice");
     await page.keyboard.press("s");
     await page.locator(".feedback.answer").waitFor();
     await shoot("answered");
+    for (let question = 2; question <= 5; question++) {
+      await page.keyboard.press("Enter");
+      await page.keyboard.press("s");
+    }
+    await page.keyboard.press("Escape");
+    await page.getByText("Session ended").waitFor();
+    await shoot("summary");
     await page.getByRole("link", { name: "Progress" }).click();
     await shoot("progress");
     await page.getByRole("link", { name: "Settings" }).click();

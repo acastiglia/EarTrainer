@@ -1,4 +1,4 @@
-import { degreeLabel, degreeLabelStyles, degreeOf, pitchName, twoOctaveRange } from "../core";
+import { degreeLabel, degreeLabelStyles, degreeOf, pitchName, initialKeyboardRange } from "../core";
 import type { DegreeLabelStyle, Key, Pitch, PitchRange, ScaleDegree } from "../core";
 import { escapeHtml } from "./html";
 import { blackKeyHeightRatio, blackKeyWidthRatio, blackKeyX, blackPitches, labelSize, visibleKeyFor, whiteKeyWidth, whitePitches } from "./pianoLayout";
@@ -11,7 +11,7 @@ export type KeyPressDetail = { pitch: Pitch };
 
 export class PianoKeyboard extends HTMLElement {
   private _key: Key = 0;
-  private _range: PitchRange = twoOctaveRange;
+  private _range: PitchRange = initialKeyboardRange;
   private _labelStyles: readonly DegreeLabelStyle[] = ["solfege"];
   private _activeDegrees: ReadonlySet<ScaleDegree> | undefined;
   private _litPitches: ReadonlySet<Pitch> = new Set();

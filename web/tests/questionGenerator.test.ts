@@ -1,15 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { DegreePreset, Question, QuestionGenerator, ScaleDegree, degreePresets, degreesOf, notesOf, pitchOf, seededRandomSource } from "../src/core";
+import { NoteSet, Question, QuestionGenerator, ScaleDegree, builtInNoteSet, builtInNoteSets, makeNoteSet, pitchOf, seededRandomSource } from "../src/core";
+
+const noteSet = (id: string): NoteSet => builtInNoteSet(id)!;
 
 const noteOf = (question: Question) => ({ degree: question.degree, octave: question.octave });
 
-function makeGenerator(preset: DegreePreset = "diatonic", questionsPerKey = 5, seed = 1n) {
-  return new QuestionGenerator(preset, questionsPerKey, seededRandomSource(seed));
+function makeGenerator(set: NoteSet = noteSet("diatonic"), questionsPerKey = 5, seed = 1n) {
+  return new QuestionGenerator(set, questionsPerKey, seededRandomSource(seed));
 }
 
 describe("QuestionGenerator", () => {
   it("changes key every questionsPerKey questions", () => {
-    const generator = makeGenerator("diatonic", 5);
+    const generator = makeGenerator(noteSet("diatonic"), 5);
     const questions = Array.from({ length: 50 }, () => generator.next());
     for (let block = 0; block < 50; block += 5) {
       const keys = new Set(questions.slice(block, block + 5).map((question) => question.key));
@@ -18,7 +20,7 @@ describe("QuestionGenerator", () => {
   });
 
   it("begins a full run in a new key after restart", () => {
-    const generator = makeGenerator("diatonic", 5);
+    const generator = makeGenerator(noteSet("diatonic"), 5);
     for (let index = 0; index < 3; index++) generator.next();
     generator.restart();
     const keys = Array.from({ length: 10 }, () => generator.next().key);
@@ -28,13 +30,13 @@ describe("QuestionGenerator", () => {
   });
 
   it("uses the fixed key for every question", () => {
-    const generator = makeGenerator("diatonic", 1);
+    const generator = makeGenerator(noteSet("diatonic"), 1);
     generator.fixedKey = 6;
     for (let index = 0; index < 30; index++) expect(generator.next().key).toBe(6);
   });
 
   it("returns to random keys when the fixed key is cleared", () => {
-    const generator = makeGenerator("diatonic", 1);
+    const generator = makeGenerator(noteSet("diatonic"), 1);
     generator.fixedKey = 6;
     generator.next();
     generator.fixedKey = undefined;
@@ -43,7 +45,7 @@ describe("QuestionGenerator", () => {
   });
 
   it("never repeats the previous tonic", () => {
-    const generator = makeGenerator("diatonic", 1);
+    const generator = makeGenerator(noteSet("diatonic"), 1);
     let previous = generator.next().key;
     for (let index = 0; index < 200; index++) {
       const { key } = generator.next();
@@ -53,8 +55,8 @@ describe("QuestionGenerator", () => {
   });
 
   it("never repeats a degree in a row", () => {
-    for (const preset of degreePresets) {
-      const generator = makeGenerator(preset, 5, 3n);
+    for (const set of builtInNoteSets) {
+      const generator = makeGenerator(set, 5, 3n);
       let previous = generator.next().degree;
       for (let index = 0; index < 200; index++) {
         const { degree } = generator.next();
@@ -65,9 +67,9 @@ describe("QuestionGenerator", () => {
   });
 
   it("asks each degree of Do, Mi, Sol, Do equally often", () => {
-    const generator = new QuestionGenerator("doMiSolDo", 5, seededRandomSource(11n));
+    const generator = new QuestionGenerator(noteSet("doMiSolDo"), 5, seededRandomSource(11n));
     const questions = Array.from({ length: 6_000 }, () => generator.next());
-    for (const degree of degreesOf("doMiSolDo")) {
+    for (const degree of noteSet("doMiSolDo").degrees) {
       const share = questions.filter((question) => question.degree === degree).length / questions.length;
       expect(Math.abs(share - 1 / 3)).toBeLessThan(0.03);
     }
@@ -76,17 +78,17 @@ describe("QuestionGenerator", () => {
     expect(Math.abs(upperShare - 0.5)).toBeLessThan(0.05);
   });
 
-  it("draws degrees from the preset", () => {
-    for (const preset of degreePresets) {
-      const generator = makeGenerator(preset, 5, 5n);
+  it("draws notes from the note set", () => {
+    for (const set of builtInNoteSets) {
+      const generator = makeGenerator(set, 5, 5n);
       for (let index = 0; index < 100; index++) {
-        expect(notesOf(preset)).toContainEqual(noteOf(generator.next()));
+        expect(set.notes).toContainEqual(noteOf(generator.next()));
       }
     }
   });
 
   it("asks for the upper do in Do, Mi, Sol, Do", () => {
-    const generator = new QuestionGenerator("doMiSolDo", 5, seededRandomSource(9n));
+    const generator = new QuestionGenerator(noteSet("doMiSolDo"), 5, seededRandomSource(9n));
     const upper = Array.from({ length: 100 }, () => generator.next()).filter((question) => question.octave === 1);
     expect(upper.length).toBeGreaterThan(0);
     for (const question of upper) {
@@ -95,18 +97,35 @@ describe("QuestionGenerator", () => {
     }
   });
 
-  it("applies a changed preset to the next question", () => {
-    const generator = makeGenerator("chromatic");
+  it("asks only the five degrees of Do, Mi, Fa, Sol, Ti", () => {
+    const generator = makeGenerator(noteSet("doMiSolFaTi"), 5, 13n);
+    const questions = Array.from({ length: 200 }, () => generator.next());
+    expect(new Set(questions.map((question) => question.degree))).toEqual(
+      new Set([ScaleDegree.one, ScaleDegree.three, ScaleDegree.four, ScaleDegree.five, ScaleDegree.seven]),
+    );
+    expect(questions.every((question) => question.octave === 0)).toBe(true);
+  });
+
+  it("alternates the degrees of a two-degree set", () => {
+    const set = makeNoteSet("custom", "Ti, Re", [{ degree: ScaleDegree.seven, octave: 0 }, { degree: ScaleDegree.two, octave: 1 }])!;
+    const generator = makeGenerator(set, 5, 7n);
+    const degrees = Array.from({ length: 20 }, () => generator.next().degree);
+    degrees.slice(1).forEach((degree, index) => expect(degree).not.toBe(degrees[index]));
+    expect(new Set(degrees)).toEqual(new Set([ScaleDegree.seven, ScaleDegree.two]));
+  });
+
+  it("applies a changed note set to the next question", () => {
+    const generator = makeGenerator(noteSet("chromatic"));
     generator.next();
-    generator.preset = "doMiSol";
+    generator.noteSet = noteSet("doMiSol");
     for (let index = 0; index < 50; index++) {
-      expect(degreesOf("doMiSol")).toContain(generator.next().degree);
+      expect(noteSet("doMiSol").degrees).toContain(generator.next().degree);
     }
   });
 
   it("is deterministic for a seed", () => {
-    const a = makeGenerator("diatonic", 5, 42n);
-    const b = makeGenerator("diatonic", 5, 42n);
+    const a = makeGenerator(noteSet("diatonic"), 5, 42n);
+    const b = makeGenerator(noteSet("diatonic"), 5, 42n);
     for (let index = 0; index < 20; index++) {
       const [qa, qb] = [a.next(), b.next()];
       expect([qa.key, qa.degree]).toEqual([qb.key, qb.degree]);
@@ -114,7 +133,7 @@ describe("QuestionGenerator", () => {
   });
 
   it("produces questions with the system random source", () => {
-    const generator = new QuestionGenerator("doMiSol");
-    expect(degreesOf("doMiSol")).toContain(generator.next().degree);
+    const generator = new QuestionGenerator(noteSet("doMiSol"));
+    expect(noteSet("doMiSol").degrees).toContain(generator.next().degree);
   });
 });

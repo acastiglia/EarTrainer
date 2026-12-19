@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   PracticeSettings,
+  builtInNoteSets,
+  defaultNoteSet,
   defaultPracticeSettings,
+  noteSetOf,
   instrumentTitle,
   instruments,
   parsePracticeSettings,
@@ -11,7 +14,7 @@ import {
 describe("PracticeSettings", () => {
   it("has defaults", () => {
     expect(defaultPracticeSettings).toEqual({
-      preset: "doMiSol",
+      noteSetID: "doMiSol",
       labelStyles: ["solfege"],
       noteDuration: 0.6,
       context: "cadence",
@@ -27,7 +30,7 @@ describe("PracticeSettings", () => {
 
   it("round-trips through JSON", () => {
     const settings: PracticeSettings = {
-      preset: "chromatic",
+      noteSetID: "chromatic",
       labelStyles: ["number", "noteName"],
       noteDuration: 0.9,
       context: "drone",
@@ -43,9 +46,9 @@ describe("PracticeSettings", () => {
   });
 
   it("falls back to the defaults when context and keyboard range are missing", () => {
-    const parsed = parsePracticeSettings({ preset: "chromatic", labelStyles: ["noteName"], noteDuration: 0.9 });
+    const parsed = parsePracticeSettings({ noteSetID: "chromatic", labelStyles: ["noteName"], noteDuration: 0.9 });
     expect(parsed).toEqual({
-      preset: "chromatic",
+      noteSetID: "chromatic",
       labelStyles: ["noteName"],
       noteDuration: 0.9,
       context: "cadence",
@@ -59,26 +62,45 @@ describe("PracticeSettings", () => {
     });
   });
 
+  it("reads a legacy preset as its note set", () => {
+    for (const { id } of builtInNoteSets) {
+      const parsed = parsePracticeSettings({ preset: id, labelStyles: ["number"], noteDuration: 0.5 });
+      expect(parsed.noteSetID).toBe(id);
+      expect(noteSetOf(parsed).id).toBe(id);
+    }
+  });
+
+  it("prefers noteSetID over a legacy preset", () => {
+    const parsed = parsePracticeSettings({ noteSetID: "diatonic", preset: "chromatic", labelStyles: ["number"], noteDuration: 0.5 });
+    expect(parsed.noteSetID).toBe("diatonic");
+  });
+
+  it("falls back to Do, Mi, Sol for an unknown note set", () => {
+    const parsed = parsePracticeSettings({ noteSetID: "deleted", labelStyles: ["number"], noteDuration: 0.5 });
+    expect(noteSetOf(parsed)).toBe(defaultNoteSet);
+    expect(defaultNoteSet.id).toBe("doMiSol");
+  });
+
   it("converts a legacy label style into a list", () => {
-    const parsed = parsePracticeSettings({ preset: "chromatic", labelStyle: "noteName", noteDuration: 0.9 });
+    const parsed = parsePracticeSettings({ noteSetID: "chromatic", labelStyle: "noteName", noteDuration: 0.9 });
     expect(parsed.labelStyles).toEqual(["noteName"]);
   });
 
   it("orders and dedupes label styles, and allows none", () => {
-    const base = { preset: "diatonic", noteDuration: 0.5 };
+    const base = { noteSetID: "diatonic", noteDuration: 0.5 };
     expect(parsePracticeSettings({ ...base, labelStyles: ["noteName", "solfege", "noteName"] }).labelStyles)
       .toEqual(["solfege", "noteName"]);
     expect(parsePracticeSettings({ ...base, labelStyles: [] }).labelStyles).toEqual([]);
   });
 
   it("falls back to defaults for a missing practice key and question count", () => {
-    const parsed = parsePracticeSettings({ preset: "diatonic", labelStyles: ["number"], noteDuration: 0.5 });
+    const parsed = parsePracticeSettings({ noteSetID: "diatonic", labelStyles: ["number"], noteDuration: 0.5 });
     expect(parsed.practiceKey).toBe("random");
     expect(parsed.questionCount).toBe(20);
   });
 
   it("accepts every key and question count option", () => {
-    const base = { preset: "diatonic", labelStyles: ["number"], noteDuration: 0.5 };
+    const base = { noteSetID: "diatonic", labelStyles: ["number"], noteDuration: 0.5 };
     for (const practiceKey of [0, 11, "random"]) {
       expect(parsePracticeSettings({ ...base, practiceKey }).practiceKey).toBe(practiceKey);
     }
@@ -88,7 +110,7 @@ describe("PracticeSettings", () => {
   });
 
   it("falls back to the piano for settings saved without an instrument", () => {
-    const parsed = parsePracticeSettings({ preset: "diatonic", labelStyles: ["number"], noteDuration: 0.5 });
+    const parsed = parsePracticeSettings({ noteSetID: "diatonic", labelStyles: ["number"], noteDuration: 0.5 });
     expect(parsed.instrument).toBe("piano");
   });
 
@@ -101,9 +123,10 @@ describe("PracticeSettings", () => {
   });
 
   it("rejects invalid values", () => {
-    const valid = { preset: "diatonic", labelStyles: ["number"], noteDuration: 0.5 };
+    const valid = { noteSetID: "diatonic", labelStyles: ["number"], noteDuration: 0.5 };
     expect(() => parsePracticeSettings(null)).toThrow();
-    expect(() => parsePracticeSettings({ ...valid, preset: "nope" })).toThrow();
+    expect(() => parsePracticeSettings({ ...valid, noteSetID: 3 })).toThrow();
+    expect(() => parsePracticeSettings({ labelStyles: ["number"], noteDuration: 0.5 })).toThrow();
     expect(() => parsePracticeSettings({ ...valid, labelStyles: undefined })).toThrow();
     expect(() => parsePracticeSettings({ ...valid, labelStyles: ["nope"] })).toThrow();
     expect(() => parsePracticeSettings({ ...valid, labelStyles: undefined, labelStyle: "nope" })).toThrow();
