@@ -20,6 +20,7 @@ Last updated 19 Dec 2026.
 
 ## Next steps
 
+- Custom note sets, then levels and paths, in the order of the [implementation plan](../proposals/note-sets-and-levels.md#implementation-plan). Step 1 (note sets in the core) is next.
 - Web step 4: PWA manifest and service worker for offline use, and Playwright end-to-end tests.
 - Native parity for the practice options.
 - Render at 22.05 kHz instead of 44.1 kHz to halve render time. The synthesizer has almost nothing above 10 kHz; the recordings have a little more, so compare clips at both rates before switching.

@@ -74,55 +74,42 @@ Minor keys (phase 2) get a parallel path, starting from their own tonic triad, o
 
 ## Unlocking a level
 
-A level unlocks the next when all of these hold, from the session history:
+A level unlocks the next when the learner is accurate on it **now**, judged on their last few sessions rather than lifetime accuracy. The rule is set out in the [custom note sets and levels proposal](note-sets-and-levels.md#deciding-when-to-move-on); by default, over the last 3 sessions of the level with at least 10 answers each:
 
-- **Accuracy:** at least 90% over the learner's last 30 answers in the level.
-- **Every degree:** at least 80% on each of the level's degrees over its last 10 answers, so a strong degree can't hide a weak one.
-- **Spacing:** those answers span at least two days, so a level is passed by what was remembered, not by one long sitting.
+- at least 90% overall;
+- every session at least 80%, so one good session can't carry weak ones;
+- every degree at least 80%, over at least 5 answers, so a strong degree can't hide a weak one;
+- sessions on at least 2 different days, so a level is passed by what was remembered, not by one long sitting.
 
-These are starting values to tune with use. The learner can see how close they are on the level card, for example "87% of 30 · ti 7/10 · 1 of 2 days".
+These are starting values to tune with use; Relaxed and Strict presets adjust them together.
 
-Learners can also **test out** of a stage: a 20-question check on the stage's degrees, passed at 90%, unlocks every level in it. This serves people who already hear the triad or the diatonic scale, as Berklee places entering students past early courses by test ([Ear Training Core](https://college.berklee.edu/node/2464596)).
+Learners can also **test out** of a stage: a 20-question check on the stage's degrees, passed at 90% overall and 80% on every degree, unlocks every level in it. This serves people who already hear the triad or the diatonic scale, as Berklee places entering students past early courses by test ([Ear Training Core](https://college.berklee.edu/node/2464596)).
 
-A level never locks again. If a degree slips below 70% over its last 10 answers, weighting brings it up more often (below) and the Progress screen points it out.
+A level never locks again. If a degree slips below 70% over the same window of recent sessions, weighting brings it up more often (below) and the Progress screen points it out.
 
 ## Weighting inside a level
 
 Today the generator picks each degree equally often (never the same one twice in a row). On the path it picks degrees with weights instead:
 
 - A **new** degree counts double until it has 20 answers in the level, so it gets practice without being drilled alone.
-- A **weak** degree, below 80% over its last 10 answers, counts double; this is the "adaptive weighting" of phase 2.
+- A **weak** degree, below 80% over the learner's recent sessions of the level, counts double; this is the "adaptive weighting" of phase 2.
 - **Confused pairs:** when degree A is often answered as B, B counts one and a half times too, so the two are heard side by side.
 - No degree is more than three times as likely as the least likely one, and none repeats in a row, so every session still mixes everything.
 
-Free practice with the presets keeps the current equal weighting.
+Free practice keeps the current equal weighting.
 
-## How it looks
+## How it looks, how it's built, and in what order
 
-- **Practice** gains a choice between **Path** and **Free practice**. On the path, the top of the screen shows the level and its degrees instead of the preset.
-- A **Path** view (on the Progress tab) lists the levels in stages, with the current one open: its degrees, its progress toward unlocking, and the test-out check for later stages.
-- When a level unlocks, the end-of-session summary says so and names the new degree, and the next session starts with a short demonstration: the cadence, the new degree, and its resolution, played and lit once before the questions.
-- Settings that a level fixes (degrees, context, range) are shown as set by the level rather than hidden; free practice keeps them editable.
+The [custom note sets and levels proposal](note-sets-and-levels.md) covers these, and replaces the outline that was here:
 
-## Architecture
-
-- **Core, in both Swift and TypeScript:** `Level` (degrees, octaves, context, cadence frequency, note length), the path as data (`levels`), `UnlockRule` and `progress(for: level, in: history)`, and a weighted `QuestionGenerator` mode. All are pure functions of the level and the session history, checked across cores with shared fixtures, as the existing behaviour is.
-- **Apps:** the current level is saved with the settings. The web app gets the path first; the native app follows once it has sessions and the session history.
-- **Dependencies:** session history (for unlock rules, weighting and the Path view); cadence-only-on-key-change (level 15) and wider target ranges (level 16) are new prompt options in the core.
-
-## Plan
-
-1. **Weighted generator** in both cores, usable by free practice behind a setting, to test weighting before the path exists.
-2. **Levels and unlock rules** in both cores, with fixtures.
-3. **Web path:** Path or Free practice, level card, Path view, unlock summary and demonstration.
-4. **Test-out checks.**
-5. **Stage 5 options:** cadence only on key change, wider target range.
-6. **Native app**, after its sessions and session history.
+- **Data:** levels are built on note sets, which learners can also make themselves, and paths are ordered lists of levels. The path above is the built-in "Major keys" path, which learners can duplicate and edit.
+- **UI:** a Path or Free practice switch on the Practice start card, a level card showing the unlock rule, an end-of-session unlock summary with a demonstration of the new degree, and a Path screen pushed from Practice. Settings a level fixes show as set by the level.
+- **Order:** note sets come first, then the session history, the weighted generator, levels and paths in the core, the path on the web, path editing, then test-out checks with stage 5's options and levels 15 and 16, and finally the native app.
 
 ## Open questions
 
 - **Order inside stages.** Re before la follows "step above do" reasoning; Kodály often introduces la before re. Either is defensible; real results per degree could settle it.
-- **Thresholds.** 90% over 30, 80% per degree over 10, two days, and the 70% slip warning are starting values.
+- **Thresholds.** The unlock rule's numbers (last 3 sessions, 90% overall, 80% per session and per degree, two days) and the 70% slip warning are starting values.
 - **Singing.** Every method above pairs hearing with singing. The planned "sing or play it back" exercise (phase 4) could later become part of passing a level.
 - **Melodies.** Phase 2 melodies could reuse the same path, asking for short melodies drawn from the unlocked degrees.
 
