@@ -103,6 +103,13 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     this.playAndDelayAdvance(this.question.targetEvents(context, noteDuration));
   }
 
+  /** Plays the I arpeggio of the current key on its own, lighting each key as it sounds. */
+  replayArpeggio(): void {
+    const arpeggio = arpeggioEvents(this.question.key, this.model.settings.noteDuration);
+    this.playAndDelayAdvance(arpeggio);
+    this.lightArpeggio(arpeggio);
+  }
+
   /** Grades the first answer to a question; once answered, keys just sound their note. */
   answer(pitch: Pitch): void {
     if (this.isAnswered) {
@@ -178,22 +185,22 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
 
   /**
    * Plays the question's prompt. On the first question in a new key, with the setting on, the
-   * I arpeggio comes first, lighting each key as it sounds, then a rest of one note.
+   * I arpeggio sounds between the context and the target, lighting each key as it plays.
    */
   private playPrompt(): void {
     const { context, noteDuration, playKeyArpeggio } = this.model.settings;
-    const prompt = this.question.promptEvents(context, noteDuration);
     const isNewKey = this.question.key !== this.promptedKey;
     this.promptedKey = this.question.key;
-    if (!playKeyArpeggio || !isNewKey) {
-      this.model.player.play(prompt);
-      return;
-    }
-    const arpeggio = arpeggioEvents(this.question.key, noteDuration);
-    const arpeggioEnd = Math.max(...arpeggio.map(noteEventEnd));
-    const promptStart = arpeggioEnd + noteDuration;
-    this.model.player.play([...arpeggio, ...prompt.map((event) => ({ ...event, start: event.start + promptStart }))]);
-    this.light([...arpeggio, noteEvent([], arpeggioEnd, 0)], 0, 0);
+    const withArpeggio = playKeyArpeggio && isNewKey;
+    this.model.player.play(this.question.promptEvents(context, noteDuration, withArpeggio));
+    if (withArpeggio) this.lightArpeggio(this.question.arpeggioPromptEvents(context, noteDuration));
+  }
+
+  /** Lights each arpeggio note as it sounds, then clears the keys when it ends. */
+  private lightArpeggio(arpeggio: readonly NoteEvent[]): void {
+    this.cancelLighting();
+    const end = Math.max(...arpeggio.map(noteEventEnd));
+    this.light([...arpeggio, noteEvent([], end, 0)], 0, 0);
   }
 
   private light(events: readonly NoteEvent[], index: number, elapsed: number): void {

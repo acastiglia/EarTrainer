@@ -65,6 +65,8 @@ final class FixtureTests: XCTestCase {
             context: question.contextEvents(context, noteDuration: noteDuration).map(EventFixture.init),
             target: question.targetEvents(context: context, noteDuration: noteDuration).map(EventFixture.init),
             prompt: question.promptEvents(context: context, noteDuration: noteDuration).map(EventFixture.init),
+            promptWithArpeggio: question.promptEvents(context: context, noteDuration: noteDuration, withArpeggio: true)
+                .map(EventFixture.init),
             resolution: question.resolutionEvents(context: context, noteDuration: noteDuration).map(EventFixture.init))
     }
 
@@ -127,6 +129,7 @@ private struct EventListsFixture: Codable {
     let context: [EventFixture]
     let target: [EventFixture]
     let prompt: [EventFixture]
+    let promptWithArpeggio: [EventFixture]
     let resolution: [EventFixture]
 }
 
