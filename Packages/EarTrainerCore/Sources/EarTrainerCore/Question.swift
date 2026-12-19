@@ -40,34 +40,34 @@ public struct Question: Identifiable, Sendable {
 
     /// The context, a rest of one `noteDuration` (cadence) or two (drone), then the target.
     ///
-    /// With `withArpeggio`, the I arpeggio takes the target's place after the context, and the
-    /// target follows the arpeggio after a rest of one `noteDuration`; a drone keeps sounding under both.
+    /// With `withArpeggio`, the I arpeggio comes first, after the context and a rest of one
+    /// `noteDuration`, and the whole prompt follows it after another rest, so the arpeggio's last
+    /// note doesn't lead straight into the target. With a drone, which keeps sounding throughout,
+    /// the prompt after the arpeggio is the drone alone for two `noteDuration`s, then the target.
     public func promptEvents(context: KeyContext, noteDuration: Double, withArpeggio: Bool = false) -> [NoteEvent] {
         let arpeggio = withArpeggio ? arpeggioPromptEvents(context: context, noteDuration: noteDuration) : []
-        let arpeggioEnd = arpeggio.map(\.end).max()
+        let promptStart = arpeggio.map(\.end).max().map { $0 + noteDuration } ?? 0
         switch context {
         case .cadence:
             let cadence = contextEvents(.cadence, noteDuration: noteDuration)
-            let targetStart = (arpeggioEnd ?? cadence.last?.end ?? 0) + noteDuration
-            return cadence + arpeggio + [targetNote(start: targetStart, noteDuration: noteDuration)]
+            let targetStart = promptStart + (cadence.last?.end ?? 0) + noteDuration
+            let introduction = withArpeggio ? cadence + arpeggio : []
+            return introduction + cadence.map { $0.shifted(by: promptStart) }
+                + [targetNote(start: targetStart, noteDuration: noteDuration)]
         case .drone:
-            let targetStart = arpeggioEnd.map { $0 + noteDuration } ?? 2 * noteDuration
-            let target = targetNote(start: targetStart, noteDuration: noteDuration)
+            let target = targetNote(start: promptStart + 2 * noteDuration, noteDuration: noteDuration)
             return Drone.events(in: key, start: 0, duration: target.end + Drone.hold) + arpeggio + [target]
         }
     }
 
-    /// The I arpeggio as placed in a prompt `withArpeggio`: where the target would otherwise start.
+    /// The I arpeggio as placed in a prompt `withArpeggio`: where the target would start without it.
     public func arpeggioPromptEvents(context: KeyContext, noteDuration: Double) -> [NoteEvent] {
         let start: Double
         switch context {
         case .cadence: start = (contextEvents(.cadence, noteDuration: noteDuration).last?.end ?? 0) + noteDuration
         case .drone: start = 2 * noteDuration
         }
-        return Arpeggio.events(in: key, noteDuration: noteDuration).map { event in
-            NoteEvent(pitches: event.pitches, start: event.start + start, duration: event.duration,
-                      level: event.level, isSustained: event.isSustained)
-        }
+        return Arpeggio.events(in: key, noteDuration: noteDuration).map { $0.shifted(by: start) }
     }
 
     /// One event per resolution pitch; the last is held for two `noteDuration`s.

@@ -196,13 +196,61 @@
           "start" : 4.8
         },
         {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            48,
+            60,
+            64,
+            67
+          ],
+          "start" : 6.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            53,
+            60,
+            65,
+            69
+          ],
+          "start" : 7.199999999999999
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            55,
+            59,
+            62,
+            67
+          ],
+          "start" : 7.8
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            48,
+            60,
+            64,
+            67
+          ],
+          "start" : 8.399999999999999
+        },
+        {
           "duration" : 0.8999999999999999,
           "isSustained" : false,
           "level" : 1,
           "pitches" : [
             60
           ],
-          "start" : 6.6
+          "start" : 9.6
         }
       ],
       "resolution" : [
@@ -265,7 +313,7 @@
       ],
       "promptWithArpeggio" : [
         {
-          "duration" : 11.7,
+          "duration" : 12.9,
           "isSustained" : true,
           "level" : 0.35,
           "pitches" : [
@@ -317,7 +365,7 @@
           "pitches" : [
             60
           ],
-          "start" : 4.8
+          "start" : 6
         }
       ],
       "resolution" : [
@@ -563,13 +611,61 @@
           "start" : 4.8
         },
         {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            49,
+            61,
+            65,
+            68
+          ],
+          "start" : 6.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            54,
+            61,
+            66,
+            70
+          ],
+          "start" : 7.199999999999999
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            56,
+            60,
+            63,
+            68
+          ],
+          "start" : 7.8
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            49,
+            61,
+            65,
+            68
+          ],
+          "start" : 8.399999999999999
+        },
+        {
           "duration" : 0.8999999999999999,
           "isSustained" : false,
           "level" : 1,
           "pitches" : [
             62
           ],
-          "start" : 6.6
+          "start" : 9.6
         }
       ],
       "resolution" : [
@@ -641,7 +737,7 @@
       ],
       "promptWithArpeggio" : [
         {
-          "duration" : 11.7,
+          "duration" : 12.9,
           "isSustained" : true,
           "level" : 0.35,
           "pitches" : [
@@ -693,7 +789,7 @@
           "pitches" : [
             62
           ],
-          "start" : 4.8
+          "start" : 6
         }
       ],
       "resolution" : [
@@ -948,13 +1044,61 @@
           "start" : 4.8
         },
         {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            50,
+            62,
+            66,
+            69
+          ],
+          "start" : 6.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            55,
+            62,
+            67,
+            71
+          ],
+          "start" : 7.199999999999999
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            57,
+            61,
+            64,
+            69
+          ],
+          "start" : 7.8
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            50,
+            62,
+            66,
+            69
+          ],
+          "start" : 8.399999999999999
+        },
+        {
           "duration" : 0.8999999999999999,
           "isSustained" : false,
           "level" : 1,
           "pitches" : [
             64
           ],
-          "start" : 6.6
+          "start" : 9.6
         }
       ],
       "resolution" : [
@@ -1026,7 +1170,7 @@
       ],
       "promptWithArpeggio" : [
         {
-          "duration" : 11.7,
+          "duration" : 12.9,
           "isSustained" : true,
           "level" : 0.35,
           "pitches" : [
@@ -1078,7 +1222,7 @@
           "pitches" : [
             64
           ],
-          "start" : 4.8
+          "start" : 6
         }
       ],
       "resolution" : [
@@ -1333,13 +1477,61 @@
           "start" : 4.8
         },
         {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            51,
+            63,
+            67,
+            70
+          ],
+          "start" : 6.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            56,
+            63,
+            68,
+            72
+          ],
+          "start" : 7.199999999999999
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            58,
+            62,
+            65,
+            70
+          ],
+          "start" : 7.8
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            51,
+            63,
+            67,
+            70
+          ],
+          "start" : 8.399999999999999
+        },
+        {
           "duration" : 0.8999999999999999,
           "isSustained" : false,
           "level" : 1,
           "pitches" : [
             66
           ],
-          "start" : 6.6
+          "start" : 9.6
         }
       ],
       "resolution" : [
@@ -1420,7 +1612,7 @@
       ],
       "promptWithArpeggio" : [
         {
-          "duration" : 11.7,
+          "duration" : 12.9,
           "isSustained" : true,
           "level" : 0.35,
           "pitches" : [
@@ -1472,7 +1664,7 @@
           "pitches" : [
             66
           ],
-          "start" : 4.8
+          "start" : 6
         }
       ],
       "resolution" : [
@@ -1736,13 +1928,61 @@
           "start" : 4.8
         },
         {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            52,
+            64,
+            68,
+            71
+          ],
+          "start" : 6.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            57,
+            64,
+            69,
+            73
+          ],
+          "start" : 7.199999999999999
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            59,
+            63,
+            66,
+            71
+          ],
+          "start" : 7.8
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            52,
+            64,
+            68,
+            71
+          ],
+          "start" : 8.399999999999999
+        },
+        {
           "duration" : 0.8999999999999999,
           "isSustained" : false,
           "level" : 1,
           "pitches" : [
             68
           ],
-          "start" : 6.6
+          "start" : 9.6
         }
       ],
       "resolution" : [
@@ -1823,7 +2063,7 @@
       ],
       "promptWithArpeggio" : [
         {
-          "duration" : 11.7,
+          "duration" : 12.9,
           "isSustained" : true,
           "level" : 0.35,
           "pitches" : [
@@ -1875,7 +2115,7 @@
           "pitches" : [
             68
           ],
-          "start" : 4.8
+          "start" : 6
         }
       ],
       "resolution" : [
@@ -2139,13 +2379,61 @@
           "start" : 4.8
         },
         {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            53,
+            65,
+            69,
+            72
+          ],
+          "start" : 6.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            58,
+            65,
+            70,
+            74
+          ],
+          "start" : 7.199999999999999
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            60,
+            64,
+            67,
+            72
+          ],
+          "start" : 7.8
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            53,
+            65,
+            69,
+            72
+          ],
+          "start" : 8.399999999999999
+        },
+        {
           "duration" : 0.8999999999999999,
           "isSustained" : false,
           "level" : 1,
           "pitches" : [
             70
           ],
-          "start" : 6.6
+          "start" : 9.6
         }
       ],
       "resolution" : [
@@ -2235,7 +2523,7 @@
       ],
       "promptWithArpeggio" : [
         {
-          "duration" : 11.7,
+          "duration" : 12.9,
           "isSustained" : true,
           "level" : 0.35,
           "pitches" : [
@@ -2287,7 +2575,7 @@
           "pitches" : [
             70
           ],
-          "start" : 4.8
+          "start" : 6
         }
       ],
       "resolution" : [
@@ -2560,13 +2848,61 @@
           "start" : 4.8
         },
         {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            54,
+            66,
+            70,
+            73
+          ],
+          "start" : 6.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            59,
+            66,
+            71,
+            75
+          ],
+          "start" : 7.199999999999999
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            61,
+            65,
+            68,
+            73
+          ],
+          "start" : 7.8
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            54,
+            66,
+            70,
+            73
+          ],
+          "start" : 8.399999999999999
+        },
+        {
           "duration" : 0.8999999999999999,
           "isSustained" : false,
           "level" : 1,
           "pitches" : [
             72
           ],
-          "start" : 6.6
+          "start" : 9.6
         }
       ],
       "resolution" : [
@@ -2665,7 +3001,7 @@
       ],
       "promptWithArpeggio" : [
         {
-          "duration" : 11.7,
+          "duration" : 12.9,
           "isSustained" : true,
           "level" : 0.35,
           "pitches" : [
@@ -2717,7 +3053,7 @@
           "pitches" : [
             72
           ],
-          "start" : 4.8
+          "start" : 6
         }
       ],
       "resolution" : [
@@ -2999,13 +3335,61 @@
           "start" : 4.8
         },
         {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            55,
+            67,
+            71,
+            74
+          ],
+          "start" : 6.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            60,
+            67,
+            72,
+            76
+          ],
+          "start" : 7.199999999999999
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            62,
+            66,
+            69,
+            74
+          ],
+          "start" : 7.8
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            55,
+            67,
+            71,
+            74
+          ],
+          "start" : 8.399999999999999
+        },
+        {
           "duration" : 0.8999999999999999,
           "isSustained" : false,
           "level" : 1,
           "pitches" : [
             74
           ],
-          "start" : 6.6
+          "start" : 9.6
         }
       ],
       "resolution" : [
@@ -3095,7 +3479,7 @@
       ],
       "promptWithArpeggio" : [
         {
-          "duration" : 11.7,
+          "duration" : 12.9,
           "isSustained" : true,
           "level" : 0.35,
           "pitches" : [
@@ -3147,7 +3531,7 @@
           "pitches" : [
             74
           ],
-          "start" : 4.8
+          "start" : 6
         }
       ],
       "resolution" : [
@@ -3420,13 +3804,61 @@
           "start" : 4.8
         },
         {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            56,
+            68,
+            72,
+            75
+          ],
+          "start" : 6.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            61,
+            68,
+            73,
+            77
+          ],
+          "start" : 7.199999999999999
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            63,
+            67,
+            70,
+            75
+          ],
+          "start" : 7.8
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            56,
+            68,
+            72,
+            75
+          ],
+          "start" : 8.399999999999999
+        },
+        {
           "duration" : 0.8999999999999999,
           "isSustained" : false,
           "level" : 1,
           "pitches" : [
             76
           ],
-          "start" : 6.6
+          "start" : 9.6
         }
       ],
       "resolution" : [
@@ -3516,7 +3948,7 @@
       ],
       "promptWithArpeggio" : [
         {
-          "duration" : 11.7,
+          "duration" : 12.9,
           "isSustained" : true,
           "level" : 0.35,
           "pitches" : [
@@ -3568,7 +4000,7 @@
           "pitches" : [
             76
           ],
-          "start" : 4.8
+          "start" : 6
         }
       ],
       "resolution" : [
@@ -3841,13 +4273,61 @@
           "start" : 4.8
         },
         {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            57,
+            69,
+            73,
+            76
+          ],
+          "start" : 6.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            62,
+            69,
+            74,
+            78
+          ],
+          "start" : 7.199999999999999
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            64,
+            68,
+            71,
+            76
+          ],
+          "start" : 7.8
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            57,
+            69,
+            73,
+            76
+          ],
+          "start" : 8.399999999999999
+        },
+        {
           "duration" : 0.8999999999999999,
           "isSustained" : false,
           "level" : 1,
           "pitches" : [
             78
           ],
-          "start" : 6.6
+          "start" : 9.6
         }
       ],
       "resolution" : [
@@ -3928,7 +4408,7 @@
       ],
       "promptWithArpeggio" : [
         {
-          "duration" : 11.7,
+          "duration" : 12.9,
           "isSustained" : true,
           "level" : 0.35,
           "pitches" : [
@@ -3980,7 +4460,7 @@
           "pitches" : [
             78
           ],
-          "start" : 4.8
+          "start" : 6
         }
       ],
       "resolution" : [
@@ -4244,13 +4724,61 @@
           "start" : 4.8
         },
         {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            58,
+            70,
+            74,
+            77
+          ],
+          "start" : 6.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            63,
+            70,
+            75,
+            79
+          ],
+          "start" : 7.199999999999999
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            65,
+            69,
+            72,
+            77
+          ],
+          "start" : 7.8
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            58,
+            70,
+            74,
+            77
+          ],
+          "start" : 8.399999999999999
+        },
+        {
           "duration" : 0.8999999999999999,
           "isSustained" : false,
           "level" : 1,
           "pitches" : [
             80
           ],
-          "start" : 6.6
+          "start" : 9.6
         }
       ],
       "resolution" : [
@@ -4331,7 +4859,7 @@
       ],
       "promptWithArpeggio" : [
         {
-          "duration" : 11.7,
+          "duration" : 12.9,
           "isSustained" : true,
           "level" : 0.35,
           "pitches" : [
@@ -4383,7 +4911,7 @@
           "pitches" : [
             80
           ],
-          "start" : 4.8
+          "start" : 6
         }
       ],
       "resolution" : [
@@ -4647,13 +5175,61 @@
           "start" : 4.8
         },
         {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            59,
+            71,
+            75,
+            78
+          ],
+          "start" : 6.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            64,
+            71,
+            76,
+            80
+          ],
+          "start" : 7.199999999999999
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            66,
+            70,
+            73,
+            78
+          ],
+          "start" : 7.8
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            59,
+            71,
+            75,
+            78
+          ],
+          "start" : 8.399999999999999
+        },
+        {
           "duration" : 0.8999999999999999,
           "isSustained" : false,
           "level" : 1,
           "pitches" : [
             82
           ],
-          "start" : 6.6
+          "start" : 9.6
         }
       ],
       "resolution" : [
@@ -4725,7 +5301,7 @@
       ],
       "promptWithArpeggio" : [
         {
-          "duration" : 11.7,
+          "duration" : 12.9,
           "isSustained" : true,
           "level" : 0.35,
           "pitches" : [
@@ -4777,7 +5353,7 @@
           "pitches" : [
             82
           ],
-          "start" : 4.8
+          "start" : 6
         }
       ],
       "resolution" : [
