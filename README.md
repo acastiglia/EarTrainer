@@ -15,7 +15,7 @@ The key changes every five questions, so no fixed pitch becomes a crutch.
 
 ## Features
 
-- Practice sets: do–mi–sol, do–mi–sol–do, do–re–mi–fa, sol–la–ti–do, all diatonic degrees, and all twelve chromatic degrees.
+- Practice sets: do–mi–sol, do–mi–sol–do, do–mi–sol with the tendency tones fa and ti, do–re–mi–fa, sol–la–ti–do, all diatonic degrees, and all twelve chromatic degrees.
 - Keys labelled with solfège, scale-degree numbers or note names.
 - Session score and streak, and lifetime accuracy per degree, including the degrees you most often confuse.
 - A recorded grand piano (see [Credits](#credits)), with a small built-in synthesizer as the fallback while the samples load or if they can't, and as a choice under Settings › Sound.

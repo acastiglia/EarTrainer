@@ -286,8 +286,8 @@ Each step is its own pull request and leaves the app working. Steps 1 to 3 deliv
 
 | Step | What | Where |
 | --- | --- | --- |
-| 1 | **Note sets in the core.** `NoteSet` with the six built-ins; the generator, dimming and keyboard range take a note set; settings store a note set id, and old saved preset names load unchanged. Exercise identity. No visible change. | Both cores, both apps, fixtures |
-| 2 | **Custom note sets on the web.** Storage, the grouped Notes picker, the note set editor, Edit and Delete. | Web |
+| 1 | **Note sets in the core.** `NoteSet` with the built-ins; the generator and dimming take a note set; the two-octave keyboard follows the key; settings store a note set id, and old saved preset names load unchanged. Exercise identity. No visible change apart from one new built-in set, Do, Mi, Sol + Fa, Ti (added 19 Dec 2026). | Both cores, both apps, fixtures |
+| 2 | **Custom note sets on the web.** Storage, the grouped Notes picker, the note set editor, Edit and Delete. The keyboard switches to two octaves while the chosen set has octave-1 notes other than upper do; no built-in set does, so this moved here from step 1 on 19 Dec 2026. | Web |
 | 3 | **Custom note sets natively.** The same picker and editor sheet. | Native |
 | 4 | **Session history.** From the [session history proposal](session-history.md), keyed by exercise identity (which replaces that proposal's "same practice set and context"). Recording and the end-of-session comparison on the web. | Both cores, web |
 | 5 | **Weighted generator.** New, weak and confused degrees come up more often, as in the progressive exercises proposal. Off in free practice. | Both cores |
