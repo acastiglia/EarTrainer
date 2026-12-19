@@ -1,6 +1,15 @@
 # Ear Trainer
 
-SwiftUI ear training app for iOS 17+ and macOS 14+, with one multiplatform target.
+SwiftUI ear training app for iOS 17+ and macOS 14+, with one multiplatform target, plus a static web version in `web/`.
+
+## Docs and memory
+
+- Read `docs/memory/decisions.md` and `docs/memory/status.md` before starting work; they record what has been decided and what is built. Design proposals are in `docs/proposals/`, indexed by `docs/README.md`.
+- When a change settles a decision, add or update its entry in `decisions.md`. When it changes what is built, in progress or next, update `status.md`. Do this in the same PR as the change.
+- When a change departs from a proposal, update the proposal too, with the date.
+- Keep these files short and current: replace stale lines instead of appending corrections, and keep personal details out.
+
+## Native app
 
 - `project.yml` is the source of truth for the Xcode project. Never commit `EarTrainer.xcodeproj`; run `xcodegen generate` after adding or removing files.
 - Keep music theory, question generation, scoring and audio rendering in `Packages/EarTrainerCore`. It may depend only on Foundation, so it builds and tests on Linux. Code that needs SwiftUI, AVFoundation or other Apple frameworks goes in `App/`.
