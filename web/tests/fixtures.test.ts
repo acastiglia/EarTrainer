@@ -1,0 +1,81 @@
+import { describe, expect, it } from "vitest";
+import { NoteEvent, Question, ScaleDegree, SeededRandomNumberGenerator, allKeys, allScaleDegrees, keyName, noteName } from "../src/core";
+import { fixtureExists, loadFixture } from "./fixtures";
+
+const tolerance = 1e-9;
+
+interface EventFixture {
+  pitches: number[];
+  start: number;
+  duration: number;
+  level: number;
+  isSustained: boolean;
+}
+
+function expectEvents(actual: NoteEvent[], expected: EventFixture[]): void {
+  expect(actual).toHaveLength(expected.length);
+  actual.forEach((event, index) => {
+    const fixture = expected[index];
+    expect(event.pitches).toEqual(fixture.pitches);
+    expect(Math.abs(event.start - fixture.start)).toBeLessThan(tolerance);
+    expect(Math.abs(event.duration - fixture.duration)).toBeLessThan(tolerance);
+    expect(Math.abs(event.level - fixture.level)).toBeLessThan(tolerance);
+    expect(event.isSustained).toBe(fixture.isSustained);
+  });
+}
+
+describe.skipIf(!fixtureExists("keys.json"))("keys fixture", () => {
+  it("matches key names and note spelling", () => {
+    const fixture = loadFixture<{ tonic: number; name: string; noteNames: string[] }[]>("keys.json");
+    expect(fixture.map((entry) => entry.tonic)).toEqual([...allKeys]);
+    for (const entry of fixture) {
+      expect(keyName(entry.tonic)).toBe(entry.name);
+      expect(allScaleDegrees.map((degree) => noteName(entry.tonic, degree))).toEqual(entry.noteNames);
+    }
+  });
+});
+
+describe.skipIf(!fixtureExists("questions.json"))("questions fixture", () => {
+  it("matches targets and resolutions", () => {
+    const fixture = loadFixture<{ tonic: number; degree: ScaleDegree; target: number; resolution: number[] }[]>(
+      "questions.json",
+    );
+    expect(fixture).toHaveLength(144);
+    for (const entry of fixture) {
+      const question = new Question(entry.tonic, entry.degree);
+      expect(question.target).toBe(entry.target);
+      expect(question.resolution).toEqual(entry.resolution);
+    }
+  });
+});
+
+describe.skipIf(!fixtureExists("events.json"))("events fixture", () => {
+  it("matches the event lists for each context", () => {
+    type Lists = Record<"context" | "target" | "prompt" | "resolution", EventFixture[]>;
+    const fixture = loadFixture<
+      ({ tonic: number; degree: ScaleDegree; noteDuration: number; cadence: Lists; drone: Lists })[]
+    >("events.json");
+    expect(fixture).toHaveLength(12);
+    for (const entry of fixture) {
+      const question = new Question(entry.tonic, entry.degree);
+      const duration = entry.noteDuration;
+      for (const context of ["cadence", "drone"] as const) {
+        expectEvents(question.contextEvents(context, duration), entry[context].context);
+        expectEvents(question.targetEvents(context, duration), entry[context].target);
+        expectEvents(question.promptEvents(context, duration), entry[context].prompt);
+        expectEvents(question.resolutionEvents(context, duration), entry[context].resolution);
+      }
+    }
+  });
+});
+
+describe.skipIf(!fixtureExists("random.json"))("random fixture", () => {
+  it("matches the SplitMix64 outputs", () => {
+    const fixture = loadFixture<{ seed: string; outputs: string[] }[]>("random.json");
+    expect(fixture.map((entry) => entry.seed)).toEqual(["0", "1", "42", "18446744073709551615"]);
+    for (const entry of fixture) {
+      const generator = new SeededRandomNumberGenerator(BigInt(entry.seed));
+      expect(entry.outputs.map(() => generator.next().toString())).toEqual(entry.outputs);
+    }
+  });
+});

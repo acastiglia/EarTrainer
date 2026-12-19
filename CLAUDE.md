@@ -8,6 +8,11 @@ SwiftUI ear training app for iOS 17+ and macOS 14+, with one multiplatform targe
 - Add tests for new logic in `Packages/EarTrainerCore/Tests` and run them with `swift test --package-path Packages/EarTrainerCore`.
 - Tests that involve randomness use `SeededRandomNumberGenerator` so they're deterministic.
 
+## Web
+
+- `web/` is a TypeScript port of the core plus a web UI in plain TypeScript Web Components, with no UI framework. Run `npm test` and `npm run build` in `web/`.
+- Keep the two cores' behaviour identical. `fixtures/` is written by the Swift `FixtureTests` and read by the web tests; when the Swift core's behaviour changes, run `UPDATE_FIXTURES=1 swift test --package-path Packages/EarTrainerCore`, commit the fixtures, and update the TypeScript port to match.
+
 ## Delegation
 
 Delegate implementation tasks with a settled design to the `code-writer` agent, choosing its model per task as its description says. Keep design and orchestration in the main session.

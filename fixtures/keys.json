@@ -1,0 +1,218 @@
+[
+  {
+    "name" : "C major",
+    "noteNames" : [
+      "C",
+      "D♭",
+      "D",
+      "E♭",
+      "E",
+      "F",
+      "F♯",
+      "G",
+      "A♭",
+      "A",
+      "B♭",
+      "B"
+    ],
+    "tonic" : 0
+  },
+  {
+    "name" : "D♭ major",
+    "noteNames" : [
+      "D♭",
+      "E𝄫",
+      "E♭",
+      "F♭",
+      "F",
+      "G♭",
+      "G",
+      "A♭",
+      "B𝄫",
+      "B♭",
+      "C♭",
+      "C"
+    ],
+    "tonic" : 1
+  },
+  {
+    "name" : "D major",
+    "noteNames" : [
+      "D",
+      "E♭",
+      "E",
+      "F",
+      "F♯",
+      "G",
+      "G♯",
+      "A",
+      "B♭",
+      "B",
+      "C",
+      "C♯"
+    ],
+    "tonic" : 2
+  },
+  {
+    "name" : "E♭ major",
+    "noteNames" : [
+      "E♭",
+      "F♭",
+      "F",
+      "G♭",
+      "G",
+      "A♭",
+      "A",
+      "B♭",
+      "C♭",
+      "C",
+      "D♭",
+      "D"
+    ],
+    "tonic" : 3
+  },
+  {
+    "name" : "E major",
+    "noteNames" : [
+      "E",
+      "F",
+      "F♯",
+      "G",
+      "G♯",
+      "A",
+      "A♯",
+      "B",
+      "C",
+      "C♯",
+      "D",
+      "D♯"
+    ],
+    "tonic" : 4
+  },
+  {
+    "name" : "F major",
+    "noteNames" : [
+      "F",
+      "G♭",
+      "G",
+      "A♭",
+      "A",
+      "B♭",
+      "B",
+      "C",
+      "D♭",
+      "D",
+      "E♭",
+      "E"
+    ],
+    "tonic" : 5
+  },
+  {
+    "name" : "F♯ major",
+    "noteNames" : [
+      "F♯",
+      "G",
+      "G♯",
+      "A",
+      "A♯",
+      "B",
+      "B♯",
+      "C♯",
+      "D",
+      "D♯",
+      "E",
+      "E♯"
+    ],
+    "tonic" : 6
+  },
+  {
+    "name" : "G major",
+    "noteNames" : [
+      "G",
+      "A♭",
+      "A",
+      "B♭",
+      "B",
+      "C",
+      "C♯",
+      "D",
+      "E♭",
+      "E",
+      "F",
+      "F♯"
+    ],
+    "tonic" : 7
+  },
+  {
+    "name" : "A♭ major",
+    "noteNames" : [
+      "A♭",
+      "B𝄫",
+      "B♭",
+      "C♭",
+      "C",
+      "D♭",
+      "D",
+      "E♭",
+      "F♭",
+      "F",
+      "G♭",
+      "G"
+    ],
+    "tonic" : 8
+  },
+  {
+    "name" : "A major",
+    "noteNames" : [
+      "A",
+      "B♭",
+      "B",
+      "C",
+      "C♯",
+      "D",
+      "D♯",
+      "E",
+      "F",
+      "F♯",
+      "G",
+      "G♯"
+    ],
+    "tonic" : 9
+  },
+  {
+    "name" : "B♭ major",
+    "noteNames" : [
+      "B♭",
+      "C♭",
+      "C",
+      "D♭",
+      "D",
+      "E♭",
+      "E",
+      "F",
+      "G♭",
+      "G",
+      "A♭",
+      "A"
+    ],
+    "tonic" : 10
+  },
+  {
+    "name" : "B major",
+    "noteNames" : [
+      "B",
+      "C",
+      "C♯",
+      "D",
+      "D♯",
+      "E",
+      "E♯",
+      "F♯",
+      "G",
+      "G♯",
+      "A",
+      "A♯"
+    ],
+    "tonic" : 11
+  }
+]

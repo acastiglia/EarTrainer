@@ -28,6 +28,8 @@ project.yml                  XcodeGen spec: one multiplatform app target (iOS 17
 App/                         SwiftUI app shared by iOS and macOS
 Packages/EarTrainerCore/     Foundation-only Swift package: keys, scale degrees, cadences,
                              resolutions, question generation, statistics and the synthesizer
+web/                         Web version: TypeScript port of the core, built with Vite
+fixtures/                    JSON test cases written by the Swift tests and checked by both cores
 ```
 
 All music and training logic lives in `EarTrainerCore`, which builds and tests on macOS and Linux without Xcode. The app layer handles screens, input and audio playback.
@@ -63,6 +65,22 @@ swift test --package-path Packages/EarTrainerCore
 They also run from Xcode with **Product › Test** on the EarTrainer scheme.
 
 CI (`.github/workflows/ci.yml`) runs the core tests on Linux and builds the app for the iOS Simulator and for macOS.
+
+### Web
+
+The web version lives in `web/` and needs Node 22:
+
+```bash
+cd web && npm install && npm test
+```
+
+`npm run dev` serves it locally. The `Web` workflow runs the tests and build on pull requests, and deploys to GitHub Pages from main.
+
+Both cores are checked against `fixtures/`. After changing the Swift core's behaviour, regenerate the fixtures and commit them:
+
+```bash
+UPDATE_FIXTURES=1 swift test --package-path Packages/EarTrainerCore
+```
 
 ### Screenshots
 

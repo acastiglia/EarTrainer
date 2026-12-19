@@ -1,0 +1,3014 @@
+[
+  {
+    "cadence" : {
+      "context" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            48,
+            60,
+            64,
+            67
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            53,
+            60,
+            65,
+            69
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            55,
+            59,
+            62,
+            67
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            48,
+            60,
+            64,
+            67
+          ],
+          "start" : 1.7999999999999998
+        }
+      ],
+      "prompt" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            48,
+            60,
+            64,
+            67
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            53,
+            60,
+            65,
+            69
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            55,
+            59,
+            62,
+            67
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            48,
+            60,
+            64,
+            67
+          ],
+          "start" : 1.7999999999999998
+        },
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            60
+          ],
+          "start" : 3
+        }
+      ],
+      "resolution" : [
+        {
+          "duration" : 1.2,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            60
+          ],
+          "start" : 0
+        }
+      ],
+      "target" : [
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            60
+          ],
+          "start" : 0
+        }
+      ]
+    },
+    "degree" : 0,
+    "drone" : {
+      "context" : [
+        {
+          "duration" : 2.4,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            48,
+            55
+          ],
+          "start" : 0
+        }
+      ],
+      "prompt" : [
+        {
+          "duration" : 8.1,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            48,
+            55
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            60
+          ],
+          "start" : 1.2
+        }
+      ],
+      "resolution" : [
+        {
+          "duration" : 1.2,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            60
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 1.2,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            48,
+            55
+          ],
+          "start" : 0
+        }
+      ],
+      "target" : [
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            60
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 6.9,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            48,
+            55
+          ],
+          "start" : 0
+        }
+      ]
+    },
+    "noteDuration" : 0.6,
+    "tonic" : 0
+  },
+  {
+    "cadence" : {
+      "context" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            49,
+            61,
+            65,
+            68
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            54,
+            61,
+            66,
+            70
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            56,
+            60,
+            63,
+            68
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            49,
+            61,
+            65,
+            68
+          ],
+          "start" : 1.7999999999999998
+        }
+      ],
+      "prompt" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            49,
+            61,
+            65,
+            68
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            54,
+            61,
+            66,
+            70
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            56,
+            60,
+            63,
+            68
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            49,
+            61,
+            65,
+            68
+          ],
+          "start" : 1.7999999999999998
+        },
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            62
+          ],
+          "start" : 3
+        }
+      ],
+      "resolution" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            62
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 1.2,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            61
+          ],
+          "start" : 0.6
+        }
+      ],
+      "target" : [
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            62
+          ],
+          "start" : 0
+        }
+      ]
+    },
+    "degree" : 1,
+    "drone" : {
+      "context" : [
+        {
+          "duration" : 2.4,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            49,
+            56
+          ],
+          "start" : 0
+        }
+      ],
+      "prompt" : [
+        {
+          "duration" : 8.1,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            49,
+            56
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            62
+          ],
+          "start" : 1.2
+        }
+      ],
+      "resolution" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            62
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 1.2,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            61
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 1.7999999999999998,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            49,
+            56
+          ],
+          "start" : 0
+        }
+      ],
+      "target" : [
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            62
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 6.9,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            49,
+            56
+          ],
+          "start" : 0
+        }
+      ]
+    },
+    "noteDuration" : 0.6,
+    "tonic" : 1
+  },
+  {
+    "cadence" : {
+      "context" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            50,
+            62,
+            66,
+            69
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            55,
+            62,
+            67,
+            71
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            57,
+            61,
+            64,
+            69
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            50,
+            62,
+            66,
+            69
+          ],
+          "start" : 1.7999999999999998
+        }
+      ],
+      "prompt" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            50,
+            62,
+            66,
+            69
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            55,
+            62,
+            67,
+            71
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            57,
+            61,
+            64,
+            69
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            50,
+            62,
+            66,
+            69
+          ],
+          "start" : 1.7999999999999998
+        },
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            64
+          ],
+          "start" : 3
+        }
+      ],
+      "resolution" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            64
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 1.2,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            62
+          ],
+          "start" : 0.6
+        }
+      ],
+      "target" : [
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            64
+          ],
+          "start" : 0
+        }
+      ]
+    },
+    "degree" : 2,
+    "drone" : {
+      "context" : [
+        {
+          "duration" : 2.4,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            50,
+            57
+          ],
+          "start" : 0
+        }
+      ],
+      "prompt" : [
+        {
+          "duration" : 8.1,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            50,
+            57
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            64
+          ],
+          "start" : 1.2
+        }
+      ],
+      "resolution" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            64
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 1.2,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            62
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 1.7999999999999998,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            50,
+            57
+          ],
+          "start" : 0
+        }
+      ],
+      "target" : [
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            64
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 6.9,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            50,
+            57
+          ],
+          "start" : 0
+        }
+      ]
+    },
+    "noteDuration" : 0.6,
+    "tonic" : 2
+  },
+  {
+    "cadence" : {
+      "context" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            51,
+            63,
+            67,
+            70
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            56,
+            63,
+            68,
+            72
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            58,
+            62,
+            65,
+            70
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            51,
+            63,
+            67,
+            70
+          ],
+          "start" : 1.7999999999999998
+        }
+      ],
+      "prompt" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            51,
+            63,
+            67,
+            70
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            56,
+            63,
+            68,
+            72
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            58,
+            62,
+            65,
+            70
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            51,
+            63,
+            67,
+            70
+          ],
+          "start" : 1.7999999999999998
+        },
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            66
+          ],
+          "start" : 3
+        }
+      ],
+      "resolution" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            66
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            65
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 1.2,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            63
+          ],
+          "start" : 1.2
+        }
+      ],
+      "target" : [
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            66
+          ],
+          "start" : 0
+        }
+      ]
+    },
+    "degree" : 3,
+    "drone" : {
+      "context" : [
+        {
+          "duration" : 2.4,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            51,
+            58
+          ],
+          "start" : 0
+        }
+      ],
+      "prompt" : [
+        {
+          "duration" : 8.1,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            51,
+            58
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            66
+          ],
+          "start" : 1.2
+        }
+      ],
+      "resolution" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            66
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            65
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 1.2,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            63
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 2.4,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            51,
+            58
+          ],
+          "start" : 0
+        }
+      ],
+      "target" : [
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            66
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 6.9,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            51,
+            58
+          ],
+          "start" : 0
+        }
+      ]
+    },
+    "noteDuration" : 0.6,
+    "tonic" : 3
+  },
+  {
+    "cadence" : {
+      "context" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            52,
+            64,
+            68,
+            71
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            57,
+            64,
+            69,
+            73
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            59,
+            63,
+            66,
+            71
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            52,
+            64,
+            68,
+            71
+          ],
+          "start" : 1.7999999999999998
+        }
+      ],
+      "prompt" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            52,
+            64,
+            68,
+            71
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            57,
+            64,
+            69,
+            73
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            59,
+            63,
+            66,
+            71
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            52,
+            64,
+            68,
+            71
+          ],
+          "start" : 1.7999999999999998
+        },
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            68
+          ],
+          "start" : 3
+        }
+      ],
+      "resolution" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            68
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            66
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 1.2,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            64
+          ],
+          "start" : 1.2
+        }
+      ],
+      "target" : [
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            68
+          ],
+          "start" : 0
+        }
+      ]
+    },
+    "degree" : 4,
+    "drone" : {
+      "context" : [
+        {
+          "duration" : 2.4,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            52,
+            59
+          ],
+          "start" : 0
+        }
+      ],
+      "prompt" : [
+        {
+          "duration" : 8.1,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            52,
+            59
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            68
+          ],
+          "start" : 1.2
+        }
+      ],
+      "resolution" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            68
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            66
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 1.2,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            64
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 2.4,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            52,
+            59
+          ],
+          "start" : 0
+        }
+      ],
+      "target" : [
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            68
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 6.9,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            52,
+            59
+          ],
+          "start" : 0
+        }
+      ]
+    },
+    "noteDuration" : 0.6,
+    "tonic" : 4
+  },
+  {
+    "cadence" : {
+      "context" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            53,
+            65,
+            69,
+            72
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            58,
+            65,
+            70,
+            74
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            60,
+            64,
+            67,
+            72
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            53,
+            65,
+            69,
+            72
+          ],
+          "start" : 1.7999999999999998
+        }
+      ],
+      "prompt" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            53,
+            65,
+            69,
+            72
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            58,
+            65,
+            70,
+            74
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            60,
+            64,
+            67,
+            72
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            53,
+            65,
+            69,
+            72
+          ],
+          "start" : 1.7999999999999998
+        },
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            70
+          ],
+          "start" : 3
+        }
+      ],
+      "resolution" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            70
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            69
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            67
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 1.2,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            65
+          ],
+          "start" : 1.7999999999999998
+        }
+      ],
+      "target" : [
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            70
+          ],
+          "start" : 0
+        }
+      ]
+    },
+    "degree" : 5,
+    "drone" : {
+      "context" : [
+        {
+          "duration" : 2.4,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            53,
+            60
+          ],
+          "start" : 0
+        }
+      ],
+      "prompt" : [
+        {
+          "duration" : 8.1,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            53,
+            60
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            70
+          ],
+          "start" : 1.2
+        }
+      ],
+      "resolution" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            70
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            69
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            67
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 1.2,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            65
+          ],
+          "start" : 1.7999999999999998
+        },
+        {
+          "duration" : 3,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            53,
+            60
+          ],
+          "start" : 0
+        }
+      ],
+      "target" : [
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            70
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 6.9,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            53,
+            60
+          ],
+          "start" : 0
+        }
+      ]
+    },
+    "noteDuration" : 0.6,
+    "tonic" : 5
+  },
+  {
+    "cadence" : {
+      "context" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            54,
+            66,
+            70,
+            73
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            59,
+            66,
+            71,
+            75
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            61,
+            65,
+            68,
+            73
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            54,
+            66,
+            70,
+            73
+          ],
+          "start" : 1.7999999999999998
+        }
+      ],
+      "prompt" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            54,
+            66,
+            70,
+            73
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            59,
+            66,
+            71,
+            75
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            61,
+            65,
+            68,
+            73
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            54,
+            66,
+            70,
+            73
+          ],
+          "start" : 1.7999999999999998
+        },
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            72
+          ],
+          "start" : 3
+        }
+      ],
+      "resolution" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            72
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            73
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            75
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            77
+          ],
+          "start" : 1.7999999999999998
+        },
+        {
+          "duration" : 1.2,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            78
+          ],
+          "start" : 2.4
+        }
+      ],
+      "target" : [
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            72
+          ],
+          "start" : 0
+        }
+      ]
+    },
+    "degree" : 6,
+    "drone" : {
+      "context" : [
+        {
+          "duration" : 2.4,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            54,
+            61
+          ],
+          "start" : 0
+        }
+      ],
+      "prompt" : [
+        {
+          "duration" : 8.1,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            54,
+            61
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            72
+          ],
+          "start" : 1.2
+        }
+      ],
+      "resolution" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            72
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            73
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            75
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            77
+          ],
+          "start" : 1.7999999999999998
+        },
+        {
+          "duration" : 1.2,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            78
+          ],
+          "start" : 2.4
+        },
+        {
+          "duration" : 3.5999999999999996,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            54,
+            61
+          ],
+          "start" : 0
+        }
+      ],
+      "target" : [
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            72
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 6.9,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            54,
+            61
+          ],
+          "start" : 0
+        }
+      ]
+    },
+    "noteDuration" : 0.6,
+    "tonic" : 6
+  },
+  {
+    "cadence" : {
+      "context" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            55,
+            67,
+            71,
+            74
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            60,
+            67,
+            72,
+            76
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            62,
+            66,
+            69,
+            74
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            55,
+            67,
+            71,
+            74
+          ],
+          "start" : 1.7999999999999998
+        }
+      ],
+      "prompt" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            55,
+            67,
+            71,
+            74
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            60,
+            67,
+            72,
+            76
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            62,
+            66,
+            69,
+            74
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            55,
+            67,
+            71,
+            74
+          ],
+          "start" : 1.7999999999999998
+        },
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            74
+          ],
+          "start" : 3
+        }
+      ],
+      "resolution" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            74
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            76
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            78
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 1.2,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            79
+          ],
+          "start" : 1.7999999999999998
+        }
+      ],
+      "target" : [
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            74
+          ],
+          "start" : 0
+        }
+      ]
+    },
+    "degree" : 7,
+    "drone" : {
+      "context" : [
+        {
+          "duration" : 2.4,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            55,
+            62
+          ],
+          "start" : 0
+        }
+      ],
+      "prompt" : [
+        {
+          "duration" : 8.1,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            55,
+            62
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            74
+          ],
+          "start" : 1.2
+        }
+      ],
+      "resolution" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            74
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            76
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            78
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 1.2,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            79
+          ],
+          "start" : 1.7999999999999998
+        },
+        {
+          "duration" : 3,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            55,
+            62
+          ],
+          "start" : 0
+        }
+      ],
+      "target" : [
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            74
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 6.9,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            55,
+            62
+          ],
+          "start" : 0
+        }
+      ]
+    },
+    "noteDuration" : 0.6,
+    "tonic" : 7
+  },
+  {
+    "cadence" : {
+      "context" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            56,
+            68,
+            72,
+            75
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            61,
+            68,
+            73,
+            77
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            63,
+            67,
+            70,
+            75
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            56,
+            68,
+            72,
+            75
+          ],
+          "start" : 1.7999999999999998
+        }
+      ],
+      "prompt" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            56,
+            68,
+            72,
+            75
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            61,
+            68,
+            73,
+            77
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            63,
+            67,
+            70,
+            75
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            56,
+            68,
+            72,
+            75
+          ],
+          "start" : 1.7999999999999998
+        },
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            76
+          ],
+          "start" : 3
+        }
+      ],
+      "resolution" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            76
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            77
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            79
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 1.2,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            80
+          ],
+          "start" : 1.7999999999999998
+        }
+      ],
+      "target" : [
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            76
+          ],
+          "start" : 0
+        }
+      ]
+    },
+    "degree" : 8,
+    "drone" : {
+      "context" : [
+        {
+          "duration" : 2.4,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            56,
+            63
+          ],
+          "start" : 0
+        }
+      ],
+      "prompt" : [
+        {
+          "duration" : 8.1,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            56,
+            63
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            76
+          ],
+          "start" : 1.2
+        }
+      ],
+      "resolution" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            76
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            77
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            79
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 1.2,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            80
+          ],
+          "start" : 1.7999999999999998
+        },
+        {
+          "duration" : 3,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            56,
+            63
+          ],
+          "start" : 0
+        }
+      ],
+      "target" : [
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            76
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 6.9,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            56,
+            63
+          ],
+          "start" : 0
+        }
+      ]
+    },
+    "noteDuration" : 0.6,
+    "tonic" : 8
+  },
+  {
+    "cadence" : {
+      "context" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            57,
+            69,
+            73,
+            76
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            62,
+            69,
+            74,
+            78
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            64,
+            68,
+            71,
+            76
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            57,
+            69,
+            73,
+            76
+          ],
+          "start" : 1.7999999999999998
+        }
+      ],
+      "prompt" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            57,
+            69,
+            73,
+            76
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            62,
+            69,
+            74,
+            78
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            64,
+            68,
+            71,
+            76
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            57,
+            69,
+            73,
+            76
+          ],
+          "start" : 1.7999999999999998
+        },
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            78
+          ],
+          "start" : 3
+        }
+      ],
+      "resolution" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            78
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            80
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 1.2,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            81
+          ],
+          "start" : 1.2
+        }
+      ],
+      "target" : [
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            78
+          ],
+          "start" : 0
+        }
+      ]
+    },
+    "degree" : 9,
+    "drone" : {
+      "context" : [
+        {
+          "duration" : 2.4,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            57,
+            64
+          ],
+          "start" : 0
+        }
+      ],
+      "prompt" : [
+        {
+          "duration" : 8.1,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            57,
+            64
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            78
+          ],
+          "start" : 1.2
+        }
+      ],
+      "resolution" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            78
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            80
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 1.2,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            81
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 2.4,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            57,
+            64
+          ],
+          "start" : 0
+        }
+      ],
+      "target" : [
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            78
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 6.9,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            57,
+            64
+          ],
+          "start" : 0
+        }
+      ]
+    },
+    "noteDuration" : 0.6,
+    "tonic" : 9
+  },
+  {
+    "cadence" : {
+      "context" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            58,
+            70,
+            74,
+            77
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            63,
+            70,
+            75,
+            79
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            65,
+            69,
+            72,
+            77
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            58,
+            70,
+            74,
+            77
+          ],
+          "start" : 1.7999999999999998
+        }
+      ],
+      "prompt" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            58,
+            70,
+            74,
+            77
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            63,
+            70,
+            75,
+            79
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            65,
+            69,
+            72,
+            77
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            58,
+            70,
+            74,
+            77
+          ],
+          "start" : 1.7999999999999998
+        },
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            80
+          ],
+          "start" : 3
+        }
+      ],
+      "resolution" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            80
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            81
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 1.2,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            82
+          ],
+          "start" : 1.2
+        }
+      ],
+      "target" : [
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            80
+          ],
+          "start" : 0
+        }
+      ]
+    },
+    "degree" : 10,
+    "drone" : {
+      "context" : [
+        {
+          "duration" : 2.4,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            58,
+            65
+          ],
+          "start" : 0
+        }
+      ],
+      "prompt" : [
+        {
+          "duration" : 8.1,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            58,
+            65
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            80
+          ],
+          "start" : 1.2
+        }
+      ],
+      "resolution" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            80
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            81
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 1.2,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            82
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 2.4,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            58,
+            65
+          ],
+          "start" : 0
+        }
+      ],
+      "target" : [
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            80
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 6.9,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            58,
+            65
+          ],
+          "start" : 0
+        }
+      ]
+    },
+    "noteDuration" : 0.6,
+    "tonic" : 10
+  },
+  {
+    "cadence" : {
+      "context" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            59,
+            71,
+            75,
+            78
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            64,
+            71,
+            76,
+            80
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            66,
+            70,
+            73,
+            78
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            59,
+            71,
+            75,
+            78
+          ],
+          "start" : 1.7999999999999998
+        }
+      ],
+      "prompt" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            59,
+            71,
+            75,
+            78
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            64,
+            71,
+            76,
+            80
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            66,
+            70,
+            73,
+            78
+          ],
+          "start" : 1.2
+        },
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            59,
+            71,
+            75,
+            78
+          ],
+          "start" : 1.7999999999999998
+        },
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            82
+          ],
+          "start" : 3
+        }
+      ],
+      "resolution" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            82
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 1.2,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            83
+          ],
+          "start" : 0.6
+        }
+      ],
+      "target" : [
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            82
+          ],
+          "start" : 0
+        }
+      ]
+    },
+    "degree" : 11,
+    "drone" : {
+      "context" : [
+        {
+          "duration" : 2.4,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            59,
+            66
+          ],
+          "start" : 0
+        }
+      ],
+      "prompt" : [
+        {
+          "duration" : 8.1,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            59,
+            66
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            82
+          ],
+          "start" : 1.2
+        }
+      ],
+      "resolution" : [
+        {
+          "duration" : 0.6,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            82
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 1.2,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            83
+          ],
+          "start" : 0.6
+        },
+        {
+          "duration" : 1.7999999999999998,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            59,
+            66
+          ],
+          "start" : 0
+        }
+      ],
+      "target" : [
+        {
+          "duration" : 0.8999999999999999,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            82
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 6.9,
+          "isSustained" : true,
+          "level" : 0.35,
+          "pitches" : [
+            59,
+            66
+          ],
+          "start" : 0
+        }
+      ]
+    },
+    "noteDuration" : 0.6,
+    "tonic" : 11
+  }
+]
