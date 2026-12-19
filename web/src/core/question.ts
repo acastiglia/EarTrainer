@@ -3,7 +3,7 @@ import { cadenceEvents } from "./cadence";
 import { droneEvents, droneHold } from "./drone";
 import { Key, degreeOf, pitchOf } from "./key";
 import { KeyContext } from "./keyContext";
-import { NoteEvent, noteEvent, noteEventEnd } from "./noteEvent";
+import { NoteEvent, noteEvent, noteEventEnd, shiftedEvent } from "./noteEvent";
 import { Pitch, transposed } from "./pitch";
 import { resolutionPitches } from "./resolution";
 import { ScaleDegree } from "./scaleDegree";
@@ -51,28 +51,34 @@ export class Question {
   /**
    * The context, a rest of one `noteDuration` (cadence) or two (drone), then the target.
    *
-   * With `withArpeggio`, the I arpeggio takes the target's place after the context, and the
-   * target follows the arpeggio after a rest of one `noteDuration`; a drone keeps sounding under both.
+   * With `withArpeggio`, the I arpeggio comes first, after the context and a rest of one
+   * `noteDuration`, and the whole prompt follows it after another rest, so the arpeggio's last
+   * note doesn't lead straight into the target. With a drone, which keeps sounding throughout,
+   * the prompt after the arpeggio is the drone alone for two `noteDuration`s, then the target.
    */
   promptEvents(context: KeyContext, noteDuration: number, withArpeggio = false): NoteEvent[] {
     const arpeggio = withArpeggio ? this.arpeggioPromptEvents(context, noteDuration) : [];
-    const arpeggioEnd = arpeggio.length > 0 ? Math.max(...arpeggio.map(noteEventEnd)) : undefined;
+    const promptStart = arpeggio.length > 0 ? Math.max(...arpeggio.map(noteEventEnd)) + noteDuration : 0;
     switch (context) {
       case "cadence": {
         const cadence = this.contextEvents("cadence", noteDuration);
         const last = cadence[cadence.length - 1];
-        const targetStart = (arpeggioEnd ?? (last ? noteEventEnd(last) : 0)) + noteDuration;
-        return [...cadence, ...arpeggio, this.targetNote(targetStart, noteDuration)];
+        const targetStart = promptStart + (last ? noteEventEnd(last) : 0) + noteDuration;
+        const introduction = withArpeggio ? [...cadence, ...arpeggio] : [];
+        return [
+          ...introduction,
+          ...cadence.map((event) => shiftedEvent(event, promptStart)),
+          this.targetNote(targetStart, noteDuration),
+        ];
       }
       case "drone": {
-        const targetStart = arpeggioEnd === undefined ? 2 * noteDuration : arpeggioEnd + noteDuration;
-        const target = this.targetNote(targetStart, noteDuration);
+        const target = this.targetNote(promptStart + 2 * noteDuration, noteDuration);
         return [...droneEvents(this.key, 0, noteEventEnd(target) + droneHold), ...arpeggio, target];
       }
     }
   }
 
-  /** The I arpeggio as placed in a prompt `withArpeggio`: where the target would otherwise start. */
+  /** The I arpeggio as placed in a prompt `withArpeggio`: where the target would start without it. */
   arpeggioPromptEvents(context: KeyContext, noteDuration: number): NoteEvent[] {
     let start: number;
     switch (context) {
@@ -85,7 +91,7 @@ export class Question {
         start = 2 * noteDuration;
         break;
     }
-    return arpeggioEvents(this.key, noteDuration).map((event) => ({ ...event, start: event.start + start }));
+    return arpeggioEvents(this.key, noteDuration).map((event) => shiftedEvent(event, start));
   }
 
   resolutionEvents(context: KeyContext, noteDuration: number): NoteEvent[] {

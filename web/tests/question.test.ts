@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Question, ScaleDegree, cadenceEvents, droneEvents, droneHold, noteEvent } from "../src/core";
+import { Question, ScaleDegree, cadenceEvents, droneEvents, droneHold, noteEvent, noteEventEnd, shiftedEvent } from "../src/core";
 
 const question = new Question(0, ScaleDegree.five);
 
@@ -68,5 +68,27 @@ describe("Question", () => {
   it("resolves the tonic with a single held note", () => {
     const events = new Question(3, ScaleDegree.one).resolutionEvents("cadence", 0.6);
     expect(events).toEqual([noteEvent([63], 0, 1.2)]);
+  });
+
+  it("plays cadence, arpeggio, cadence, then target with the arpeggio", () => {
+    const events = question.promptEvents("cadence", 0.5, true);
+    const cadence = cadenceEvents(0, 0.5);
+    expect(events).toHaveLength(13);
+    expect(events.slice(0, 4)).toEqual(cadence);
+    expect(events.slice(4, 8).map((event) => event.pitches)).toEqual([[60], [64], [67], [72]]);
+    expect(events[4]!.start).toBeCloseTo(2.5, 9);
+    expect(events.slice(8, 12)).toEqual(cadence.map((event) => shiftedEvent(event, 5.5)));
+    expect(events[12]).toEqual(noteEvent([67], 8, 0.75));
+    expect(question.promptEvents("cadence", 0.5)).toHaveLength(5);
+  });
+
+  it("keeps the drone under the arpeggio, then two notes of drone before the target", () => {
+    const events = question.promptEvents("drone", 0.5, true);
+    const target = events.at(-1)!;
+    expect(events).toHaveLength(6);
+    expect(events[0]!.isSustained).toBe(true);
+    expect(events[1]!.start).toBeCloseTo(1, 9);
+    expect(target.start).toBeCloseTo(5, 9);
+    expect(noteEventEnd(events[0]!)).toBeCloseTo(noteEventEnd(target) + droneHold, 9);
   });
 });

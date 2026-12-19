@@ -21,3 +21,8 @@ export function noteEvent(
 export function noteEventEnd(event: NoteEvent): number {
   return event.start + event.duration;
 }
+
+/** The same event, starting `seconds` later. */
+export function shiftedEvent(event: NoteEvent, seconds: number): NoteEvent {
+  return { ...event, start: event.start + seconds };
+}

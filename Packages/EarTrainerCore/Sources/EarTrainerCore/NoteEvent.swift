@@ -17,4 +17,11 @@ public struct NoteEvent: Hashable, Sendable {
     }
 
     public var end: Double { start + duration }
+
+    /// The same event, starting `seconds` later.
+    public func shifted(by seconds: Double) -> NoteEvent {
+        var event = self
+        event.start += seconds
+        return event
+    }
 }
