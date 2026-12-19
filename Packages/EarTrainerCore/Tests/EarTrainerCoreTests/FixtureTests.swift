@@ -66,19 +66,22 @@ final class FixtureTests: XCTestCase {
             NoteEvent(pitches: [Pitch(midi: 60), Pitch(midi: 64), Pitch(midi: 67)], start: 0, duration: 0.4, level: 0.35),
             NoteEvent(pitches: [Pitch(midi: 72)], start: 0.4, duration: 0.4),
         ]
-        let samples = ToneRenderer().render(events)
-        let stride = 64
-        let rms = sqrt(samples.reduce(0.0) { $0 + Double($1) * Double($1) } / Double(samples.count))
-        let render = RenderFixture(events: events.map(EventFixture.init),
-                                   sampleCount: samples.count,
-                                   stride: stride,
-                                   samples: Swift.stride(from: 0, to: samples.count, by: stride).map { rounded(Double(samples[$0])) },
-                                   rms: rounded(rms))
-        try checkFixture(named: "render", expected: render)
+        try checkFixture(named: "render", expected: RenderFixture(events: events, samples: ToneRenderer().render(events)))
     }
 
-    private func rounded(_ value: Double) -> Double {
-        (value * 10_000).rounded() / 10_000
+    func testPianoRenderFixture() throws {
+        let notes = [
+            SineNoteFixture(pitch: 57, sampleRate: 22_050, seconds: 1.5, silence: 0.01, decay: 2),
+            SineNoteFixture(pitch: 72, sampleRate: 32_000, seconds: 1, silence: 0, decay: 3),
+        ]
+        let events = [
+            NoteEvent(pitches: [Pitch(midi: 48)], start: 0, duration: 0.8, level: 0.35, isSustained: true),
+            NoteEvent(pitches: [Pitch(midi: 60), Pitch(midi: 64), Pitch(midi: 67)], start: 0, duration: 0.4, level: 0.35),
+            NoteEvent(pitches: [Pitch(midi: 50), Pitch(midi: 76)], start: 0.4, duration: 0.4),
+        ]
+        let samples = PianoRenderer(samples: PianoSamples(notes.map(\.recordedNote))).render(events)
+        try checkFixture(named: "piano-render",
+                         expected: PianoRenderFixture(notes: notes, render: RenderFixture(events: events, samples: samples)))
     }
 
     private func eventLists(for question: Question, context: KeyContext, noteDuration: Double) -> EventListsFixture {
@@ -179,4 +182,44 @@ private struct RenderFixture: Codable {
     let stride: Int
     let samples: [Double]
     let rms: Double
+
+    /// Every 64th sample and the RMS, to four decimal places.
+    init(events: [NoteEvent], samples: [Float]) {
+        let stride = 64
+        let rms = sqrt(samples.reduce(0.0) { $0 + Double($1) * Double($1) } / Double(samples.count))
+        self.events = events.map(EventFixture.init)
+        sampleCount = samples.count
+        self.stride = stride
+        self.samples = Swift.stride(from: 0, to: samples.count, by: stride).map { Self.rounded(Double(samples[$0])) }
+        self.rms = Self.rounded(rms)
+    }
+
+    private static func rounded(_ value: Double) -> Double {
+        (value * 10_000).rounded() / 10_000
+    }
+}
+
+/// A decaying sine after `silence` seconds of zeros, standing in for a recorded note.
+private struct SineNoteFixture: Codable {
+    let pitch: Int
+    let sampleRate: Double
+    let seconds: Double
+    let silence: Double
+    let decay: Double
+
+    var recordedNote: RecordedNote {
+        let frequency = Pitch(midi: pitch).frequency()
+        let silentCount = Int(silence * sampleRate)
+        let samples = (0..<Int(seconds * sampleRate)).map { index -> Float in
+            guard index >= silentCount else { return 0 }
+            let time = Double(index - silentCount) / sampleRate
+            return Float(sin(2 * Double.pi * frequency * time) * exp(-decay * time))
+        }
+        return RecordedNote(pitch: Pitch(midi: pitch), sampleRate: sampleRate, samples: samples)
+    }
+}
+
+private struct PianoRenderFixture: Codable {
+    let notes: [SineNoteFixture]
+    let render: RenderFixture
 }

@@ -15,5 +15,8 @@ export * from "./randomSource";
 export * from "./questionGenerator";
 export * from "./sessionScore";
 export * from "./statistics";
+export * from "./instrument";
 export * from "./practiceSettings";
 export * from "./toneRenderer";
+export * from "./pianoSamples";
+export * from "./pianoRenderer";

@@ -130,13 +130,26 @@ export class ToneRenderer implements ToneRendererOptions {
   }
 
   render(events: NoteEvent[], concertA = 440): Float32Array {
-    const totalSeconds = Math.max(0, ...events.map(noteEventEnd)) + this.release + this.reverbTail;
-    const mix = new Float64Array(Math.ceil(totalSeconds * this.sampleRate));
+    const mix = this.silentMix(events, this.release);
     if (mix.length === 0) return new Float32Array(0);
 
     for (const event of events) {
       for (const pitch of event.pitches) this.addNote(pitch, event, concertA, mix);
     }
+    return this.finished(mix);
+  }
+
+  /**
+   * A silent mix long enough for `events`, a release of `release` seconds after the last, and the reverb tail.
+   * For `PianoRenderer`, like `addNote` and `finished`.
+   */
+  silentMix(events: NoteEvent[], release: number): Float64Array {
+    const totalSeconds = Math.max(0, ...events.map(noteEventEnd)) + release + this.reverbTail;
+    return new Float64Array(Math.ceil(totalSeconds * this.sampleRate));
+  }
+
+  /** Adds the reverb and applies the fixed gain to a mix in which each note at level 1 peaks at no more than 1. */
+  finished(mix: Float64Array): Float32Array {
     if (this.hasReverb) this.addReverb(mix);
     return this.scaledToPeak(mix);
   }
@@ -160,7 +173,7 @@ export class ToneRenderer implements ToneRendererOptions {
     return samples;
   }
 
-  private addNote(pitch: Pitch, event: NoteEvent, concertA: number, mix: Float64Array): void {
+  addNote(pitch: Pitch, event: NoteEvent, concertA: number, mix: Float64Array): void {
     const first = Math.trunc(event.start * this.sampleRate);
     const held = Math.trunc(event.duration * this.sampleRate);
     const count = Math.min(held + Math.trunc(this.release * this.sampleRate), mix.length - first);

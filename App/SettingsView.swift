@@ -23,7 +23,12 @@ struct SettingsView: View {
                     }
                 }
             }
-            Section("Playback") {
+            Section {
+                Picker("Sound", selection: $model.settings.instrument) {
+                    ForEach(Instrument.allCases) { instrument in
+                        Text(instrument.title).tag(instrument)
+                    }
+                }
                 LabeledContent("Note length") {
                     Slider(value: $model.settings.noteDuration, in: 0.3...1.0, step: 0.05)
                         .frame(minWidth: 140)
@@ -31,6 +36,10 @@ struct SettingsView: View {
                         .monospacedDigit()
                         .frame(width: 40, alignment: .trailing)
                 }
+            } header: {
+                Text("Playback")
+            } footer: {
+                Text("Piano samples: [Salamander Grand Piano](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html) by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)")
             }
             Section {
                 Button("Reset Progress", role: .destructive) { confirmingReset = true }

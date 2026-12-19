@@ -1,6 +1,7 @@
 import { DegreeLabelStyle, DegreePreset, degreeLabelStyles, isDegreeLabelStyle, isDegreePreset } from "./labels";
 import { Key, allKeys } from "./key";
 import { KeyContext, isKeyContext } from "./keyContext";
+import { Instrument, isInstrument } from "./instrument";
 import { KeyboardRange, isKeyboardRange } from "./keyboard";
 
 export interface PracticeSettings {
@@ -14,6 +15,7 @@ export interface PracticeSettings {
   questionCount: number | null;
   autoAdvance: boolean;
   playKeyArpeggio: boolean;
+  instrument: Instrument;
 }
 
 export const questionCountOptions: readonly { value: number | null; title: string }[] = [
@@ -35,6 +37,7 @@ export const defaultPracticeSettings: Readonly<PracticeSettings> = {
   questionCount: 20,
   autoAdvance: false,
   playKeyArpeggio: false,
+  instrument: "piano",
 };
 
 function isPracticeKey(value: unknown): value is Key | "random" {
@@ -46,11 +49,11 @@ function isQuestionCount(value: unknown): value is number | null {
 }
 
 /**
- * Settings saved before `context`, `keyboardRange`, `dimUnusedKeys`, `practiceKey`, `questionCount`, `autoAdvance` or `playKeyArpeggio` existed fall back to their defaults,
+ * Settings saved before `context`, `keyboardRange`, `dimUnusedKeys`, `practiceKey`, `questionCount`, `autoAdvance`, `playKeyArpeggio` or `instrument` existed fall back to their defaults,
  * and a legacy single `labelStyle` becomes a one-element `labelStyles`.
  */
 export function parsePracticeSettings(json: unknown): PracticeSettings {
-  const { preset, noteDuration, context, keyboardRange, dimUnusedKeys, practiceKey, questionCount, autoAdvance, playKeyArpeggio } = (json ?? {}) as Record<string, unknown>;
+  const { preset, noteDuration, context, keyboardRange, dimUnusedKeys, practiceKey, questionCount, autoAdvance, playKeyArpeggio, instrument } = (json ?? {}) as Record<string, unknown>;
   if (!isDegreePreset(preset)) throw new Error(`Invalid preset: ${preset}`);
   const labelStyles = parseLabelStyles(json);
   if (typeof noteDuration !== "number" || !Number.isFinite(noteDuration)) {
@@ -73,6 +76,7 @@ export function parsePracticeSettings(json: unknown): PracticeSettings {
   if (playKeyArpeggio !== undefined && typeof playKeyArpeggio !== "boolean") {
     throw new Error(`Invalid playKeyArpeggio: ${playKeyArpeggio}`);
   }
+  if (instrument !== undefined && !isInstrument(instrument)) throw new Error(`Invalid instrument: ${instrument}`);
   return {
     preset,
     labelStyles,
@@ -84,6 +88,7 @@ export function parsePracticeSettings(json: unknown): PracticeSettings {
     questionCount: questionCount === undefined ? defaultPracticeSettings.questionCount : questionCount,
     autoAdvance: autoAdvance ?? defaultPracticeSettings.autoAdvance,
     playKeyArpeggio: playKeyArpeggio ?? defaultPracticeSettings.playKeyArpeggio,
+    instrument: instrument ?? defaultPracticeSettings.instrument,
   };
 }
 

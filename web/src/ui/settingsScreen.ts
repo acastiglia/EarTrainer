@@ -1,10 +1,16 @@
-import { degreeLabelStyles, isKeyContext, isKeyboardRange, keyContextTitle, keyContexts, keyboardRangeTitle, keyboardRanges, labelStyleTitle } from "../core";
+import { degreeLabelStyles, instrumentTitle, instruments, isInstrument, isKeyContext, isKeyboardRange, keyContextTitle, keyContexts, keyboardRangeTitle, keyboardRanges, labelStyleTitle } from "../core";
 import { changeEvent } from "../app/contracts";
 import type { DegreeLabelStyle } from "../core";
 import type { AppModelApi } from "../app/contracts";
 import { escapeHtml } from "./html";
 
 const noteDurationRange = { min: 0.3, max: 1.0, step: 0.05 };
+
+const pianoCredit =
+  `<p class="credit">Piano samples: ` +
+  `<a href="https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html" target="_blank" rel="noopener">Salamander Grand Piano</a> ` +
+  `by Alexander Holm, ` +
+  `<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></p>`;
 
 export class SettingsScreen extends HTMLElement {
   private _model: AppModelApi | undefined;
@@ -30,24 +36,29 @@ export class SettingsScreen extends HTMLElement {
 
   private render(): void {
     if (!this.isConnected || !this._model) return;
-    const { labelStyles, context, noteDuration, keyboardRange, dimUnusedKeys, autoAdvance, playKeyArpeggio } = this._model.settings;
+    const { labelStyles, context, noteDuration, keyboardRange, dimUnusedKeys, autoAdvance, playKeyArpeggio, instrument } = this._model.settings;
     this.innerHTML =
       `<div class="readable">` +
       section("Labels", degreeLabelStyles.map((style) => labelStyleRow(style, labelStyles)).join("")) +
       section("Keyboard", selectRow("Keyboard range", "keyboardRange", keyboardRanges.map((value) => [value, keyboardRangeTitle(value)]), keyboardRange) + toggleRow("Dim notes outside the exercise", "dimUnusedKeys", dimUnusedKeys)) +
       section("Key", selectRow("Key context", "context", keyContexts.map((value) => [value, keyContextTitle(value)]), context)) +
-      section("Playback", noteLengthRow(noteDuration)) +
+      section(
+        "Playback",
+        selectRow("Sound", "instrument", instruments.map((value) => [value, instrumentTitle(value)]), instrument) +
+          noteLengthRow(noteDuration),
+      ) +
       section(
         "Practice",
         toggleRow("Play the I arpeggio on each new key", "playKeyArpeggio", playKeyArpeggio) +
           toggleRow("Go to the next question automatically", "autoAdvance", autoAdvance),
       ) +
+      pianoCredit +
       `</div>`;
   }
 
   private syncValues = (): void => {
     if (!this.isConnected || !this._model) return;
-    const { labelStyles, context, noteDuration, keyboardRange } = this._model.settings;
+    const { labelStyles, context, noteDuration, keyboardRange, instrument } = this._model.settings;
     for (const checkbox of this.querySelectorAll<HTMLInputElement>("[name=labelStyles]")) {
       checkbox.checked = labelStyles.includes(checkbox.value as DegreeLabelStyle);
     }
@@ -59,6 +70,7 @@ export class SettingsScreen extends HTMLElement {
     const arpeggio = this.querySelector<HTMLInputElement>("[name=playKeyArpeggio]");
     if (arpeggio) arpeggio.checked = this._model.settings.playKeyArpeggio;
     this.setValue("context", context);
+    this.setValue("instrument", instrument);
     this.setValue("noteDuration", String(noteDuration));
     const output = this.querySelector("output");
     if (output) output.textContent = noteDuration.toFixed(2);
@@ -81,6 +93,8 @@ export class SettingsScreen extends HTMLElement {
       this._model?.updateSettings({ autoAdvance: (target as HTMLInputElement).checked });
     } else if (target.name === "keyboardRange" && isKeyboardRange(target.value)) {
       this._model?.updateSettings({ keyboardRange: target.value });
+    } else if (target.name === "instrument" && isInstrument(target.value)) {
+      this._model?.updateSettings({ instrument: target.value });
     } else if (target.name === "context" && isKeyContext(target.value)) {
       this._model?.updateSettings({ context: target.value });
     } else if (target.name === "noteDuration") {
