@@ -5,6 +5,7 @@ import { RandomSource, randomElement, systemRandomSource } from "./randomSource"
 import { ScaleDegree } from "./scaleDegree";
 
 export class QuestionGenerator {
+  fixedKey: Key | undefined;
   private key: Key | undefined;
   private questionsInKey = 0;
   private previousDegree: ScaleDegree | undefined;
@@ -25,6 +26,7 @@ export class QuestionGenerator {
   }
 
   private currentKey(): Key {
+    if (this.fixedKey !== undefined) return this.fixedKey;
     if (this.key !== undefined && this.questionsInKey < this.questionsPerKey) return this.key;
     const newKey = randomElement(
       allKeys.filter((key) => key !== this.key),

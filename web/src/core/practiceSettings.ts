@@ -1,4 +1,5 @@
 import { DegreeLabelStyle, DegreePreset, degreeLabelStyles, isDegreeLabelStyle, isDegreePreset } from "./labels";
+import { Key, allKeys } from "./key";
 import { KeyContext, isKeyContext } from "./keyContext";
 import { KeyboardRange, isKeyboardRange } from "./keyboard";
 
@@ -9,7 +10,18 @@ export interface PracticeSettings {
   context: KeyContext;
   keyboardRange: KeyboardRange;
   dimUnusedKeys: boolean;
+  practiceKey: Key | "random";
+  questionCount: number | null;
+  autoAdvance: boolean;
 }
+
+export const questionCountOptions: readonly { value: number | null; title: string }[] = [
+  { value: 10, title: "10" },
+  { value: 20, title: "20" },
+  { value: 30, title: "30" },
+  { value: 50, title: "50" },
+  { value: null, title: "Unlimited" },
+];
 
 export const defaultPracticeSettings: Readonly<PracticeSettings> = {
   preset: "doMiSol",
@@ -18,14 +30,25 @@ export const defaultPracticeSettings: Readonly<PracticeSettings> = {
   context: "cadence",
   keyboardRange: "oneOctave",
   dimUnusedKeys: true,
+  practiceKey: "random",
+  questionCount: 20,
+  autoAdvance: false,
 };
 
+function isPracticeKey(value: unknown): value is Key | "random" {
+  return value === "random" || allKeys.includes(value as Key);
+}
+
+function isQuestionCount(value: unknown): value is number | null {
+  return questionCountOptions.some((option) => option.value === value);
+}
+
 /**
- * Settings saved before `context`, `keyboardRange` or `dimUnusedKeys` existed fall back to their defaults,
+ * Settings saved before `context`, `keyboardRange`, `dimUnusedKeys`, `practiceKey`, `questionCount` or `autoAdvance` existed fall back to their defaults,
  * and a legacy single `labelStyle` becomes a one-element `labelStyles`.
  */
 export function parsePracticeSettings(json: unknown): PracticeSettings {
-  const { preset, noteDuration, context, keyboardRange, dimUnusedKeys } = (json ?? {}) as Record<string, unknown>;
+  const { preset, noteDuration, context, keyboardRange, dimUnusedKeys, practiceKey, questionCount, autoAdvance } = (json ?? {}) as Record<string, unknown>;
   if (!isDegreePreset(preset)) throw new Error(`Invalid preset: ${preset}`);
   const labelStyles = parseLabelStyles(json);
   if (typeof noteDuration !== "number" || !Number.isFinite(noteDuration)) {
@@ -38,6 +61,13 @@ export function parsePracticeSettings(json: unknown): PracticeSettings {
   if (dimUnusedKeys !== undefined && typeof dimUnusedKeys !== "boolean") {
     throw new Error(`Invalid dimUnusedKeys: ${dimUnusedKeys}`);
   }
+  if (practiceKey !== undefined && !isPracticeKey(practiceKey)) throw new Error(`Invalid practice key: ${practiceKey}`);
+  if (questionCount !== undefined && !isQuestionCount(questionCount)) {
+    throw new Error(`Invalid question count: ${questionCount}`);
+  }
+  if (autoAdvance !== undefined && typeof autoAdvance !== "boolean") {
+    throw new Error(`Invalid autoAdvance: ${autoAdvance}`);
+  }
   return {
     preset,
     labelStyles,
@@ -45,6 +75,9 @@ export function parsePracticeSettings(json: unknown): PracticeSettings {
     context: context ?? defaultPracticeSettings.context,
     keyboardRange: keyboardRange ?? defaultPracticeSettings.keyboardRange,
     dimUnusedKeys: dimUnusedKeys ?? defaultPracticeSettings.dimUnusedKeys,
+    practiceKey: practiceKey ?? defaultPracticeSettings.practiceKey,
+    questionCount: questionCount === undefined ? defaultPracticeSettings.questionCount : questionCount,
+    autoAdvance: autoAdvance ?? defaultPracticeSettings.autoAdvance,
   };
 }
 

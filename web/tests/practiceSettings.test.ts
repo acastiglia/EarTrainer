@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PracticeSettings, defaultPracticeSettings, parsePracticeSettings } from "../src/core";
+import { PracticeSettings, defaultPracticeSettings, parsePracticeSettings, questionCountOptions } from "../src/core";
 
 describe("PracticeSettings", () => {
   it("has defaults", () => {
@@ -10,6 +10,9 @@ describe("PracticeSettings", () => {
       context: "cadence",
       keyboardRange: "oneOctave",
       dimUnusedKeys: true,
+      practiceKey: "random",
+      questionCount: 20,
+      autoAdvance: false,
     });
   });
 
@@ -21,6 +24,9 @@ describe("PracticeSettings", () => {
       context: "drone",
       keyboardRange: "twoOctaves",
       dimUnusedKeys: false,
+      practiceKey: 4,
+      questionCount: null,
+      autoAdvance: true,
     };
     expect(parsePracticeSettings(JSON.parse(JSON.stringify(settings)))).toEqual(settings);
   });
@@ -34,6 +40,9 @@ describe("PracticeSettings", () => {
       context: "cadence",
       keyboardRange: "oneOctave",
       dimUnusedKeys: true,
+      practiceKey: "random",
+      questionCount: 20,
+      autoAdvance: false,
     });
   });
 
@@ -49,6 +58,26 @@ describe("PracticeSettings", () => {
     expect(parsePracticeSettings({ ...base, labelStyles: [] }).labelStyles).toEqual([]);
   });
 
+  it("falls back to defaults for a missing practice key and question count", () => {
+    const parsed = parsePracticeSettings({ preset: "diatonic", labelStyles: ["number"], noteDuration: 0.5 });
+    expect(parsed.practiceKey).toBe("random");
+    expect(parsed.questionCount).toBe(20);
+  });
+
+  it("accepts every key and question count option", () => {
+    const base = { preset: "diatonic", labelStyles: ["number"], noteDuration: 0.5 };
+    for (const practiceKey of [0, 11, "random"]) {
+      expect(parsePracticeSettings({ ...base, practiceKey }).practiceKey).toBe(practiceKey);
+    }
+    for (const { value } of questionCountOptions) {
+      expect(parsePracticeSettings({ ...base, questionCount: value }).questionCount).toBe(value);
+    }
+  });
+
+  it("titles the question count options", () => {
+    expect(questionCountOptions.map((option) => option.title)).toEqual(["10", "20", "30", "50", "Unlimited"]);
+  });
+
   it("rejects invalid values", () => {
     const valid = { preset: "diatonic", labelStyles: ["number"], noteDuration: 0.5 };
     expect(() => parsePracticeSettings(null)).toThrow();
@@ -60,5 +89,12 @@ describe("PracticeSettings", () => {
     expect(() => parsePracticeSettings({ ...valid, context: "piano" })).toThrow();
     expect(() => parsePracticeSettings({ ...valid, keyboardRange: "three" })).toThrow();
     expect(() => parsePracticeSettings({ ...valid, dimUnusedKeys: "yes" })).toThrow();
+    expect(() => parsePracticeSettings({ ...valid, practiceKey: 12 })).toThrow();
+    expect(() => parsePracticeSettings({ ...valid, practiceKey: -1 })).toThrow();
+    expect(() => parsePracticeSettings({ ...valid, practiceKey: 1.5 })).toThrow();
+    expect(() => parsePracticeSettings({ ...valid, practiceKey: "C" })).toThrow();
+    expect(() => parsePracticeSettings({ ...valid, questionCount: 15 })).toThrow();
+    expect(() => parsePracticeSettings({ ...valid, questionCount: "20" })).toThrow();
+    expect(() => parsePracticeSettings({ ...valid, autoAdvance: 1 })).toThrow();
   });
 });

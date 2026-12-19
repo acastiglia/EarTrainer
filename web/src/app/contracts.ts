@@ -25,8 +25,13 @@ export interface PracticeSessionApi extends EventTarget {
   readonly isAnswered: boolean;
   readonly answeredCorrectly: boolean;
   readonly hasStarted: boolean;
+  readonly isFinished: boolean;
+  readonly questionCount: number | null;
+  readonly questionNumber: number;
   start(): Promise<void>;
   next(): void;
+  end(): void;
+  reset(): void;
   replayContext(): void;
   replayNote(): void;
   answer(pitch: Pitch): void;

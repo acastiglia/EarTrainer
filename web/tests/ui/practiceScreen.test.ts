@@ -21,9 +21,16 @@ function button(screen: HTMLElement, text: string): HTMLButtonElement {
 describe("practice-screen", () => {
   beforeEach(() => { document.body.innerHTML = ""; });
 
-  it("shows only the Start button before the session has started", () => {
+  it("shows the options card and Start before the session has started", () => {
     const { screen } = setup(false);
     expect(button(screen, "Start")).toBeDefined();
+    expect(screen.querySelector("h2")!.textContent).toBe("Practice");
+    const keyOptions = [...screen.querySelectorAll<HTMLOptionElement>("[data-role=practiceKey] option")];
+    expect(keyOptions.map((option) => option.textContent).slice(0, 3)).toEqual(["Random", "C major", "D♭ major"]);
+    expect(keyOptions).toHaveLength(13);
+    expect(screen.querySelector<HTMLSelectElement>("[data-role=practiceKey]")!.value).toBe("random");
+    expect(screen.querySelector<HTMLSelectElement>("[data-role=questionCount]")!.value).toBe("20");
+    expect(screen.querySelector<HTMLSelectElement>("[data-role=preset]")!.value).toBe("doMiSol");
     expect(screen.querySelector(".question-panel")).toBeNull();
     expect(screen.querySelector("piano-keyboard")!.hasAttribute("hidden")).toBe(true);
   });
@@ -39,10 +46,122 @@ describe("practice-screen", () => {
     expect(button(screen, "Replay Note")).toBeDefined();
   });
 
+  it("updates the settings from the start screen", () => {
+    const { model, screen } = setup(false);
+    const change = (role: string, value: string) => {
+      const select = screen.querySelector<HTMLSelectElement>(`[data-role=${role}]`)!;
+      select.value = value;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+    change("practiceKey", "4");
+    change("questionCount", "unlimited");
+    change("practiceKey", "random");
+    change("preset", "diatonic");
+    expect(model.updates).toEqual([
+      { practiceKey: 4 },
+      { questionCount: null },
+      { practiceKey: "random" },
+      { preset: "diatonic" },
+    ]);
+  });
+
+  it("shows the question number without a limit when unlimited", () => {
+    const { session, screen } = setup();
+    session.questionCount = null;
+    session.questionNumber = 3;
+    session.answer(64);
+    expect(screen.querySelector(".score span")!.textContent).toBe("Question 3");
+  });
+
+  it("ends the session with the End button", () => {
+    const { session, screen } = setup();
+    button(screen, "End").click();
+    expect(session.endCalls).toBe(1);
+  });
+
+  it("labels Next as Finish on the last question", () => {
+    const { session, screen } = setup();
+    session.questionNumber = 20;
+    session.answer(64);
+    expect(button(screen, "Finish")).toBeDefined();
+    expect(screen.querySelector("[data-action=next]")!.textContent).toBe("Finish");
+  });
+
+  describe("finished", () => {
+    function finished(correct: number, wrong: number, questionCount: number | null = 20) {
+      const context = setup();
+      for (let index = 0; index < correct + wrong; index++) {
+        context.session.answeredPitch = undefined;
+        context.session.answer(index < correct ? 64 : 62);
+      }
+      context.session.questionCount = questionCount;
+      context.session.end();
+      return context;
+    }
+
+    it("summarises a completed session and hides the keyboard", () => {
+      const { screen } = finished(3, 1, 4);
+      expect(screen.querySelector("h2")!.textContent).toBe("Session complete");
+      expect(screen.querySelector(".result")!.textContent).toBe("3 of 4 correct (75%)");
+      expect(screen.querySelector(".score")!.textContent).toBe("Best streak 3");
+      expect(screen.querySelector(".question-panel")).toBeNull();
+      expect(screen.querySelector("piano-keyboard")!.hasAttribute("hidden")).toBe(true);
+    });
+
+    it("says the session ended when stopped before the limit", () => {
+      const { screen } = finished(1, 0);
+      expect(screen.querySelector("h2")!.textContent).toBe("Session ended");
+    });
+
+    it("says the session ended when unlimited", () => {
+      const { screen } = finished(2, 0, null);
+      expect(screen.querySelector("h2")!.textContent).toBe("Session ended");
+    });
+
+    it("reports when nothing was answered", () => {
+      const { screen } = finished(0, 0);
+      expect(screen.querySelector(".result")!.textContent).toBe("No questions answered");
+      expect(screen.querySelector(".score")).toBeNull();
+    });
+
+    it("Done returns to the start screen", () => {
+      const { session, screen } = finished(1, 0);
+      button(screen, "Done").click();
+      expect(session.resetCalls).toBe(1);
+      expect(button(screen, "Start")).toBeDefined();
+    });
+
+    it("Practice Again unlocks audio, resets and starts", async () => {
+      const { model, session, screen } = finished(1, 0);
+      button(screen, "Practice Again").click();
+      await Promise.resolve();
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(model.unlockCalls).toBe(1);
+      expect(session.resetCalls).toBe(1);
+      expect(session.startCalls).toBe(1);
+      expect(screen.querySelector(".question-panel")).not.toBeNull();
+    });
+
+    it("ignores shortcuts and key presses", () => {
+      const { session, screen } = finished(1, 0);
+      press("a");
+      press("Enter");
+      press("Escape");
+      expect(session.answers).toHaveLength(1);
+      expect(session.nextCalls).toBe(0);
+      expect(session.endCalls).toBe(1);
+      screen.querySelector("piano-keyboard")!.dispatchEvent(
+        new CustomEvent("key-press", { detail: { pitch: 60 } }),
+      );
+      expect(session.answers).toHaveLength(1);
+    });
+  });
+
   it("shows the key, score and prompt before answering", () => {
     const { screen } = setup();
     expect(screen.querySelector("h2")!.textContent).toBe("C major");
-    expect(screen.querySelector(".score")!.textContent).toBe("0/0 correctStreak 0");
+    expect(screen.querySelector(".score")!.textContent).toBe("Question 1 of 200/0 correctStreak 0");
     expect(screen.querySelector(".feedback")!.textContent).toBe("Which note was it?");
     expect(screen.querySelector("[data-action=next]")).toBeNull();
   });
@@ -54,7 +173,7 @@ describe("practice-screen", () => {
     expect(feedback.textContent).toContain("Correct");
     expect(feedback.textContent).toContain("The note was mi");
     expect(feedback.textContent).toContain("✓");
-    expect(screen.querySelector(".score")!.textContent).toBe("1/1 correctStreak 1");
+    expect(screen.querySelector(".score")!.textContent).toBe("Question 1 of 201/1 correctStreak 1");
   });
 
   it("shows wrong feedback after a wrong answer and Next advances", () => {
@@ -165,6 +284,12 @@ describe("practice-screen", () => {
       expect(session.nextCalls).toBe(1);
     });
 
+    it("Escape ends the session", () => {
+      const { session } = setup();
+      press("Escape");
+      expect(session.endCalls).toBe(1);
+    });
+
     it("ignores unmapped keys", () => {
       const { session } = setup();
       press("q");
@@ -190,6 +315,8 @@ describe("practice-screen", () => {
       const { session } = setup(false);
       press(" ");
       press("a");
+      press("Escape");
+      expect(session.endCalls).toBe(0);
       expect(session.replayNoteCalls).toBe(0);
       expect(session.answers).toEqual([]);
     });
