@@ -11,7 +11,8 @@ Last updated 19 Dec 2026.
 
 ## In progress
 
-- A more piano-like synthesizer (option 3 of *Future work: realistic sound*), on its own branch and PR.
+- A more piano-like synthesizer (option 3 of *Future work: realistic sound*): PR #19.
+- Recorded piano (option 1), stacked on #19: samples, the sampler in both cores, loading and a Sound setting in both apps. The native app hasn't been built locally; CI checks it, and it needs a listen on a device.
 
 ## Open items
 
@@ -19,9 +20,11 @@ Last updated 19 Dec 2026.
 - The native app doesn't have the web app's practice options yet.
 - Presets spanning more than one octave would need the keyboard range to follow the preset.
 
+- Drone prompts can exceed the gain ceiling (with the synth as well as the piano), which scales the whole clip down, so the target is quieter than alone. Lower `peak` or the drone and voice levels.
+
 ## Next steps
 
 - Web step 4: PWA manifest and service worker for offline use, and Playwright end-to-end tests.
 - Native parity for the practice options.
-- Recorded piano samples (option 1), after the synthesizer work.
+- A second, soft velocity layer, so the cadence's quieter chords sound darker as well as quieter (about 800 KB more).
 - Phase 2 of the proposal: minor keys, melodies, levels and adaptive weighting.

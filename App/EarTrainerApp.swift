@@ -17,7 +17,7 @@ struct EarTrainerApp: App {
         Settings {
             SettingsView()
                 .environment(model)
-                .frame(width: 460, height: 320)
+                .frame(width: 460, height: 400)
         }
         #endif
     }
