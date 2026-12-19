@@ -1,0 +1,559 @@
+{
+  "builtIns" : [
+    {
+      "degrees" : [
+        0,
+        4,
+        7
+      ],
+      "id" : "doMiSol",
+      "notes" : [
+        {
+          "degree" : 0,
+          "octave" : 0
+        },
+        {
+          "degree" : 4,
+          "octave" : 0
+        },
+        {
+          "degree" : 7,
+          "octave" : 0
+        }
+      ],
+      "title" : "Do, Mi, Sol"
+    },
+    {
+      "degrees" : [
+        0,
+        4,
+        7
+      ],
+      "id" : "doMiSolDo",
+      "notes" : [
+        {
+          "degree" : 0,
+          "octave" : 0
+        },
+        {
+          "degree" : 4,
+          "octave" : 0
+        },
+        {
+          "degree" : 7,
+          "octave" : 0
+        },
+        {
+          "degree" : 0,
+          "octave" : 1
+        }
+      ],
+      "title" : "Do, Mi, Sol, Do"
+    },
+    {
+      "degrees" : [
+        0,
+        4,
+        5,
+        7,
+        11
+      ],
+      "id" : "doMiSolFaTi",
+      "notes" : [
+        {
+          "degree" : 0,
+          "octave" : 0
+        },
+        {
+          "degree" : 4,
+          "octave" : 0
+        },
+        {
+          "degree" : 5,
+          "octave" : 0
+        },
+        {
+          "degree" : 7,
+          "octave" : 0
+        },
+        {
+          "degree" : 11,
+          "octave" : 0
+        }
+      ],
+      "title" : "Do, Mi, Sol + Fa, Ti"
+    },
+    {
+      "degrees" : [
+        0,
+        2,
+        4,
+        5
+      ],
+      "id" : "doReMiFa",
+      "notes" : [
+        {
+          "degree" : 0,
+          "octave" : 0
+        },
+        {
+          "degree" : 2,
+          "octave" : 0
+        },
+        {
+          "degree" : 4,
+          "octave" : 0
+        },
+        {
+          "degree" : 5,
+          "octave" : 0
+        }
+      ],
+      "title" : "Do, Re, Mi, Fa"
+    },
+    {
+      "degrees" : [
+        0,
+        7,
+        9,
+        11
+      ],
+      "id" : "solLaTiDo",
+      "notes" : [
+        {
+          "degree" : 0,
+          "octave" : 0
+        },
+        {
+          "degree" : 7,
+          "octave" : 0
+        },
+        {
+          "degree" : 9,
+          "octave" : 0
+        },
+        {
+          "degree" : 11,
+          "octave" : 0
+        }
+      ],
+      "title" : "Sol, La, Ti, Do"
+    },
+    {
+      "degrees" : [
+        0,
+        2,
+        4,
+        5,
+        7,
+        9,
+        11
+      ],
+      "id" : "diatonic",
+      "notes" : [
+        {
+          "degree" : 0,
+          "octave" : 0
+        },
+        {
+          "degree" : 2,
+          "octave" : 0
+        },
+        {
+          "degree" : 4,
+          "octave" : 0
+        },
+        {
+          "degree" : 5,
+          "octave" : 0
+        },
+        {
+          "degree" : 7,
+          "octave" : 0
+        },
+        {
+          "degree" : 9,
+          "octave" : 0
+        },
+        {
+          "degree" : 11,
+          "octave" : 0
+        }
+      ],
+      "title" : "Diatonic"
+    },
+    {
+      "degrees" : [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "id" : "chromatic",
+      "notes" : [
+        {
+          "degree" : 0,
+          "octave" : 0
+        },
+        {
+          "degree" : 1,
+          "octave" : 0
+        },
+        {
+          "degree" : 2,
+          "octave" : 0
+        },
+        {
+          "degree" : 3,
+          "octave" : 0
+        },
+        {
+          "degree" : 4,
+          "octave" : 0
+        },
+        {
+          "degree" : 5,
+          "octave" : 0
+        },
+        {
+          "degree" : 6,
+          "octave" : 0
+        },
+        {
+          "degree" : 7,
+          "octave" : 0
+        },
+        {
+          "degree" : 8,
+          "octave" : 0
+        },
+        {
+          "degree" : 9,
+          "octave" : 0
+        },
+        {
+          "degree" : 10,
+          "octave" : 0
+        },
+        {
+          "degree" : 11,
+          "octave" : 0
+        }
+      ],
+      "title" : "Chromatic"
+    }
+  ],
+  "exercises" : [
+    {
+      "cadenceFrequency" : "every",
+      "context" : "cadence",
+      "identity" : "0.0,4.0,7.0|cadence|every|oneOctave",
+      "noteSet" : "doMiSol",
+      "targetRange" : "oneOctave"
+    },
+    {
+      "cadenceFrequency" : "every",
+      "context" : "cadence",
+      "identity" : "0.0,4.0,7.0|cadence|every|twoOctaves",
+      "noteSet" : "doMiSol",
+      "targetRange" : "twoOctaves"
+    },
+    {
+      "cadenceFrequency" : "every",
+      "context" : "drone",
+      "identity" : "0.0,4.0,7.0|drone|every|oneOctave",
+      "noteSet" : "doMiSol",
+      "targetRange" : "oneOctave"
+    },
+    {
+      "cadenceFrequency" : "every",
+      "context" : "drone",
+      "identity" : "0.0,4.0,7.0|drone|every|twoOctaves",
+      "noteSet" : "doMiSol",
+      "targetRange" : "twoOctaves"
+    },
+    {
+      "cadenceFrequency" : "every",
+      "context" : "cadence",
+      "identity" : "0.0,4.0,7.0,0.1|cadence|every|oneOctave",
+      "noteSet" : "doMiSolDo",
+      "targetRange" : "oneOctave"
+    },
+    {
+      "cadenceFrequency" : "every",
+      "context" : "cadence",
+      "identity" : "0.0,4.0,7.0,0.1|cadence|every|twoOctaves",
+      "noteSet" : "doMiSolDo",
+      "targetRange" : "twoOctaves"
+    },
+    {
+      "cadenceFrequency" : "every",
+      "context" : "drone",
+      "identity" : "0.0,4.0,7.0,0.1|drone|every|oneOctave",
+      "noteSet" : "doMiSolDo",
+      "targetRange" : "oneOctave"
+    },
+    {
+      "cadenceFrequency" : "every",
+      "context" : "drone",
+      "identity" : "0.0,4.0,7.0,0.1|drone|every|twoOctaves",
+      "noteSet" : "doMiSolDo",
+      "targetRange" : "twoOctaves"
+    },
+    {
+      "cadenceFrequency" : "every",
+      "context" : "cadence",
+      "identity" : "0.0,4.0,5.0,7.0,11.0|cadence|every|oneOctave",
+      "noteSet" : "doMiSolFaTi",
+      "targetRange" : "oneOctave"
+    },
+    {
+      "cadenceFrequency" : "every",
+      "context" : "cadence",
+      "identity" : "0.0,4.0,5.0,7.0,11.0|cadence|every|twoOctaves",
+      "noteSet" : "doMiSolFaTi",
+      "targetRange" : "twoOctaves"
+    },
+    {
+      "cadenceFrequency" : "every",
+      "context" : "drone",
+      "identity" : "0.0,4.0,5.0,7.0,11.0|drone|every|oneOctave",
+      "noteSet" : "doMiSolFaTi",
+      "targetRange" : "oneOctave"
+    },
+    {
+      "cadenceFrequency" : "every",
+      "context" : "drone",
+      "identity" : "0.0,4.0,5.0,7.0,11.0|drone|every|twoOctaves",
+      "noteSet" : "doMiSolFaTi",
+      "targetRange" : "twoOctaves"
+    },
+    {
+      "cadenceFrequency" : "every",
+      "context" : "cadence",
+      "identity" : "0.0,2.0,4.0,5.0|cadence|every|oneOctave",
+      "noteSet" : "doReMiFa",
+      "targetRange" : "oneOctave"
+    },
+    {
+      "cadenceFrequency" : "every",
+      "context" : "cadence",
+      "identity" : "0.0,2.0,4.0,5.0|cadence|every|twoOctaves",
+      "noteSet" : "doReMiFa",
+      "targetRange" : "twoOctaves"
+    },
+    {
+      "cadenceFrequency" : "every",
+      "context" : "drone",
+      "identity" : "0.0,2.0,4.0,5.0|drone|every|oneOctave",
+      "noteSet" : "doReMiFa",
+      "targetRange" : "oneOctave"
+    },
+    {
+      "cadenceFrequency" : "every",
+      "context" : "drone",
+      "identity" : "0.0,2.0,4.0,5.0|drone|every|twoOctaves",
+      "noteSet" : "doReMiFa",
+      "targetRange" : "twoOctaves"
+    },
+    {
+      "cadenceFrequency" : "every",
+      "context" : "cadence",
+      "identity" : "0.0,7.0,9.0,11.0|cadence|every|oneOctave",
+      "noteSet" : "solLaTiDo",
+      "targetRange" : "oneOctave"
+    },
+    {
+      "cadenceFrequency" : "every",
+      "context" : "cadence",
+      "identity" : "0.0,7.0,9.0,11.0|cadence|every|twoOctaves",
+      "noteSet" : "solLaTiDo",
+      "targetRange" : "twoOctaves"
+    },
+    {
+      "cadenceFrequency" : "every",
+      "context" : "drone",
+      "identity" : "0.0,7.0,9.0,11.0|drone|every|oneOctave",
+      "noteSet" : "solLaTiDo",
+      "targetRange" : "oneOctave"
+    },
+    {
+      "cadenceFrequency" : "every",
+      "context" : "drone",
+      "identity" : "0.0,7.0,9.0,11.0|drone|every|twoOctaves",
+      "noteSet" : "solLaTiDo",
+      "targetRange" : "twoOctaves"
+    },
+    {
+      "cadenceFrequency" : "every",
+      "context" : "cadence",
+      "identity" : "0.0,2.0,4.0,5.0,7.0,9.0,11.0|cadence|every|oneOctave",
+      "noteSet" : "diatonic",
+      "targetRange" : "oneOctave"
+    },
+    {
+      "cadenceFrequency" : "every",
+      "context" : "cadence",
+      "identity" : "0.0,2.0,4.0,5.0,7.0,9.0,11.0|cadence|every|twoOctaves",
+      "noteSet" : "diatonic",
+      "targetRange" : "twoOctaves"
+    },
+    {
+      "cadenceFrequency" : "every",
+      "context" : "drone",
+      "identity" : "0.0,2.0,4.0,5.0,7.0,9.0,11.0|drone|every|oneOctave",
+      "noteSet" : "diatonic",
+      "targetRange" : "oneOctave"
+    },
+    {
+      "cadenceFrequency" : "every",
+      "context" : "drone",
+      "identity" : "0.0,2.0,4.0,5.0,7.0,9.0,11.0|drone|every|twoOctaves",
+      "noteSet" : "diatonic",
+      "targetRange" : "twoOctaves"
+    },
+    {
+      "cadenceFrequency" : "every",
+      "context" : "cadence",
+      "identity" : "0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0|cadence|every|oneOctave",
+      "noteSet" : "chromatic",
+      "targetRange" : "oneOctave"
+    },
+    {
+      "cadenceFrequency" : "every",
+      "context" : "cadence",
+      "identity" : "0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0|cadence|every|twoOctaves",
+      "noteSet" : "chromatic",
+      "targetRange" : "twoOctaves"
+    },
+    {
+      "cadenceFrequency" : "every",
+      "context" : "drone",
+      "identity" : "0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0|drone|every|oneOctave",
+      "noteSet" : "chromatic",
+      "targetRange" : "oneOctave"
+    },
+    {
+      "cadenceFrequency" : "every",
+      "context" : "drone",
+      "identity" : "0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0|drone|every|twoOctaves",
+      "noteSet" : "chromatic",
+      "targetRange" : "twoOctaves"
+    }
+  ],
+  "normalization" : [
+    {
+      "normalized" : [
+        {
+          "degree" : 4,
+          "octave" : 0
+        },
+        {
+          "degree" : 11,
+          "octave" : 0
+        },
+        {
+          "degree" : 0,
+          "octave" : 1
+        },
+        {
+          "degree" : 2,
+          "octave" : 1
+        }
+      ],
+      "notes" : [
+        {
+          "degree" : 2,
+          "octave" : 1
+        },
+        {
+          "degree" : 11,
+          "octave" : 0
+        },
+        {
+          "degree" : 0,
+          "octave" : 1
+        },
+        {
+          "degree" : 4,
+          "octave" : 0
+        }
+      ]
+    },
+    {
+      "normalized" : [
+        {
+          "degree" : 0,
+          "octave" : 0
+        },
+        {
+          "degree" : 7,
+          "octave" : 0
+        }
+      ],
+      "notes" : [
+        {
+          "degree" : 7,
+          "octave" : 0
+        },
+        {
+          "degree" : 0,
+          "octave" : 0
+        },
+        {
+          "degree" : 7,
+          "octave" : 0
+        }
+      ]
+    },
+    {
+      "notes" : [
+        {
+          "degree" : 0,
+          "octave" : 0
+        },
+        {
+          "degree" : 0,
+          "octave" : 1
+        }
+      ]
+    },
+    {
+      "notes" : [
+        {
+          "degree" : 0,
+          "octave" : 0
+        },
+        {
+          "degree" : 4,
+          "octave" : 2
+        }
+      ]
+    },
+    {
+      "notes" : [
+        {
+          "degree" : 0,
+          "octave" : 0
+        },
+        {
+          "degree" : 4,
+          "octave" : -1
+        }
+      ]
+    },
+    {
+      "notes" : [
+
+      ]
+    }
+  ]
+}

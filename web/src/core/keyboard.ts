@@ -35,11 +35,12 @@ export function keyboardContains(midi: number): boolean {
   return midi >= twoOctaveRange.lowest && midi <= twoOctaveRange.highest;
 }
 
+/** From the tonic up one or two octaves, widened to white keys at each end. */
 export function keyboardPitches(range: KeyboardRange, key: Key): PitchRange {
-  if (range === "twoOctaves") return twoOctaveRange;
   const tonic = tonicPitch(key);
+  const top = tonic + (range === "twoOctaves" ? 24 : 12);
   return {
     lowest: isBlackKey(tonic) ? tonic - 1 : tonic,
-    highest: isBlackKey(tonic + 12) ? tonic + 13 : tonic + 12,
+    highest: isBlackKey(top) ? top + 1 : top,
   };
 }

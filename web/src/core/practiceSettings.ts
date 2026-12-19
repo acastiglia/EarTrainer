@@ -1,11 +1,12 @@
-import { DegreeLabelStyle, DegreePreset, degreeLabelStyles, isDegreeLabelStyle, isDegreePreset } from "./labels";
+import { DegreeLabelStyle, degreeLabelStyles, isDegreeLabelStyle } from "./labels";
+import { NoteSet, builtInNoteSet, defaultNoteSet } from "./noteSet";
 import { Key, allKeys } from "./key";
 import { KeyContext, isKeyContext } from "./keyContext";
 import { Instrument, isInstrument } from "./instrument";
 import { KeyboardRange, isKeyboardRange } from "./keyboard";
 
 export interface PracticeSettings {
-  preset: DegreePreset;
+  noteSetID: string;
   labelStyles: DegreeLabelStyle[];
   noteDuration: number;
   context: KeyContext;
@@ -27,7 +28,7 @@ export const questionCountOptions: readonly { value: number | null; title: strin
 ];
 
 export const defaultPracticeSettings: Readonly<PracticeSettings> = {
-  preset: "doMiSol",
+  noteSetID: defaultNoteSet.id,
   labelStyles: ["solfege"],
   noteDuration: 0.6,
   context: "cadence",
@@ -48,13 +49,18 @@ function isQuestionCount(value: unknown): value is number | null {
   return questionCountOptions.some((option) => option.value === value);
 }
 
+/** The selected note set; Do, Mi, Sol if `noteSetID` names none. */
+export function noteSetOf(settings: Readonly<PracticeSettings>): NoteSet {
+  return builtInNoteSet(settings.noteSetID) ?? defaultNoteSet;
+}
+
 /**
- * Settings saved before `context`, `keyboardRange`, `dimUnusedKeys`, `practiceKey`, `questionCount`, `autoAdvance`, `playKeyArpeggio` or `instrument` existed fall back to their defaults,
+ * Settings saved before note sets name theirs under `preset`. Settings saved before `context`, `keyboardRange`, `dimUnusedKeys`, `practiceKey`, `questionCount`, `autoAdvance`, `playKeyArpeggio` or `instrument` existed fall back to their defaults,
  * and a legacy single `labelStyle` becomes a one-element `labelStyles`.
  */
 export function parsePracticeSettings(json: unknown): PracticeSettings {
-  const { preset, noteDuration, context, keyboardRange, dimUnusedKeys, practiceKey, questionCount, autoAdvance, playKeyArpeggio, instrument } = (json ?? {}) as Record<string, unknown>;
-  if (!isDegreePreset(preset)) throw new Error(`Invalid preset: ${preset}`);
+  const { noteDuration, context, keyboardRange, dimUnusedKeys, practiceKey, questionCount, autoAdvance, playKeyArpeggio, instrument } = (json ?? {}) as Record<string, unknown>;
+  const noteSetID = parseNoteSetID(json);
   const labelStyles = parseLabelStyles(json);
   if (typeof noteDuration !== "number" || !Number.isFinite(noteDuration)) {
     throw new Error(`Invalid note duration: ${noteDuration}`);
@@ -78,7 +84,7 @@ export function parsePracticeSettings(json: unknown): PracticeSettings {
   }
   if (instrument !== undefined && !isInstrument(instrument)) throw new Error(`Invalid instrument: ${instrument}`);
   return {
-    preset,
+    noteSetID,
     labelStyles,
     noteDuration,
     context: context ?? defaultPracticeSettings.context,
@@ -90,6 +96,13 @@ export function parsePracticeSettings(json: unknown): PracticeSettings {
     playKeyArpeggio: playKeyArpeggio ?? defaultPracticeSettings.playKeyArpeggio,
     instrument: instrument ?? defaultPracticeSettings.instrument,
   };
+}
+
+function parseNoteSetID(json: unknown): string {
+  const { noteSetID, preset } = (json ?? {}) as Record<string, unknown>;
+  const id = noteSetID ?? preset;
+  if (typeof id !== "string") throw new Error(`Invalid note set: ${id}`);
+  return id;
 }
 
 function parseLabelStyles(json: unknown): DegreeLabelStyle[] {

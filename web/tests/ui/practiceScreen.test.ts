@@ -30,7 +30,10 @@ describe("practice-screen", () => {
     expect(keyOptions).toHaveLength(13);
     expect(screen.querySelector<HTMLSelectElement>("[data-role=practiceKey]")!.value).toBe("random");
     expect(screen.querySelector<HTMLSelectElement>("[data-role=questionCount]")!.value).toBe("20");
-    expect(screen.querySelector<HTMLSelectElement>("[data-role=preset]")!.value).toBe("doMiSol");
+    expect(screen.querySelector<HTMLSelectElement>("[data-role=noteSet]")!.value).toBe("doMiSol");
+    expect([...screen.querySelectorAll("[data-role=noteSet] option")].map((option) => option.textContent)).toEqual([
+      "Do, Mi, Sol", "Do, Mi, Sol, Do", "Do, Mi, Sol + Fa, Ti", "Do, Re, Mi, Fa", "Sol, La, Ti, Do", "Diatonic", "Chromatic",
+    ]);
     expect(screen.querySelector(".question-panel")).toBeNull();
     expect(screen.querySelector("piano-keyboard")!.hasAttribute("hidden")).toBe(true);
   });
@@ -56,12 +59,12 @@ describe("practice-screen", () => {
     change("practiceKey", "4");
     change("questionCount", "unlimited");
     change("practiceKey", "random");
-    change("preset", "diatonic");
+    change("noteSet", "diatonic");
     expect(model.updates).toEqual([
       { practiceKey: 4 },
       { questionCount: null },
       { practiceKey: "random" },
-      { preset: "diatonic" },
+      { noteSetID: "diatonic" },
     ]);
   });
 
@@ -223,7 +226,7 @@ describe("practice-screen", () => {
     expect(Math.max(...pitches)).toBe(74);
   });
 
-  it("dims notes outside the preset unless turned off", () => {
+  it("dims notes outside the note set unless turned off", () => {
     const { model, screen } = setup();
     const dimmed = () => screen.querySelectorAll(".piano-key.dimmed").length;
     expect(dimmed()).toBeGreaterThan(0);
@@ -255,12 +258,12 @@ describe("practice-screen", () => {
     expect(session.replayArpeggioCalls).toBe(1);
   });
 
-  it("changes the preset through the model", () => {
+  it("changes the note set through the model", () => {
     const { model, screen } = setup();
     const select = screen.querySelector("select")!;
     select.value = "chromatic";
     select.dispatchEvent(new Event("change", { bubbles: true }));
-    expect(model.updates).toEqual([{ preset: "chromatic" }]);
+    expect(model.updates).toEqual([{ noteSetID: "chromatic" }]);
   });
 
   describe("shortcuts", () => {

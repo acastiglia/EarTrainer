@@ -1,4 +1,4 @@
-import { allKeys, degreeLabel, degreesOf, degreePresets, isDegreePreset, keyName, keyboardPitches, presetTitle, questionCountOptions } from "../core";
+import { allKeys, builtInNoteSet, builtInNoteSets, degreeLabel, keyName, keyboardPitches, noteSetOf, questionCountOptions } from "../core";
 import type { DegreeLabelStyle, Key, PracticeSettings, ScaleDegree } from "../core";
 import { changeEvent } from "../app/contracts";
 import type { AppModelApi, PracticeSessionApi } from "../app/contracts";
@@ -70,7 +70,7 @@ export class PracticeScreen extends HTMLElement {
     this.keyboard.range = range;
     this.keyboard.style.setProperty("--white-keys", String(whitePitches(range).length));
     this.keyboard.labelStyles = model.settings.labelStyles;
-    this.keyboard.activeDegrees = model.settings.dimUnusedKeys ? new Set(degreesOf(model.settings.preset)) : undefined;
+    this.keyboard.activeDegrees = model.settings.dimUnusedKeys ? new Set(noteSetOf(model.settings).degrees) : undefined;
     this.keyboard.litPitches = session.litPitches;
     this.keyboard.answeredPitch = session.answeredPitch;
     this.keyboard.answeredCorrectly = session.answeredCorrectly;
@@ -79,7 +79,7 @@ export class PracticeScreen extends HTMLElement {
   private questionPanelMarkup(model: AppModelApi, session: PracticeSessionApi): string {
     return (
       `<section class="question-panel">` +
-      headerMarkup(keyName(session.question.key), model.settings.preset) +
+      headerMarkup(keyName(session.question.key), noteSetOf(model.settings).id) +
       `<div class="controls"><button data-action="replay-note">Replay Note</button>` +
       `<button data-action="replay-key">Replay Key</button>` +
       (model.settings.playKeyArpeggio ? `<button data-action="replay-arpeggio">Replay Arpeggio</button>` : "") +
@@ -167,7 +167,7 @@ function isInProgress(session: PracticeSessionApi): boolean {
 }
 
 function settingsChange(role: string | undefined, value: string): Partial<PracticeSettings> | undefined {
-  if (role === "preset" && isDegreePreset(value)) return { preset: value };
+  if (role === "noteSet" && builtInNoteSet(value)) return { noteSetID: value };
   if (role === "practiceKey") return { practiceKey: value === "random" ? "random" : Number(value) };
   if (role === "questionCount") return { questionCount: value === "unlimited" ? null : Number(value) };
   return undefined;
@@ -179,7 +179,7 @@ function optionsMarkup(options: (readonly [string, string])[], selected: string)
     .join("");
 }
 
-const presetOptions = degreePresets.map((preset) => [preset, presetTitle(preset)] as const);
+const noteSetOptions = builtInNoteSets.map(({ id, title }) => [id, title] as const);
 
 function startRow(title: string, role: string, options: (readonly [string, string])[], selected: string): string {
   return (
@@ -188,13 +188,14 @@ function startRow(title: string, role: string, options: (readonly [string, strin
   );
 }
 
-function startMarkup({ practiceKey, preset, questionCount }: Readonly<PracticeSettings>): string {
+function startMarkup(settings: Readonly<PracticeSettings>): string {
+  const { practiceKey, questionCount } = settings;
   const keyOptions = [["random", "Random"] as const, ...allKeys.map((key) => [String(key), keyName(key)] as const)];
   const countOptions = questionCountOptions.map(({ value, title }) => [String(value ?? "unlimited"), title] as const);
   return (
     `<section class="card"><h2>Practice</h2><div class="group">` +
     startRow("Key", "practiceKey", keyOptions, String(practiceKey)) +
-    startRow("Notes", "preset", [...presetOptions], preset) +
+    startRow("Notes", "noteSet", [...noteSetOptions], noteSetOf(settings).id) +
     startRow("Questions", "questionCount", countOptions, String(questionCount ?? "unlimited")) +
     `</div><button class="start-button" data-action="start">Start</button></section>`
   );
@@ -216,10 +217,10 @@ function summaryMarkup(session: PracticeSessionApi): string {
   );
 }
 
-function headerMarkup(keyTitle: string, selectedPreset: string): string {
+function headerMarkup(keyTitle: string, selectedNoteSetID: string): string {
   return (
     `<div class="question-header"><h2>${escapeHtml(keyTitle)}</h2><div class="header-actions">` +
-    `<select data-role="preset" aria-label="Notes">${optionsMarkup([...presetOptions], selectedPreset)}</select>` +
+    `<select data-role="noteSet" aria-label="Notes">${optionsMarkup([...noteSetOptions], selectedNoteSetID)}</select>` +
     `<button class="secondary-button" data-action="end">End</button></div></div>`
   );
 }

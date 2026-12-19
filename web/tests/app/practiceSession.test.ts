@@ -390,9 +390,9 @@ describe("PracticeSession", () => {
     expect(session.isAnswered).toBe(false);
   });
 
-  it("takes up a preset change on next", () => {
+  it("takes up a note set change on next", () => {
     const { session, model } = makeSession();
-    model.updateSettings({ preset: "chromatic" });
+    model.updateSettings({ noteSetID: "chromatic" });
     const degrees = new Set<number>();
     for (let index = 0; index < 60; index++) {
       session.next();
