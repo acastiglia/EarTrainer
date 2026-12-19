@@ -24,6 +24,14 @@ public struct QuestionGenerator<RNG: RandomNumberGenerator> {
         return Question(key: key, degree: note.degree, octave: note.octave)
     }
 
+    /// Starts afresh, as for a new session: the next question opens a full run of
+    /// `questionsPerKey` questions in a new random key, and may use any degree.
+    public mutating func restart() {
+        key = nil
+        questionsInKey = 0
+        previousDegree = nil
+    }
+
     private mutating func currentKey() -> Key {
         if let key, questionsInKey < questionsPerKey { return key }
         let newKey = Key.all.filter { $0 != key }.randomElement(using: &rng)!

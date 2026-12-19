@@ -61,6 +61,9 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     this.score = new SessionScore();
     this.generator.preset = preset;
     this.generator.fixedKey = practiceKey === "random" ? undefined : practiceKey;
+    // The question shown before Start, or the last one of the previous session, mustn't
+    // count toward the first key, or that key would be cut short.
+    this.generator.restart();
     this.promptedKey = undefined;
     this.clearQuestionState();
     this.question = this.generator.next();

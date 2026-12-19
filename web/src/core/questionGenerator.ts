@@ -33,6 +33,16 @@ export class QuestionGenerator {
     return new Question(key, note.degree, undefined, note.octave);
   }
 
+  /**
+   * Starts afresh, as for a new session: the next question opens a full run of
+   * `questionsPerKey` questions in a new random key, and may use any degree.
+   */
+  restart(): void {
+    this.key = undefined;
+    this.questionsInKey = 0;
+    this.previousDegree = undefined;
+  }
+
   private currentKey(): Key {
     if (this.fixedKey !== undefined) return this.fixedKey;
     if (this.key !== undefined && this.questionsInKey < this.questionsPerKey) return this.key;
