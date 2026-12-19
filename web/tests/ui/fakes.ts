@@ -1,11 +1,12 @@
-import { Question, ScaleDegree, SessionScore, Statistics, defaultNoteSet, defaultPracticeSettings, resolveNoteSet } from "../../src/core";
-import type { NoteEvent, NoteSet, Pitch, PracticeSettings } from "../../src/core";
+import { Question, ScaleDegree, SessionHistory, SessionScore, Statistics, defaultNoteSet, defaultPracticeSettings, resolveNoteSet } from "../../src/core";
+import type { NoteEvent, NoteSet, Pitch, PracticeSettings, SessionRecord } from "../../src/core";
 import { changeEvent } from "../../src/app/contracts";
 import type { AppModelApi, PracticeSessionApi } from "../../src/app/contracts";
 
 export class FakeModel extends EventTarget implements AppModelApi {
   settings: PracticeSettings = { ...defaultPracticeSettings };
   statistics = new Statistics();
+  sessionHistory = new SessionHistory();
   unlockCalls = 0;
   resetCalls = 0;
   updates: Partial<PracticeSettings>[] = [];
@@ -46,6 +47,11 @@ export class FakeModel extends EventTarget implements AppModelApi {
     this.dispatchEvent(new Event(changeEvent));
   }
 
+  recordSession(record: SessionRecord): void {
+    this.sessionHistory.add(record);
+    this.dispatchEvent(new Event(changeEvent));
+  }
+
   resetStatistics(): void {
     this.resetCalls += 1;
     this.statistics.reset();
@@ -62,6 +68,7 @@ export class FakeSession extends EventTarget implements PracticeSessionApi {
   isFinished = false;
   questionCount: number | null = 20;
   questionNumber = 1;
+  sessionRecord: SessionRecord | undefined;
   startCalls = 0;
   nextCalls = 0;
   endCalls = 0;

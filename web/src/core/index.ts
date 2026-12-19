@@ -23,3 +23,5 @@ export * from "./practiceSettings";
 export * from "./toneRenderer";
 export * from "./pianoSamples";
 export * from "./pianoRenderer";
+export * from "./sessionRecord";
+export * from "./sessionHistory";

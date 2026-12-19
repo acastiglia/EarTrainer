@@ -1,4 +1,16 @@
-import type { DegreeRecord, NoteEvent, NoteSet, Pitch, PracticeSettings, Question, ScaleDegree, SessionScore, Statistics } from "../core";
+import type {
+  DegreeRecord,
+  NoteEvent,
+  NoteSet,
+  Pitch,
+  PracticeSettings,
+  Question,
+  ScaleDegree,
+  SessionHistory,
+  SessionRecord,
+  SessionScore,
+  Statistics,
+} from "../core";
 
 export const changeEvent = "change";
 
@@ -11,6 +23,7 @@ export interface Player {
 export interface AppModelApi extends EventTarget {
   readonly settings: Readonly<PracticeSettings>;
   readonly statistics: Statistics;
+  readonly sessionHistory: SessionHistory;
   readonly player: Player;
   /** The learner's own note sets, in the order they were made. */
   readonly customNoteSets: readonly NoteSet[];
@@ -22,6 +35,9 @@ export interface AppModelApi extends EventTarget {
   /** Removes a custom set; if it was selected, Do, Mi, Sol is selected instead. */
   deleteNoteSet(id: string): void;
   record(expected: ScaleDegree, answered: ScaleDegree): void;
+  /** Adds a finished session to the history and saves it. */
+  recordSession(record: SessionRecord): void;
+  /** Clears the lifetime statistics and the session history. */
   resetStatistics(): void;
 }
 
@@ -36,6 +52,8 @@ export interface PracticeSessionApi extends EventTarget {
   readonly isFinished: boolean;
   readonly questionCount: number | null;
   readonly questionNumber: number;
+  /** The finished session's record; undefined until it finishes, or if nothing was answered. */
+  readonly sessionRecord: SessionRecord | undefined;
   start(): Promise<void>;
   next(): void;
   end(): void;

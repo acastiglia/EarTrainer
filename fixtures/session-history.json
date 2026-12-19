@@ -1,0 +1,3847 @@
+{
+  "comparisons" : [
+    {
+      "comparison" : {
+        "accuracy" : 0.6,
+        "isPersonalBest" : false,
+        "previousSessionCount" : 0
+      },
+      "sessionID" : "session-01"
+    },
+    {
+      "comparison" : {
+        "accuracy" : 0.85,
+        "isPersonalBest" : true,
+        "previousAccuracy" : 0.6,
+        "previousSessionCount" : 1
+      },
+      "sessionID" : "session-02"
+    },
+    {
+      "sessionID" : "session-03"
+    },
+    {
+      "comparison" : {
+        "accuracy" : 0.8,
+        "isPersonalBest" : false,
+        "previousSessionCount" : 0
+      },
+      "sessionID" : "session-04"
+    },
+    {
+      "comparison" : {
+        "accuracy" : 0.8,
+        "isPersonalBest" : false,
+        "previousAccuracy" : 0.725,
+        "previousSessionCount" : 2
+      },
+      "sessionID" : "session-05"
+    },
+    {
+      "comparison" : {
+        "accuracy" : 0.85,
+        "isPersonalBest" : false,
+        "previousAccuracy" : 0.75,
+        "previousSessionCount" : 3
+      },
+      "sessionID" : "session-06"
+    },
+    {
+      "comparison" : {
+        "accuracy" : 0.8,
+        "isPersonalBest" : false,
+        "previousAccuracy" : 0.775,
+        "previousSessionCount" : 4
+      },
+      "sessionID" : "session-07"
+    },
+    {
+      "comparison" : {
+        "accuracy" : 0.8,
+        "isPersonalBest" : false,
+        "previousAccuracy" : 0.8,
+        "previousSessionCount" : 1
+      },
+      "sessionID" : "session-08"
+    },
+    {
+      "comparison" : {
+        "accuracy" : 0.65,
+        "isPersonalBest" : false,
+        "previousAccuracy" : 0.78,
+        "previousSessionCount" : 5
+      },
+      "sessionID" : "session-09"
+    },
+    {
+      "comparison" : {
+        "accuracy" : 0.8,
+        "isPersonalBest" : false,
+        "previousAccuracy" : 0.7899999999999999,
+        "previousSessionCount" : 5
+      },
+      "sessionID" : "session-10"
+    },
+    {
+      "comparison" : {
+        "accuracy" : 0.75,
+        "isPersonalBest" : false,
+        "previousAccuracy" : 0.78,
+        "previousSessionCount" : 5
+      },
+      "sessionID" : "session-11"
+    },
+    {
+      "sessionID" : "session-12"
+    },
+    {
+      "comparison" : {
+        "accuracy" : 0.75,
+        "isPersonalBest" : false,
+        "previousAccuracy" : 0.7699999999999999,
+        "previousSessionCount" : 5
+      },
+      "sessionID" : "session-13"
+    },
+    {
+      "comparison" : {
+        "accuracy" : 0.65,
+        "isPersonalBest" : false,
+        "previousAccuracy" : 0.75,
+        "previousSessionCount" : 5
+      },
+      "sessionID" : "session-14"
+    },
+    {
+      "comparison" : {
+        "accuracy" : 0.45,
+        "isPersonalBest" : false,
+        "previousAccuracy" : 0.72,
+        "previousSessionCount" : 5
+      },
+      "sessionID" : "session-15"
+    },
+    {
+      "comparison" : {
+        "accuracy" : 0.75,
+        "isPersonalBest" : false,
+        "previousAccuracy" : 0.8,
+        "previousSessionCount" : 2
+      },
+      "sessionID" : "session-16"
+    },
+    {
+      "comparison" : {
+        "accuracy" : 0.8,
+        "isPersonalBest" : false,
+        "previousAccuracy" : 0.6799999999999999,
+        "previousSessionCount" : 5
+      },
+      "sessionID" : "session-17"
+    },
+    {
+      "comparison" : {
+        "accuracy" : 0.8,
+        "isPersonalBest" : false,
+        "previousAccuracy" : 0.68,
+        "previousSessionCount" : 5
+      },
+      "sessionID" : "session-18"
+    },
+    {
+      "comparison" : {
+        "accuracy" : 0.7,
+        "isPersonalBest" : false,
+        "previousAccuracy" : 0.6900000000000001,
+        "previousSessionCount" : 5
+      },
+      "sessionID" : "session-19"
+    },
+    {
+      "comparison" : {
+        "accuracy" : 0.85,
+        "isPersonalBest" : true,
+        "previousAccuracy" : 0.7833333333333333,
+        "previousSessionCount" : 3
+      },
+      "sessionID" : "session-20"
+    }
+  ],
+  "movedDegrees" : [
+    {
+      "exercise" : "0.0,2.0,4.0,5.0|cadence|every|oneOctave",
+      "moved" : [
+        {
+          "degree" : 2,
+          "previousAccuracy" : 0.65,
+          "recentAccuracy" : 0.9
+        },
+        {
+          "degree" : 5,
+          "previousAccuracy" : 0.5,
+          "recentAccuracy" : 0.25
+        }
+      ]
+    },
+    {
+      "exercise" : "0.0,4.0,7.0,0.1|drone|every|oneOctave",
+      "moved" : [
+
+      ]
+    },
+    {
+      "exercise" : "0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0|cadence|every|oneOctave",
+      "moved" : [
+
+      ]
+    }
+  ],
+  "records" : [
+    {
+      "answers" : [
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 2,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.1
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 1,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 1.3
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 1,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.5
+        },
+        {
+          "answered" : 4,
+          "degree" : 2,
+          "key" : 3,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 3.2
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 5,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.2
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 10,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 3.5
+        },
+        {
+          "answered" : 5,
+          "degree" : 2,
+          "key" : 2,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.2
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 1,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 5.6
+        },
+        {
+          "answered" : 4,
+          "degree" : 2,
+          "key" : 10,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 1.9
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 10,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.9
+        },
+        {
+          "answered" : 5,
+          "degree" : 2,
+          "key" : 11,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1.7
+        },
+        {
+          "answered" : 4,
+          "degree" : 2,
+          "key" : 9,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 3,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.7
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.2
+        },
+        {
+          "answered" : 4,
+          "degree" : 2,
+          "key" : 6,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.7
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 10,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.2
+        },
+        {
+          "answered" : 5,
+          "degree" : 2,
+          "key" : 1,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 0.8
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 10,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1.9
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 7,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.9
+        },
+        {
+          "answered" : 4,
+          "degree" : 0,
+          "key" : 6,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 0.8
+        }
+      ],
+      "endedAt" : "2026-12-01T09:10:00.000Z",
+      "endedEarly" : false,
+      "exercise" : "0.0,2.0,4.0,5.0|cadence|every|oneOctave",
+      "id" : "session-01",
+      "settings" : {
+        "cadenceFrequency" : "every",
+        "context" : "cadence",
+        "keyboardRange" : "oneOctave",
+        "noteSet" : {
+          "id" : "doReMiFa",
+          "notes" : [
+            {
+              "degree" : 0,
+              "octave" : 0
+            },
+            {
+              "degree" : 2,
+              "octave" : 0
+            },
+            {
+              "degree" : 4,
+              "octave" : 0
+            },
+            {
+              "degree" : 5,
+              "octave" : 0
+            }
+          ],
+          "title" : "Do, Re, Mi, Fa"
+        },
+        "playKeyArpeggio" : true,
+        "practiceKey" : 7,
+        "questionCount" : 20
+      },
+      "startedAt" : "2026-12-01T09:00:00.000Z"
+    },
+    {
+      "answers" : [
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 6,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 3
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 8,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.2
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 10,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 2,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5.4
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5.2
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 8,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.8
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.2
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 5,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 3.9
+        },
+        {
+          "answered" : 0,
+          "degree" : 2,
+          "key" : 5,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.1
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 11,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 5.3
+        },
+        {
+          "answered" : 0,
+          "degree" : 2,
+          "key" : 11,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.5
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 8,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.9
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 4,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 2.2
+        },
+        {
+          "answered" : 4,
+          "degree" : 2,
+          "key" : 6,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.4
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 9,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.2
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 6,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 1.1
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 5,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.2
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 10,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5.3
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 6,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3
+        }
+      ],
+      "endedAt" : "2026-12-02T09:10:00.000Z",
+      "endedEarly" : false,
+      "exercise" : "0.0,2.0,4.0,5.0|cadence|every|oneOctave",
+      "id" : "session-02",
+      "settings" : {
+        "cadenceFrequency" : "every",
+        "context" : "cadence",
+        "keyboardRange" : "oneOctave",
+        "noteSet" : {
+          "id" : "doReMiFa",
+          "notes" : [
+            {
+              "degree" : 0,
+              "octave" : 0
+            },
+            {
+              "degree" : 2,
+              "octave" : 0
+            },
+            {
+              "degree" : 4,
+              "octave" : 0
+            },
+            {
+              "degree" : 5,
+              "octave" : 0
+            }
+          ],
+          "title" : "Do, Re, Mi, Fa"
+        },
+        "playKeyArpeggio" : false,
+        "questionCount" : 20
+      },
+      "startedAt" : "2026-12-02T09:00:00.000Z"
+    },
+    {
+      "answers" : [
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.2
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 5,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 3.8
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 9,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.6
+        }
+      ],
+      "endedAt" : "2026-12-03T09:10:00.000Z",
+      "endedEarly" : true,
+      "exercise" : "0.0,2.0,4.0,5.0|cadence|every|oneOctave",
+      "id" : "session-03",
+      "settings" : {
+        "cadenceFrequency" : "every",
+        "context" : "cadence",
+        "keyboardRange" : "oneOctave",
+        "noteSet" : {
+          "id" : "doReMiFa",
+          "notes" : [
+            {
+              "degree" : 0,
+              "octave" : 0
+            },
+            {
+              "degree" : 2,
+              "octave" : 0
+            },
+            {
+              "degree" : 4,
+              "octave" : 0
+            },
+            {
+              "degree" : 5,
+              "octave" : 0
+            }
+          ],
+          "title" : "Do, Re, Mi, Fa"
+        },
+        "playKeyArpeggio" : true,
+        "questionCount" : 20
+      },
+      "startedAt" : "2026-12-03T09:00:00.000Z"
+    },
+    {
+      "answers" : [
+        {
+          "answered" : 7,
+          "degree" : 7,
+          "key" : 11,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1.8
+        },
+        {
+          "answered" : 7,
+          "degree" : 7,
+          "key" : 4,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1
+        },
+        {
+          "answered" : 7,
+          "degree" : 7,
+          "key" : 9,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.7
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 6,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 1.6
+        },
+        {
+          "answered" : 4,
+          "degree" : 7,
+          "key" : 11,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 10,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.7
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 6,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.5
+        },
+        {
+          "answered" : 0,
+          "degree" : 4,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.2
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1
+        },
+        {
+          "answered" : 4,
+          "degree" : 0,
+          "key" : 8,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0
+        },
+        {
+          "answered" : 7,
+          "degree" : 7,
+          "key" : 5,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 3.9
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 11,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.6
+        },
+        {
+          "answered" : 7,
+          "degree" : 7,
+          "key" : 2,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.8
+        },
+        {
+          "answered" : 7,
+          "degree" : 7,
+          "key" : 3,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 10,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.7
+        },
+        {
+          "answered" : 7,
+          "degree" : 7,
+          "key" : 2,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 0.2
+        },
+        {
+          "answered" : 0,
+          "degree" : 7,
+          "key" : 10,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.8
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 11,
+          "octave" : 1,
+          "replays" : 0,
+          "seconds" : 3.1
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.5
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 10,
+          "octave" : 1,
+          "replays" : 0,
+          "seconds" : 0
+        }
+      ],
+      "endedAt" : "2026-12-04T09:10:00.000Z",
+      "endedEarly" : false,
+      "exercise" : "0.0,4.0,7.0,0.1|drone|every|oneOctave",
+      "id" : "session-04",
+      "settings" : {
+        "cadenceFrequency" : "every",
+        "context" : "drone",
+        "keyboardRange" : "twoOctaves",
+        "noteSet" : {
+          "id" : "doMiSolDo",
+          "notes" : [
+            {
+              "degree" : 0,
+              "octave" : 0
+            },
+            {
+              "degree" : 4,
+              "octave" : 0
+            },
+            {
+              "degree" : 7,
+              "octave" : 0
+            },
+            {
+              "degree" : 0,
+              "octave" : 1
+            }
+          ],
+          "title" : "Do, Mi, Sol, Do"
+        },
+        "playKeyArpeggio" : false,
+        "questionCount" : 20
+      },
+      "startedAt" : "2026-12-04T09:00:00.000Z"
+    },
+    {
+      "answers" : [
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 9,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.6
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 10,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.1
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 7,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 1
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 7,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 2,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.1
+        },
+        {
+          "answered" : 2,
+          "degree" : 0,
+          "key" : 7,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.7
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 7,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5
+        },
+        {
+          "answered" : 5,
+          "degree" : 2,
+          "key" : 11,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.2
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.9
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 7,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5
+        }
+      ],
+      "endedAt" : "2026-12-05T09:10:00.000Z",
+      "endedEarly" : false,
+      "exercise" : "0.0,2.0,4.0,5.0|cadence|every|oneOctave",
+      "id" : "session-05",
+      "settings" : {
+        "cadenceFrequency" : "every",
+        "context" : "cadence",
+        "keyboardRange" : "oneOctave",
+        "noteSet" : {
+          "id" : "doReMiFa",
+          "notes" : [
+            {
+              "degree" : 0,
+              "octave" : 0
+            },
+            {
+              "degree" : 2,
+              "octave" : 0
+            },
+            {
+              "degree" : 4,
+              "octave" : 0
+            },
+            {
+              "degree" : 5,
+              "octave" : 0
+            }
+          ],
+          "title" : "Do, Re, Mi, Fa"
+        },
+        "playKeyArpeggio" : true
+      },
+      "startedAt" : "2026-12-05T09:00:00.000Z"
+    },
+    {
+      "answers" : [
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 11,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 5
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.5
+        },
+        {
+          "answered" : 5,
+          "degree" : 2,
+          "key" : 4,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.6
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 4,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.6
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 5,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 3.8
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 7,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.3
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 3,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.4
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 9,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.8
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 6,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.6
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 8,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 3.4
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 8,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.5
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 11,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.6
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 2,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5.9
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 11,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.3
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 3,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 5.5
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 10,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 4.6
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 10,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 2
+        },
+        {
+          "answered" : 0,
+          "degree" : 2,
+          "key" : 11,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4
+        },
+        {
+          "answered" : 4,
+          "degree" : 2,
+          "key" : 4,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.6
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 2.6
+        }
+      ],
+      "endedAt" : "2026-12-06T09:10:00.000Z",
+      "endedEarly" : false,
+      "exercise" : "0.0,2.0,4.0,5.0|cadence|every|oneOctave",
+      "id" : "session-06",
+      "settings" : {
+        "cadenceFrequency" : "every",
+        "context" : "cadence",
+        "keyboardRange" : "oneOctave",
+        "noteSet" : {
+          "id" : "doReMiFa",
+          "notes" : [
+            {
+              "degree" : 0,
+              "octave" : 0
+            },
+            {
+              "degree" : 2,
+              "octave" : 0
+            },
+            {
+              "degree" : 4,
+              "octave" : 0
+            },
+            {
+              "degree" : 5,
+              "octave" : 0
+            }
+          ],
+          "title" : "Do, Re, Mi, Fa"
+        },
+        "playKeyArpeggio" : false,
+        "practiceKey" : 7,
+        "questionCount" : 20
+      },
+      "startedAt" : "2026-12-06T09:00:00.000Z"
+    },
+    {
+      "answers" : [
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 3,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5.1
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 4,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.4
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 8,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1.5
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 9,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 5.4
+        },
+        {
+          "answered" : 4,
+          "degree" : 0,
+          "key" : 10,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.3
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.5
+        },
+        {
+          "answered" : 4,
+          "degree" : 5,
+          "key" : 11,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.3
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 3,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 3,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.6
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 9,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.3
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 4,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 4
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 11,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 4.9
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 7,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5.6
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 1,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 4.7
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 8,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.4
+        },
+        {
+          "answered" : 4,
+          "degree" : 2,
+          "key" : 9,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.8
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 11,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5.9
+        },
+        {
+          "answered" : 0,
+          "degree" : 2,
+          "key" : 2,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 2.3
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 8,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 4.6
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 4,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3
+        }
+      ],
+      "endedAt" : "2026-12-07T09:10:00.000Z",
+      "endedEarly" : false,
+      "exercise" : "0.0,2.0,4.0,5.0|cadence|every|oneOctave",
+      "id" : "session-07",
+      "settings" : {
+        "cadenceFrequency" : "every",
+        "context" : "cadence",
+        "keyboardRange" : "oneOctave",
+        "level" : "majorKeys.4",
+        "noteSet" : {
+          "id" : "doReMiFa",
+          "notes" : [
+            {
+              "degree" : 0,
+              "octave" : 0
+            },
+            {
+              "degree" : 2,
+              "octave" : 0
+            },
+            {
+              "degree" : 4,
+              "octave" : 0
+            },
+            {
+              "degree" : 5,
+              "octave" : 0
+            }
+          ],
+          "title" : "Do, Re, Mi, Fa"
+        },
+        "playKeyArpeggio" : true,
+        "questionCount" : 20
+      },
+      "startedAt" : "2026-12-07T09:00:00.000Z"
+    },
+    {
+      "answers" : [
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 10,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.3
+        },
+        {
+          "answered" : 4,
+          "degree" : 0,
+          "key" : 3,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 4.8
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 1,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5.2
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1.5
+        },
+        {
+          "answered" : 7,
+          "degree" : 7,
+          "key" : 5,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.3
+        }
+      ],
+      "endedAt" : "2026-12-08T09:10:00.000Z",
+      "endedEarly" : true,
+      "exercise" : "0.0,4.0,7.0,0.1|drone|every|oneOctave",
+      "id" : "session-08",
+      "settings" : {
+        "cadenceFrequency" : "every",
+        "context" : "drone",
+        "keyboardRange" : "twoOctaves",
+        "noteSet" : {
+          "id" : "doMiSolDo",
+          "notes" : [
+            {
+              "degree" : 0,
+              "octave" : 0
+            },
+            {
+              "degree" : 4,
+              "octave" : 0
+            },
+            {
+              "degree" : 7,
+              "octave" : 0
+            },
+            {
+              "degree" : 0,
+              "octave" : 1
+            }
+          ],
+          "title" : "Do, Mi, Sol, Do"
+        },
+        "playKeyArpeggio" : false,
+        "questionCount" : 20
+      },
+      "startedAt" : "2026-12-08T09:00:00.000Z"
+    },
+    {
+      "answers" : [
+        {
+          "answered" : 0,
+          "degree" : 5,
+          "key" : 2,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.9
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 7,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 1.5
+        },
+        {
+          "answered" : 4,
+          "degree" : 2,
+          "key" : 3,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1.1
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 11,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1.4
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 4,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.6
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 6,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.5
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 11,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.2
+        },
+        {
+          "answered" : 4,
+          "degree" : 2,
+          "key" : 1,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.3
+        },
+        {
+          "answered" : 2,
+          "degree" : 5,
+          "key" : 5,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.7
+        },
+        {
+          "answered" : 0,
+          "degree" : 5,
+          "key" : 9,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.5
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 8,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.8
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 3,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.7
+        },
+        {
+          "answered" : 4,
+          "degree" : 2,
+          "key" : 7,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 6,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1.8
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 7,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.3
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 4,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2
+        },
+        {
+          "answered" : 0,
+          "degree" : 2,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5.4
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.9
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 6,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 1
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 1,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.2
+        }
+      ],
+      "endedAt" : "2026-12-09T09:10:00.000Z",
+      "endedEarly" : false,
+      "exercise" : "0.0,2.0,4.0,5.0|cadence|every|oneOctave",
+      "id" : "session-09",
+      "settings" : {
+        "cadenceFrequency" : "every",
+        "context" : "cadence",
+        "keyboardRange" : "oneOctave",
+        "noteSet" : {
+          "id" : "doReMiFa",
+          "notes" : [
+            {
+              "degree" : 0,
+              "octave" : 0
+            },
+            {
+              "degree" : 2,
+              "octave" : 0
+            },
+            {
+              "degree" : 4,
+              "octave" : 0
+            },
+            {
+              "degree" : 5,
+              "octave" : 0
+            }
+          ],
+          "title" : "Do, Re, Mi, Fa"
+        },
+        "playKeyArpeggio" : true,
+        "questionCount" : 20
+      },
+      "startedAt" : "2026-12-09T09:00:00.000Z"
+    },
+    {
+      "answers" : [
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 4,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.4
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.3
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 8,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 5,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.7
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 7,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.9
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 8,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.7
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 4,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.5
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 6,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.1
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 6,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 5.4
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.3
+        },
+        {
+          "answered" : 0,
+          "degree" : 2,
+          "key" : 7,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.2
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 4,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 3.7
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 6,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.3
+        },
+        {
+          "answered" : 4,
+          "degree" : 5,
+          "key" : 10,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.8
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 8,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.6
+        },
+        {
+          "answered" : 4,
+          "degree" : 2,
+          "key" : 4,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.8
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 2,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1.1
+        },
+        {
+          "answered" : 4,
+          "degree" : 2,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.9
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 1,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.3
+        }
+      ],
+      "endedAt" : "2026-12-10T09:10:00.000Z",
+      "endedEarly" : false,
+      "exercise" : "0.0,2.0,4.0,5.0|cadence|every|oneOctave",
+      "id" : "session-10",
+      "settings" : {
+        "cadenceFrequency" : "every",
+        "context" : "cadence",
+        "keyboardRange" : "oneOctave",
+        "noteSet" : {
+          "id" : "doReMiFa",
+          "notes" : [
+            {
+              "degree" : 0,
+              "octave" : 0
+            },
+            {
+              "degree" : 2,
+              "octave" : 0
+            },
+            {
+              "degree" : 4,
+              "octave" : 0
+            },
+            {
+              "degree" : 5,
+              "octave" : 0
+            }
+          ],
+          "title" : "Do, Re, Mi, Fa"
+        },
+        "playKeyArpeggio" : false,
+        "questionCount" : 20
+      },
+      "startedAt" : "2026-12-10T09:00:00.000Z"
+    },
+    {
+      "answers" : [
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 3,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.4
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 8,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5.4
+        },
+        {
+          "answered" : 4,
+          "degree" : 5,
+          "key" : 2,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5.6
+        },
+        {
+          "answered" : 4,
+          "degree" : 5,
+          "key" : 5,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.5
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 5,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.7
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 7,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 1,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1.4
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1.9
+        },
+        {
+          "answered" : 4,
+          "degree" : 0,
+          "key" : 1,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.3
+        },
+        {
+          "answered" : 4,
+          "degree" : 0,
+          "key" : 6,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.4
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 10,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.4
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 5,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 0.4
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 7,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.2
+        },
+        {
+          "answered" : 5,
+          "degree" : 0,
+          "key" : 3,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1.4
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 4,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5.3
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 9,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.4
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 4,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5.1
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 2,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1.1
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 8,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.3
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 1,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.7
+        }
+      ],
+      "endedAt" : "2026-12-11T09:10:00.000Z",
+      "endedEarly" : false,
+      "exercise" : "0.0,2.0,4.0,5.0|cadence|every|oneOctave",
+      "id" : "session-11",
+      "settings" : {
+        "cadenceFrequency" : "every",
+        "context" : "cadence",
+        "keyboardRange" : "oneOctave",
+        "noteSet" : {
+          "id" : "doReMiFa",
+          "notes" : [
+            {
+              "degree" : 0,
+              "octave" : 0
+            },
+            {
+              "degree" : 2,
+              "octave" : 0
+            },
+            {
+              "degree" : 4,
+              "octave" : 0
+            },
+            {
+              "degree" : 5,
+              "octave" : 0
+            }
+          ],
+          "title" : "Do, Re, Mi, Fa"
+        },
+        "playKeyArpeggio" : true,
+        "practiceKey" : 7,
+        "questionCount" : 20
+      },
+      "startedAt" : "2026-12-11T09:00:00.000Z"
+    },
+    {
+      "answers" : [
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 11,
+          "octave" : 1,
+          "replays" : 2,
+          "seconds" : 2.1
+        },
+        {
+          "answered" : 7,
+          "degree" : 7,
+          "key" : 9,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.5
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 3,
+          "octave" : 1,
+          "replays" : 2,
+          "seconds" : 4.1
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 0,
+          "octave" : 1,
+          "replays" : 0,
+          "seconds" : 5.8
+        }
+      ],
+      "endedAt" : "2026-12-12T09:10:00.000Z",
+      "endedEarly" : true,
+      "exercise" : "0.0,4.0,7.0,0.1|drone|every|oneOctave",
+      "id" : "session-12",
+      "settings" : {
+        "cadenceFrequency" : "every",
+        "context" : "drone",
+        "keyboardRange" : "twoOctaves",
+        "noteSet" : {
+          "id" : "doMiSolDo",
+          "notes" : [
+            {
+              "degree" : 0,
+              "octave" : 0
+            },
+            {
+              "degree" : 4,
+              "octave" : 0
+            },
+            {
+              "degree" : 7,
+              "octave" : 0
+            },
+            {
+              "degree" : 0,
+              "octave" : 1
+            }
+          ],
+          "title" : "Do, Mi, Sol, Do"
+        },
+        "playKeyArpeggio" : false,
+        "questionCount" : 20
+      },
+      "startedAt" : "2026-12-12T09:00:00.000Z"
+    },
+    {
+      "answers" : [
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 5,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.5
+        },
+        {
+          "answered" : 0,
+          "degree" : 2,
+          "key" : 2,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5.1
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 10,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1.2
+        },
+        {
+          "answered" : 2,
+          "degree" : 5,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.9
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 6,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 3.5
+        },
+        {
+          "answered" : 2,
+          "degree" : 5,
+          "key" : 1,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.4
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 6,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 5.1
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 8,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 8,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5.3
+        },
+        {
+          "answered" : 0,
+          "degree" : 2,
+          "key" : 1,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.3
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.9
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 2,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.3
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 6,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.1
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 1,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5.5
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 8,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5.7
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 8,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1
+        },
+        {
+          "answered" : 2,
+          "degree" : 5,
+          "key" : 6,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 0.2
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 7,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 3
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 7,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.4
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 6,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 5.2
+        }
+      ],
+      "endedAt" : "2026-12-13T09:10:00.000Z",
+      "endedEarly" : false,
+      "exercise" : "0.0,2.0,4.0,5.0|cadence|every|oneOctave",
+      "id" : "session-13",
+      "settings" : {
+        "cadenceFrequency" : "every",
+        "context" : "cadence",
+        "keyboardRange" : "oneOctave",
+        "noteSet" : {
+          "id" : "doReMiFa",
+          "notes" : [
+            {
+              "degree" : 0,
+              "octave" : 0
+            },
+            {
+              "degree" : 2,
+              "octave" : 0
+            },
+            {
+              "degree" : 4,
+              "octave" : 0
+            },
+            {
+              "degree" : 5,
+              "octave" : 0
+            }
+          ],
+          "title" : "Do, Re, Mi, Fa"
+        },
+        "playKeyArpeggio" : true,
+        "questionCount" : 20
+      },
+      "startedAt" : "2026-12-13T09:00:00.000Z"
+    },
+    {
+      "answers" : [
+        {
+          "answered" : 4,
+          "degree" : 0,
+          "key" : 1,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.5
+        },
+        {
+          "answered" : 5,
+          "degree" : 4,
+          "key" : 2,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 1
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 10,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.5
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 1,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.4
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 8,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 4.9
+        },
+        {
+          "answered" : 4,
+          "degree" : 2,
+          "key" : 3,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 10,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.2
+        },
+        {
+          "answered" : 4,
+          "degree" : 2,
+          "key" : 11,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 5.3
+        },
+        {
+          "answered" : 4,
+          "degree" : 2,
+          "key" : 7,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1.9
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5.5
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 6,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5.1
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 8,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 2.4
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 10,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 5.7
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 11,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 0.8
+        },
+        {
+          "answered" : 4,
+          "degree" : 2,
+          "key" : 2,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.1
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 4,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.5
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 2,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5
+        },
+        {
+          "answered" : 4,
+          "degree" : 2,
+          "key" : 3,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.3
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 11,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2
+        }
+      ],
+      "endedAt" : "2026-12-14T09:10:00.000Z",
+      "endedEarly" : false,
+      "exercise" : "0.0,2.0,4.0,5.0|cadence|every|oneOctave",
+      "id" : "session-14",
+      "settings" : {
+        "cadenceFrequency" : "every",
+        "context" : "cadence",
+        "keyboardRange" : "oneOctave",
+        "noteSet" : {
+          "id" : "doReMiFa",
+          "notes" : [
+            {
+              "degree" : 0,
+              "octave" : 0
+            },
+            {
+              "degree" : 2,
+              "octave" : 0
+            },
+            {
+              "degree" : 4,
+              "octave" : 0
+            },
+            {
+              "degree" : 5,
+              "octave" : 0
+            }
+          ],
+          "title" : "Do, Re, Mi, Fa"
+        },
+        "playKeyArpeggio" : false,
+        "questionCount" : 20
+      },
+      "startedAt" : "2026-12-14T09:00:00.000Z"
+    },
+    {
+      "answers" : [
+        {
+          "answered" : 4,
+          "degree" : 5,
+          "key" : 8,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1.8
+        },
+        {
+          "answered" : 0,
+          "degree" : 5,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.3
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 11,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5.1
+        },
+        {
+          "answered" : 5,
+          "degree" : 0,
+          "key" : 3,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.1
+        },
+        {
+          "answered" : 2,
+          "degree" : 5,
+          "key" : 10,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.2
+        },
+        {
+          "answered" : 2,
+          "degree" : 5,
+          "key" : 1,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.4
+        },
+        {
+          "answered" : 0,
+          "degree" : 5,
+          "key" : 3,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 0.5
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 10,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.7
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 10,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.1
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1.1
+        },
+        {
+          "answered" : 2,
+          "degree" : 4,
+          "key" : 7,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.1
+        },
+        {
+          "answered" : 4,
+          "degree" : 0,
+          "key" : 3,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1.1
+        },
+        {
+          "answered" : 5,
+          "degree" : 0,
+          "key" : 6,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.9
+        },
+        {
+          "answered" : 2,
+          "degree" : 5,
+          "key" : 5,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5.6
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 9,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 3.6
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 1,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.3
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 3,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 2
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.3
+        },
+        {
+          "answered" : 2,
+          "degree" : 5,
+          "key" : 1,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.3
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 11,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.6
+        }
+      ],
+      "endedAt" : "2026-12-15T09:10:00.000Z",
+      "endedEarly" : false,
+      "exercise" : "0.0,2.0,4.0,5.0|cadence|every|oneOctave",
+      "id" : "session-15",
+      "settings" : {
+        "cadenceFrequency" : "every",
+        "context" : "cadence",
+        "keyboardRange" : "oneOctave",
+        "noteSet" : {
+          "id" : "doReMiFa",
+          "notes" : [
+            {
+              "degree" : 0,
+              "octave" : 0
+            },
+            {
+              "degree" : 2,
+              "octave" : 0
+            },
+            {
+              "degree" : 4,
+              "octave" : 0
+            },
+            {
+              "degree" : 5,
+              "octave" : 0
+            }
+          ],
+          "title" : "Do, Re, Mi, Fa"
+        },
+        "playKeyArpeggio" : true,
+        "questionCount" : 20
+      },
+      "startedAt" : "2026-12-15T09:00:00.000Z"
+    },
+    {
+      "answers" : [
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 5,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1.7
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 8,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.5
+        },
+        {
+          "answered" : 7,
+          "degree" : 0,
+          "key" : 3,
+          "octave" : 1,
+          "replays" : 0,
+          "seconds" : 5.8
+        },
+        {
+          "answered" : 7,
+          "degree" : 0,
+          "key" : 5,
+          "octave" : 1,
+          "replays" : 0,
+          "seconds" : 5.3
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 6,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 11,
+          "octave" : 1,
+          "replays" : 0,
+          "seconds" : 4.1
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.5
+        },
+        {
+          "answered" : 7,
+          "degree" : 7,
+          "key" : 2,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.6
+        },
+        {
+          "answered" : 7,
+          "degree" : 4,
+          "key" : 9,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.5
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 3,
+          "octave" : 1,
+          "replays" : 0,
+          "seconds" : 0
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 4,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 0.5
+        },
+        {
+          "answered" : 7,
+          "degree" : 7,
+          "key" : 10,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.8
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 11,
+          "octave" : 1,
+          "replays" : 0,
+          "seconds" : 3.1
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 6,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5.8
+        },
+        {
+          "answered" : 7,
+          "degree" : 7,
+          "key" : 8,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.6
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 10,
+          "octave" : 1,
+          "replays" : 2,
+          "seconds" : 1.1
+        },
+        {
+          "answered" : 4,
+          "degree" : 0,
+          "key" : 1,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 2.1
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0
+        },
+        {
+          "answered" : 4,
+          "degree" : 0,
+          "key" : 5,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1.6
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 8,
+          "octave" : 1,
+          "replays" : 0,
+          "seconds" : 5
+        }
+      ],
+      "endedAt" : "2026-12-16T09:10:00.000Z",
+      "endedEarly" : false,
+      "exercise" : "0.0,4.0,7.0,0.1|drone|every|oneOctave",
+      "id" : "session-16",
+      "settings" : {
+        "cadenceFrequency" : "every",
+        "context" : "drone",
+        "keyboardRange" : "twoOctaves",
+        "noteSet" : {
+          "id" : "doMiSolDo",
+          "notes" : [
+            {
+              "degree" : 0,
+              "octave" : 0
+            },
+            {
+              "degree" : 4,
+              "octave" : 0
+            },
+            {
+              "degree" : 7,
+              "octave" : 0
+            },
+            {
+              "degree" : 0,
+              "octave" : 1
+            }
+          ],
+          "title" : "Do, Mi, Sol, Do"
+        },
+        "playKeyArpeggio" : false,
+        "practiceKey" : 7,
+        "questionCount" : 20
+      },
+      "startedAt" : "2026-12-16T09:00:00.000Z"
+    },
+    {
+      "answers" : [
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.7
+        },
+        {
+          "answered" : 0,
+          "degree" : 5,
+          "key" : 5,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.5
+        },
+        {
+          "answered" : 2,
+          "degree" : 5,
+          "key" : 11,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 5,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 4.5
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 9,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.1
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 2,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.9
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 2,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 1,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5.5
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 7,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.6
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 11,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1.6
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 3,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.7
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 3,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 1.8
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 8,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 1.2
+        },
+        {
+          "answered" : 4,
+          "degree" : 2,
+          "key" : 10,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.7
+        },
+        {
+          "answered" : 0,
+          "degree" : 5,
+          "key" : 10,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 4.3
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 9,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1.4
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 10,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5.4
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 8,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1.4
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 2,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 4
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 6,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.9
+        }
+      ],
+      "endedAt" : "2026-12-17T09:10:00.000Z",
+      "endedEarly" : false,
+      "exercise" : "0.0,2.0,4.0,5.0|cadence|every|oneOctave",
+      "id" : "session-17",
+      "settings" : {
+        "cadenceFrequency" : "every",
+        "context" : "cadence",
+        "keyboardRange" : "oneOctave",
+        "noteSet" : {
+          "id" : "doReMiFa",
+          "notes" : [
+            {
+              "degree" : 0,
+              "octave" : 0
+            },
+            {
+              "degree" : 2,
+              "octave" : 0
+            },
+            {
+              "degree" : 4,
+              "octave" : 0
+            },
+            {
+              "degree" : 5,
+              "octave" : 0
+            }
+          ],
+          "title" : "Do, Re, Mi, Fa"
+        },
+        "playKeyArpeggio" : true,
+        "questionCount" : 20
+      },
+      "startedAt" : "2026-12-17T09:00:00.000Z"
+    },
+    {
+      "answers" : [
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 4,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5.2
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 8,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1.1
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 10,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5.3
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 3,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.7
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 5,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 4.5
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 8,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5.1
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 4,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5.5
+        },
+        {
+          "answered" : 0,
+          "degree" : 5,
+          "key" : 7,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.7
+        },
+        {
+          "answered" : 0,
+          "degree" : 5,
+          "key" : 3,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 1
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 3,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 1
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 9,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.9
+        },
+        {
+          "answered" : 0,
+          "degree" : 5,
+          "key" : 11,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.1
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 3,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 4.4
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 3,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 9,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5.3
+        },
+        {
+          "answered" : 5,
+          "degree" : 5,
+          "key" : 5,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 0
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 1,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 5.8
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 11,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5.2
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 8,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.4
+        },
+        {
+          "answered" : 4,
+          "degree" : 5,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.6
+        }
+      ],
+      "endedAt" : "2026-12-18T09:10:00.000Z",
+      "endedEarly" : false,
+      "exercise" : "0.0,2.0,4.0,5.0|cadence|every|oneOctave",
+      "id" : "session-18",
+      "settings" : {
+        "cadenceFrequency" : "every",
+        "context" : "cadence",
+        "keyboardRange" : "oneOctave",
+        "noteSet" : {
+          "id" : "doReMiFa",
+          "notes" : [
+            {
+              "degree" : 0,
+              "octave" : 0
+            },
+            {
+              "degree" : 2,
+              "octave" : 0
+            },
+            {
+              "degree" : 4,
+              "octave" : 0
+            },
+            {
+              "degree" : 5,
+              "octave" : 0
+            }
+          ],
+          "title" : "Do, Re, Mi, Fa"
+        },
+        "playKeyArpeggio" : false,
+        "questionCount" : 20
+      },
+      "startedAt" : "2026-12-18T09:00:00.000Z"
+    },
+    {
+      "answers" : [
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 9,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1.7
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 4,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.1
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 2,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 5.1
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 3,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.6
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 6,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.4
+        },
+        {
+          "answered" : 0,
+          "degree" : 5,
+          "key" : 4,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 3
+        },
+        {
+          "answered" : 5,
+          "degree" : 4,
+          "key" : 6,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1.4
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 1,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 1.1
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 5,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1.5
+        },
+        {
+          "answered" : 5,
+          "degree" : 4,
+          "key" : 3,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 4.5
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 8,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 5.1
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 11,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.9
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 5,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.4
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 4,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 4.9
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 5,
+          "octave" : 0,
+          "replays" : 2,
+          "seconds" : 1.3
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 10,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0
+        },
+        {
+          "answered" : 5,
+          "degree" : 2,
+          "key" : 5,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.4
+        },
+        {
+          "answered" : 2,
+          "degree" : 2,
+          "key" : 9,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.8
+        },
+        {
+          "answered" : 0,
+          "degree" : 5,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1.8
+        },
+        {
+          "answered" : 0,
+          "degree" : 5,
+          "key" : 6,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 0.7
+        }
+      ],
+      "endedAt" : "2026-12-19T09:10:00.000Z",
+      "endedEarly" : false,
+      "exercise" : "0.0,2.0,4.0,5.0|cadence|every|oneOctave",
+      "id" : "session-19",
+      "settings" : {
+        "cadenceFrequency" : "every",
+        "context" : "cadence",
+        "keyboardRange" : "oneOctave",
+        "noteSet" : {
+          "id" : "doReMiFa",
+          "notes" : [
+            {
+              "degree" : 0,
+              "octave" : 0
+            },
+            {
+              "degree" : 2,
+              "octave" : 0
+            },
+            {
+              "degree" : 4,
+              "octave" : 0
+            },
+            {
+              "degree" : 5,
+              "octave" : 0
+            }
+          ],
+          "title" : "Do, Re, Mi, Fa"
+        },
+        "playKeyArpeggio" : true,
+        "questionCount" : 20
+      },
+      "startedAt" : "2026-12-19T09:00:00.000Z"
+    },
+    {
+      "answers" : [
+        {
+          "answered" : 0,
+          "degree" : 4,
+          "key" : 6,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.1
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 3,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.7
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 0,
+          "octave" : 1,
+          "replays" : 0,
+          "seconds" : 5.6
+        },
+        {
+          "answered" : 7,
+          "degree" : 7,
+          "key" : 8,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 4.6
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 9,
+          "octave" : 1,
+          "replays" : 0,
+          "seconds" : 3.6
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 5,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.7
+        },
+        {
+          "answered" : 7,
+          "degree" : 7,
+          "key" : 9,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.9
+        },
+        {
+          "answered" : 7,
+          "degree" : 7,
+          "key" : 0,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 5.7
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 7,
+          "octave" : 1,
+          "replays" : 0,
+          "seconds" : 5.7
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 1,
+          "octave" : 1,
+          "replays" : 0,
+          "seconds" : 2.5
+        },
+        {
+          "answered" : 7,
+          "degree" : 4,
+          "key" : 1,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1.8
+        },
+        {
+          "answered" : 7,
+          "degree" : 0,
+          "key" : 5,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1.4
+        },
+        {
+          "answered" : 7,
+          "degree" : 7,
+          "key" : 4,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 1.3
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 1,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.6
+        },
+        {
+          "answered" : 7,
+          "degree" : 7,
+          "key" : 5,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 3
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 3,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 2.1
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 0,
+          "octave" : 1,
+          "replays" : 0,
+          "seconds" : 5.9
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 4,
+          "octave" : 0,
+          "replays" : 1,
+          "seconds" : 2.8
+        },
+        {
+          "answered" : 4,
+          "degree" : 4,
+          "key" : 8,
+          "octave" : 0,
+          "replays" : 0,
+          "seconds" : 3.7
+        },
+        {
+          "answered" : 0,
+          "degree" : 0,
+          "key" : 11,
+          "octave" : 1,
+          "replays" : 0,
+          "seconds" : 0.4
+        }
+      ],
+      "endedAt" : "2026-12-20T09:10:00.000Z",
+      "endedEarly" : false,
+      "exercise" : "0.0,4.0,7.0,0.1|drone|every|oneOctave",
+      "id" : "session-20",
+      "settings" : {
+        "cadenceFrequency" : "every",
+        "context" : "drone",
+        "keyboardRange" : "twoOctaves",
+        "noteSet" : {
+          "id" : "doMiSolDo",
+          "notes" : [
+            {
+              "degree" : 0,
+              "octave" : 0
+            },
+            {
+              "degree" : 4,
+              "octave" : 0
+            },
+            {
+              "degree" : 7,
+              "octave" : 0
+            },
+            {
+              "degree" : 0,
+              "octave" : 1
+            }
+          ],
+          "title" : "Do, Mi, Sol, Do"
+        },
+        "playKeyArpeggio" : false,
+        "questionCount" : 20
+      },
+      "startedAt" : "2026-12-20T09:00:00.000Z"
+    }
+  ],
+  "sessions" : [
+    {
+      "exercise" : "0.0,2.0,4.0,5.0|cadence|every|oneOctave",
+      "ids" : [
+        "session-01",
+        "session-02",
+        "session-03",
+        "session-05",
+        "session-06",
+        "session-07",
+        "session-09",
+        "session-10",
+        "session-11",
+        "session-13",
+        "session-14",
+        "session-15",
+        "session-17",
+        "session-18",
+        "session-19"
+      ]
+    },
+    {
+      "exercise" : "0.0,4.0,7.0,0.1|drone|every|oneOctave",
+      "ids" : [
+        "session-04",
+        "session-08",
+        "session-12",
+        "session-16",
+        "session-20"
+      ]
+    },
+    {
+      "exercise" : "0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0|cadence|every|oneOctave",
+      "ids" : [
+
+      ]
+    }
+  ],
+  "trends" : [
+    {
+      "exercise" : "0.0,2.0,4.0,5.0|cadence|every|oneOctave",
+      "points" : [
+        {
+          "accuracy" : 0.6,
+          "rollingMean" : 0.6,
+          "sessionID" : "session-01"
+        },
+        {
+          "accuracy" : 0.85,
+          "rollingMean" : 0.725,
+          "sessionID" : "session-02"
+        },
+        {
+          "accuracy" : 0.8,
+          "rollingMean" : 0.75,
+          "sessionID" : "session-05"
+        },
+        {
+          "accuracy" : 0.85,
+          "rollingMean" : 0.775,
+          "sessionID" : "session-06"
+        },
+        {
+          "accuracy" : 0.8,
+          "rollingMean" : 0.78,
+          "sessionID" : "session-07"
+        },
+        {
+          "accuracy" : 0.65,
+          "rollingMean" : 0.7899999999999999,
+          "sessionID" : "session-09"
+        },
+        {
+          "accuracy" : 0.8,
+          "rollingMean" : 0.78,
+          "sessionID" : "session-10"
+        },
+        {
+          "accuracy" : 0.75,
+          "rollingMean" : 0.7699999999999999,
+          "sessionID" : "session-11"
+        },
+        {
+          "accuracy" : 0.75,
+          "rollingMean" : 0.75,
+          "sessionID" : "session-13"
+        },
+        {
+          "accuracy" : 0.65,
+          "rollingMean" : 0.72,
+          "sessionID" : "session-14"
+        },
+        {
+          "accuracy" : 0.45,
+          "rollingMean" : 0.6799999999999999,
+          "sessionID" : "session-15"
+        },
+        {
+          "accuracy" : 0.8,
+          "rollingMean" : 0.68,
+          "sessionID" : "session-17"
+        },
+        {
+          "accuracy" : 0.8,
+          "rollingMean" : 0.6900000000000001,
+          "sessionID" : "session-18"
+        },
+        {
+          "accuracy" : 0.7,
+          "rollingMean" : 0.68,
+          "sessionID" : "session-19"
+        }
+      ]
+    },
+    {
+      "exercise" : "0.0,4.0,7.0,0.1|drone|every|oneOctave",
+      "points" : [
+        {
+          "accuracy" : 0.8,
+          "rollingMean" : 0.8,
+          "sessionID" : "session-04"
+        },
+        {
+          "accuracy" : 0.8,
+          "rollingMean" : 0.8,
+          "sessionID" : "session-08"
+        },
+        {
+          "accuracy" : 0.75,
+          "rollingMean" : 0.7833333333333333,
+          "sessionID" : "session-16"
+        },
+        {
+          "accuracy" : 0.85,
+          "rollingMean" : 0.8,
+          "sessionID" : "session-20"
+        }
+      ]
+    },
+    {
+      "exercise" : "0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0|cadence|every|oneOctave",
+      "points" : [
+
+      ]
+    }
+  ]
+}

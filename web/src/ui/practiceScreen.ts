@@ -13,6 +13,7 @@ import { changeEvent } from "../app/contracts";
 import type { AppModelApi, PracticeSessionApi } from "../app/contracts";
 import { escapeHtml } from "./html";
 import type { NoteSetEditor } from "./noteSetEditor";
+import { sessionHistoryMarkup } from "./sessionSummary";
 import type { KeyPressDetail, PianoKeyboard } from "./pianoKeyboard";
 import { whitePitches } from "./pianoLayout";
 import { typingPitch } from "./typingKeyboard";
@@ -73,7 +74,7 @@ export class PracticeScreen extends HTMLElement {
 
   private panelMarkup(model: AppModelApi, session: PracticeSessionApi): string {
     if (!session.hasStarted) return startMarkup(model);
-    if (session.isFinished) return summaryMarkup(session);
+    if (session.isFinished) return summaryMarkup(model, session);
     return this.questionPanelMarkup(model, session);
   }
 
@@ -258,7 +259,7 @@ function startMarkup(model: AppModelApi): string {
   );
 }
 
-function summaryMarkup(session: PracticeSessionApi): string {
+function summaryMarkup(model: AppModelApi, session: PracticeSessionApi): string {
   const { answered, correct, accuracy, bestStreak } = session.score;
   const complete = session.questionCount !== null && answered >= session.questionCount;
   const result =
@@ -269,6 +270,7 @@ function summaryMarkup(session: PracticeSessionApi): string {
     `<section class="card"><h2>${complete ? "Session complete" : "Session ended"}</h2>` +
     `<p class="result">${result}</p>` +
     (answered > 0 ? `<p class="score">Best streak ${bestStreak}</p>` : "") +
+    (session.sessionRecord ? sessionHistoryMarkup(model.sessionHistory, session.sessionRecord, model.settings.labelStyles) : "") +
     `<div class="controls"><button class="primary" data-action="restart">Practice Again</button>` +
     `<button data-action="done">Done</button></div></section>`
   );

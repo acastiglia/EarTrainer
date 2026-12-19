@@ -1,13 +1,14 @@
-import { Statistics, defaultNoteSet, resolveNoteSet } from "../core";
-import type { NoteSet, PracticeSettings, ScaleDegree } from "../core";
+import { SessionHistory, Statistics, defaultNoteSet, resolveNoteSet } from "../core";
+import type { NoteSet, PracticeSettings, ScaleDegree, SessionRecord } from "../core";
 import { changeEvent } from "./contracts";
 import type { AppModelApi, Player } from "./contracts";
 import { loadCustomNoteSets, saveCustomNoteSets } from "./customNoteSets";
-import { loadSettings, loadStatistics, saveSettings, saveStatistics } from "./storage";
+import { loadSessionHistory, loadSettings, loadStatistics, saveSessionHistory, saveSettings, saveStatistics } from "./storage";
 
 export class AppModel extends EventTarget implements AppModelApi {
   settings: Readonly<PracticeSettings>;
   statistics: Statistics;
+  sessionHistory: SessionHistory;
   customNoteSets: readonly NoteSet[];
 
   constructor(
@@ -17,6 +18,7 @@ export class AppModel extends EventTarget implements AppModelApi {
     super();
     this.settings = loadSettings(storage);
     this.statistics = loadStatistics(storage);
+    this.sessionHistory = loadSessionHistory(storage);
     this.customNoteSets = loadCustomNoteSets(storage);
   }
 
@@ -51,8 +53,16 @@ export class AppModel extends EventTarget implements AppModelApi {
     this.saveStatisticsAndNotify();
   }
 
+  recordSession(record: SessionRecord): void {
+    this.sessionHistory.add(record);
+    saveSessionHistory(this.storage, this.sessionHistory);
+    this.dispatchEvent(new Event(changeEvent));
+  }
+
   resetStatistics(): void {
     this.statistics.reset();
+    this.sessionHistory = new SessionHistory();
+    saveSessionHistory(this.storage, this.sessionHistory);
     this.saveStatisticsAndNotify();
   }
 
