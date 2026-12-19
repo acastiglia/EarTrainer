@@ -26,4 +26,4 @@ Last updated 19 Dec 2026.
 - Session history, the rest of step 4: the web Progress screen (exercise picker, trend, recent sessions, per-exercise accuracy), then export and import, then the native app. Recording and the end-of-session summary are done on the web. See the [session history proposal](../proposals/session-history.md).
 - Render at 22.05 kHz instead of 44.1 kHz to halve render time. The synthesizer has almost nothing above 10 kHz; the recordings have a little more, so compare clips at both rates before switching.
 - Velocity layers: either another single layer, or a second, soft layer for quiet notes such as the cadence chords (about 800 KB more). See *Future update: velocity layers* in the main proposal.
-- Phase 2 of the proposal: minor keys, melodies, levels and adaptive weighting.
+- Phase 2 of the proposal: minor keys, melodies, levels and adaptive weighting. Levels and weighting are designed in the [progressive exercises proposal](../proposals/progressive-exercises.md).
