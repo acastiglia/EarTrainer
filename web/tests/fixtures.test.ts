@@ -59,7 +59,7 @@ describe.skipIf(!fixtureExists("arpeggios.json"))("arpeggios fixture", () => {
 
 describe.skipIf(!fixtureExists("events.json"))("events fixture", () => {
   it("matches the event lists for each context", () => {
-    type Lists = Record<"context" | "target" | "prompt" | "resolution", EventFixture[]>;
+    type Lists = Record<"context" | "target" | "prompt" | "promptWithArpeggio" | "resolution", EventFixture[]>;
     const fixture = loadFixture<
       ({ tonic: number; degree: ScaleDegree; noteDuration: number; cadence: Lists; drone: Lists })[]
     >("events.json");
@@ -71,6 +71,7 @@ describe.skipIf(!fixtureExists("events.json"))("events fixture", () => {
         expectEvents(question.contextEvents(context, duration), entry[context].context);
         expectEvents(question.targetEvents(context, duration), entry[context].target);
         expectEvents(question.promptEvents(context, duration), entry[context].prompt);
+        expectEvents(question.promptEvents(context, duration, true), entry[context].promptWithArpeggio);
         expectEvents(question.resolutionEvents(context, duration), entry[context].resolution);
       }
     }

@@ -24,6 +24,29 @@ final class QuestionTests: XCTestCase {
         XCTAssertTrue(upperDo.isCorrect(Pitch(midi: 63)))
     }
 
+    func testCadencePromptWithArpeggioPutsTheArpeggioBetweenCadenceAndTarget() {
+        let question = Question(key: Key(tonic: 0), degree: .five)
+        let events = question.promptEvents(context: .cadence, noteDuration: 0.5, withArpeggio: true)
+        let cadence = question.contextEvents(.cadence, noteDuration: 0.5)
+        XCTAssertEqual(Array(events.prefix(4)), cadence)
+        XCTAssertEqual(events[4..<8].map { $0.pitches.map(\.midi) }, [[60], [64], [67], [72]])
+        XCTAssertEqual(events[4].start, 2.5, accuracy: 1e-9)
+        XCTAssertEqual(events[8].pitches.map(\.midi), [67])
+        XCTAssertEqual(events[8].start, 2.5 + 2.5 + 0.5, accuracy: 1e-9)
+        XCTAssertEqual(question.promptEvents(context: .cadence, noteDuration: 0.5).count, 5)
+    }
+
+    func testDronePromptWithArpeggioKeepsTheDroneUnderTheArpeggio() {
+        let question = Question(key: Key(tonic: 0), degree: .five)
+        let events = question.promptEvents(context: .drone, noteDuration: 0.5, withArpeggio: true)
+        let drone = events[0]
+        let target = events.last!
+        XCTAssertTrue(drone.isSustained)
+        XCTAssertEqual(events[1].start, 1, accuracy: 1e-9)
+        XCTAssertEqual(target.start, 1 + 2.5 + 0.5, accuracy: 1e-9)
+        XCTAssertEqual(drone.end, target.end + Drone.hold, accuracy: 1e-9)
+    }
+
     func testCadenceTargetEvents() {
         XCTAssertEqual(question.targetEvents(context: .cadence, noteDuration: 0.4),
                        [NoteEvent(pitches: [Pitch(midi: 67)], start: 0, duration: 1.5 * 0.4)])

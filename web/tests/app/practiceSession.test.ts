@@ -120,33 +120,33 @@ describe("PracticeSession", () => {
   });
 
   describe("I arpeggio on a new key", () => {
-    function arpeggioEnd(session: PracticeSession, model: AppModel): number {
-      return Math.max(...arpeggioEvents(session.question.key, model.settings.noteDuration).map(noteEventEnd));
-    }
-
-    it("plays the arpeggio, a rest, then the prompt on the first question", async () => {
+    it("plays the cadence, the arpeggio, then the target on the first question", async () => {
       const { session, model, player } = makeSession();
       model.updateSettings({ playKeyArpeggio: true });
       await session.start();
       const { context, noteDuration } = model.settings;
-      const arpeggio = arpeggioEvents(session.question.key, noteDuration);
-      const offset = arpeggioEnd(session, model) + noteDuration;
-      const prompt = session.question.promptEvents(context, noteDuration).map((event) => ({ ...event, start: event.start + offset }));
-      expect(player.played).toEqual([[...arpeggio, ...prompt]]);
+      expect(player.played).toEqual([session.question.promptEvents(context, noteDuration, true)]);
     });
 
     it("lights each arpeggio key as it sounds and clears them when it ends", async () => {
       const { session, model } = makeSession();
       model.updateSettings({ playKeyArpeggio: true, practiceKey: 0 });
       await session.start();
-      const noteDuration = model.settings.noteDuration;
-      vi.advanceTimersByTime(1);
+      const arpeggio = session.question.arpeggioPromptEvents(model.settings.context, model.settings.noteDuration);
+      let elapsed = 0;
+      const at = (seconds: number) => {
+        vi.advanceTimersByTime(seconds * 1000 - elapsed);
+        elapsed = seconds * 1000;
+      };
+      at(arpeggio[0]!.start - 0.01);
+      expect(session.litPitches.size).toBe(0);
+      at(arpeggio[0]!.start + 0.01);
       expect([...session.litPitches]).toEqual([60]);
-      vi.advanceTimersByTime(noteDuration * 1000);
+      at(arpeggio[1]!.start + 0.01);
       expect([...session.litPitches]).toEqual([64]);
-      vi.advanceTimersByTime(2 * noteDuration * 1000);
+      at(arpeggio[3]!.start + 0.01);
       expect([...session.litPitches]).toEqual([72]);
-      vi.advanceTimersByTime(2 * noteDuration * 1000);
+      at(Math.max(...arpeggio.map(noteEventEnd)) + 0.01);
       expect(session.litPitches.size).toBe(0);
     });
 
@@ -154,17 +154,17 @@ describe("PracticeSession", () => {
       const { session, model, player } = makeSession();
       model.updateSettings({ playKeyArpeggio: true });
       await session.start();
-      const withArpeggio = (index: number) => player.played[index]!.length > session.question.promptEvents(model.settings.context, model.settings.noteDuration).length;
-      const keys = [session.question.key];
+      const { context, noteDuration } = model.settings;
+      const prompts = [session.question];
       for (let index = 1; index < 12; index++) {
         session.next();
-        keys.push(session.question.key);
+        prompts.push(session.question);
       }
-      keys.forEach((key, index) => {
-        const isNewKey = index === 0 || key !== keys[index - 1];
-        expect(withArpeggio(index)).toBe(isNewKey);
+      prompts.forEach((question, index) => {
+        const isNewKey = index === 0 || question.key !== prompts[index - 1]!.key;
+        expect(player.played[index]).toEqual(question.promptEvents(context, noteDuration, isNewKey));
       });
-      expect(keys.filter((key, index) => index > 0 && key !== keys[index - 1]).length).toBeGreaterThan(0);
+      expect(prompts.some((question, index) => index > 0 && question.key !== prompts[index - 1]!.key)).toBe(true);
     });
 
     it("plays again for the first question of the next session", async () => {
@@ -190,11 +190,22 @@ describe("PracticeSession", () => {
       const { session, model } = makeSession();
       model.updateSettings({ playKeyArpeggio: true, practiceKey: 0 });
       await session.start();
-      vi.advanceTimersByTime(1);
       session.answer(session.question.target);
-      vi.advanceTimersByTime(arpeggioEnd(session, model) * 1000 + 10_000);
+      vi.advanceTimersByTime(60_000);
       const resolution = session.question.resolutionEvents(model.settings.context, model.settings.noteDuration);
       expect([...session.litPitches]).toEqual(resolution.at(-1)!.pitches);
+    });
+
+    it("replays the arpeggio on its own, lighting the keys", async () => {
+      const { session, model, player } = makeSession();
+      model.updateSettings({ practiceKey: 0 });
+      await session.start();
+      session.replayArpeggio();
+      expect(player.played.at(-1)).toEqual(arpeggioEvents(0, model.settings.noteDuration));
+      vi.advanceTimersByTime(1);
+      expect([...session.litPitches]).toEqual([60]);
+      vi.advanceTimersByTime(60_000);
+      expect(session.litPitches.size).toBe(0);
     });
   });
 

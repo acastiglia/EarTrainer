@@ -1,3 +1,4 @@
+import { arpeggioEvents } from "./arpeggio";
 import { cadenceEvents } from "./cadence";
 import { droneEvents, droneHold } from "./drone";
 import { Key, degreeOf, pitchOf } from "./key";
@@ -47,19 +48,44 @@ export class Question {
     }
   }
 
-  promptEvents(context: KeyContext, noteDuration: number): NoteEvent[] {
+  /**
+   * The context, a rest of one `noteDuration` (cadence) or two (drone), then the target.
+   *
+   * With `withArpeggio`, the I arpeggio takes the target's place after the context, and the
+   * target follows the arpeggio after a rest of one `noteDuration`; a drone keeps sounding under both.
+   */
+  promptEvents(context: KeyContext, noteDuration: number, withArpeggio = false): NoteEvent[] {
+    const arpeggio = withArpeggio ? this.arpeggioPromptEvents(context, noteDuration) : [];
+    const arpeggioEnd = arpeggio.length > 0 ? Math.max(...arpeggio.map(noteEventEnd)) : undefined;
     switch (context) {
       case "cadence": {
         const cadence = this.contextEvents("cadence", noteDuration);
         const last = cadence[cadence.length - 1];
-        const targetStart = (last ? noteEventEnd(last) : 0) + noteDuration;
-        return [...cadence, this.targetNote(targetStart, noteDuration)];
+        const targetStart = (arpeggioEnd ?? (last ? noteEventEnd(last) : 0)) + noteDuration;
+        return [...cadence, ...arpeggio, this.targetNote(targetStart, noteDuration)];
       }
       case "drone": {
-        const target = this.targetNote(2 * noteDuration, noteDuration);
-        return [...droneEvents(this.key, 0, noteEventEnd(target) + droneHold), target];
+        const targetStart = arpeggioEnd === undefined ? 2 * noteDuration : arpeggioEnd + noteDuration;
+        const target = this.targetNote(targetStart, noteDuration);
+        return [...droneEvents(this.key, 0, noteEventEnd(target) + droneHold), ...arpeggio, target];
       }
     }
+  }
+
+  /** The I arpeggio as placed in a prompt `withArpeggio`: where the target would otherwise start. */
+  arpeggioPromptEvents(context: KeyContext, noteDuration: number): NoteEvent[] {
+    let start: number;
+    switch (context) {
+      case "cadence": {
+        const last = this.contextEvents("cadence", noteDuration).at(-1);
+        start = (last ? noteEventEnd(last) : 0) + noteDuration;
+        break;
+      }
+      case "drone":
+        start = 2 * noteDuration;
+        break;
+    }
+    return arpeggioEvents(this.key, noteDuration).map((event) => ({ ...event, start: event.start + start }));
   }
 
   resolutionEvents(context: KeyContext, noteDuration: number): NoteEvent[] {
