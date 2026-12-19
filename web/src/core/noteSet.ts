@@ -37,7 +37,7 @@ export const builtInNoteSets: readonly NoteSet[] = [
   ]),
   builtIn(
     "doMiSolFaTi",
-    "Do, Mi, Sol + Fa, Ti",
+    "Do, Mi, Fa, Sol, Ti",
     inOctaveZero([ScaleDegree.one, ScaleDegree.three, ScaleDegree.four, ScaleDegree.five, ScaleDegree.seven]),
   ),
   builtIn("doReMiFa", "Do, Re, Mi, Fa", inOctaveZero([ScaleDegree.one, ScaleDegree.two, ScaleDegree.three, ScaleDegree.four])),
