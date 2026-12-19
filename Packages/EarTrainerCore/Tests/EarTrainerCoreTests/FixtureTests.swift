@@ -60,6 +60,27 @@ final class FixtureTests: XCTestCase {
         try checkFixture(named: "random", expected: sequences)
     }
 
+    func testRenderFixture() throws {
+        let events = [
+            NoteEvent(pitches: [Pitch(midi: 48)], start: 0, duration: 0.8, level: 0.35, isSustained: true),
+            NoteEvent(pitches: [Pitch(midi: 60), Pitch(midi: 64), Pitch(midi: 67)], start: 0, duration: 0.4, level: 0.35),
+            NoteEvent(pitches: [Pitch(midi: 72)], start: 0.4, duration: 0.4),
+        ]
+        let samples = ToneRenderer().render(events)
+        let stride = 64
+        let rms = sqrt(samples.reduce(0.0) { $0 + Double($1) * Double($1) } / Double(samples.count))
+        let render = RenderFixture(events: events.map(EventFixture.init),
+                                   sampleCount: samples.count,
+                                   stride: stride,
+                                   samples: Swift.stride(from: 0, to: samples.count, by: stride).map { rounded(Double(samples[$0])) },
+                                   rms: rounded(rms))
+        try checkFixture(named: "render", expected: render)
+    }
+
+    private func rounded(_ value: Double) -> Double {
+        (value * 10_000).rounded() / 10_000
+    }
+
     private func eventLists(for question: Question, context: KeyContext, noteDuration: Double) -> EventListsFixture {
         EventListsFixture(
             context: question.contextEvents(context, noteDuration: noteDuration).map(EventFixture.init),
@@ -150,4 +171,12 @@ private struct EventsFixture: Codable {
 private struct RandomFixture: Codable {
     let seed: String
     let outputs: [String]
+}
+
+private struct RenderFixture: Codable {
+    let events: [EventFixture]
+    let sampleCount: Int
+    let stride: Int
+    let samples: [Double]
+    let rms: Double
 }
