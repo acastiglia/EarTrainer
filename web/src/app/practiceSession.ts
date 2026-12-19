@@ -1,5 +1,5 @@
-import { QuestionGenerator, SessionScore, degreeOf, noteEvent, noteEventEnd, systemRandomSource } from "../core";
-import type { NoteEvent, Pitch, Question, RandomSource } from "../core";
+import { QuestionGenerator, SessionScore, arpeggioEvents, degreeOf, noteEvent, noteEventEnd, systemRandomSource } from "../core";
+import type { Key, NoteEvent, Pitch, Question, RandomSource } from "../core";
 import { changeEvent } from "./contracts";
 import type { AppModelApi, PracticeSessionApi } from "./contracts";
 
@@ -31,6 +31,8 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   private readonly generator: QuestionGenerator;
   private lightingHandle: unknown;
   private advanceHandle: unknown;
+  /** The key of the last question whose prompt was played, to spot a key change. */
+  private promptedKey: Key | undefined;
 
   constructor(
     private readonly model: AppModelApi,
@@ -59,6 +61,7 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     this.score = new SessionScore();
     this.generator.preset = preset;
     this.generator.fixedKey = practiceKey === "random" ? undefined : practiceKey;
+    this.promptedKey = undefined;
     this.clearQuestionState();
     this.question = this.generator.next();
     this.playPrompt();
@@ -112,6 +115,8 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
 
     const { context, noteDuration } = this.model.settings;
     const events = this.question.resolutionEvents(context, noteDuration);
+    this.cancelLighting();
+    this.litPitches = new Set();
     this.playAndDelayAdvance(events);
     this.notify();
     this.light(events, 0, 0);
@@ -171,9 +176,24 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     this.answeredPitch = undefined;
   }
 
+  /**
+   * Plays the question's prompt. On the first question in a new key, with the setting on, the
+   * I arpeggio comes first, lighting each key as it sounds, then a rest of one note.
+   */
   private playPrompt(): void {
-    const { context, noteDuration } = this.model.settings;
-    this.model.player.play(this.question.promptEvents(context, noteDuration));
+    const { context, noteDuration, playKeyArpeggio } = this.model.settings;
+    const prompt = this.question.promptEvents(context, noteDuration);
+    const isNewKey = this.question.key !== this.promptedKey;
+    this.promptedKey = this.question.key;
+    if (!playKeyArpeggio || !isNewKey) {
+      this.model.player.play(prompt);
+      return;
+    }
+    const arpeggio = arpeggioEvents(this.question.key, noteDuration);
+    const arpeggioEnd = Math.max(...arpeggio.map(noteEventEnd));
+    const promptStart = arpeggioEnd + noteDuration;
+    this.model.player.play([...arpeggio, ...prompt.map((event) => ({ ...event, start: event.start + promptStart }))]);
+    this.light([...arpeggio, noteEvent([], arpeggioEnd, 0)], 0, 0);
   }
 
   private light(events: readonly NoteEvent[], index: number, elapsed: number): void {

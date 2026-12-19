@@ -7,6 +7,7 @@ export * from "./labels";
 export * from "./resolution";
 export * from "./noteEvent";
 export * from "./cadence";
+export * from "./arpeggio";
 export * from "./drone";
 export * from "./question";
 export * from "./seededRandomNumberGenerator";

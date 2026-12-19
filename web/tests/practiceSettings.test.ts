@@ -13,6 +13,7 @@ describe("PracticeSettings", () => {
       practiceKey: "random",
       questionCount: 20,
       autoAdvance: false,
+      playKeyArpeggio: false,
     });
   });
 
@@ -27,6 +28,7 @@ describe("PracticeSettings", () => {
       practiceKey: 4,
       questionCount: null,
       autoAdvance: true,
+      playKeyArpeggio: true,
     };
     expect(parsePracticeSettings(JSON.parse(JSON.stringify(settings)))).toEqual(settings);
   });
@@ -43,6 +45,7 @@ describe("PracticeSettings", () => {
       practiceKey: "random",
       questionCount: 20,
       autoAdvance: false,
+      playKeyArpeggio: false,
     });
   });
 
@@ -96,5 +99,6 @@ describe("PracticeSettings", () => {
     expect(() => parsePracticeSettings({ ...valid, questionCount: 15 })).toThrow();
     expect(() => parsePracticeSettings({ ...valid, questionCount: "20" })).toThrow();
     expect(() => parsePracticeSettings({ ...valid, autoAdvance: 1 })).toThrow();
+    expect(() => parsePracticeSettings({ ...valid, playKeyArpeggio: "on" })).toThrow();
   });
 });
