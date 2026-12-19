@@ -17,6 +17,13 @@ final class QuestionTests: XCTestCase {
         XCTAssertFalse(question.isCorrect(Pitch(midi: 60)))
     }
 
+    func testUpperOctaveTargetResolvesToItself() {
+        let upperDo = Question(key: Key(tonic: 3), degree: .one, octave: 1)
+        XCTAssertEqual(upperDo.target.midi, 75)
+        XCTAssertEqual(upperDo.resolution.map(\.midi), [75])
+        XCTAssertTrue(upperDo.isCorrect(Pitch(midi: 63)))
+    }
+
     func testCadenceTargetEvents() {
         XCTAssertEqual(question.targetEvents(context: .cadence, noteDuration: 0.4),
                        [NoteEvent(pitches: [Pitch(midi: 67)], start: 0, duration: 1.5 * 0.4)])

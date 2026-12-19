@@ -5,7 +5,7 @@ public struct QuestionGenerator<RNG: RandomNumberGenerator> {
     private var rng: RNG
     private var key: Key?
     private var questionsInKey = 0
-    private var previousDegree: ScaleDegree?
+    private var previousNote: PresetNote?
 
     public init(preset: DegreePreset, questionsPerKey: Int = 5, rng: RNG) {
         self.preset = preset
@@ -15,10 +15,10 @@ public struct QuestionGenerator<RNG: RandomNumberGenerator> {
 
     public mutating func next() -> Question {
         let key = currentKey()
-        let degree = preset.degrees.filter { $0 != previousDegree }.randomElement(using: &rng)!
-        previousDegree = degree
+        let note = preset.notes.filter { $0 != previousNote }.randomElement(using: &rng)!
+        previousNote = note
         questionsInKey += 1
-        return Question(key: key, degree: degree)
+        return Question(key: key, degree: note.degree, octave: note.octave)
     }
 
     private mutating func currentKey() -> Key {

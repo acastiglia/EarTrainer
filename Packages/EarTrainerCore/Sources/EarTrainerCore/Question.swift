@@ -4,14 +4,17 @@ public struct Question: Identifiable, Sendable {
     public let id: UUID
     public let key: Key
     public let degree: ScaleDegree
+    /// Octaves above the tonic's octave; 1 asks for the upper do in Do, Mi, Sol, Do.
+    public let octave: Int
 
-    public init(key: Key, degree: ScaleDegree, id: UUID = UUID()) {
+    public init(key: Key, degree: ScaleDegree, octave: Int = 0, id: UUID = UUID()) {
         self.id = id
         self.key = key
         self.degree = degree
+        self.octave = octave
     }
 
-    public var target: Pitch { key.pitch(of: degree) }
+    public var target: Pitch { key.pitch(of: degree).transposed(by: 12 * octave) }
 
     public var resolution: [Pitch] { Resolution.pitches(from: target, in: key) }
 

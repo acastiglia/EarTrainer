@@ -1,6 +1,7 @@
 [
   {
     "degree" : 0,
+    "octave" : 0,
     "resolution" : [
       60
     ],
@@ -9,6 +10,7 @@
   },
   {
     "degree" : 1,
+    "octave" : 0,
     "resolution" : [
       61,
       60
@@ -18,6 +20,7 @@
   },
   {
     "degree" : 2,
+    "octave" : 0,
     "resolution" : [
       62,
       60
@@ -27,6 +30,7 @@
   },
   {
     "degree" : 3,
+    "octave" : 0,
     "resolution" : [
       63,
       62,
@@ -37,6 +41,7 @@
   },
   {
     "degree" : 4,
+    "octave" : 0,
     "resolution" : [
       64,
       62,
@@ -47,6 +52,7 @@
   },
   {
     "degree" : 5,
+    "octave" : 0,
     "resolution" : [
       65,
       64,
@@ -58,6 +64,7 @@
   },
   {
     "degree" : 6,
+    "octave" : 0,
     "resolution" : [
       66,
       67,
@@ -70,6 +77,7 @@
   },
   {
     "degree" : 7,
+    "octave" : 0,
     "resolution" : [
       67,
       69,
@@ -81,6 +89,7 @@
   },
   {
     "degree" : 8,
+    "octave" : 0,
     "resolution" : [
       68,
       69,
@@ -92,6 +101,7 @@
   },
   {
     "degree" : 9,
+    "octave" : 0,
     "resolution" : [
       69,
       71,
@@ -102,6 +112,7 @@
   },
   {
     "degree" : 10,
+    "octave" : 0,
     "resolution" : [
       70,
       71,
@@ -112,6 +123,7 @@
   },
   {
     "degree" : 11,
+    "octave" : 0,
     "resolution" : [
       71,
       72
@@ -121,6 +133,16 @@
   },
   {
     "degree" : 0,
+    "octave" : 1,
+    "resolution" : [
+      72
+    ],
+    "target" : 72,
+    "tonic" : 0
+  },
+  {
+    "degree" : 0,
+    "octave" : 0,
     "resolution" : [
       61
     ],
@@ -129,6 +151,7 @@
   },
   {
     "degree" : 1,
+    "octave" : 0,
     "resolution" : [
       62,
       61
@@ -138,6 +161,7 @@
   },
   {
     "degree" : 2,
+    "octave" : 0,
     "resolution" : [
       63,
       61
@@ -147,6 +171,7 @@
   },
   {
     "degree" : 3,
+    "octave" : 0,
     "resolution" : [
       64,
       63,
@@ -157,6 +182,7 @@
   },
   {
     "degree" : 4,
+    "octave" : 0,
     "resolution" : [
       65,
       63,
@@ -167,6 +193,7 @@
   },
   {
     "degree" : 5,
+    "octave" : 0,
     "resolution" : [
       66,
       65,
@@ -178,6 +205,7 @@
   },
   {
     "degree" : 6,
+    "octave" : 0,
     "resolution" : [
       67,
       68,
@@ -190,6 +218,7 @@
   },
   {
     "degree" : 7,
+    "octave" : 0,
     "resolution" : [
       68,
       70,
@@ -201,6 +230,7 @@
   },
   {
     "degree" : 8,
+    "octave" : 0,
     "resolution" : [
       69,
       70,
@@ -212,6 +242,7 @@
   },
   {
     "degree" : 9,
+    "octave" : 0,
     "resolution" : [
       70,
       72,
@@ -222,6 +253,7 @@
   },
   {
     "degree" : 10,
+    "octave" : 0,
     "resolution" : [
       71,
       72,
@@ -232,6 +264,7 @@
   },
   {
     "degree" : 11,
+    "octave" : 0,
     "resolution" : [
       72,
       73
@@ -241,6 +274,16 @@
   },
   {
     "degree" : 0,
+    "octave" : 1,
+    "resolution" : [
+      73
+    ],
+    "target" : 73,
+    "tonic" : 1
+  },
+  {
+    "degree" : 0,
+    "octave" : 0,
     "resolution" : [
       62
     ],
@@ -249,6 +292,7 @@
   },
   {
     "degree" : 1,
+    "octave" : 0,
     "resolution" : [
       63,
       62
@@ -258,6 +302,7 @@
   },
   {
     "degree" : 2,
+    "octave" : 0,
     "resolution" : [
       64,
       62
@@ -267,6 +312,7 @@
   },
   {
     "degree" : 3,
+    "octave" : 0,
     "resolution" : [
       65,
       64,
@@ -277,6 +323,7 @@
   },
   {
     "degree" : 4,
+    "octave" : 0,
     "resolution" : [
       66,
       64,
@@ -287,6 +334,7 @@
   },
   {
     "degree" : 5,
+    "octave" : 0,
     "resolution" : [
       67,
       66,
@@ -298,6 +346,7 @@
   },
   {
     "degree" : 6,
+    "octave" : 0,
     "resolution" : [
       68,
       69,
@@ -310,6 +359,7 @@
   },
   {
     "degree" : 7,
+    "octave" : 0,
     "resolution" : [
       69,
       71,
@@ -321,6 +371,7 @@
   },
   {
     "degree" : 8,
+    "octave" : 0,
     "resolution" : [
       70,
       71,
@@ -332,6 +383,7 @@
   },
   {
     "degree" : 9,
+    "octave" : 0,
     "resolution" : [
       71,
       73,
@@ -342,6 +394,7 @@
   },
   {
     "degree" : 10,
+    "octave" : 0,
     "resolution" : [
       72,
       73,
@@ -352,6 +405,7 @@
   },
   {
     "degree" : 11,
+    "octave" : 0,
     "resolution" : [
       73,
       74
@@ -361,6 +415,16 @@
   },
   {
     "degree" : 0,
+    "octave" : 1,
+    "resolution" : [
+      74
+    ],
+    "target" : 74,
+    "tonic" : 2
+  },
+  {
+    "degree" : 0,
+    "octave" : 0,
     "resolution" : [
       63
     ],
@@ -369,6 +433,7 @@
   },
   {
     "degree" : 1,
+    "octave" : 0,
     "resolution" : [
       64,
       63
@@ -378,6 +443,7 @@
   },
   {
     "degree" : 2,
+    "octave" : 0,
     "resolution" : [
       65,
       63
@@ -387,6 +453,7 @@
   },
   {
     "degree" : 3,
+    "octave" : 0,
     "resolution" : [
       66,
       65,
@@ -397,6 +464,7 @@
   },
   {
     "degree" : 4,
+    "octave" : 0,
     "resolution" : [
       67,
       65,
@@ -407,6 +475,7 @@
   },
   {
     "degree" : 5,
+    "octave" : 0,
     "resolution" : [
       68,
       67,
@@ -418,6 +487,7 @@
   },
   {
     "degree" : 6,
+    "octave" : 0,
     "resolution" : [
       69,
       70,
@@ -430,6 +500,7 @@
   },
   {
     "degree" : 7,
+    "octave" : 0,
     "resolution" : [
       70,
       72,
@@ -441,6 +512,7 @@
   },
   {
     "degree" : 8,
+    "octave" : 0,
     "resolution" : [
       71,
       72,
@@ -452,6 +524,7 @@
   },
   {
     "degree" : 9,
+    "octave" : 0,
     "resolution" : [
       72,
       74,
@@ -462,6 +535,7 @@
   },
   {
     "degree" : 10,
+    "octave" : 0,
     "resolution" : [
       73,
       74,
@@ -472,6 +546,7 @@
   },
   {
     "degree" : 11,
+    "octave" : 0,
     "resolution" : [
       74,
       75
@@ -481,6 +556,16 @@
   },
   {
     "degree" : 0,
+    "octave" : 1,
+    "resolution" : [
+      75
+    ],
+    "target" : 75,
+    "tonic" : 3
+  },
+  {
+    "degree" : 0,
+    "octave" : 0,
     "resolution" : [
       64
     ],
@@ -489,6 +574,7 @@
   },
   {
     "degree" : 1,
+    "octave" : 0,
     "resolution" : [
       65,
       64
@@ -498,6 +584,7 @@
   },
   {
     "degree" : 2,
+    "octave" : 0,
     "resolution" : [
       66,
       64
@@ -507,6 +594,7 @@
   },
   {
     "degree" : 3,
+    "octave" : 0,
     "resolution" : [
       67,
       66,
@@ -517,6 +605,7 @@
   },
   {
     "degree" : 4,
+    "octave" : 0,
     "resolution" : [
       68,
       66,
@@ -527,6 +616,7 @@
   },
   {
     "degree" : 5,
+    "octave" : 0,
     "resolution" : [
       69,
       68,
@@ -538,6 +628,7 @@
   },
   {
     "degree" : 6,
+    "octave" : 0,
     "resolution" : [
       70,
       71,
@@ -550,6 +641,7 @@
   },
   {
     "degree" : 7,
+    "octave" : 0,
     "resolution" : [
       71,
       73,
@@ -561,6 +653,7 @@
   },
   {
     "degree" : 8,
+    "octave" : 0,
     "resolution" : [
       72,
       73,
@@ -572,6 +665,7 @@
   },
   {
     "degree" : 9,
+    "octave" : 0,
     "resolution" : [
       73,
       75,
@@ -582,6 +676,7 @@
   },
   {
     "degree" : 10,
+    "octave" : 0,
     "resolution" : [
       74,
       75,
@@ -592,6 +687,7 @@
   },
   {
     "degree" : 11,
+    "octave" : 0,
     "resolution" : [
       75,
       76
@@ -601,6 +697,16 @@
   },
   {
     "degree" : 0,
+    "octave" : 1,
+    "resolution" : [
+      76
+    ],
+    "target" : 76,
+    "tonic" : 4
+  },
+  {
+    "degree" : 0,
+    "octave" : 0,
     "resolution" : [
       65
     ],
@@ -609,6 +715,7 @@
   },
   {
     "degree" : 1,
+    "octave" : 0,
     "resolution" : [
       66,
       65
@@ -618,6 +725,7 @@
   },
   {
     "degree" : 2,
+    "octave" : 0,
     "resolution" : [
       67,
       65
@@ -627,6 +735,7 @@
   },
   {
     "degree" : 3,
+    "octave" : 0,
     "resolution" : [
       68,
       67,
@@ -637,6 +746,7 @@
   },
   {
     "degree" : 4,
+    "octave" : 0,
     "resolution" : [
       69,
       67,
@@ -647,6 +757,7 @@
   },
   {
     "degree" : 5,
+    "octave" : 0,
     "resolution" : [
       70,
       69,
@@ -658,6 +769,7 @@
   },
   {
     "degree" : 6,
+    "octave" : 0,
     "resolution" : [
       71,
       72,
@@ -670,6 +782,7 @@
   },
   {
     "degree" : 7,
+    "octave" : 0,
     "resolution" : [
       72,
       74,
@@ -681,6 +794,7 @@
   },
   {
     "degree" : 8,
+    "octave" : 0,
     "resolution" : [
       73,
       74,
@@ -692,6 +806,7 @@
   },
   {
     "degree" : 9,
+    "octave" : 0,
     "resolution" : [
       74,
       76,
@@ -702,6 +817,7 @@
   },
   {
     "degree" : 10,
+    "octave" : 0,
     "resolution" : [
       75,
       76,
@@ -712,6 +828,7 @@
   },
   {
     "degree" : 11,
+    "octave" : 0,
     "resolution" : [
       76,
       77
@@ -721,6 +838,16 @@
   },
   {
     "degree" : 0,
+    "octave" : 1,
+    "resolution" : [
+      77
+    ],
+    "target" : 77,
+    "tonic" : 5
+  },
+  {
+    "degree" : 0,
+    "octave" : 0,
     "resolution" : [
       66
     ],
@@ -729,6 +856,7 @@
   },
   {
     "degree" : 1,
+    "octave" : 0,
     "resolution" : [
       67,
       66
@@ -738,6 +866,7 @@
   },
   {
     "degree" : 2,
+    "octave" : 0,
     "resolution" : [
       68,
       66
@@ -747,6 +876,7 @@
   },
   {
     "degree" : 3,
+    "octave" : 0,
     "resolution" : [
       69,
       68,
@@ -757,6 +887,7 @@
   },
   {
     "degree" : 4,
+    "octave" : 0,
     "resolution" : [
       70,
       68,
@@ -767,6 +898,7 @@
   },
   {
     "degree" : 5,
+    "octave" : 0,
     "resolution" : [
       71,
       70,
@@ -778,6 +910,7 @@
   },
   {
     "degree" : 6,
+    "octave" : 0,
     "resolution" : [
       72,
       73,
@@ -790,6 +923,7 @@
   },
   {
     "degree" : 7,
+    "octave" : 0,
     "resolution" : [
       73,
       75,
@@ -801,6 +935,7 @@
   },
   {
     "degree" : 8,
+    "octave" : 0,
     "resolution" : [
       74,
       75,
@@ -812,6 +947,7 @@
   },
   {
     "degree" : 9,
+    "octave" : 0,
     "resolution" : [
       75,
       77,
@@ -822,6 +958,7 @@
   },
   {
     "degree" : 10,
+    "octave" : 0,
     "resolution" : [
       76,
       77,
@@ -832,6 +969,7 @@
   },
   {
     "degree" : 11,
+    "octave" : 0,
     "resolution" : [
       77,
       78
@@ -841,6 +979,16 @@
   },
   {
     "degree" : 0,
+    "octave" : 1,
+    "resolution" : [
+      78
+    ],
+    "target" : 78,
+    "tonic" : 6
+  },
+  {
+    "degree" : 0,
+    "octave" : 0,
     "resolution" : [
       67
     ],
@@ -849,6 +997,7 @@
   },
   {
     "degree" : 1,
+    "octave" : 0,
     "resolution" : [
       68,
       67
@@ -858,6 +1007,7 @@
   },
   {
     "degree" : 2,
+    "octave" : 0,
     "resolution" : [
       69,
       67
@@ -867,6 +1017,7 @@
   },
   {
     "degree" : 3,
+    "octave" : 0,
     "resolution" : [
       70,
       69,
@@ -877,6 +1028,7 @@
   },
   {
     "degree" : 4,
+    "octave" : 0,
     "resolution" : [
       71,
       69,
@@ -887,6 +1039,7 @@
   },
   {
     "degree" : 5,
+    "octave" : 0,
     "resolution" : [
       72,
       71,
@@ -898,6 +1051,7 @@
   },
   {
     "degree" : 6,
+    "octave" : 0,
     "resolution" : [
       73,
       74,
@@ -910,6 +1064,7 @@
   },
   {
     "degree" : 7,
+    "octave" : 0,
     "resolution" : [
       74,
       76,
@@ -921,6 +1076,7 @@
   },
   {
     "degree" : 8,
+    "octave" : 0,
     "resolution" : [
       75,
       76,
@@ -932,6 +1088,7 @@
   },
   {
     "degree" : 9,
+    "octave" : 0,
     "resolution" : [
       76,
       78,
@@ -942,6 +1099,7 @@
   },
   {
     "degree" : 10,
+    "octave" : 0,
     "resolution" : [
       77,
       78,
@@ -952,6 +1110,7 @@
   },
   {
     "degree" : 11,
+    "octave" : 0,
     "resolution" : [
       78,
       79
@@ -961,6 +1120,16 @@
   },
   {
     "degree" : 0,
+    "octave" : 1,
+    "resolution" : [
+      79
+    ],
+    "target" : 79,
+    "tonic" : 7
+  },
+  {
+    "degree" : 0,
+    "octave" : 0,
     "resolution" : [
       68
     ],
@@ -969,6 +1138,7 @@
   },
   {
     "degree" : 1,
+    "octave" : 0,
     "resolution" : [
       69,
       68
@@ -978,6 +1148,7 @@
   },
   {
     "degree" : 2,
+    "octave" : 0,
     "resolution" : [
       70,
       68
@@ -987,6 +1158,7 @@
   },
   {
     "degree" : 3,
+    "octave" : 0,
     "resolution" : [
       71,
       70,
@@ -997,6 +1169,7 @@
   },
   {
     "degree" : 4,
+    "octave" : 0,
     "resolution" : [
       72,
       70,
@@ -1007,6 +1180,7 @@
   },
   {
     "degree" : 5,
+    "octave" : 0,
     "resolution" : [
       73,
       72,
@@ -1018,6 +1192,7 @@
   },
   {
     "degree" : 6,
+    "octave" : 0,
     "resolution" : [
       74,
       75,
@@ -1030,6 +1205,7 @@
   },
   {
     "degree" : 7,
+    "octave" : 0,
     "resolution" : [
       75,
       77,
@@ -1041,6 +1217,7 @@
   },
   {
     "degree" : 8,
+    "octave" : 0,
     "resolution" : [
       76,
       77,
@@ -1052,6 +1229,7 @@
   },
   {
     "degree" : 9,
+    "octave" : 0,
     "resolution" : [
       77,
       79,
@@ -1062,6 +1240,7 @@
   },
   {
     "degree" : 10,
+    "octave" : 0,
     "resolution" : [
       78,
       79,
@@ -1072,6 +1251,7 @@
   },
   {
     "degree" : 11,
+    "octave" : 0,
     "resolution" : [
       79,
       80
@@ -1081,6 +1261,16 @@
   },
   {
     "degree" : 0,
+    "octave" : 1,
+    "resolution" : [
+      80
+    ],
+    "target" : 80,
+    "tonic" : 8
+  },
+  {
+    "degree" : 0,
+    "octave" : 0,
     "resolution" : [
       69
     ],
@@ -1089,6 +1279,7 @@
   },
   {
     "degree" : 1,
+    "octave" : 0,
     "resolution" : [
       70,
       69
@@ -1098,6 +1289,7 @@
   },
   {
     "degree" : 2,
+    "octave" : 0,
     "resolution" : [
       71,
       69
@@ -1107,6 +1299,7 @@
   },
   {
     "degree" : 3,
+    "octave" : 0,
     "resolution" : [
       72,
       71,
@@ -1117,6 +1310,7 @@
   },
   {
     "degree" : 4,
+    "octave" : 0,
     "resolution" : [
       73,
       71,
@@ -1127,6 +1321,7 @@
   },
   {
     "degree" : 5,
+    "octave" : 0,
     "resolution" : [
       74,
       73,
@@ -1138,6 +1333,7 @@
   },
   {
     "degree" : 6,
+    "octave" : 0,
     "resolution" : [
       75,
       76,
@@ -1150,6 +1346,7 @@
   },
   {
     "degree" : 7,
+    "octave" : 0,
     "resolution" : [
       76,
       78,
@@ -1161,6 +1358,7 @@
   },
   {
     "degree" : 8,
+    "octave" : 0,
     "resolution" : [
       77,
       78,
@@ -1172,6 +1370,7 @@
   },
   {
     "degree" : 9,
+    "octave" : 0,
     "resolution" : [
       78,
       80,
@@ -1182,6 +1381,7 @@
   },
   {
     "degree" : 10,
+    "octave" : 0,
     "resolution" : [
       79,
       80,
@@ -1192,6 +1392,7 @@
   },
   {
     "degree" : 11,
+    "octave" : 0,
     "resolution" : [
       80,
       81
@@ -1201,6 +1402,16 @@
   },
   {
     "degree" : 0,
+    "octave" : 1,
+    "resolution" : [
+      81
+    ],
+    "target" : 81,
+    "tonic" : 9
+  },
+  {
+    "degree" : 0,
+    "octave" : 0,
     "resolution" : [
       70
     ],
@@ -1209,6 +1420,7 @@
   },
   {
     "degree" : 1,
+    "octave" : 0,
     "resolution" : [
       71,
       70
@@ -1218,6 +1430,7 @@
   },
   {
     "degree" : 2,
+    "octave" : 0,
     "resolution" : [
       72,
       70
@@ -1227,6 +1440,7 @@
   },
   {
     "degree" : 3,
+    "octave" : 0,
     "resolution" : [
       73,
       72,
@@ -1237,6 +1451,7 @@
   },
   {
     "degree" : 4,
+    "octave" : 0,
     "resolution" : [
       74,
       72,
@@ -1247,6 +1462,7 @@
   },
   {
     "degree" : 5,
+    "octave" : 0,
     "resolution" : [
       75,
       74,
@@ -1258,6 +1474,7 @@
   },
   {
     "degree" : 6,
+    "octave" : 0,
     "resolution" : [
       76,
       77,
@@ -1270,6 +1487,7 @@
   },
   {
     "degree" : 7,
+    "octave" : 0,
     "resolution" : [
       77,
       79,
@@ -1281,6 +1499,7 @@
   },
   {
     "degree" : 8,
+    "octave" : 0,
     "resolution" : [
       78,
       79,
@@ -1292,6 +1511,7 @@
   },
   {
     "degree" : 9,
+    "octave" : 0,
     "resolution" : [
       79,
       81,
@@ -1302,6 +1522,7 @@
   },
   {
     "degree" : 10,
+    "octave" : 0,
     "resolution" : [
       80,
       81,
@@ -1312,6 +1533,7 @@
   },
   {
     "degree" : 11,
+    "octave" : 0,
     "resolution" : [
       81,
       82
@@ -1321,6 +1543,16 @@
   },
   {
     "degree" : 0,
+    "octave" : 1,
+    "resolution" : [
+      82
+    ],
+    "target" : 82,
+    "tonic" : 10
+  },
+  {
+    "degree" : 0,
+    "octave" : 0,
     "resolution" : [
       71
     ],
@@ -1329,6 +1561,7 @@
   },
   {
     "degree" : 1,
+    "octave" : 0,
     "resolution" : [
       72,
       71
@@ -1338,6 +1571,7 @@
   },
   {
     "degree" : 2,
+    "octave" : 0,
     "resolution" : [
       73,
       71
@@ -1347,6 +1581,7 @@
   },
   {
     "degree" : 3,
+    "octave" : 0,
     "resolution" : [
       74,
       73,
@@ -1357,6 +1592,7 @@
   },
   {
     "degree" : 4,
+    "octave" : 0,
     "resolution" : [
       75,
       73,
@@ -1367,6 +1603,7 @@
   },
   {
     "degree" : 5,
+    "octave" : 0,
     "resolution" : [
       76,
       75,
@@ -1378,6 +1615,7 @@
   },
   {
     "degree" : 6,
+    "octave" : 0,
     "resolution" : [
       77,
       78,
@@ -1390,6 +1628,7 @@
   },
   {
     "degree" : 7,
+    "octave" : 0,
     "resolution" : [
       78,
       80,
@@ -1401,6 +1640,7 @@
   },
   {
     "degree" : 8,
+    "octave" : 0,
     "resolution" : [
       79,
       80,
@@ -1412,6 +1652,7 @@
   },
   {
     "degree" : 9,
+    "octave" : 0,
     "resolution" : [
       80,
       82,
@@ -1422,6 +1663,7 @@
   },
   {
     "degree" : 10,
+    "octave" : 0,
     "resolution" : [
       81,
       82,
@@ -1432,11 +1674,21 @@
   },
   {
     "degree" : 11,
+    "octave" : 0,
     "resolution" : [
       82,
       83
     ],
     "target" : 82,
+    "tonic" : 11
+  },
+  {
+    "degree" : 0,
+    "octave" : 1,
+    "resolution" : [
+      83
+    ],
+    "target" : 83,
     "tonic" : 11
   }
 ]

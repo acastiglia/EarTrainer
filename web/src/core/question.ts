@@ -3,7 +3,7 @@ import { droneEvents, droneHold } from "./drone";
 import { Key, degreeOf, pitchOf } from "./key";
 import { KeyContext } from "./keyContext";
 import { NoteEvent, noteEvent, noteEventEnd } from "./noteEvent";
-import { Pitch } from "./pitch";
+import { Pitch, transposed } from "./pitch";
 import { resolutionPitches } from "./resolution";
 import { ScaleDegree } from "./scaleDegree";
 
@@ -12,10 +12,12 @@ export class Question {
     readonly key: Key,
     readonly degree: ScaleDegree,
     readonly id: string = crypto.randomUUID(),
+    /** Octaves above the tonic's octave; 1 asks for the upper do in Do, Mi, Sol, Do. */
+    readonly octave = 0,
   ) {}
 
   get target(): Pitch {
-    return pitchOf(this.key, this.degree);
+    return transposed(pitchOf(this.key, this.degree), 12 * this.octave);
   }
 
   get resolution(): Pitch[] {
