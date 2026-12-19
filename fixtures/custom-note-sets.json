@@ -1,0 +1,807 @@
+{
+  "decoding" : [
+    {
+      "decoded" : [
+
+      ],
+      "stored" : ""
+    },
+    {
+      "decoded" : [
+
+      ],
+      "stored" : "{not json"
+    },
+    {
+      "decoded" : [
+
+      ],
+      "stored" : "null"
+    },
+    {
+      "decoded" : [
+
+      ],
+      "stored" : "{\"id\": \"custom-1\", \"title\": \"Triad\", \"notes\": [{\"degree\": 0, \"octave\": 0}, {\"degree\": 4, \"octave\": 0}, {\"degree\": 7, \"octave\": 0}]}"
+    },
+    {
+      "decoded" : [
+
+      ],
+      "stored" : "[]"
+    },
+    {
+      "decoded" : [
+        {
+          "degrees" : [
+            0,
+            4,
+            7
+          ],
+          "id" : "custom-1",
+          "notes" : [
+            {
+              "degree" : 0,
+              "octave" : 0
+            },
+            {
+              "degree" : 4,
+              "octave" : 0
+            },
+            {
+              "degree" : 7,
+              "octave" : 0
+            }
+          ],
+          "title" : "Triad"
+        },
+        {
+          "degrees" : [
+            0,
+            2
+          ],
+          "id" : "custom-2",
+          "notes" : [
+            {
+              "degree" : 0,
+              "octave" : 0
+            },
+            {
+              "degree" : 2,
+              "octave" : 1
+            }
+          ],
+          "title" : ""
+        }
+      ],
+      "stored" : "[{\"id\": \"custom-1\", \"title\": \"Triad\", \"notes\": [{\"degree\": 0, \"octave\": 0}, {\"degree\": 4, \"octave\": 0}, {\"degree\": 7, \"octave\": 0}]}, {\"id\": \"custom-2\", \"title\": \"\", \"notes\": [{\"degree\": 2, \"octave\": 1}, {\"degree\": 0, \"octave\": 0}, {\"degree\": 2, \"octave\": 1}], \"extra\": true}]"
+    },
+    {
+      "decoded" : [
+        {
+          "degrees" : [
+            5,
+            11
+          ],
+          "id" : "custom-3",
+          "notes" : [
+            {
+              "degree" : 5,
+              "octave" : 0
+            },
+            {
+              "degree" : 11,
+              "octave" : 0
+            }
+          ],
+          "title" : "Valid"
+        }
+      ],
+      "stored" : "[null, 1, \"custom-1\",\n {\"id\": 1, \"title\": \"Numeric id\", \"notes\": [{\"degree\": 0, \"octave\": 0}, {\"degree\": 4, \"octave\": 0}, {\"degree\": 7, \"octave\": 0}]},\n {\"id\": \"doMiSol\", \"title\": \"Built-in id\", \"notes\": [{\"degree\": 0, \"octave\": 0}, {\"degree\": 4, \"octave\": 0}, {\"degree\": 7, \"octave\": 0}]},\n {\"id\": \"mine\", \"title\": \"No prefix\", \"notes\": [{\"degree\": 0, \"octave\": 0}, {\"degree\": 4, \"octave\": 0}, {\"degree\": 7, \"octave\": 0}]},\n {\"id\": \"custom-1\", \"notes\": [{\"degree\": 0, \"octave\": 0}, {\"degree\": 4, \"octave\": 0}, {\"degree\": 7, \"octave\": 0}]},\n {\"id\": \"custom-1\", \"title\": 3, \"notes\": [{\"degree\": 0, \"octave\": 0}, {\"degree\": 4, \"octave\": 0}, {\"degree\": 7, \"octave\": 0}]},\n {\"id\": \"custom-1\", \"title\": \"No notes\"},\n {\"id\": \"custom-1\", \"title\": \"Notes not a list\", \"notes\": {}},\n {\"id\": \"custom-1\", \"title\": \"One degree\", \"notes\": [{\"degree\": 0, \"octave\": 0}, {\"degree\": 0, \"octave\": 1}]},\n {\"id\": \"custom-1\", \"title\": \"Octave two\", \"notes\": [{\"degree\": 0, \"octave\": 0}, {\"degree\": 4, \"octave\": 2}]},\n {\"id\": \"custom-1\", \"title\": \"Degree 12\", \"notes\": [{\"degree\": 0, \"octave\": 0}, {\"degree\": 12, \"octave\": 0}]},\n {\"id\": \"custom-1\", \"title\": \"Negative degree\", \"notes\": [{\"degree\": 0, \"octave\": 0}, {\"degree\": -1, \"octave\": 0}]},\n {\"id\": \"custom-1\", \"title\": \"Fractional degree\", \"notes\": [{\"degree\": 0, \"octave\": 0}, {\"degree\": 4.5, \"octave\": 0}]},\n {\"id\": \"custom-1\", \"title\": \"Text degree\", \"notes\": [{\"degree\": 0, \"octave\": 0}, {\"degree\": \"4\", \"octave\": 0}]},\n {\"id\": \"custom-1\", \"title\": \"Missing octave\", \"notes\": [{\"degree\": 0, \"octave\": 0}, {\"degree\": 4}]},\n {\"id\": \"custom-3\", \"title\": \"Valid\", \"notes\": [{\"degree\": 11, \"octave\": 0}, {\"degree\": 5, \"octave\": 0}]},\n {\"id\": \"custom-3\", \"title\": \"Repeated id\", \"notes\": [{\"degree\": 0, \"octave\": 0}, {\"degree\": 4, \"octave\": 0}, {\"degree\": 7, \"octave\": 0}]}]"
+    }
+  ],
+  "keyboards" : [
+    {
+      "highest" : 72,
+      "lowest" : 60,
+      "range" : "oneOctave",
+      "tonic" : 0
+    },
+    {
+      "highest" : 84,
+      "lowest" : 60,
+      "range" : "twoOctaves",
+      "tonic" : 0
+    },
+    {
+      "highest" : 74,
+      "lowest" : 60,
+      "range" : "oneOctave",
+      "tonic" : 1
+    },
+    {
+      "highest" : 86,
+      "lowest" : 60,
+      "range" : "twoOctaves",
+      "tonic" : 1
+    },
+    {
+      "highest" : 74,
+      "lowest" : 62,
+      "range" : "oneOctave",
+      "tonic" : 2
+    },
+    {
+      "highest" : 86,
+      "lowest" : 62,
+      "range" : "twoOctaves",
+      "tonic" : 2
+    },
+    {
+      "highest" : 76,
+      "lowest" : 62,
+      "range" : "oneOctave",
+      "tonic" : 3
+    },
+    {
+      "highest" : 88,
+      "lowest" : 62,
+      "range" : "twoOctaves",
+      "tonic" : 3
+    },
+    {
+      "highest" : 76,
+      "lowest" : 64,
+      "range" : "oneOctave",
+      "tonic" : 4
+    },
+    {
+      "highest" : 88,
+      "lowest" : 64,
+      "range" : "twoOctaves",
+      "tonic" : 4
+    },
+    {
+      "highest" : 77,
+      "lowest" : 65,
+      "range" : "oneOctave",
+      "tonic" : 5
+    },
+    {
+      "highest" : 89,
+      "lowest" : 65,
+      "range" : "twoOctaves",
+      "tonic" : 5
+    },
+    {
+      "highest" : 79,
+      "lowest" : 65,
+      "range" : "oneOctave",
+      "tonic" : 6
+    },
+    {
+      "highest" : 91,
+      "lowest" : 65,
+      "range" : "twoOctaves",
+      "tonic" : 6
+    },
+    {
+      "highest" : 79,
+      "lowest" : 67,
+      "range" : "oneOctave",
+      "tonic" : 7
+    },
+    {
+      "highest" : 91,
+      "lowest" : 67,
+      "range" : "twoOctaves",
+      "tonic" : 7
+    },
+    {
+      "highest" : 81,
+      "lowest" : 67,
+      "range" : "oneOctave",
+      "tonic" : 8
+    },
+    {
+      "highest" : 93,
+      "lowest" : 67,
+      "range" : "twoOctaves",
+      "tonic" : 8
+    },
+    {
+      "highest" : 81,
+      "lowest" : 69,
+      "range" : "oneOctave",
+      "tonic" : 9
+    },
+    {
+      "highest" : 93,
+      "lowest" : 69,
+      "range" : "twoOctaves",
+      "tonic" : 9
+    },
+    {
+      "highest" : 83,
+      "lowest" : 69,
+      "range" : "oneOctave",
+      "tonic" : 10
+    },
+    {
+      "highest" : 95,
+      "lowest" : 69,
+      "range" : "twoOctaves",
+      "tonic" : 10
+    },
+    {
+      "highest" : 83,
+      "lowest" : 71,
+      "range" : "oneOctave",
+      "tonic" : 11
+    },
+    {
+      "highest" : 95,
+      "lowest" : 71,
+      "range" : "twoOctaves",
+      "tonic" : 11
+    }
+  ],
+  "notes" : [
+    {
+      "defaultTitle" : "Mi, Fa, Ti",
+      "notes" : [
+        {
+          "degree" : 11,
+          "octave" : 0
+        },
+        {
+          "degree" : 4,
+          "octave" : 0
+        },
+        {
+          "degree" : 5,
+          "octave" : 0
+        }
+      ],
+      "practiceKeyboardRanges" : [
+        "oneOctave",
+        "twoOctaves"
+      ]
+    },
+    {
+      "defaultTitle" : "Do, Sol, Do",
+      "notes" : [
+        {
+          "degree" : 0,
+          "octave" : 1
+        },
+        {
+          "degree" : 7,
+          "octave" : 0
+        },
+        {
+          "degree" : 0,
+          "octave" : 0
+        }
+      ],
+      "practiceKeyboardRanges" : [
+        "oneOctave",
+        "twoOctaves"
+      ]
+    },
+    {
+      "defaultTitle" : "Do, Re",
+      "notes" : [
+        {
+          "degree" : 0,
+          "octave" : 0
+        },
+        {
+          "degree" : 2,
+          "octave" : 1
+        }
+      ],
+      "practiceKeyboardRanges" : [
+        "twoOctaves",
+        "twoOctaves"
+      ]
+    },
+    {
+      "defaultTitle" : "Do, Do, Ti",
+      "notes" : [
+        {
+          "degree" : 0,
+          "octave" : 0
+        },
+        {
+          "degree" : 0,
+          "octave" : 1
+        },
+        {
+          "degree" : 11,
+          "octave" : 1
+        }
+      ],
+      "practiceKeyboardRanges" : [
+        "twoOctaves",
+        "twoOctaves"
+      ]
+    },
+    {
+      "defaultTitle" : "Fi, Le, Ra",
+      "notes" : [
+        {
+          "degree" : 6,
+          "octave" : 0
+        },
+        {
+          "degree" : 1,
+          "octave" : 1
+        },
+        {
+          "degree" : 8,
+          "octave" : 0
+        }
+      ],
+      "practiceKeyboardRanges" : [
+        "twoOctaves",
+        "twoOctaves"
+      ]
+    },
+    {
+      "defaultTitle" : "Sol",
+      "notes" : [
+        {
+          "degree" : 7,
+          "octave" : 0
+        }
+      ]
+    },
+    {
+      "defaultTitle" : "",
+      "notes" : [
+
+      ]
+    }
+  ],
+  "previews" : [
+    {
+      "events" : [
+        {
+          "duration" : 0.5,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            48,
+            60,
+            64,
+            67
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.5,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            53,
+            60,
+            65,
+            69
+          ],
+          "start" : 0.5
+        },
+        {
+          "duration" : 0.5,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            55,
+            59,
+            62,
+            67
+          ],
+          "start" : 1
+        },
+        {
+          "duration" : 0.5,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            48,
+            60,
+            64,
+            67
+          ],
+          "start" : 1.5
+        },
+        {
+          "duration" : 0.5,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            60
+          ],
+          "start" : 2.5
+        },
+        {
+          "duration" : 0.5,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            64
+          ],
+          "start" : 3
+        },
+        {
+          "duration" : 0.5,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            65
+          ],
+          "start" : 3.5
+        },
+        {
+          "duration" : 0.5,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            71
+          ],
+          "start" : 4
+        },
+        {
+          "duration" : 0.5,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            74
+          ],
+          "start" : 4.5
+        }
+      ],
+      "noteDuration" : 0.5,
+      "notes" : [
+        {
+          "degree" : 0,
+          "octave" : 0
+        },
+        {
+          "degree" : 2,
+          "octave" : 1
+        },
+        {
+          "degree" : 11,
+          "octave" : 0
+        },
+        {
+          "degree" : 4,
+          "octave" : 0
+        },
+        {
+          "degree" : 5,
+          "octave" : 0
+        }
+      ],
+      "tonic" : 0
+    },
+    {
+      "events" : [
+        {
+          "duration" : 0.5,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            51,
+            63,
+            67,
+            70
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.5,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            56,
+            63,
+            68,
+            72
+          ],
+          "start" : 0.5
+        },
+        {
+          "duration" : 0.5,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            58,
+            62,
+            65,
+            70
+          ],
+          "start" : 1
+        },
+        {
+          "duration" : 0.5,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            51,
+            63,
+            67,
+            70
+          ],
+          "start" : 1.5
+        },
+        {
+          "duration" : 0.5,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            63
+          ],
+          "start" : 2.5
+        },
+        {
+          "duration" : 0.5,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            67
+          ],
+          "start" : 3
+        },
+        {
+          "duration" : 0.5,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            68
+          ],
+          "start" : 3.5
+        },
+        {
+          "duration" : 0.5,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            74
+          ],
+          "start" : 4
+        },
+        {
+          "duration" : 0.5,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            77
+          ],
+          "start" : 4.5
+        }
+      ],
+      "noteDuration" : 0.5,
+      "notes" : [
+        {
+          "degree" : 0,
+          "octave" : 0
+        },
+        {
+          "degree" : 2,
+          "octave" : 1
+        },
+        {
+          "degree" : 11,
+          "octave" : 0
+        },
+        {
+          "degree" : 4,
+          "octave" : 0
+        },
+        {
+          "degree" : 5,
+          "octave" : 0
+        }
+      ],
+      "tonic" : 3
+    },
+    {
+      "events" : [
+        {
+          "duration" : 0.5,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            59,
+            71,
+            75,
+            78
+          ],
+          "start" : 0
+        },
+        {
+          "duration" : 0.5,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            64,
+            71,
+            76,
+            80
+          ],
+          "start" : 0.5
+        },
+        {
+          "duration" : 0.5,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            66,
+            70,
+            73,
+            78
+          ],
+          "start" : 1
+        },
+        {
+          "duration" : 0.5,
+          "isSustained" : false,
+          "level" : 0.35,
+          "pitches" : [
+            59,
+            71,
+            75,
+            78
+          ],
+          "start" : 1.5
+        },
+        {
+          "duration" : 0.5,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            71
+          ],
+          "start" : 2.5
+        },
+        {
+          "duration" : 0.5,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            75
+          ],
+          "start" : 3
+        },
+        {
+          "duration" : 0.5,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            76
+          ],
+          "start" : 3.5
+        },
+        {
+          "duration" : 0.5,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            82
+          ],
+          "start" : 4
+        },
+        {
+          "duration" : 0.5,
+          "isSustained" : false,
+          "level" : 1,
+          "pitches" : [
+            85
+          ],
+          "start" : 4.5
+        }
+      ],
+      "noteDuration" : 0.5,
+      "notes" : [
+        {
+          "degree" : 0,
+          "octave" : 0
+        },
+        {
+          "degree" : 2,
+          "octave" : 1
+        },
+        {
+          "degree" : 11,
+          "octave" : 0
+        },
+        {
+          "degree" : 4,
+          "octave" : 0
+        },
+        {
+          "degree" : 5,
+          "octave" : 0
+        }
+      ],
+      "tonic" : 11
+    }
+  ],
+  "resolution" : {
+    "cases" : [
+      {
+        "id" : "doMiSol",
+        "resolved" : "doMiSol"
+      },
+      {
+        "id" : "chromatic",
+        "resolved" : "chromatic"
+      },
+      {
+        "id" : "custom-1",
+        "resolved" : "custom-1"
+      },
+      {
+        "id" : "custom-2",
+        "resolved" : "custom-2"
+      },
+      {
+        "id" : "custom-3",
+        "resolved" : "doMiSol"
+      },
+      {
+        "id" : "nope",
+        "resolved" : "doMiSol"
+      },
+      {
+        "id" : "",
+        "resolved" : "doMiSol"
+      }
+    ],
+    "customSets" : [
+      {
+        "degrees" : [
+          0,
+          4,
+          7
+        ],
+        "id" : "custom-1",
+        "notes" : [
+          {
+            "degree" : 0,
+            "octave" : 0
+          },
+          {
+            "degree" : 4,
+            "octave" : 0
+          },
+          {
+            "degree" : 7,
+            "octave" : 0
+          }
+        ],
+        "title" : "Triad"
+      },
+      {
+        "degrees" : [
+          0,
+          2
+        ],
+        "id" : "custom-2",
+        "notes" : [
+          {
+            "degree" : 0,
+            "octave" : 0
+          },
+          {
+            "degree" : 2,
+            "octave" : 1
+          }
+        ],
+        "title" : ""
+      }
+    ]
+  }
+}

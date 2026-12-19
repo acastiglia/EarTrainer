@@ -1,8 +1,16 @@
-import { allKeys, builtInNoteSets, degreeLabel, keyName, keyboardPitches, questionCountOptions } from "../core";
+import {
+  allKeys,
+  builtInNoteSets,
+  degreeLabel,
+  isCustomNoteSetID,
+  keyName,
+  keyboardPitches,
+  practiceKeyboardRange,
+  questionCountOptions,
+} from "../core";
 import type { DegreeLabelStyle, Key, NoteSet, PracticeSettings, ScaleDegree } from "../core";
 import { changeEvent } from "../app/contracts";
 import type { AppModelApi, PracticeSessionApi } from "../app/contracts";
-import { isCustomNoteSetID, practiceKeyboardRange } from "../app/customNoteSets";
 import { escapeHtml } from "./html";
 import type { NoteSetEditor } from "./noteSetEditor";
 import type { KeyPressDetail, PianoKeyboard } from "./pianoKeyboard";

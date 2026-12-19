@@ -1,8 +1,8 @@
-import { Statistics, defaultNoteSet } from "../core";
+import { Statistics, defaultNoteSet, resolveNoteSet } from "../core";
 import type { NoteSet, PracticeSettings, ScaleDegree } from "../core";
 import { changeEvent } from "./contracts";
 import type { AppModelApi, Player } from "./contracts";
-import { loadCustomNoteSets, resolveNoteSet, saveCustomNoteSets } from "./customNoteSets";
+import { loadCustomNoteSets, saveCustomNoteSets } from "./customNoteSets";
 import { loadSettings, loadStatistics, saveSettings, saveStatistics } from "./storage";
 
 export class AppModel extends EventTarget implements AppModelApi {
