@@ -30,18 +30,22 @@ export function degreeLabel(style: DegreeLabelStyle, degree: ScaleDegree, key: K
   }
 }
 
-export type DegreePreset = "doMiSol" | "diatonic" | "chromatic";
+export type DegreePreset = "doMiSol" | "doReMiFa" | "solLaTiDo" | "diatonic" | "chromatic";
 
-export const degreePresets: readonly DegreePreset[] = ["doMiSol", "diatonic", "chromatic"];
+export const degreePresets: readonly DegreePreset[] = ["doMiSol", "doReMiFa", "solLaTiDo", "diatonic", "chromatic"];
 
 const presetTitles: Record<DegreePreset, string> = {
   doMiSol: "Do, Mi, Sol",
+  doReMiFa: "Do, Re, Mi, Fa",
+  solLaTiDo: "Sol, La, Ti, Do",
   diatonic: "Diatonic",
   chromatic: "Chromatic",
 };
 
 const presetDegrees: Record<DegreePreset, readonly ScaleDegree[]> = {
   doMiSol: [ScaleDegree.one, ScaleDegree.three, ScaleDegree.five],
+  doReMiFa: [ScaleDegree.one, ScaleDegree.two, ScaleDegree.three, ScaleDegree.four],
+  solLaTiDo: [ScaleDegree.one, ScaleDegree.five, ScaleDegree.six, ScaleDegree.seven],
   diatonic: diatonicDegrees,
   chromatic: allScaleDegrees,
 };

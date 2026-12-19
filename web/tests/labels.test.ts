@@ -23,11 +23,13 @@ describe("Labels", () => {
   });
 
   it("titles the presets", () => {
-    expect(degreePresets.map(presetTitle)).toEqual(["Do, Mi, Sol", "Diatonic", "Chromatic"]);
+    expect(degreePresets.map(presetTitle)).toEqual(["Do, Mi, Sol", "Do, Re, Mi, Fa", "Sol, La, Ti, Do", "Diatonic", "Chromatic"]);
   });
 
   it("lists each preset's degrees", () => {
     expect(degreesOf("doMiSol")).toEqual([ScaleDegree.one, ScaleDegree.three, ScaleDegree.five]);
+    expect(degreesOf("doReMiFa")).toEqual([ScaleDegree.one, ScaleDegree.two, ScaleDegree.three, ScaleDegree.four]);
+    expect(degreesOf("solLaTiDo")).toEqual([ScaleDegree.one, ScaleDegree.five, ScaleDegree.six, ScaleDegree.seven]);
     expect(degreesOf("diatonic")).toEqual(diatonicDegrees);
     expect(degreesOf("chromatic")).toEqual(allScaleDegrees);
   });

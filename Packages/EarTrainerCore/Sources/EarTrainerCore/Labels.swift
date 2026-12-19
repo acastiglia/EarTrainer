@@ -21,13 +21,15 @@ public enum DegreeLabelStyle: String, CaseIterable, Codable, Sendable, Identifia
 }
 
 public enum DegreePreset: String, CaseIterable, Codable, Sendable, Identifiable {
-    case doMiSol, diatonic, chromatic
+    case doMiSol, doReMiFa, solLaTiDo, diatonic, chromatic
 
     public var id: String { rawValue }
 
     public var title: String {
         switch self {
         case .doMiSol: "Do, Mi, Sol"
+        case .doReMiFa: "Do, Re, Mi, Fa"
+        case .solLaTiDo: "Sol, La, Ti, Do"
         case .diatonic: "Diatonic"
         case .chromatic: "Chromatic"
         }
@@ -36,6 +38,8 @@ public enum DegreePreset: String, CaseIterable, Codable, Sendable, Identifiable 
     public var degrees: [ScaleDegree] {
         switch self {
         case .doMiSol: [.one, .three, .five]
+        case .doReMiFa: [.one, .two, .three, .four]
+        case .solLaTiDo: [.one, .five, .six, .seven]
         case .diatonic: ScaleDegree.diatonic
         case .chromatic: ScaleDegree.allCases
         }

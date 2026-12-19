@@ -14,11 +14,13 @@ final class LabelsTests: XCTestCase {
     }
 
     func testPresetTitles() {
-        XCTAssertEqual(DegreePreset.allCases.map(\.title), ["Do, Mi, Sol", "Diatonic", "Chromatic"])
+        XCTAssertEqual(DegreePreset.allCases.map(\.title), ["Do, Mi, Sol", "Do, Re, Mi, Fa", "Sol, La, Ti, Do", "Diatonic", "Chromatic"])
     }
 
     func testPresetDegrees() {
         XCTAssertEqual(DegreePreset.doMiSol.degrees, [.one, .three, .five])
+        XCTAssertEqual(DegreePreset.doReMiFa.degrees, [.one, .two, .three, .four])
+        XCTAssertEqual(DegreePreset.solLaTiDo.degrees, [.one, .five, .six, .seven])
         XCTAssertEqual(DegreePreset.diatonic.degrees, ScaleDegree.diatonic)
         XCTAssertEqual(DegreePreset.chromatic.degrees, ScaleDegree.allCases)
     }
