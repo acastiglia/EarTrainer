@@ -8,7 +8,7 @@ Keep a history of practice sessions, so each session can be compared with earlie
 
 The history records every answer with its session's settings. From it the app can:
 
-- show, at the end of a session, how it compares with your recent sessions on the same practice set and context;
+- show, at the end of a session, how it compares with your recent sessions of the same exercise;
 - show which degrees have improved or slipped recently;
 - chart accuracy over time on the Progress screen;
 - feed phase 2's levels and adaptive weighting, which need recent results per degree.
@@ -37,7 +37,8 @@ A session record is written when a session finishes, either after its last quest
 | --- | --- |
 | `id` | A random identifier |
 | `startedAt`, `endedAt` | ISO 8601 times |
-| `settings` | Practice set, context (cadence or drone), practice key (a key or random), question count (or unlimited), key arpeggio on or off |
+| `exercise` | The exercise identity (see below) |
+| `settings` | Note set (its id, title and notes, so a later edit or deletion doesn't lose them), context (cadence or drone), cadence frequency, keyboard range, practice key (a key or random), question count (or unlimited), key arpeggio on or off, and the path level if practised on one |
 | `answers` | One entry per answered question, in order |
 | `endedEarly` | Whether the session was ended before its last question |
 
@@ -57,9 +58,9 @@ A 20-question session takes about 1 KB as JSON. The history keeps the most recen
 
 ## Comparing sessions
 
-Sessions are compared only with sessions of the same **exercise**: the same practice set and context. Whether the arpeggio was on and which keys came up don't split exercises, so there is enough history to compare against.
+Sessions are compared only with sessions of the same **exercise**, as defined in the [custom note sets and levels proposal](note-sets-and-levels.md#exercises): the note set's notes, the context, the cadence frequency and the target range, combined into one identity string. Because the identity comes from the notes rather than a name, a custom note set renamed or recreated keeps its history, and the same notes practised on a path level and in free practice count together. Note length, the key arpeggio and the practice key don't split exercises, so there is enough history to compare against.
 
-A session counts toward comparisons once it has at least 5 answers. Shorter sessions are kept but not compared.
+A session counts toward comparisons once it has at least 5 answers. Shorter sessions are kept but not compared. Unlocking a level asks for more evidence, sessions of at least 10 answers, as that proposal's "Deciding when to move on" sets out; the two thresholds differ on purpose.
 
 ### End of a session
 
@@ -85,7 +86,7 @@ An "All exercises" choice shows the current lifetime totals, so nothing on the s
 
 ## Architecture
 
-- **Core, in both Swift and TypeScript:** `SessionRecord` and `AnswerRecord` types with JSON coding; `SessionHistory`, holding records newest last, with `add` (which trims to the limit), `sessions(for: exercise)`, and the comparisons above (`comparison(for: session)`, `movedDegrees(for: exercise)`, `trend(for: exercise)`). These are pure functions of the history and are checked across cores with a new fixture, like the existing ones.
+- **Core, in both Swift and TypeScript:** exercise identity comes from the note set work (step 1 of the [implementation plan](note-sets-and-levels.md#implementation-plan)). `SessionRecord` and `AnswerRecord` types with JSON coding; `SessionHistory`, holding records newest last, with `add` (which trims to the limit), `sessions(for: exercise)`, and the comparisons above (`comparison(for: session)`, `movedDegrees(for: exercise)`, `trend(for: exercise)`). These are pure functions of the history and are checked across cores with a new fixture, like the existing ones.
 - **Web:** `PracticeSession` collects answers, replays and times while a session runs and hands a `SessionRecord` to the model when it finishes; the model saves the history under `earTrainer.sessions`. The end-of-session summary and the Progress screen read from it.
 - **Native:** the native app first needs sessions, as part of bringing it level with the web app's practice options (practice key, question count, ending early). It then records and shows history the same way, saved in UserDefaults or a JSON file in Application Support.
 - **Reset Progress** clears the history as well as the lifetime totals.
@@ -95,6 +96,8 @@ An "All exercises" choice shows the current lifetime totals, so nothing on the s
 Safari can clear a site's storage after a few weeks without a visit unless the app is installed to the home screen. Settings gains **Export Progress**, which saves the history, lifetime totals and settings as one JSON file, and **Import Progress**, which replaces them from such a file after confirmation. This also moves progress between browsers or devices without accounts or a server.
 
 ## Plan
+
+This work is step 4 of the [note sets and levels implementation plan](note-sets-and-levels.md#implementation-plan), after note sets (steps 1 to 3). Within it:
 
 1. **Core:** session and answer records, `SessionHistory` and the comparisons, in both cores with shared fixtures.
 2. **Web recording and summary:** record sessions, show the comparison, personal best and moved degrees at the end of a session.
