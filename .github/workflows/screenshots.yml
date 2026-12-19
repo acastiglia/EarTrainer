@@ -9,11 +9,15 @@ on:
       - "UITests/**"
       - project.yml
       - scripts/screenshots.sh
+      - scripts/publish-screenshots.sh
       - .github/workflows/screenshots.yml
 
 jobs:
   screenshots:
     runs-on: macos-15
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@v4
       - run: brew install xcodegen
@@ -37,3 +41,12 @@ jobs:
         with:
           name: screenshots
           path: screenshots/*.png
+      - name: Post screenshots to the pull request
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          scripts/publish-screenshots.sh
+          screenshots
+          ${{ github.event.pull_request.number }}
+          ${{ github.event.pull_request.head.sha }}
