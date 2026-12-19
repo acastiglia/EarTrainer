@@ -110,6 +110,7 @@ The [custom note sets and levels proposal](note-sets-and-levels.md) covers these
 
 - **Order inside stages.** Re before la follows "step above do" reasoning; Kodály often introduces la before re. Either is defensible; real results per degree could settle it.
 - **Thresholds.** The unlock rule's numbers (last 3 sessions, 90% overall, 80% per session and per degree, two days) and the 70% slip warning are starting values.
+- **Weighting strength.** Doubling a weak degree's weight may be too much: a learner struggling with one note could hear it so often that sessions feel like drilling it alone, and a run of correct answers would drop it back abruptly. The weights (double for new and weak degrees, one and a half for confused pairs, at most three times the least likely) are starting values; check them in human testing, for example by trying one and a half for weak degrees or scaling the weight with how far below 80% the degree is.
 - **Singing.** Every method above pairs hearing with singing. The planned "sing or play it back" exercise (phase 4) could later become part of passing a level.
 - **Melodies.** Phase 2 melodies could reuse the same path, asking for short melodies drawn from the unlocked degrees.
 
