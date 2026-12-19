@@ -83,8 +83,7 @@ public struct ToneRenderer: Sendable {
     public var reverbTail: Double { hasReverb ? reverbTime : 0 }
 
     public func render(_ events: [NoteEvent], concertA: Double = 440) -> [Float] {
-        let totalSeconds = (events.map(\.end).max() ?? 0) + release + reverbTail
-        var mix = [Double](repeating: 0, count: Int((totalSeconds * sampleRate).rounded(.up)))
+        var mix = silentMix(for: events, release: release)
         guard !mix.isEmpty else { return [] }
 
         for event in events {
@@ -92,6 +91,18 @@ public struct ToneRenderer: Sendable {
                 addNote(pitch, event: event, concertA: concertA, into: &mix)
             }
         }
+        return finished(mix)
+    }
+
+    /// A silent mix long enough for `events`, a release of `release` seconds after the last, and the reverb tail.
+    func silentMix(for events: [NoteEvent], release: Double) -> [Double] {
+        let totalSeconds = (events.map(\.end).max() ?? 0) + release + reverbTail
+        return [Double](repeating: 0, count: Int((totalSeconds * sampleRate).rounded(.up)))
+    }
+
+    /// Adds the reverb and applies the fixed gain to a mix in which each note at level 1 peaks at no more than 1.
+    func finished(_ mix: [Double]) -> [Float] {
+        var mix = mix
         if hasReverb { addReverb(to: &mix) }
         return scaledToPeak(mix)
     }
@@ -117,7 +128,7 @@ public struct ToneRenderer: Sendable {
         var decayRate: Double
     }
 
-    private func addNote(_ pitch: Pitch, event: NoteEvent, concertA: Double, into mix: inout [Double]) {
+    func addNote(_ pitch: Pitch, event: NoteEvent, concertA: Double, into mix: inout [Double]) {
         let first = Int(event.start * sampleRate)
         let held = Int(event.duration * sampleRate)
         let count = min(held + Int(release * sampleRate), mix.count - first)
