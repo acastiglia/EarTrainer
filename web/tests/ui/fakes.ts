@@ -1,6 +1,7 @@
-import { Question, ScaleDegree, SessionScore, Statistics, defaultPracticeSettings } from "../../src/core";
-import type { Pitch, PracticeSettings } from "../../src/core";
+import { Question, ScaleDegree, SessionScore, Statistics, defaultNoteSet, defaultPracticeSettings } from "../../src/core";
+import type { NoteEvent, NoteSet, Pitch, PracticeSettings } from "../../src/core";
 import { changeEvent } from "../../src/app/contracts";
+import { resolveNoteSet } from "../../src/app/customNoteSets";
 import type { AppModelApi, PracticeSessionApi } from "../../src/app/contracts";
 
 export class FakeModel extends EventTarget implements AppModelApi {
@@ -9,11 +10,31 @@ export class FakeModel extends EventTarget implements AppModelApi {
   unlockCalls = 0;
   resetCalls = 0;
   updates: Partial<PracticeSettings>[] = [];
+  customNoteSets: NoteSet[] = [];
+  played: (readonly NoteEvent[])[] = [];
+  stopCalls = 0;
   player = {
     unlock: async () => { this.unlockCalls += 1; },
-    play: () => {},
-    stop: () => {},
+    play: (events: readonly NoteEvent[]) => { this.played.push(events); },
+    stop: () => { this.stopCalls += 1; },
   };
+
+  get noteSet(): NoteSet {
+    return resolveNoteSet(this.settings.noteSetID, this.customNoteSets);
+  }
+
+  saveNoteSet(noteSet: NoteSet): void {
+    const isNew = !this.customNoteSets.some(({ id }) => id === noteSet.id);
+    this.customNoteSets = isNew
+      ? [...this.customNoteSets, noteSet]
+      : this.customNoteSets.map((existing) => (existing.id === noteSet.id ? noteSet : existing));
+    this.updateSettings({ noteSetID: noteSet.id });
+  }
+
+  deleteNoteSet(id: string): void {
+    this.customNoteSets = this.customNoteSets.filter((noteSet) => noteSet.id !== id);
+    this.updateSettings(this.settings.noteSetID === id ? { noteSetID: defaultNoteSet.id } : {});
+  }
 
   updateSettings(changes: Partial<PracticeSettings>): void {
     this.updates.push(changes);
