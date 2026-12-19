@@ -1,0 +1,166 @@
+export const styles = `
+:root {
+  color-scheme: light dark;
+  --accent: #4f61c7;
+  --background: #f2f2f7;
+  --surface: #ffffff;
+  --text: #000000;
+  --secondary: #6c6c70;
+  --separator: #d1d1d6;
+  --green: #34c759;
+  --orange: #ff9500;
+  --red: #ff3b30;
+  --key-outline: rgba(0, 0, 0, 0.6);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent: #7e8ef0;
+    --background: #000000;
+    --surface: #1c1c1e;
+    --text: #ffffff;
+    --secondary: #98989f;
+    --separator: #38383a;
+  }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--background);
+  color: var(--text);
+  font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+[hidden] { display: none !important; }
+button, select, input { font: inherit; color: inherit; }
+button {
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  color: var(--accent);
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+button.primary, .start-button { background: var(--accent); color: #fff; }
+button.destructive { color: var(--red); background: none; }
+select {
+  background: var(--surface);
+  border: 1px solid var(--separator);
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+h2 { margin: 0; }
+
+ear-trainer-app { display: flex; flex-direction: column; height: 100dvh; }
+ear-trainer-app main { flex: 1; min-height: 0; overflow: auto; }
+.tab-bar {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--separator);
+}
+.tab-bar a {
+  color: var(--secondary);
+  text-decoration: none;
+  padding: 6px 16px;
+  border-radius: 8px;
+  font-weight: 500;
+}
+.tab-bar a[aria-current="page"] { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+@media (max-width: 599px) {
+  .tab-bar {
+    order: 2;
+    justify-content: space-around;
+    gap: 0;
+    border-bottom: 0;
+    border-top: 1px solid var(--separator);
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+  .tab-bar a { flex: 1; text-align: center; font-size: 13px; }
+}
+
+practice-screen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 16px;
+  gap: 16px;
+  container-type: size;
+}
+.question-panel-slot { flex: 1; min-height: 0; display: grid; place-items: center; }
+.keyboard-slot {
+  display: block;
+  flex: none;
+  height: min(max(35cqw, 200px), max(50cqh, 200px), 480px);
+}
+.start-button { font-size: 20px; padding: 14px 40px; border-radius: 12px; }
+.question-panel { display: flex; flex-direction: column; gap: 16px; align-items: center; width: 100%; max-width: 640px; }
+.question-header { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+.question-header h2 { font-size: 22px; }
+.controls { display: flex; gap: 12px; }
+.score { display: flex; gap: 16px; margin: 0; font-size: 14px; color: var(--secondary); font-variant-numeric: tabular-nums; }
+.feedback { min-height: 44px; margin: 0; width: 100%; }
+.prompt { display: flex; align-items: center; justify-content: center; font-weight: 600; color: var(--secondary); }
+.answer { display: flex; align-items: center; gap: 12px; }
+.answer .icon { font-size: 28px; font-weight: 700; }
+.answer.correct .icon { color: var(--green); }
+.answer.wrong .icon { color: var(--red); }
+.verdict { display: flex; flex-direction: column; flex: 1; }
+.verdict span { font-size: 14px; color: var(--secondary); }
+
+piano-keyboard { display: block; }
+piano-keyboard svg { display: block; width: 100%; height: 100%; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.piano-key { cursor: pointer; }
+.piano-key .base { fill: #fff; }
+.piano-key.black .base { fill: #000; }
+.piano-key .fill { fill: #fff; stroke: var(--key-outline); stroke-width: 1; }
+.piano-key.black .fill { fill: #000; }
+.piano-key.tonic .fill { fill: color-mix(in srgb, var(--accent) 25%, #fff); }
+.piano-key.black.tonic .fill { fill: color-mix(in srgb, var(--accent) 60%, #000); }
+.piano-key.lit .fill { fill: var(--accent); }
+.piano-key.correct .fill { fill: var(--green); }
+.piano-key.wrong .fill { fill: var(--red); }
+.piano-key text { pointer-events: none; font-family: inherit; }
+.piano-key text.dark { fill: #000; }
+.piano-key text.light { fill: #fff; }
+
+progress-screen, settings-screen { display: block; padding: 16px; }
+.readable { max-width: 720px; margin: 0 auto; }
+.section-title { font-size: 13px; font-weight: 400; text-transform: uppercase; color: var(--secondary); margin: 0 16px 6px; }
+.readable > section { margin-top: 20px; }
+input[type="range"] { accent-color: var(--accent); }
+.group { background: var(--surface); border-radius: 12px; margin: 0; padding: 0; list-style: none; overflow: hidden; }
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 16px;
+  min-height: 44px;
+  border-radius: 0;
+  text-align: left;
+}
+.row + .row { border-top: 1px solid var(--separator); }
+.secondary { color: var(--secondary); }
+.count { font-variant-numeric: tabular-nums; min-width: 60px; text-align: right; }
+.degree-row > span:first-child { flex: 1; }
+.bar { width: 100px; height: 6px; border-radius: 3px; background: var(--separator); overflow: hidden; }
+.bar > span { display: block; height: 100%; }
+.bar.good > span { background: var(--green); }
+.bar.fair > span { background: var(--orange); }
+.bar.poor > span { background: var(--red); }
+.slider { display: flex; align-items: center; gap: 8px; }
+.slider output { width: 40px; text-align: right; font-variant-numeric: tabular-nums; }
+.confirm-actions { display: flex; gap: 8px; }
+.empty-state { text-align: center; color: var(--secondary); padding: 64px 16px; }
+.empty-state h2 { color: var(--text); font-size: 20px; margin-bottom: 8px; }
+`;
+
+export function installStyles(): void {
+  if (document.getElementById("ear-trainer-styles")) return;
+  const style = document.createElement("style");
+  style.id = "ear-trainer-styles";
+  style.textContent = styles;
+  document.head.append(style);
+}
