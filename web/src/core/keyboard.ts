@@ -15,7 +15,8 @@ export interface PitchRange {
   highest: Pitch;
 }
 
-export const twoOctaveRange: Readonly<PitchRange> = { lowest: 60, highest: 84 };
+/** C4–C6: the keyboard's range before it is given a key. Practice uses `keyboardPitches`, which follows the key. */
+export const initialKeyboardRange: Readonly<PitchRange> = { lowest: 60, highest: 84 };
 
 const blackPitchClasses = new Set([1, 3, 6, 8, 10]);
 
@@ -32,7 +33,7 @@ export function isBlackKey(pitch: Pitch): boolean {
 }
 
 export function keyboardContains(midi: number): boolean {
-  return midi >= twoOctaveRange.lowest && midi <= twoOctaveRange.highest;
+  return midi >= initialKeyboardRange.lowest && midi <= initialKeyboardRange.highest;
 }
 
 /** From the tonic up one or two octaves, widened to white keys at each end. */
