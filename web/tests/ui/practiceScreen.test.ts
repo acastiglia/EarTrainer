@@ -104,6 +104,15 @@ describe("practice-screen", () => {
     expect(Math.max(...pitches)).toBe(74);
   });
 
+  it("dims notes outside the preset unless turned off", () => {
+    const { model, screen } = setup();
+    const dimmed = () => screen.querySelectorAll(".piano-key.dimmed").length;
+    expect(dimmed()).toBeGreaterThan(0);
+    expect(screen.querySelector(`[data-pitch="${tonicKeyPitch(screen)}"]`)!.classList.contains("dimmed")).toBe(false);
+    model.updateSettings({ dimUnusedKeys: false });
+    expect(dimmed()).toBe(0);
+  });
+
   it("forwards key presses to session.answer and colours the keyboard", () => {
     const { session, screen } = setup();
     screen.querySelector('[data-pitch="62"]')!.dispatchEvent(new Event("pointerdown", { bubbles: true }));
@@ -200,3 +209,7 @@ describe("practice-screen", () => {
     });
   });
 });
+
+function tonicKeyPitch(screen: HTMLElement): number {
+  return Number(screen.querySelector<HTMLElement>(".piano-key.tonic")!.dataset.pitch);
+}

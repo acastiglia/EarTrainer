@@ -8,6 +8,7 @@ export interface PracticeSettings {
   noteDuration: number;
   context: KeyContext;
   keyboardRange: KeyboardRange;
+  dimUnusedKeys: boolean;
 }
 
 export const defaultPracticeSettings: Readonly<PracticeSettings> = {
@@ -16,14 +17,15 @@ export const defaultPracticeSettings: Readonly<PracticeSettings> = {
   noteDuration: 0.6,
   context: "cadence",
   keyboardRange: "oneOctave",
+  dimUnusedKeys: true,
 };
 
 /**
- * Settings saved before `context` or `keyboardRange` existed fall back to their defaults,
+ * Settings saved before `context`, `keyboardRange` or `dimUnusedKeys` existed fall back to their defaults,
  * and a legacy single `labelStyle` becomes a one-element `labelStyles`.
  */
 export function parsePracticeSettings(json: unknown): PracticeSettings {
-  const { preset, noteDuration, context, keyboardRange } = (json ?? {}) as Record<string, unknown>;
+  const { preset, noteDuration, context, keyboardRange, dimUnusedKeys } = (json ?? {}) as Record<string, unknown>;
   if (!isDegreePreset(preset)) throw new Error(`Invalid preset: ${preset}`);
   const labelStyles = parseLabelStyles(json);
   if (typeof noteDuration !== "number" || !Number.isFinite(noteDuration)) {
@@ -33,12 +35,16 @@ export function parsePracticeSettings(json: unknown): PracticeSettings {
   if (keyboardRange !== undefined && !isKeyboardRange(keyboardRange)) {
     throw new Error(`Invalid keyboard range: ${keyboardRange}`);
   }
+  if (dimUnusedKeys !== undefined && typeof dimUnusedKeys !== "boolean") {
+    throw new Error(`Invalid dimUnusedKeys: ${dimUnusedKeys}`);
+  }
   return {
     preset,
     labelStyles,
     noteDuration,
     context: context ?? defaultPracticeSettings.context,
     keyboardRange: keyboardRange ?? defaultPracticeSettings.keyboardRange,
+    dimUnusedKeys: dimUnusedKeys ?? defaultPracticeSettings.dimUnusedKeys,
   };
 }
 

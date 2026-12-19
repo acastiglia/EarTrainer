@@ -89,6 +89,22 @@ describe("piano-keyboard", () => {
     expect(keyAt(element, 62).querySelector("text")!.getAttribute("font-weight")).toBe("400");
   });
 
+  it("dims keys for degrees outside the active set", () => {
+    const element = keyboard();
+    element.key = 2;
+    element.activeDegrees = new Set([0, 4, 7]);
+    expect(keyAt(element, 62).classList.contains("dimmed")).toBe(false);
+    expect(keyAt(element, 66).classList.contains("dimmed")).toBe(false);
+    expect(keyAt(element, 64).classList.contains("dimmed")).toBe(true);
+    expect(keyAt(element, 63).classList.contains("dimmed")).toBe(true);
+    element.litPitches = new Set([64]);
+    element.answeredPitch = 63;
+    expect(keyAt(element, 64).classList.contains("dimmed")).toBe(false);
+    expect(keyAt(element, 63).classList.contains("dimmed")).toBe(false);
+    element.activeDegrees = undefined;
+    expect(element.querySelectorAll(".dimmed")).toHaveLength(0);
+  });
+
   it("lights pitches", () => {
     const element = keyboard();
     element.litPitches = new Set([64, 66]);

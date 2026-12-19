@@ -1,5 +1,5 @@
 import { degreeLabel, degreeLabelStyles, degreeOf, pitchName, twoOctaveRange } from "../core";
-import type { DegreeLabelStyle, Key, Pitch, PitchRange } from "../core";
+import type { DegreeLabelStyle, Key, Pitch, PitchRange, ScaleDegree } from "../core";
 import { escapeHtml } from "./html";
 import { blackKeyHeightRatio, blackKeyWidthRatio, blackKeyX, blackPitches, labelSize, visibleKeyFor, whiteKeyWidth, whitePitches } from "./pianoLayout";
 
@@ -13,6 +13,7 @@ export class PianoKeyboard extends HTMLElement {
   private _key: Key = 0;
   private _range: PitchRange = twoOctaveRange;
   private _labelStyles: readonly DegreeLabelStyle[] = ["solfege"];
+  private _activeDegrees: ReadonlySet<ScaleDegree> | undefined;
   private _litPitches: ReadonlySet<Pitch> = new Set();
   private _answeredPitch: Pitch | undefined;
   private _answeredCorrectly = false;
@@ -27,6 +28,10 @@ export class PianoKeyboard extends HTMLElement {
 
   get labelStyles(): readonly DegreeLabelStyle[] { return this._labelStyles; }
   set labelStyles(value: readonly DegreeLabelStyle[]) { this._labelStyles = value; this.render(); }
+
+  /** Degrees in the exercise; keys for other degrees are dimmed. Undefined dims nothing. */
+  get activeDegrees(): ReadonlySet<ScaleDegree> | undefined { return this._activeDegrees; }
+  set activeDegrees(value: ReadonlySet<ScaleDegree> | undefined) { this._activeDegrees = value; this.render(); }
 
   get litPitches(): ReadonlySet<Pitch> { return this._litPitches; }
   set litPitches(value: ReadonlySet<Pitch>) { this._litPitches = value; this.render(); }
@@ -92,10 +97,11 @@ export class PianoKeyboard extends HTMLElement {
       .map((style) => degreeLabel(style, degree, this._key));
     const isTonic = degree === 0;
     const state = this.stateOf(pitch, answered, isTonic);
+    const isDimmed = (state === "idle" || state === "tonic") && this._activeDegrees !== undefined && !this._activeDegrees.has(degree);
     const colour = box.isBlack || state !== "idle" && state !== "tonic" ? "light" : "dark";
     const shape = roundedBottomPath(box.x, box.width, box.height);
     return (
-      `<g class="piano-key ${box.isBlack ? "black" : "white"} ${state}" data-pitch="${pitch}" role="button" ` +
+      `<g class="piano-key ${box.isBlack ? "black" : "white"} ${state}${isDimmed ? " dimmed" : ""}" data-pitch="${pitch}" role="button" ` +
       `aria-label="${escapeHtml([...labels, pitchName(pitch)].join(", "))}">` +
       `<path class="base" d="${shape}"/>` +
       `<path class="fill" d="${shape}"/>` +

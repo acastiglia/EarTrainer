@@ -30,11 +30,11 @@ export class SettingsScreen extends HTMLElement {
 
   private render(): void {
     if (!this.isConnected || !this._model) return;
-    const { labelStyles, context, noteDuration, keyboardRange } = this._model.settings;
+    const { labelStyles, context, noteDuration, keyboardRange, dimUnusedKeys } = this._model.settings;
     this.innerHTML =
       `<div class="readable">` +
       section("Labels", degreeLabelStyles.map((style) => labelStyleRow(style, labelStyles)).join("")) +
-      section("Keyboard", selectRow("Keyboard range", "keyboardRange", keyboardRanges.map((value) => [value, keyboardRangeTitle(value)]), keyboardRange)) +
+      section("Keyboard", selectRow("Keyboard range", "keyboardRange", keyboardRanges.map((value) => [value, keyboardRangeTitle(value)]), keyboardRange) + toggleRow("Dim notes outside the exercise", "dimUnusedKeys", dimUnusedKeys)) +
       section("Key", selectRow("Key context", "context", keyContexts.map((value) => [value, keyContextTitle(value)]), context)) +
       section("Playback", noteLengthRow(noteDuration)) +
       `</div>`;
@@ -47,6 +47,8 @@ export class SettingsScreen extends HTMLElement {
       checkbox.checked = labelStyles.includes(checkbox.value as DegreeLabelStyle);
     }
     this.setValue("keyboardRange", keyboardRange);
+    const dim = this.querySelector<HTMLInputElement>("[name=dimUnusedKeys]");
+    if (dim) dim.checked = this._model.settings.dimUnusedKeys;
     this.setValue("context", context);
     this.setValue("noteDuration", String(noteDuration));
     const output = this.querySelector("output");
@@ -62,6 +64,8 @@ export class SettingsScreen extends HTMLElement {
     const target = event.target as HTMLInputElement | HTMLSelectElement;
     if (target.name === "labelStyles") {
       this._model?.updateSettings({ labelStyles: this.checkedLabelStyles() });
+    } else if (target.name === "dimUnusedKeys" && event.type === "change") {
+      this._model?.updateSettings({ dimUnusedKeys: (target as HTMLInputElement).checked });
     } else if (target.name === "keyboardRange" && isKeyboardRange(target.value)) {
       this._model?.updateSettings({ keyboardRange: target.value });
     } else if (target.name === "context" && isKeyContext(target.value)) {
@@ -96,6 +100,13 @@ function labelStyleRow(style: DegreeLabelStyle, selected: readonly DegreeLabelSt
   return (
     `<label class="row"><span>${escapeHtml(labelStyleTitle(style))}</span>` +
     `<input type="checkbox" name="labelStyles" value="${style}"${checked}></label>`
+  );
+}
+
+function toggleRow(title: string, name: string, checked: boolean): string {
+  return (
+    `<label class="row"><span>${escapeHtml(title)}</span>` +
+    `<input type="checkbox" name="${name}"${checked ? " checked" : ""}></label>`
   );
 }
 

@@ -9,6 +9,7 @@ describe("PracticeSettings", () => {
       noteDuration: 0.6,
       context: "cadence",
       keyboardRange: "oneOctave",
+      dimUnusedKeys: true,
     });
   });
 
@@ -19,6 +20,7 @@ describe("PracticeSettings", () => {
       noteDuration: 0.9,
       context: "drone",
       keyboardRange: "twoOctaves",
+      dimUnusedKeys: false,
     };
     expect(parsePracticeSettings(JSON.parse(JSON.stringify(settings)))).toEqual(settings);
   });
@@ -31,6 +33,7 @@ describe("PracticeSettings", () => {
       noteDuration: 0.9,
       context: "cadence",
       keyboardRange: "oneOctave",
+      dimUnusedKeys: true,
     });
   });
 
@@ -56,5 +59,6 @@ describe("PracticeSettings", () => {
     expect(() => parsePracticeSettings({ ...valid, noteDuration: "0.5" })).toThrow();
     expect(() => parsePracticeSettings({ ...valid, context: "piano" })).toThrow();
     expect(() => parsePracticeSettings({ ...valid, keyboardRange: "three" })).toThrow();
+    expect(() => parsePracticeSettings({ ...valid, dimUnusedKeys: "yes" })).toThrow();
   });
 });
