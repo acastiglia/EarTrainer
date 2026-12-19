@@ -1,0 +1,259 @@
+# Ear Trainer: custom note sets and levels
+
+19 Dec 2026
+
+## Summary
+
+Make the notes an exercise asks for a piece of data, a **note set**, instead of one of six fixed presets, and let learners make their own. Then build **levels** and **paths** on note sets: a level is a note set plus how it is played and when it counts as passed, and a path is an ordered list of levels. The built-in path is the one designed in the [progressive exercises proposal](progressive-exercises.md); learners can copy it and change it, or build their own.
+
+This comes before the rest of the progression work because everything else depends on it: levels are note sets with rules, the [session history](session-history.md) needs to know which notes an exercise used, and custom sets are useful on their own for drilling a few confusable degrees.
+
+The proposal has three parts: the data model, the UI, and the implementation plan.
+
+## Where the code is today
+
+- `PresetNote` (a scale degree and an octave above the tonic's octave) already describes a note an exercise can ask for, and the question generator, the dimming of keys outside the exercise and the statistics work from a list of them.
+- But the list is chosen through `DegreePreset`, a closed set of six names (`doMiSol`, `doMiSolDo`, `doReMiFa`, `solLaTiDo`, `diatonic`, `chromatic`) with their notes written into the code, in both cores. Settings store the name and reject any other value, so there is nowhere to keep a set a learner makes.
+
+## Data model
+
+All of this lives in both cores (Swift and TypeScript), with shared fixtures, as the existing types do.
+
+### Note sets
+
+| Field | Contents |
+| --- | --- |
+| `id` | Built-in sets keep their current names (`doMiSol` …); custom sets get a random id |
+| `title` | Shown in pickers; custom sets default to their notes, for example "Mi, Fa, Ti" |
+| `notes` | The `PresetNote`s it asks for, kept sorted and without duplicates |
+
+- A set needs at least **two distinct degrees**, because the generator never asks the same degree twice in a row.
+- Notes may span **two octaves** (octave 0 or 1), as Do, Mi, Sol, Do already does. The keyboard range setting is raised to two octaves automatically while a set needs it.
+- The six presets become built-in note sets with the same ids and titles, so saved settings and statistics keep working. `DegreePreset` is removed once nothing uses it.
+- Custom sets are saved on the device, on the web under `earTrainer.noteSets`.
+
+### Exercises
+
+An **exercise** is what a session practises and what the session history compares by: a note set's notes plus the context (cadence or drone) and the cadence frequency (every question, or only on a key change). Its identity is derived from those, not from a name, for example `1.0,3.0,5.0|cadence|every`. Two sets with the same notes are the same exercise, so renaming or recreating a set keeps its history, and editing a set's notes starts a new one.
+
+### Levels and paths
+
+| Level field | Contents |
+| --- | --- |
+| `id`, `title` | For example "Level 6 · Fa" |
+| `notes` | Its note set, inline, so a path is self-contained |
+| `newNotes` | Which of its notes are new at this level, for the demonstration and the weighting |
+| `context`, `cadenceEvery` | Cadence or drone; cadence before every question or only on a key change |
+| `noteDuration`, `targetRange` | Optional; absent means the learner's own settings |
+| `unlock` | The unlock rule: accuracy over a window of answers, accuracy per degree over a smaller window, number of days. Defaults 90% of 30, 80% of 10, 2 days |
+
+| Path field | Contents |
+| --- | --- |
+| `id`, `title` | The built-in path is "Major keys"; copies are "Major keys (copy)" until renamed |
+| `levels` | In order |
+| `locksLevels` | Whether a level stays locked until the one before is passed. On for the built-in path; a learner's own path can turn it off and treat levels as a playlist |
+
+The built-in path is read-only; to change it, the learner duplicates it. Progress is kept per path: the current level and the levels passed. A level, once passed, stays passed, even if its rule is later made stricter.
+
+Whether a level is passed is worked out from the session history, from sessions of the level's exercise, wherever they were practised. So practising "Do, Re, Mi, Sol" in free practice counts toward a level with those notes, and moving or editing a level never loses the answers already given.
+
+## UI
+
+The UI has to serve three kinds of use without making the everyday one slower:
+
+1. **Daily practice on the path:** open the app, see where you are, press Start. This should take one tap, as it does now.
+2. **Choosing what to practise:** a built-in set, a custom set, or an earlier level for review.
+3. **Designing:** making note sets, and copying and editing paths. This is occasional, so it can live a step further in.
+
+The layouts below are for a phone; iPad, Mac and wide browser windows use the same screens with the existing readable-width cap.
+
+### The Practice start card
+
+The start card gains a two-way switch at the top: **Path** or **Free practice**. The app remembers the last choice; new learners start on Path.
+
+On **Path**, the card shows the current level instead of the Notes picker:
+
+```
+┌────────────────────────────────────┐
+│  [ Path | Free practice ]          │
+│                                    │
+│  Major keys · Level 6 of 16        │
+│  Fa                                │
+│  Do  Re  Mi  Fa•  Sol  La          │  ← chips; • marks the new note
+│                                    │
+│  To unlock Level 7                 │
+│  Accuracy     87% of last 30  ▓▓▓░ │
+│  Weakest      fa 7 of 10      ▓▓▓░ │
+│  Days         1 of 2          ▓▓░░ │
+│                                    │
+│  Key        [ Random        ▾ ]    │
+│  Questions  [ 20            ▾ ]    │
+│                                    │
+│  [            Start            ]   │
+│  All levels ›                      │
+└────────────────────────────────────┘
+```
+
+- The three meters are the unlock rule, so the learner always knows what passing takes. Before a level has 30 answers, the accuracy meter reads "12 of 30 answers".
+- **All levels ›** opens the Path screen.
+- Key and question count stay, as now.
+
+On **Free practice**, the card is as it is today, but **Notes** lists every note set, grouped: built-in sets, then the learner's own, then **New Note Set…**. When a custom set is chosen, an **Edit** button appears beside the picker.
+
+### The question header
+
+During a question, the header shows the key and, on the right, either the note set picker (free practice, as now) or the level's title (path, not changeable mid-session). **End** stays.
+
+### The end-of-session summary
+
+On the path, the summary adds the unlock meters with how this session moved them ("Accuracy 84% → 88%"). When a level unlocks:
+
+```
+┌────────────────────────────────────┐
+│  Session complete                  │
+│  18 of 20 correct (90%)            │
+│                                    │
+│  Level 7 unlocked: Ti              │
+│  Ti is the leading tone. It sits a │
+│  half step below do and pulls up   │
+│  to it.                            │
+│  [ Hear Ti ]                       │
+│                                    │
+│  [ Start Level 7 ]  [ Stay on 6 ]  │
+└────────────────────────────────────┘
+```
+
+- **Hear Ti** plays the cadence, the new note and its resolution, lighting the keys, as the key arpeggio does.
+- The first session of a new level opens with the same demonstration.
+- **Stay on 6** lets a learner consolidate before moving on; the current level only moves when they choose.
+
+### The Path screen
+
+Reached from **All levels ›**. It lists the path's levels in their stages, with the current one expanded:
+
+```
+┌────────────────────────────────────┐
+│ ‹ Practice        Major keys   ⋯   │
+│                                    │
+│ THE TONIC TRIAD          Passed    │
+│  ✓ 1  Do, Sol                      │
+│  ✓ 2  Do, Mi, Sol                  │
+│  ✓ 3  Upper do                     │
+│ THE PENTATONIC DEGREES             │
+│  ✓ 4  Re                           │
+│  ✓ 5  La                           │
+│ THE TENDENCY TONES                 │
+│  ● 6  Fa              87% · 1 day  │
+│  🔒 7  Ti                          │
+│  🔒 8  All seven                   │
+│ CHROMATIC DEGREES     Test out ›   │
+│  🔒 9  Te                          │
+│  …                                 │
+└────────────────────────────────────┘
+```
+
+- Tapping a passed or current level makes it the current level, for review. Locked levels show their notes but can't be chosen.
+- **Test out ›** on a locked stage runs the 20-question check from the progressive exercises proposal.
+- The **⋯** menu holds: switch path, **Duplicate Path**, and, on a learner's own path, **Edit Path**, **Rename** and **Delete**.
+
+On a phone this is a pushed screen inside the Practice tab, not a new tab. Progression is something you look at on the way to practising, and a fourth tab would split practice across two places. On iPad and Mac, where there is room, it can sit beside the start card.
+
+### The note set editor
+
+Opened by **New Note Set…** or **Edit**, as a sheet. Its main control is the keyboard itself, so choosing notes works the way answering does:
+
+```
+┌────────────────────────────────────┐
+│ Cancel      New Note Set      Save │
+│                                    │
+│ Name  [ Mi, Fa, Ti             ]   │
+│                                    │
+│    ra  me      fi  le  te          │  ← black keys
+│  do  re  MI  FA  sol la  TI  do'   │  ← white keys; capitals are
+│  (and the second octave, scrolled) │    chosen, labelled by degree
+│                                    │
+│ Start from  [Triad] [Pentatonic]   │
+│             [Major scale] [All 12] │
+│             [Clear]                │
+│                                    │
+│ 3 notes · 3 degrees                │
+│ [ Hear It ]                        │
+│                                    │
+│ Delete Note Set                    │  ← existing custom sets only
+└────────────────────────────────────┘
+```
+
+- Tapping a key adds or removes that note. Keys are labelled by degree, not by note name, because a set belongs to no key.
+- **Start from** fills the keyboard with a common set to adjust.
+- **Hear It** plays a cadence in a random key, then the chosen notes in ascending order.
+- **Save** stays disabled, with "Choose at least two different degrees", until the set is valid.
+- The name defaults to the notes chosen and follows them until the learner types one.
+
+### The path and level editors
+
+**Edit Path** turns the Path screen into an editable list: each level gets a drag handle (and Move Up and Move Down actions for keyboard and VoiceOver users), and swiping or **Delete** removes it. **Add Level** appends one; stages become editable headings. A switch at the top sets **Lock levels until passed**.
+
+Tapping a level while editing opens the level editor:
+
+```
+┌────────────────────────────────────┐
+│ Cancel      Level 6          Done  │
+│                                    │
+│ Title    [ Fa                   ]  │
+│ Notes    Do, Re, Mi, Fa, Sol, La › │  ← the note set editor
+│ New      Fa                      › │
+│                                    │
+│ PLAYBACK                           │
+│ Key context    [ Cadence        ▾ ]│
+│ Cadence        [ Every question ▾ ]│
+│ Note length    [ My setting     ▾ ]│
+│                                    │
+│ TO UNLOCK THE NEXT LEVEL           │
+│ Rule        [ Standard ▾ ]         │  ← Relaxed, Standard, Strict, Custom
+│   90% of last 30 · each note 80%   │
+│   of last 10 · 2 days              │
+└────────────────────────────────────┘
+```
+
+- The rule presets cover most needs: Relaxed (80% of 20, each 70% of 8, 1 day), Standard (90% of 30, each 80% of 10, 2 days), Strict (95% of 40, each 90% of 10, 3 days). **Custom** reveals the five numbers.
+- **New** defaults to the notes this level adds over the previous one.
+
+### Settings while on the path
+
+A level can set the context, the cadence frequency, the note length and the range. While practising on the path, those rows in Settings show the level's value, disabled, with "Set by Level 14". Free practice keeps using the learner's own values. Nothing is overwritten, so switching back restores them.
+
+### Native apps
+
+The same screens map onto SwiftUI directly: the switch is a segmented `Picker`, the Path screen is a `NavigationStack` destination, the editors are sheets, and the editable path is a `List` with `onMove` and `onDelete`. The native app first needs the web app's practice sessions and options (practice key, question count, ending early), which are already on the status list.
+
+### Accessibility
+
+- Meters carry their numbers as text, and locked, current and passed levels are told apart by words and symbols, not colour alone.
+- Every drag has a Move Up and Move Down alternative.
+- The note set editor's keys are toggle buttons that VoiceOver reads as "Fa, selected".
+
+## Implementation plan
+
+Each step is its own pull request and leaves the app working. Steps 1 to 3 deliver custom note sets; 4 and 5 lay the ground for levels; 6 to 9 deliver the path.
+
+| Step | What | Where |
+| --- | --- | --- |
+| 1 | **Note sets in the core.** `NoteSet` with the six built-ins; the generator, dimming and keyboard range take a note set; settings store a note set id, and old saved preset names load unchanged. Exercise identity. No visible change. | Both cores, both apps, fixtures |
+| 2 | **Custom note sets on the web.** Storage, the grouped Notes picker, the note set editor, Edit and Delete. | Web |
+| 3 | **Custom note sets natively.** The same picker and editor sheet. | Native |
+| 4 | **Session history.** From the [session history proposal](session-history.md), keyed by exercise identity. Recording and the end-of-session comparison on the web. | Both cores, web |
+| 5 | **Weighted generator.** New, weak and confused degrees come up more often, as in the progressive exercises proposal. Off in free practice. | Both cores |
+| 6 | **Levels and paths in the core.** `Level`, `Path`, unlock rules and their evaluation from history, the built-in Major keys path, path progress. Fixtures for unlock decisions. | Both cores |
+| 7 | **The path on the web.** The Path and Free practice switch, the level card with meters, the question header, the unlock summary and demonstration, the Path screen, settings set by a level. | Web |
+| 8 | **Editing paths on the web.** Duplicate, the editable path, the level editor, rule presets, Lock levels until passed. Then test-out checks, and the stage 5 options (cadence only on a key change, wider target range). | Web, both cores |
+| 9 | **The path natively.** After the native app has sessions and the history. | Native |
+
+Each step includes its tests, and the steps that change a UI get screenshots from the existing workflows. The decision log and status file are updated as each lands.
+
+This order replaces the plan in the progressive exercises proposal, which assumed levels would be built directly.
+
+## Open questions
+
+- **Sharing.** A path or note set could be exported as a small JSON file or link, so a teacher can hand a sequence to students. It fits the export and import in the session history proposal and needs no server; it is left out of the plan until the path exists.
+- **More than two octaves.** Note sets allow octaves 0 and 1, matching the keyboard. Three-octave sets would need a wider keyboard.
+- **Minor keys.** When minor keys arrive, a note set will need a mode (major or minor) or a separate minor path; the exercise identity already has room for it.
