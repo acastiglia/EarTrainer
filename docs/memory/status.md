@@ -4,8 +4,8 @@ Last updated 19 Dec 2026.
 
 ## Built
 
-- **Core (Swift and TypeScript):** major keys; cadence and drone contexts; resolutions; note sets, with built-ins do–mi–sol, do–mi–sol–do, do–mi–fa–sol–ti (the triad with the tendency tones), do–re–mi–fa, sol–la–ti–do, diatonic and chromatic, and exercise identities; degree-first question generation; the key arpeggio prompt; statistics and confusions; the additive `ToneRenderer`. Both cores are checked against `fixtures/`.
-- **Native app (iOS, iPadOS, macOS):** Practice, Progress and Settings; on-screen keyboard and A–K typing row; solfège, number and note-name labels; iPad layouts in both orientations.
+- **Core (Swift and TypeScript):** major keys; cadence and drone contexts; resolutions; note sets, with built-ins do–mi–sol, do–mi–sol–do, do–mi–fa–sol–ti (the triad with the tendency tones), do–re–mi–fa, sol–la–ti–do, diatonic and chromatic, and exercise identities; degree-first question generation; the key arpeggio prompt; statistics and confusions; the additive `ToneRenderer`; the custom note set rules (stored-set decoding, resolution, default titles, the two-octave keyboard rule, the Hear It preview). Both cores are checked against `fixtures/`.
+- **Native app (iOS, iPadOS, macOS):** Practice, Progress and Settings; on-screen keyboard and A–K typing row; solfège, number and note-name labels; iPad layouts in both orientations. Custom note sets, as on the web: the grouped Notes picker with New Note Set… and Edit in the practice header, and the editor sheet; the keyboard switches from C4–C6 to two octaves from the tonic while the set has octave-1 notes other than upper do. Not yet run on a device or simulator.
 - **Web app** (<https://acastiglia.github.io/EarTrainer/>): the same screens, plus practice options the native app lacks: practice key, question count, ending a session early, auto-advance, playable keys after an answer, the key arpeggio with Replay Arpeggio, one- or two-octave keyboard, several labels at once, dimmed keys and reset of progress. Custom note sets: a grouped Notes picker, and an editor sheet (toggle keys over two octaves, Start from chips, Hear It, rename, delete); the keyboard shows two octaves while the chosen set has octave-1 notes other than upper do.
 - **Sound:** a recorded grand piano (Salamander, 18 samples) played by a sampler in both cores, with the piano-like synthesizer for drones, as the fallback and as a Sound setting. The native app builds in CI but hasn't been listened to on a device.
 - **CI:** core tests on Linux, iOS and macOS builds, web tests and deploy, and per-UI screenshot comments on pull requests.
@@ -20,7 +20,7 @@ Last updated 19 Dec 2026.
 
 ## Next steps
 
-- Custom note sets, then levels and paths, in the order of the [implementation plan](../proposals/note-sets-and-levels.md#implementation-plan). Steps 1 (note sets in the core) and 2 (custom note sets on the web) are done; step 3 (custom note sets natively) is next.
+- Custom note sets, then levels and paths, in the order of the [implementation plan](../proposals/note-sets-and-levels.md#implementation-plan). Steps 1 to 3 (note sets in the core, then custom note sets on the web and natively) are done; step 4 (session history) is next.
 - Web step 4: PWA manifest and service worker for offline use, and Playwright end-to-end tests.
 - Native parity for the practice options.
 - Session history: record each session, compare it with earlier ones on the same exercise, chart progress, and export and import progress. See the [session history proposal](../proposals/session-history.md).
