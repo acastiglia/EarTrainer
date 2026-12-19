@@ -11,8 +11,9 @@ Design documents and project memory for Ear Trainer, written for both people and
 
 - [Functional pitch training](proposals/ear-trainer.md): the training method, features, architecture and phases of the app, and future work on realistic sound.
 - [Static web version](proposals/web-version.md): how the web app ports the core and where it is hosted.
+- [Session history](proposals/session-history.md): recording each practice session, comparing it with earlier ones on the same exercise, and showing progress over time.
 
-The proposals began as shared Claude Docs; the copies here are the ones to read and change. Date each change to a decision, and record it in `memory/decisions.md` too.
+The first two proposals began as shared Claude Docs; the copies here are the ones to read and change. Date each change to a decision, and record it in `memory/decisions.md` too.
 
 ## Memory
 

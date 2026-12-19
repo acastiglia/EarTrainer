@@ -22,6 +22,7 @@ Last updated 19 Dec 2026.
 
 - Web step 4: PWA manifest and service worker for offline use, and Playwright end-to-end tests.
 - Native parity for the practice options.
+- Session history: record each session, compare it with earlier ones on the same exercise, chart progress, and export and import progress. See the [session history proposal](../proposals/session-history.md).
 - Render at 22.05 kHz instead of 44.1 kHz to halve render time. The synthesizer has almost nothing above 10 kHz; the recordings have a little more, so compare clips at both rates before switching.
 - A second, soft velocity layer, so the cadence's quieter chords sound darker as well as quieter (about 800 KB more).
 - Phase 2 of the proposal: minor keys, melodies, levels and adaptive weighting.
