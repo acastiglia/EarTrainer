@@ -1,5 +1,6 @@
 import { allKeys, Key } from "./key";
-import { DegreePreset, PresetNote, notesOf } from "./labels";
+import { DegreePreset, degreesOf, notesOf } from "./labels";
+import { ScaleDegree } from "./scaleDegree";
 import { Question } from "./question";
 import { RandomSource, randomElement, systemRandomSource } from "./randomSource";
 
@@ -7,7 +8,7 @@ export class QuestionGenerator {
   fixedKey: Key | undefined;
   private key: Key | undefined;
   private questionsInKey = 0;
-  private previousNote: PresetNote | undefined;
+  private previousDegree: ScaleDegree | undefined;
 
   constructor(
     public preset: DegreePreset,
@@ -17,12 +18,17 @@ export class QuestionGenerator {
 
   next(): Question {
     const key = this.currentKey();
-    const previous = this.previousNote;
-    const candidates = notesOf(this.preset).filter(
-      (note) => !previous || note.degree !== previous.degree || note.octave !== previous.octave,
+    // Pick the degree first so a degree in two octaves (do in Do, Mi, Sol, Do) is asked
+    // no more often than the others, then pick one of its octaves.
+    const degree = randomElement(
+      degreesOf(this.preset).filter((candidate) => candidate !== this.previousDegree),
+      this.random,
     );
-    const note = randomElement(candidates, this.random);
-    this.previousNote = note;
+    const note = randomElement(
+      notesOf(this.preset).filter((candidate) => candidate.degree === degree),
+      this.random,
+    );
+    this.previousDegree = degree;
     this.questionsInKey += 1;
     return new Question(key, note.degree, undefined, note.octave);
   }

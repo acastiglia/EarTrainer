@@ -27,16 +27,28 @@ final class QuestionGeneratorTests: XCTestCase {
         }
     }
 
-    func testNoteNeverRepeatsInARow() {
+    func testDegreeNeverRepeatsInARow() {
         for preset in DegreePreset.allCases {
             var generator = makeGenerator(preset: preset, seed: 3)
-            var previous = note(of: generator.next())
+            var previous = generator.next().degree
             for _ in 0..<200 {
-                let current = note(of: generator.next())
-                XCTAssertNotEqual(current, previous)
-                previous = current
+                let degree = generator.next().degree
+                XCTAssertNotEqual(degree, previous)
+                previous = degree
             }
         }
+    }
+
+    func testDoMiSolDoAsksEachDegreeEquallyOften() {
+        var generator = makeGenerator(preset: .doMiSolDo, seed: 11)
+        let questions = (0..<6_000).map { _ in generator.next() }
+        for degree in DegreePreset.doMiSolDo.degrees {
+            let share = Double(questions.filter { $0.degree == degree }.count) / Double(questions.count)
+            XCTAssertEqual(share, 1.0 / 3, accuracy: 0.03, "\(degree)")
+        }
+        let tonics = questions.filter { $0.degree == .one }
+        let upperShare = Double(tonics.filter { $0.octave == 1 }.count) / Double(tonics.count)
+        XCTAssertEqual(upperShare, 0.5, accuracy: 0.05)
     }
 
     func testNotesComeFromPreset() {

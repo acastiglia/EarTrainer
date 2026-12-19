@@ -42,16 +42,28 @@ describe("QuestionGenerator", () => {
     }
   });
 
-  it("never repeats a note in a row", () => {
+  it("never repeats a degree in a row", () => {
     for (const preset of degreePresets) {
       const generator = makeGenerator(preset, 5, 3n);
-      let previous = noteOf(generator.next());
+      let previous = generator.next().degree;
       for (let index = 0; index < 200; index++) {
-        const current = noteOf(generator.next());
-        expect(current).not.toEqual(previous);
-        previous = current;
+        const { degree } = generator.next();
+        expect(degree).not.toBe(previous);
+        previous = degree;
       }
     }
+  });
+
+  it("asks each degree of Do, Mi, Sol, Do equally often", () => {
+    const generator = new QuestionGenerator("doMiSolDo", 5, seededRandomSource(11n));
+    const questions = Array.from({ length: 6_000 }, () => generator.next());
+    for (const degree of degreesOf("doMiSolDo")) {
+      const share = questions.filter((question) => question.degree === degree).length / questions.length;
+      expect(Math.abs(share - 1 / 3)).toBeLessThan(0.03);
+    }
+    const tonics = questions.filter((question) => question.degree === ScaleDegree.one);
+    const upperShare = tonics.filter((question) => question.octave === 1).length / tonics.length;
+    expect(Math.abs(upperShare - 0.5)).toBeLessThan(0.05);
   });
 
   it("draws degrees from the preset", () => {
