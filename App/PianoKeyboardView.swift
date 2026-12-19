@@ -1,37 +1,36 @@
 import EarTrainerCore
 import SwiftUI
 
-/// A two-octave piano keyboard covering `Keyboard.range`, labelled by scale degree.
+/// A piano keyboard covering `pitches`, labelled by scale degree.
 struct PianoKeyboardView: View {
     let key: Key
+    let pitches: ClosedRange<Int>
     let labelStyle: DegreeLabelStyle
     let litPitches: Set<Pitch>
     let answeredPitch: Pitch?
     let answeredCorrectly: Bool
     let onPress: (Pitch) -> Void
 
-    private static let blackPitchClasses: Set<Int> = [1, 3, 6, 8, 10]
+    private var whitePitches: [Pitch] {
+        pitches.filter { !Keyboard.isBlackKey($0) }.map(Pitch.init(midi:))
+    }
 
-    private static let whitePitches = Keyboard.range
-        .map(Pitch.init(midi:))
-        .filter { !blackPitchClasses.contains($0.pitchClass) }
-
-    private static let blackPitches = Keyboard.range
-        .map(Pitch.init(midi:))
-        .filter { blackPitchClasses.contains($0.pitchClass) }
+    private var blackPitches: [Pitch] {
+        pitches.filter(Keyboard.isBlackKey).map(Pitch.init(midi:))
+    }
 
     var body: some View {
         GeometryReader { proxy in
-            let whiteWidth = proxy.size.width / CGFloat(Self.whitePitches.count)
+            let whiteWidth = proxy.size.width / CGFloat(whitePitches.count)
             let labelSize = min(max(whiteWidth * 0.28, 12), 22)
             ZStack(alignment: .topLeading) {
                 HStack(spacing: 0) {
-                    ForEach(Self.whitePitches, id: \.midi) { pitch in
+                    ForEach(whitePitches, id: \.midi) { pitch in
                         keyView(pitch, isBlack: false, labelSize: labelSize)
                             .frame(width: whiteWidth)
                     }
                 }
-                ForEach(Self.blackPitches, id: \.midi) { pitch in
+                ForEach(blackPitches, id: \.midi) { pitch in
                     keyView(pitch, isBlack: true, labelSize: labelSize * 0.8)
                         .frame(width: whiteWidth * 0.6, height: proxy.size.height * 0.6)
                         .offset(x: blackKeyOffset(of: pitch, whiteWidth: whiteWidth))
@@ -41,7 +40,7 @@ struct PianoKeyboardView: View {
     }
 
     private func blackKeyOffset(of pitch: Pitch, whiteWidth: CGFloat) -> CGFloat {
-        let whitesToTheLeft = Self.whitePitches.filter { $0 < pitch }.count
+        let whitesToTheLeft = whitePitches.filter { $0 < pitch }.count
         return CGFloat(whitesToTheLeft) * whiteWidth - whiteWidth * 0.3
     }
 
@@ -121,6 +120,7 @@ private struct PianoKeyView: View {
 #Preview {
     PianoKeyboardView(
         key: Key(tonic: 2),
+        pitches: Keyboard.range,
         labelStyle: .solfege,
         litPitches: [Pitch(midi: 69)],
         answeredPitch: Pitch(midi: 66),

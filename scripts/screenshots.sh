@@ -6,7 +6,7 @@ app_path=$1
 output_dir=$(mkdir -p "$2" && cd "$2" && pwd)
 xctestrun=$3
 bundle_id=com.acastiglia.EarTrainer
-scenes=(practice answered progress settings)
+scenes=(practice answered progress settings note-set-editor)
 
 pick_device() {
     local family=$1 preferred=$2

@@ -1,7 +1,7 @@
 import XCTest
 
 final class LandscapeScreenshotTests: XCTestCase {
-    private let scenes = ["practice", "answered", "progress", "settings"]
+    private let scenes = ["practice", "answered", "progress", "settings", "note-set-editor"]
 
     @MainActor
     func testCaptureLandscapeScreenshots() throws {

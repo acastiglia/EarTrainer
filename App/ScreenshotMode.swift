@@ -5,10 +5,11 @@ import Foundation
 enum ScreenshotMode {
     enum Scene: String {
         case practice, answered, progress, settings
+        case noteSetEditor = "note-set-editor"
 
         var tab: AppTab {
             switch self {
-            case .practice, .answered: .practice
+            case .practice, .answered, .noteSetEditor: .practice
             case .progress: .progress
             case .settings: .settings
             }
@@ -28,8 +29,23 @@ enum ScreenshotMode {
                 model.record(expected: expected, answered: answered)
             }
         }
+        if scene == .noteSetEditor {
+            model.saveNoteSet(sampleNoteSet)
+        }
         return model
     }
+
+    /// The set the note set editor scene opens on.
+    @MainActor
+    static func noteSetToEdit(in model: AppModel) -> NoteSet? {
+        scene == .noteSetEditor ? model.noteSet : nil
+    }
+
+    private static let sampleNoteSet = NoteSet(
+        id: NoteSet.customIDPrefix + "screenshot",
+        title: "Tendency tones",
+        notes: [PresetNote(.three), PresetNote(.four), PresetNote(.seven), PresetNote(.one, octave: 1), PresetNote(.two, octave: 1)]
+    )!
 
     @MainActor
     static func answerWronglyIfNeeded(_ session: PracticeSession) async {
