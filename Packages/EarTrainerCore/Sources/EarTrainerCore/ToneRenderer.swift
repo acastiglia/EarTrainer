@@ -2,6 +2,9 @@ import Foundation
 
 /// Renders note events to mono PCM samples with a small additive synthesizer.
 ///
+/// The gain is fixed, so a note sounds equally loud whatever else is in the clip: a note at
+/// level 1 peaks at no more than `peak`. Only a mix that would exceed `ceiling` is scaled down.
+///
 /// Pure Swift with no audio framework dependency, so it runs (and is tested)
 /// on every platform. The app wraps the samples in an `AVAudioPCMBuffer`.
 public struct ToneRenderer: Sendable {
@@ -12,8 +15,11 @@ public struct ToneRenderer: Sendable {
     public var release: Double
     /// Exponential decay rate while a note is held, per second.
     public var decay: Double
-    /// Peak level of the rendered output.
+    /// The most a single note at level 1 can reach.
     public var peak: Float
+
+    /// Mixes louder than this are scaled down to it, so they don't clip.
+    public static let ceiling: Float = 1
 
     public init(
         sampleRate: Double = 44_100,
@@ -21,7 +27,7 @@ public struct ToneRenderer: Sendable {
         attack: Double = 0.008,
         release: Double = 0.12,
         decay: Double = 1.6,
-        peak: Float = 0.8
+        peak: Float = 0.9
     ) {
         self.sampleRate = sampleRate
         self.harmonics = harmonics
@@ -44,11 +50,11 @@ public struct ToneRenderer: Sendable {
             }
         }
 
-        let maxAmplitude = samples.reduce(Float(0)) { max($0, abs($1)) }
-        if maxAmplitude > 0 {
-            let gain = peak / maxAmplitude
-            for index in samples.indices { samples[index] *= gain }
-        }
+        let noteGain = Double(peak) / harmonics.reduce(0, +)
+        let maxAmplitude = Double(samples.reduce(Float(0)) { max($0, abs($1)) }) * noteGain
+        let ceiling = Double(Self.ceiling)
+        let gain = Float(maxAmplitude > ceiling ? noteGain * (ceiling / maxAmplitude) : noteGain)
+        for index in samples.indices { samples[index] *= gain }
         return samples
     }
 

@@ -5,7 +5,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             48,
             60,
@@ -17,7 +17,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             53,
             60,
@@ -29,7 +29,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             55,
             59,
@@ -41,7 +41,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             48,
             60,
@@ -55,7 +55,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             48,
             60,
@@ -67,7 +67,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             53,
             60,
@@ -79,7 +79,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             55,
             59,
@@ -91,7 +91,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             48,
             60,
@@ -220,7 +220,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             49,
             61,
@@ -232,7 +232,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             54,
             61,
@@ -244,7 +244,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             56,
             60,
@@ -256,7 +256,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             49,
             61,
@@ -270,7 +270,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             49,
             61,
@@ -282,7 +282,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             54,
             61,
@@ -294,7 +294,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             56,
             60,
@@ -306,7 +306,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             49,
             61,
@@ -453,7 +453,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             50,
             62,
@@ -465,7 +465,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             55,
             62,
@@ -477,7 +477,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             57,
             61,
@@ -489,7 +489,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             50,
             62,
@@ -503,7 +503,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             50,
             62,
@@ -515,7 +515,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             55,
             62,
@@ -527,7 +527,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             57,
             61,
@@ -539,7 +539,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             50,
             62,
@@ -686,7 +686,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             51,
             63,
@@ -698,7 +698,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             56,
             63,
@@ -710,7 +710,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             58,
             62,
@@ -722,7 +722,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             51,
             63,
@@ -736,7 +736,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             51,
             63,
@@ -748,7 +748,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             56,
             63,
@@ -760,7 +760,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             58,
             62,
@@ -772,7 +772,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             51,
             63,
@@ -937,7 +937,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             52,
             64,
@@ -949,7 +949,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             57,
             64,
@@ -961,7 +961,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             59,
             63,
@@ -973,7 +973,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             52,
             64,
@@ -987,7 +987,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             52,
             64,
@@ -999,7 +999,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             57,
             64,
@@ -1011,7 +1011,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             59,
             63,
@@ -1023,7 +1023,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             52,
             64,
@@ -1188,7 +1188,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             53,
             65,
@@ -1200,7 +1200,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             58,
             65,
@@ -1212,7 +1212,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             60,
             64,
@@ -1224,7 +1224,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             53,
             65,
@@ -1238,7 +1238,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             53,
             65,
@@ -1250,7 +1250,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             58,
             65,
@@ -1262,7 +1262,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             60,
             64,
@@ -1274,7 +1274,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             53,
             65,
@@ -1457,7 +1457,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             54,
             66,
@@ -1469,7 +1469,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             59,
             66,
@@ -1481,7 +1481,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             61,
             65,
@@ -1493,7 +1493,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             54,
             66,
@@ -1507,7 +1507,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             54,
             66,
@@ -1519,7 +1519,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             59,
             66,
@@ -1531,7 +1531,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             61,
             65,
@@ -1543,7 +1543,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             54,
             66,
@@ -1744,7 +1744,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             55,
             67,
@@ -1756,7 +1756,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             60,
             67,
@@ -1768,7 +1768,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             62,
             66,
@@ -1780,7 +1780,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             55,
             67,
@@ -1794,7 +1794,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             55,
             67,
@@ -1806,7 +1806,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             60,
             67,
@@ -1818,7 +1818,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             62,
             66,
@@ -1830,7 +1830,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             55,
             67,
@@ -2013,7 +2013,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             56,
             68,
@@ -2025,7 +2025,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             61,
             68,
@@ -2037,7 +2037,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             63,
             67,
@@ -2049,7 +2049,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             56,
             68,
@@ -2063,7 +2063,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             56,
             68,
@@ -2075,7 +2075,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             61,
             68,
@@ -2087,7 +2087,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             63,
             67,
@@ -2099,7 +2099,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             56,
             68,
@@ -2282,7 +2282,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             57,
             69,
@@ -2294,7 +2294,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             62,
             69,
@@ -2306,7 +2306,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             64,
             68,
@@ -2318,7 +2318,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             57,
             69,
@@ -2332,7 +2332,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             57,
             69,
@@ -2344,7 +2344,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             62,
             69,
@@ -2356,7 +2356,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             64,
             68,
@@ -2368,7 +2368,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             57,
             69,
@@ -2533,7 +2533,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             58,
             70,
@@ -2545,7 +2545,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             63,
             70,
@@ -2557,7 +2557,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             65,
             69,
@@ -2569,7 +2569,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             58,
             70,
@@ -2583,7 +2583,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             58,
             70,
@@ -2595,7 +2595,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             63,
             70,
@@ -2607,7 +2607,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             65,
             69,
@@ -2619,7 +2619,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             58,
             70,
@@ -2784,7 +2784,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             59,
             71,
@@ -2796,7 +2796,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             64,
             71,
@@ -2808,7 +2808,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             66,
             70,
@@ -2820,7 +2820,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             59,
             71,
@@ -2834,7 +2834,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             59,
             71,
@@ -2846,7 +2846,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             64,
             71,
@@ -2858,7 +2858,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             66,
             70,
@@ -2870,7 +2870,7 @@
         {
           "duration" : 0.6,
           "isSustained" : false,
-          "level" : 1,
+          "level" : 0.35,
           "pitches" : [
             59,
             71,

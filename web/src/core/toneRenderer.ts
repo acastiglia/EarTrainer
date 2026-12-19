@@ -16,10 +16,18 @@ const defaultOptions: ToneRendererOptions = {
   attack: 0.008,
   release: 0.12,
   decay: 1.6,
-  peak: 0.8,
+  peak: 0.9,
 };
 
-/** Renders note events to mono PCM with a small additive synthesizer. */
+/** Mixes louder than this are scaled down to it, so they don't clip. */
+export const toneCeiling = 1;
+
+/**
+ * Renders note events to mono PCM with a small additive synthesizer.
+ *
+ * The gain is fixed, so a note sounds equally loud whatever else is in the clip: a note at
+ * level 1 peaks at no more than `peak`. Only a mix that would exceed `toneCeiling` is scaled down.
+ */
 export class ToneRenderer implements ToneRendererOptions {
   readonly sampleRate: number;
   readonly harmonics: number[];
@@ -48,14 +56,14 @@ export class ToneRenderer implements ToneRendererOptions {
         this.addNote(frequency(pitch, concertA), event, samples);
       }
     }
-    this.normalise(samples);
+    this.applyGain(samples);
     return samples;
   }
 
-  private normalise(samples: Float32Array): void {
-    const maxAmplitude = samples.reduce((max, sample) => Math.max(max, Math.abs(sample)), 0);
-    if (maxAmplitude === 0) return;
-    const gain = Math.fround(Math.fround(this.peak) / maxAmplitude);
+  private applyGain(samples: Float32Array): void {
+    const noteGain = this.peak / this.harmonics.reduce((sum, harmonic) => sum + harmonic, 0);
+    const maxAmplitude = samples.reduce((max, sample) => Math.max(max, Math.abs(sample)), 0) * noteGain;
+    const gain = Math.fround(maxAmplitude > toneCeiling ? noteGain * (toneCeiling / maxAmplitude) : noteGain);
     for (let index = 0; index < samples.length; index++) samples[index] *= gain;
   }
 
