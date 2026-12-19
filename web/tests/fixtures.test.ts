@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { NoteEvent, Question, arpeggioEvents, ScaleDegree, SeededRandomNumberGenerator, allKeys, allScaleDegrees, keyName, noteName } from "../src/core";
+import {
+  NoteEvent,
+  Question,
+  ScaleDegree,
+  SeededRandomNumberGenerator,
+  ToneRenderer,
+  allKeys,
+  allScaleDegrees,
+  arpeggioEvents,
+  keyName,
+  noteName,
+} from "../src/core";
 import { fixtureExists, loadFixture } from "./fixtures";
 
 const tolerance = 1e-9;
@@ -86,5 +97,19 @@ describe.skipIf(!fixtureExists("random.json"))("random fixture", () => {
       const generator = new SeededRandomNumberGenerator(BigInt(entry.seed));
       expect(entry.outputs.map(() => generator.next().toString())).toEqual(entry.outputs);
     }
+  });
+});
+
+describe.skipIf(!fixtureExists("render.json"))("render fixture", () => {
+  it("matches the Swift renderer's samples", () => {
+    const fixture = loadFixture<{ events: EventFixture[]; sampleCount: number; stride: number; samples: number[]; rms: number }>(
+      "render.json",
+    );
+    const samples = new ToneRenderer().render(fixture.events);
+    expect(samples).toHaveLength(fixture.sampleCount);
+    const strided = fixture.samples.map((_, index) => samples[index * fixture.stride]);
+    strided.forEach((sample, index) => expect(Math.abs(sample - fixture.samples[index])).toBeLessThanOrEqual(1e-4));
+    const rms = Math.sqrt(samples.reduce((sum, sample) => sum + sample * sample, 0) / samples.length);
+    expect(Math.abs(rms - fixture.rms)).toBeLessThanOrEqual(1e-4);
   });
 });
