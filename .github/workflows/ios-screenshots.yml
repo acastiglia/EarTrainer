@@ -1,16 +1,20 @@
-name: Screenshots
+name: iOS screenshots
 
+# Only changes to the app's UI, or to the screenshot tooling, trigger this.
 on:
   workflow_dispatch:
   pull_request:
     paths:
       - "App/**"
-      - "Packages/**"
       - "UITests/**"
       - project.yml
       - scripts/screenshots.sh
       - scripts/publish-screenshots.sh
-      - .github/workflows/screenshots.yml
+      - .github/workflows/ios-screenshots.yml
+
+concurrency:
+  group: ios-screenshots-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   screenshots:
