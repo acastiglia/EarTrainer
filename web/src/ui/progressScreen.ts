@@ -1,5 +1,5 @@
 import { allScaleDegrees, degreeLabel, recordAccuracy } from "../core";
-import type { ScaleDegree } from "../core";
+import type { DegreeLabelStyle, ScaleDegree } from "../core";
 import { changeEvent } from "../app/contracts";
 import type { AppModelApi } from "../app/contracts";
 import { escapeHtml } from "./html";
@@ -9,6 +9,7 @@ const cMajor = 0;
 
 export class ProgressScreen extends HTMLElement {
   private _model: AppModelApi | undefined;
+  private isConfirmingReset = false;
 
   get model(): AppModelApi | undefined { return this._model; }
   set model(value: AppModelApi | undefined) {
@@ -19,17 +20,51 @@ export class ProgressScreen extends HTMLElement {
   }
 
   connectedCallback(): void {
+    this.addEventListener("click", this.onClick);
     this.render();
+  }
+
+  disconnectedCallback(): void {
+    this.removeEventListener("click", this.onClick);
   }
 
   private render = (): void => {
     if (!this.isConnected || !this._model) return;
     const model = this._model;
-    const label = (degree: ScaleDegree) => escapeHtml(degreeLabel(model.settings.labelStyle, degree, cMajor));
+    const label = (degree: ScaleDegree) => escapeHtml(degreeLabel(progressLabelStyle(model.settings.labelStyles), degree, cMajor));
     this.innerHTML = model.statistics.isEmpty
       ? emptyMarkup()
-      : `<div class="readable">${accuracySection(model, label)}${confusionsSection(model, label)}</div>`;
+      : `<div class="readable">${accuracySection(model, label)}${confusionsSection(model, label)}` +
+        `<section><div class="group">${resetMarkup(this.isConfirmingReset)}</div></section></div>`;
   };
+
+  private onClick = (event: Event): void => {
+    const action = (event.target as Element).closest<HTMLElement>("[data-action]")?.dataset.action;
+    if (action === "reset") this.setConfirmingReset(true);
+    if (action === "cancel-reset") this.setConfirmingReset(false);
+    if (action === "confirm-reset") {
+      this._model?.resetStatistics();
+      this.setConfirmingReset(false);
+    }
+  };
+
+  private setConfirmingReset(value: boolean): void {
+    this.isConfirmingReset = value;
+    this.render();
+  }
+}
+
+function progressLabelStyle(styles: readonly DegreeLabelStyle[]): DegreeLabelStyle {
+  return styles.find((style) => style !== "noteName") ?? "solfege";
+}
+
+function resetMarkup(isConfirming: boolean): string {
+  if (!isConfirming) return `<button class="row destructive" data-action="reset">Reset Progress</button>`;
+  return (
+    `<div class="row confirm"><span>Reset all progress?</span><span class="confirm-actions">` +
+    `<button data-action="cancel-reset">Cancel</button>` +
+    `<button class="destructive" data-action="confirm-reset">Reset Progress</button></span></div>`
+  );
 }
 
 function emptyMarkup(): string {

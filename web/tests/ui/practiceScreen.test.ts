@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import "../../src/ui";
 import type { PracticeScreen } from "../../src/ui/practiceScreen";
+import { Question, ScaleDegree } from "../../src/core";
 import { FakeModel, FakeSession, mount, press } from "./fakes";
 
 function setup(started = true) {
@@ -68,9 +69,39 @@ describe("practice-screen", () => {
 
   it("uses the label style for the target note", () => {
     const { model, session, screen } = setup();
-    model.updateSettings({ labelStyle: "number" });
+    model.updateSettings({ labelStyles: ["number"] });
     session.answer(62);
     expect(screen.querySelector(".verdict")!.textContent).toContain("The note was 3");
+  });
+
+  it("appends the other chosen label styles in parentheses", () => {
+    const { model, session, screen } = setup();
+    model.updateSettings({ labelStyles: ["solfege", "number", "noteName"] });
+    session.answer(62);
+    expect(screen.querySelector(".verdict")!.textContent).toContain("The note was mi (3, E)");
+  });
+
+  it("falls back to solfège when no label style is chosen", () => {
+    const { model, session, screen } = setup();
+    model.updateSettings({ labelStyles: [] });
+    session.answer(62);
+    expect(screen.querySelector(".verdict")!.textContent).toContain("The note was mi");
+  });
+
+  it("sizes the keyboard from the setting and the question key", () => {
+    const { model, screen } = setup();
+    expect(screen.querySelectorAll(".piano-key.white")).toHaveLength(8);
+    model.updateSettings({ keyboardRange: "twoOctaves" });
+    expect(screen.querySelectorAll(".piano-key.white")).toHaveLength(15);
+  });
+
+  it("starts the one octave keyboard on a white key below a black key tonic", () => {
+    const { model, session, screen } = setup();
+    session.question = new Question(1, ScaleDegree.three, "question");
+    model.updateSettings({});
+    const pitches = [...screen.querySelectorAll<HTMLElement>(".piano-key")].map((key) => Number(key.dataset.pitch));
+    expect(Math.min(...pitches)).toBe(60);
+    expect(Math.max(...pitches)).toBe(74);
   });
 
   it("forwards key presses to session.answer and colours the keyboard", () => {

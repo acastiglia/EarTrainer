@@ -87,11 +87,12 @@ practice-screen {
   gap: 16px;
   container-type: size;
 }
-.question-panel-slot { flex: 1; min-height: 0; display: grid; place-items: center; }
+.question-panel-slot { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; }
+.question-panel-slot:has(.start-button) { justify-content: center; }
 .keyboard-slot {
   display: block;
   flex: none;
-  height: min(max(35cqw, 200px), max(50cqh, 200px), 480px);
+  height: min(max(50cqh, 200px), 480px);
 }
 .start-button { font-size: 20px; padding: 14px 40px; border-radius: 12px; }
 .question-panel { display: flex; flex-direction: column; gap: 16px; align-items: center; width: 100%; max-width: 640px; }

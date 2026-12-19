@@ -14,20 +14,70 @@ function keyAt(element: HTMLElement, pitch: number): Element {
 describe("piano-keyboard", () => {
   beforeEach(() => { document.body.innerHTML = ""; });
 
-  it("draws 15 white and 10 black keys", () => {
+  it("draws 15 white and 10 black keys over two octaves by default", () => {
     const element = keyboard();
     expect(element.querySelectorAll(".piano-key.white")).toHaveLength(15);
     expect(element.querySelectorAll(".piano-key.black")).toHaveLength(10);
+  });
+
+  it("draws only the keys in the range", () => {
+    const element = keyboard();
+    element.range = { lowest: 60, highest: 72 };
+    expect(element.querySelectorAll(".piano-key.white")).toHaveLength(8);
+    expect(element.querySelectorAll(".piano-key.black")).toHaveLength(5);
+    expect(element.querySelector('[data-pitch="73"]')).toBeNull();
   });
 
   it("labels keys in the selected style and key", () => {
     const element = keyboard();
     element.key = 2;
     expect(keyAt(element, 62).getAttribute("aria-label")).toBe("do, D4");
-    element.labelStyle = "number";
+    element.labelStyles = ["number"];
     expect(keyAt(element, 64).querySelector("text")!.textContent).toBe("2");
-    element.labelStyle = "noteName";
+    element.labelStyles = ["noteName"];
     expect(keyAt(element, 66).querySelector("text")!.textContent).toBe("F♯");
+  });
+
+  it("stacks every chosen label in style order, last chosen lowest", () => {
+    const element = keyboard();
+    element.labelStyles = ["noteName", "solfege"];
+    const texts = [...keyAt(element, 64).querySelectorAll("text")];
+    expect(texts.map((text) => text.textContent)).toEqual(["mi", "E"]);
+    expect(Number(texts[0].getAttribute("y"))).toBeLessThan(Number(texts[1].getAttribute("y")));
+    expect(keyAt(element, 64).getAttribute("aria-label")).toBe("mi, E, E4");
+  });
+
+  it("shrinks the font when several labels are shown", () => {
+    const element = keyboard();
+    const size = () => Number(keyAt(element, 64).querySelector("text")!.getAttribute("font-size"));
+    const single = size();
+    element.labelStyles = ["solfege", "number"];
+    expect(size()).toBeLessThan(single);
+  });
+
+  it("shows no labels when none are chosen", () => {
+    const element = keyboard();
+    element.labelStyles = [];
+    expect(element.querySelector("text")).toBeNull();
+    expect(keyAt(element, 64).getAttribute("aria-label")).toBe("E4");
+  });
+
+  it("highlights the same pitch class when the answer is outside the visible range", () => {
+    const element = keyboard();
+    element.range = { lowest: 62, highest: 74 };
+    element.answeredPitch = 60;
+    element.answeredCorrectly = false;
+    expect(keyAt(element, 72).classList.contains("wrong")).toBe(true);
+    expect(element.querySelectorAll(".wrong")).toHaveLength(1);
+  });
+
+  it("highlights the exact key when the answer is visible even if its pitch class repeats", () => {
+    const element = keyboard();
+    element.range = { lowest: 60, highest: 72 };
+    element.answeredPitch = 72;
+    element.answeredCorrectly = true;
+    expect(keyAt(element, 72).classList.contains("correct")).toBe(true);
+    expect(keyAt(element, 60).classList.contains("correct")).toBe(false);
   });
 
   it("marks tonics with bold text", () => {
