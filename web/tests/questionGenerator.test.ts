@@ -97,6 +97,15 @@ describe("QuestionGenerator", () => {
     }
   });
 
+  it("asks only the five degrees of Do, Mi, Sol + Fa, Ti", () => {
+    const generator = makeGenerator(noteSet("doMiSolFaTi"), 5, 13n);
+    const questions = Array.from({ length: 200 }, () => generator.next());
+    expect(new Set(questions.map((question) => question.degree))).toEqual(
+      new Set([ScaleDegree.one, ScaleDegree.three, ScaleDegree.four, ScaleDegree.five, ScaleDegree.seven]),
+    );
+    expect(questions.every((question) => question.octave === 0)).toBe(true);
+  });
+
   it("alternates the degrees of a two-degree set", () => {
     const set = makeNoteSet("custom", "Ti, Re", [{ degree: ScaleDegree.seven, octave: 0 }, { degree: ScaleDegree.two, octave: 1 }])!;
     const generator = makeGenerator(set, 5, 7n);

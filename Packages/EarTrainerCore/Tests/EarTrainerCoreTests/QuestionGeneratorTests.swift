@@ -81,6 +81,13 @@ final class QuestionGeneratorTests: XCTestCase {
         }
     }
 
+    func testTendencyToneSetAsksOnlyItsFiveDegrees() {
+        var generator = makeGenerator(noteSet: .doMiSolFaTi, seed: 13)
+        let questions = (0..<200).map { _ in generator.next() }
+        XCTAssertEqual(Set(questions.map(\.degree)), [.one, .three, .four, .five, .seven])
+        XCTAssertTrue(questions.allSatisfy { $0.octave == 0 })
+    }
+
     func testTwoDegreeSetAlternates() {
         let noteSet = NoteSet(id: "custom", title: "Ti, Re", notes: [PresetNote(.seven), PresetNote(.two, octave: 1)])!
         var generator = makeGenerator(noteSet: noteSet, seed: 7)

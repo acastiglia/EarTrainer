@@ -181,7 +181,7 @@ describe.skipIf(!fixtureExists("note-sets.json"))("note sets fixture", () => {
 
   it("matches exercise identities", () => {
     const { exercises } = fixture();
-    expect(exercises).toHaveLength(24);
+    expect(exercises).toHaveLength(28);
     for (const { noteSet, context, cadenceFrequency, targetRange, identity } of exercises) {
       expect(exerciseIdentity(builtInNoteSet(noteSet)!, context, cadenceFrequency, targetRange)).toBe(identity);
     }

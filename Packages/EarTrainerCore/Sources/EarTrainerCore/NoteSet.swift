@@ -22,13 +22,14 @@ public struct NoteSet: Hashable, Sendable, Identifiable {
     public static let doMiSol = builtIn("doMiSol", "Do, Mi, Sol", [.one, .three, .five])
     public static let doMiSolDo = NoteSet(id: "doMiSolDo", title: "Do, Mi, Sol, Do",
                                           notes: [PresetNote(.one), PresetNote(.three), PresetNote(.five), PresetNote(.one, octave: 1)])!
+    public static let doMiSolFaTi = builtIn("doMiSolFaTi", "Do, Mi, Sol + Fa, Ti", [.one, .three, .four, .five, .seven])
     public static let doReMiFa = builtIn("doReMiFa", "Do, Re, Mi, Fa", [.one, .two, .three, .four])
     public static let solLaTiDo = builtIn("solLaTiDo", "Sol, La, Ti, Do", [.one, .five, .six, .seven])
     public static let diatonic = builtIn("diatonic", "Diatonic", ScaleDegree.diatonic)
     public static let chromatic = builtIn("chromatic", "Chromatic", ScaleDegree.allCases)
 
     /// The note sets that come with the app, in the order pickers list them.
-    public static let builtIns: [NoteSet] = [doMiSol, doMiSolDo, doReMiFa, solLaTiDo, diatonic, chromatic]
+    public static let builtIns: [NoteSet] = [doMiSol, doMiSolDo, doMiSolFaTi, doReMiFa, solLaTiDo, diatonic, chromatic]
 
     public static func builtIn(id: String) -> NoteSet? {
         builtIns.first { $0.id == id }

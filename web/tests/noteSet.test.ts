@@ -6,9 +6,9 @@ const note = (degree: ScaleDegree, octave = 0): PresetNote => ({ degree, octave 
 
 describe("NoteSet", () => {
   it("has the built-in ids and titles in order", () => {
-    expect(builtInNoteSets.map((set) => set.id)).toEqual(["doMiSol", "doMiSolDo", "doReMiFa", "solLaTiDo", "diatonic", "chromatic"]);
+    expect(builtInNoteSets.map((set) => set.id)).toEqual(["doMiSol", "doMiSolDo", "doMiSolFaTi", "doReMiFa", "solLaTiDo", "diatonic", "chromatic"]);
     expect(builtInNoteSets.map((set) => set.title)).toEqual([
-      "Do, Mi, Sol", "Do, Mi, Sol, Do", "Do, Re, Mi, Fa", "Sol, La, Ti, Do", "Diatonic", "Chromatic",
+      "Do, Mi, Sol", "Do, Mi, Sol, Do", "Do, Mi, Sol + Fa, Ti", "Do, Re, Mi, Fa", "Sol, La, Ti, Do", "Diatonic", "Chromatic",
     ]);
     expect(defaultNoteSet.id).toBe("doMiSol");
   });
@@ -19,6 +19,9 @@ describe("NoteSet", () => {
     expect(set("doMiSolDo").degrees).toEqual([ScaleDegree.one, ScaleDegree.three, ScaleDegree.five]);
     expect(set("doMiSolDo").notes).toEqual([note(ScaleDegree.one), note(ScaleDegree.three), note(ScaleDegree.five), note(ScaleDegree.one, 1)]);
     expect(set("diatonic").notes).toEqual(diatonicDegrees.map((degree) => note(degree)));
+    expect(set("doMiSolFaTi").notes).toEqual(
+      [ScaleDegree.one, ScaleDegree.three, ScaleDegree.four, ScaleDegree.five, ScaleDegree.seven].map((degree) => note(degree)),
+    );
     expect(set("doReMiFa").degrees).toEqual([ScaleDegree.one, ScaleDegree.two, ScaleDegree.three, ScaleDegree.four]);
     expect(set("solLaTiDo").degrees).toEqual([ScaleDegree.one, ScaleDegree.five, ScaleDegree.six, ScaleDegree.seven]);
     expect(set("diatonic").degrees).toEqual(diatonicDegrees);

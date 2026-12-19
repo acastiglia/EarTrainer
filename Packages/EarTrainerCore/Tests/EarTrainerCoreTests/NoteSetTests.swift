@@ -3,9 +3,9 @@ import XCTest
 
 final class NoteSetTests: XCTestCase {
     func testBuiltInIDsAndTitles() {
-        XCTAssertEqual(NoteSet.builtIns.map(\.id), ["doMiSol", "doMiSolDo", "doReMiFa", "solLaTiDo", "diatonic", "chromatic"])
+        XCTAssertEqual(NoteSet.builtIns.map(\.id), ["doMiSol", "doMiSolDo", "doMiSolFaTi", "doReMiFa", "solLaTiDo", "diatonic", "chromatic"])
         XCTAssertEqual(NoteSet.builtIns.map(\.title),
-                       ["Do, Mi, Sol", "Do, Mi, Sol, Do", "Do, Re, Mi, Fa", "Sol, La, Ti, Do", "Diatonic", "Chromatic"])
+                       ["Do, Mi, Sol", "Do, Mi, Sol, Do", "Do, Mi, Sol + Fa, Ti", "Do, Re, Mi, Fa", "Sol, La, Ti, Do", "Diatonic", "Chromatic"])
     }
 
     func testBuiltInNotesAndDegrees() {
@@ -14,6 +14,7 @@ final class NoteSetTests: XCTestCase {
         XCTAssertEqual(NoteSet.doMiSolDo.notes,
                        [PresetNote(.one), PresetNote(.three), PresetNote(.five), PresetNote(.one, octave: 1)])
         XCTAssertEqual(NoteSet.diatonic.notes, ScaleDegree.diatonic.map { PresetNote($0) })
+        XCTAssertEqual(NoteSet.doMiSolFaTi.notes, [ScaleDegree.one, .three, .four, .five, .seven].map { PresetNote($0) })
         XCTAssertEqual(NoteSet.doReMiFa.degrees, [.one, .two, .three, .four])
         XCTAssertEqual(NoteSet.solLaTiDo.degrees, [.one, .five, .six, .seven])
         XCTAssertEqual(NoteSet.diatonic.degrees, ScaleDegree.diatonic)

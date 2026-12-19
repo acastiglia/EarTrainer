@@ -35,6 +35,11 @@ export const builtInNoteSets: readonly NoteSet[] = [
     ...inOctaveZero([ScaleDegree.one, ScaleDegree.three, ScaleDegree.five]),
     { degree: ScaleDegree.one, octave: 1 },
   ]),
+  builtIn(
+    "doMiSolFaTi",
+    "Do, Mi, Sol + Fa, Ti",
+    inOctaveZero([ScaleDegree.one, ScaleDegree.three, ScaleDegree.four, ScaleDegree.five, ScaleDegree.seven]),
+  ),
   builtIn("doReMiFa", "Do, Re, Mi, Fa", inOctaveZero([ScaleDegree.one, ScaleDegree.two, ScaleDegree.three, ScaleDegree.four])),
   builtIn("solLaTiDo", "Sol, La, Ti, Do", inOctaveZero([ScaleDegree.one, ScaleDegree.five, ScaleDegree.six, ScaleDegree.seven])),
   builtIn("diatonic", "Diatonic", inOctaveZero(diatonicDegrees)),

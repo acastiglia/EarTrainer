@@ -31,6 +31,9 @@ describe("practice-screen", () => {
     expect(screen.querySelector<HTMLSelectElement>("[data-role=practiceKey]")!.value).toBe("random");
     expect(screen.querySelector<HTMLSelectElement>("[data-role=questionCount]")!.value).toBe("20");
     expect(screen.querySelector<HTMLSelectElement>("[data-role=noteSet]")!.value).toBe("doMiSol");
+    expect([...screen.querySelectorAll("[data-role=noteSet] option")].map((option) => option.textContent)).toEqual([
+      "Do, Mi, Sol", "Do, Mi, Sol, Do", "Do, Mi, Sol + Fa, Ti", "Do, Re, Mi, Fa", "Sol, La, Ti, Do", "Diatonic", "Chromatic",
+    ]);
     expect(screen.querySelector(".question-panel")).toBeNull();
     expect(screen.querySelector("piano-keyboard")!.hasAttribute("hidden")).toBe(true);
   });

@@ -4,7 +4,7 @@ Last updated 19 Dec 2026.
 
 ## Built
 
-- **Core (Swift and TypeScript):** major keys; cadence and drone contexts; resolutions; note sets, with built-ins do–mi–sol, do–mi–sol–do, do–re–mi–fa, sol–la–ti–do, diatonic and chromatic, and exercise identities; degree-first question generation; the key arpeggio prompt; statistics and confusions; the additive `ToneRenderer`. Both cores are checked against `fixtures/`.
+- **Core (Swift and TypeScript):** major keys; cadence and drone contexts; resolutions; note sets, with built-ins do–mi–sol, do–mi–sol–do, do–mi–sol plus fa and ti (new, the tendency tones), do–re–mi–fa, sol–la–ti–do, diatonic and chromatic, and exercise identities; degree-first question generation; the key arpeggio prompt; statistics and confusions; the additive `ToneRenderer`. Both cores are checked against `fixtures/`.
 - **Native app (iOS, iPadOS, macOS):** Practice, Progress and Settings; on-screen keyboard and A–K typing row; solfège, number and note-name labels; iPad layouts in both orientations.
 - **Web app** (<https://acastiglia.github.io/EarTrainer/>): the same screens, plus practice options the native app lacks: practice key, question count, ending a session early, auto-advance, playable keys after an answer, the key arpeggio with Replay Arpeggio, one- or two-octave keyboard, several labels at once, dimmed keys and reset of progress.
 - **Sound:** a recorded grand piano (Salamander, 18 samples) played by a sampler in both cores, with the piano-like synthesizer for drones, as the fallback and as a Sound setting. The native app builds in CI but hasn't been listened to on a device.

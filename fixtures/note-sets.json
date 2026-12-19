@@ -53,6 +53,39 @@
     {
       "degrees" : [
         0,
+        4,
+        5,
+        7,
+        11
+      ],
+      "id" : "doMiSolFaTi",
+      "notes" : [
+        {
+          "degree" : 0,
+          "octave" : 0
+        },
+        {
+          "degree" : 4,
+          "octave" : 0
+        },
+        {
+          "degree" : 5,
+          "octave" : 0
+        },
+        {
+          "degree" : 7,
+          "octave" : 0
+        },
+        {
+          "degree" : 11,
+          "octave" : 0
+        }
+      ],
+      "title" : "Do, Mi, Sol + Fa, Ti"
+    },
+    {
+      "degrees" : [
+        0,
         2,
         4,
         5
@@ -273,6 +306,34 @@
       "context" : "drone",
       "identity" : "0.0,4.0,7.0,0.1|drone|every|twoOctaves",
       "noteSet" : "doMiSolDo",
+      "targetRange" : "twoOctaves"
+    },
+    {
+      "cadenceFrequency" : "every",
+      "context" : "cadence",
+      "identity" : "0.0,4.0,5.0,7.0,11.0|cadence|every|oneOctave",
+      "noteSet" : "doMiSolFaTi",
+      "targetRange" : "oneOctave"
+    },
+    {
+      "cadenceFrequency" : "every",
+      "context" : "cadence",
+      "identity" : "0.0,4.0,5.0,7.0,11.0|cadence|every|twoOctaves",
+      "noteSet" : "doMiSolFaTi",
+      "targetRange" : "twoOctaves"
+    },
+    {
+      "cadenceFrequency" : "every",
+      "context" : "drone",
+      "identity" : "0.0,4.0,5.0,7.0,11.0|drone|every|oneOctave",
+      "noteSet" : "doMiSolFaTi",
+      "targetRange" : "oneOctave"
+    },
+    {
+      "cadenceFrequency" : "every",
+      "context" : "drone",
+      "identity" : "0.0,4.0,5.0,7.0,11.0|drone|every|twoOctaves",
+      "noteSet" : "doMiSolFaTi",
       "targetRange" : "twoOctaves"
     },
     {
