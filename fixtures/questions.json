@@ -1,0 +1,1442 @@
+[
+  {
+    "degree" : 0,
+    "resolution" : [
+      60
+    ],
+    "target" : 60,
+    "tonic" : 0
+  },
+  {
+    "degree" : 1,
+    "resolution" : [
+      61,
+      60
+    ],
+    "target" : 61,
+    "tonic" : 0
+  },
+  {
+    "degree" : 2,
+    "resolution" : [
+      62,
+      60
+    ],
+    "target" : 62,
+    "tonic" : 0
+  },
+  {
+    "degree" : 3,
+    "resolution" : [
+      63,
+      62,
+      60
+    ],
+    "target" : 63,
+    "tonic" : 0
+  },
+  {
+    "degree" : 4,
+    "resolution" : [
+      64,
+      62,
+      60
+    ],
+    "target" : 64,
+    "tonic" : 0
+  },
+  {
+    "degree" : 5,
+    "resolution" : [
+      65,
+      64,
+      62,
+      60
+    ],
+    "target" : 65,
+    "tonic" : 0
+  },
+  {
+    "degree" : 6,
+    "resolution" : [
+      66,
+      67,
+      69,
+      71,
+      72
+    ],
+    "target" : 66,
+    "tonic" : 0
+  },
+  {
+    "degree" : 7,
+    "resolution" : [
+      67,
+      69,
+      71,
+      72
+    ],
+    "target" : 67,
+    "tonic" : 0
+  },
+  {
+    "degree" : 8,
+    "resolution" : [
+      68,
+      69,
+      71,
+      72
+    ],
+    "target" : 68,
+    "tonic" : 0
+  },
+  {
+    "degree" : 9,
+    "resolution" : [
+      69,
+      71,
+      72
+    ],
+    "target" : 69,
+    "tonic" : 0
+  },
+  {
+    "degree" : 10,
+    "resolution" : [
+      70,
+      71,
+      72
+    ],
+    "target" : 70,
+    "tonic" : 0
+  },
+  {
+    "degree" : 11,
+    "resolution" : [
+      71,
+      72
+    ],
+    "target" : 71,
+    "tonic" : 0
+  },
+  {
+    "degree" : 0,
+    "resolution" : [
+      61
+    ],
+    "target" : 61,
+    "tonic" : 1
+  },
+  {
+    "degree" : 1,
+    "resolution" : [
+      62,
+      61
+    ],
+    "target" : 62,
+    "tonic" : 1
+  },
+  {
+    "degree" : 2,
+    "resolution" : [
+      63,
+      61
+    ],
+    "target" : 63,
+    "tonic" : 1
+  },
+  {
+    "degree" : 3,
+    "resolution" : [
+      64,
+      63,
+      61
+    ],
+    "target" : 64,
+    "tonic" : 1
+  },
+  {
+    "degree" : 4,
+    "resolution" : [
+      65,
+      63,
+      61
+    ],
+    "target" : 65,
+    "tonic" : 1
+  },
+  {
+    "degree" : 5,
+    "resolution" : [
+      66,
+      65,
+      63,
+      61
+    ],
+    "target" : 66,
+    "tonic" : 1
+  },
+  {
+    "degree" : 6,
+    "resolution" : [
+      67,
+      68,
+      70,
+      72,
+      73
+    ],
+    "target" : 67,
+    "tonic" : 1
+  },
+  {
+    "degree" : 7,
+    "resolution" : [
+      68,
+      70,
+      72,
+      73
+    ],
+    "target" : 68,
+    "tonic" : 1
+  },
+  {
+    "degree" : 8,
+    "resolution" : [
+      69,
+      70,
+      72,
+      73
+    ],
+    "target" : 69,
+    "tonic" : 1
+  },
+  {
+    "degree" : 9,
+    "resolution" : [
+      70,
+      72,
+      73
+    ],
+    "target" : 70,
+    "tonic" : 1
+  },
+  {
+    "degree" : 10,
+    "resolution" : [
+      71,
+      72,
+      73
+    ],
+    "target" : 71,
+    "tonic" : 1
+  },
+  {
+    "degree" : 11,
+    "resolution" : [
+      72,
+      73
+    ],
+    "target" : 72,
+    "tonic" : 1
+  },
+  {
+    "degree" : 0,
+    "resolution" : [
+      62
+    ],
+    "target" : 62,
+    "tonic" : 2
+  },
+  {
+    "degree" : 1,
+    "resolution" : [
+      63,
+      62
+    ],
+    "target" : 63,
+    "tonic" : 2
+  },
+  {
+    "degree" : 2,
+    "resolution" : [
+      64,
+      62
+    ],
+    "target" : 64,
+    "tonic" : 2
+  },
+  {
+    "degree" : 3,
+    "resolution" : [
+      65,
+      64,
+      62
+    ],
+    "target" : 65,
+    "tonic" : 2
+  },
+  {
+    "degree" : 4,
+    "resolution" : [
+      66,
+      64,
+      62
+    ],
+    "target" : 66,
+    "tonic" : 2
+  },
+  {
+    "degree" : 5,
+    "resolution" : [
+      67,
+      66,
+      64,
+      62
+    ],
+    "target" : 67,
+    "tonic" : 2
+  },
+  {
+    "degree" : 6,
+    "resolution" : [
+      68,
+      69,
+      71,
+      73,
+      74
+    ],
+    "target" : 68,
+    "tonic" : 2
+  },
+  {
+    "degree" : 7,
+    "resolution" : [
+      69,
+      71,
+      73,
+      74
+    ],
+    "target" : 69,
+    "tonic" : 2
+  },
+  {
+    "degree" : 8,
+    "resolution" : [
+      70,
+      71,
+      73,
+      74
+    ],
+    "target" : 70,
+    "tonic" : 2
+  },
+  {
+    "degree" : 9,
+    "resolution" : [
+      71,
+      73,
+      74
+    ],
+    "target" : 71,
+    "tonic" : 2
+  },
+  {
+    "degree" : 10,
+    "resolution" : [
+      72,
+      73,
+      74
+    ],
+    "target" : 72,
+    "tonic" : 2
+  },
+  {
+    "degree" : 11,
+    "resolution" : [
+      73,
+      74
+    ],
+    "target" : 73,
+    "tonic" : 2
+  },
+  {
+    "degree" : 0,
+    "resolution" : [
+      63
+    ],
+    "target" : 63,
+    "tonic" : 3
+  },
+  {
+    "degree" : 1,
+    "resolution" : [
+      64,
+      63
+    ],
+    "target" : 64,
+    "tonic" : 3
+  },
+  {
+    "degree" : 2,
+    "resolution" : [
+      65,
+      63
+    ],
+    "target" : 65,
+    "tonic" : 3
+  },
+  {
+    "degree" : 3,
+    "resolution" : [
+      66,
+      65,
+      63
+    ],
+    "target" : 66,
+    "tonic" : 3
+  },
+  {
+    "degree" : 4,
+    "resolution" : [
+      67,
+      65,
+      63
+    ],
+    "target" : 67,
+    "tonic" : 3
+  },
+  {
+    "degree" : 5,
+    "resolution" : [
+      68,
+      67,
+      65,
+      63
+    ],
+    "target" : 68,
+    "tonic" : 3
+  },
+  {
+    "degree" : 6,
+    "resolution" : [
+      69,
+      70,
+      72,
+      74,
+      75
+    ],
+    "target" : 69,
+    "tonic" : 3
+  },
+  {
+    "degree" : 7,
+    "resolution" : [
+      70,
+      72,
+      74,
+      75
+    ],
+    "target" : 70,
+    "tonic" : 3
+  },
+  {
+    "degree" : 8,
+    "resolution" : [
+      71,
+      72,
+      74,
+      75
+    ],
+    "target" : 71,
+    "tonic" : 3
+  },
+  {
+    "degree" : 9,
+    "resolution" : [
+      72,
+      74,
+      75
+    ],
+    "target" : 72,
+    "tonic" : 3
+  },
+  {
+    "degree" : 10,
+    "resolution" : [
+      73,
+      74,
+      75
+    ],
+    "target" : 73,
+    "tonic" : 3
+  },
+  {
+    "degree" : 11,
+    "resolution" : [
+      74,
+      75
+    ],
+    "target" : 74,
+    "tonic" : 3
+  },
+  {
+    "degree" : 0,
+    "resolution" : [
+      64
+    ],
+    "target" : 64,
+    "tonic" : 4
+  },
+  {
+    "degree" : 1,
+    "resolution" : [
+      65,
+      64
+    ],
+    "target" : 65,
+    "tonic" : 4
+  },
+  {
+    "degree" : 2,
+    "resolution" : [
+      66,
+      64
+    ],
+    "target" : 66,
+    "tonic" : 4
+  },
+  {
+    "degree" : 3,
+    "resolution" : [
+      67,
+      66,
+      64
+    ],
+    "target" : 67,
+    "tonic" : 4
+  },
+  {
+    "degree" : 4,
+    "resolution" : [
+      68,
+      66,
+      64
+    ],
+    "target" : 68,
+    "tonic" : 4
+  },
+  {
+    "degree" : 5,
+    "resolution" : [
+      69,
+      68,
+      66,
+      64
+    ],
+    "target" : 69,
+    "tonic" : 4
+  },
+  {
+    "degree" : 6,
+    "resolution" : [
+      70,
+      71,
+      73,
+      75,
+      76
+    ],
+    "target" : 70,
+    "tonic" : 4
+  },
+  {
+    "degree" : 7,
+    "resolution" : [
+      71,
+      73,
+      75,
+      76
+    ],
+    "target" : 71,
+    "tonic" : 4
+  },
+  {
+    "degree" : 8,
+    "resolution" : [
+      72,
+      73,
+      75,
+      76
+    ],
+    "target" : 72,
+    "tonic" : 4
+  },
+  {
+    "degree" : 9,
+    "resolution" : [
+      73,
+      75,
+      76
+    ],
+    "target" : 73,
+    "tonic" : 4
+  },
+  {
+    "degree" : 10,
+    "resolution" : [
+      74,
+      75,
+      76
+    ],
+    "target" : 74,
+    "tonic" : 4
+  },
+  {
+    "degree" : 11,
+    "resolution" : [
+      75,
+      76
+    ],
+    "target" : 75,
+    "tonic" : 4
+  },
+  {
+    "degree" : 0,
+    "resolution" : [
+      65
+    ],
+    "target" : 65,
+    "tonic" : 5
+  },
+  {
+    "degree" : 1,
+    "resolution" : [
+      66,
+      65
+    ],
+    "target" : 66,
+    "tonic" : 5
+  },
+  {
+    "degree" : 2,
+    "resolution" : [
+      67,
+      65
+    ],
+    "target" : 67,
+    "tonic" : 5
+  },
+  {
+    "degree" : 3,
+    "resolution" : [
+      68,
+      67,
+      65
+    ],
+    "target" : 68,
+    "tonic" : 5
+  },
+  {
+    "degree" : 4,
+    "resolution" : [
+      69,
+      67,
+      65
+    ],
+    "target" : 69,
+    "tonic" : 5
+  },
+  {
+    "degree" : 5,
+    "resolution" : [
+      70,
+      69,
+      67,
+      65
+    ],
+    "target" : 70,
+    "tonic" : 5
+  },
+  {
+    "degree" : 6,
+    "resolution" : [
+      71,
+      72,
+      74,
+      76,
+      77
+    ],
+    "target" : 71,
+    "tonic" : 5
+  },
+  {
+    "degree" : 7,
+    "resolution" : [
+      72,
+      74,
+      76,
+      77
+    ],
+    "target" : 72,
+    "tonic" : 5
+  },
+  {
+    "degree" : 8,
+    "resolution" : [
+      73,
+      74,
+      76,
+      77
+    ],
+    "target" : 73,
+    "tonic" : 5
+  },
+  {
+    "degree" : 9,
+    "resolution" : [
+      74,
+      76,
+      77
+    ],
+    "target" : 74,
+    "tonic" : 5
+  },
+  {
+    "degree" : 10,
+    "resolution" : [
+      75,
+      76,
+      77
+    ],
+    "target" : 75,
+    "tonic" : 5
+  },
+  {
+    "degree" : 11,
+    "resolution" : [
+      76,
+      77
+    ],
+    "target" : 76,
+    "tonic" : 5
+  },
+  {
+    "degree" : 0,
+    "resolution" : [
+      66
+    ],
+    "target" : 66,
+    "tonic" : 6
+  },
+  {
+    "degree" : 1,
+    "resolution" : [
+      67,
+      66
+    ],
+    "target" : 67,
+    "tonic" : 6
+  },
+  {
+    "degree" : 2,
+    "resolution" : [
+      68,
+      66
+    ],
+    "target" : 68,
+    "tonic" : 6
+  },
+  {
+    "degree" : 3,
+    "resolution" : [
+      69,
+      68,
+      66
+    ],
+    "target" : 69,
+    "tonic" : 6
+  },
+  {
+    "degree" : 4,
+    "resolution" : [
+      70,
+      68,
+      66
+    ],
+    "target" : 70,
+    "tonic" : 6
+  },
+  {
+    "degree" : 5,
+    "resolution" : [
+      71,
+      70,
+      68,
+      66
+    ],
+    "target" : 71,
+    "tonic" : 6
+  },
+  {
+    "degree" : 6,
+    "resolution" : [
+      72,
+      73,
+      75,
+      77,
+      78
+    ],
+    "target" : 72,
+    "tonic" : 6
+  },
+  {
+    "degree" : 7,
+    "resolution" : [
+      73,
+      75,
+      77,
+      78
+    ],
+    "target" : 73,
+    "tonic" : 6
+  },
+  {
+    "degree" : 8,
+    "resolution" : [
+      74,
+      75,
+      77,
+      78
+    ],
+    "target" : 74,
+    "tonic" : 6
+  },
+  {
+    "degree" : 9,
+    "resolution" : [
+      75,
+      77,
+      78
+    ],
+    "target" : 75,
+    "tonic" : 6
+  },
+  {
+    "degree" : 10,
+    "resolution" : [
+      76,
+      77,
+      78
+    ],
+    "target" : 76,
+    "tonic" : 6
+  },
+  {
+    "degree" : 11,
+    "resolution" : [
+      77,
+      78
+    ],
+    "target" : 77,
+    "tonic" : 6
+  },
+  {
+    "degree" : 0,
+    "resolution" : [
+      67
+    ],
+    "target" : 67,
+    "tonic" : 7
+  },
+  {
+    "degree" : 1,
+    "resolution" : [
+      68,
+      67
+    ],
+    "target" : 68,
+    "tonic" : 7
+  },
+  {
+    "degree" : 2,
+    "resolution" : [
+      69,
+      67
+    ],
+    "target" : 69,
+    "tonic" : 7
+  },
+  {
+    "degree" : 3,
+    "resolution" : [
+      70,
+      69,
+      67
+    ],
+    "target" : 70,
+    "tonic" : 7
+  },
+  {
+    "degree" : 4,
+    "resolution" : [
+      71,
+      69,
+      67
+    ],
+    "target" : 71,
+    "tonic" : 7
+  },
+  {
+    "degree" : 5,
+    "resolution" : [
+      72,
+      71,
+      69,
+      67
+    ],
+    "target" : 72,
+    "tonic" : 7
+  },
+  {
+    "degree" : 6,
+    "resolution" : [
+      73,
+      74,
+      76,
+      78,
+      79
+    ],
+    "target" : 73,
+    "tonic" : 7
+  },
+  {
+    "degree" : 7,
+    "resolution" : [
+      74,
+      76,
+      78,
+      79
+    ],
+    "target" : 74,
+    "tonic" : 7
+  },
+  {
+    "degree" : 8,
+    "resolution" : [
+      75,
+      76,
+      78,
+      79
+    ],
+    "target" : 75,
+    "tonic" : 7
+  },
+  {
+    "degree" : 9,
+    "resolution" : [
+      76,
+      78,
+      79
+    ],
+    "target" : 76,
+    "tonic" : 7
+  },
+  {
+    "degree" : 10,
+    "resolution" : [
+      77,
+      78,
+      79
+    ],
+    "target" : 77,
+    "tonic" : 7
+  },
+  {
+    "degree" : 11,
+    "resolution" : [
+      78,
+      79
+    ],
+    "target" : 78,
+    "tonic" : 7
+  },
+  {
+    "degree" : 0,
+    "resolution" : [
+      68
+    ],
+    "target" : 68,
+    "tonic" : 8
+  },
+  {
+    "degree" : 1,
+    "resolution" : [
+      69,
+      68
+    ],
+    "target" : 69,
+    "tonic" : 8
+  },
+  {
+    "degree" : 2,
+    "resolution" : [
+      70,
+      68
+    ],
+    "target" : 70,
+    "tonic" : 8
+  },
+  {
+    "degree" : 3,
+    "resolution" : [
+      71,
+      70,
+      68
+    ],
+    "target" : 71,
+    "tonic" : 8
+  },
+  {
+    "degree" : 4,
+    "resolution" : [
+      72,
+      70,
+      68
+    ],
+    "target" : 72,
+    "tonic" : 8
+  },
+  {
+    "degree" : 5,
+    "resolution" : [
+      73,
+      72,
+      70,
+      68
+    ],
+    "target" : 73,
+    "tonic" : 8
+  },
+  {
+    "degree" : 6,
+    "resolution" : [
+      74,
+      75,
+      77,
+      79,
+      80
+    ],
+    "target" : 74,
+    "tonic" : 8
+  },
+  {
+    "degree" : 7,
+    "resolution" : [
+      75,
+      77,
+      79,
+      80
+    ],
+    "target" : 75,
+    "tonic" : 8
+  },
+  {
+    "degree" : 8,
+    "resolution" : [
+      76,
+      77,
+      79,
+      80
+    ],
+    "target" : 76,
+    "tonic" : 8
+  },
+  {
+    "degree" : 9,
+    "resolution" : [
+      77,
+      79,
+      80
+    ],
+    "target" : 77,
+    "tonic" : 8
+  },
+  {
+    "degree" : 10,
+    "resolution" : [
+      78,
+      79,
+      80
+    ],
+    "target" : 78,
+    "tonic" : 8
+  },
+  {
+    "degree" : 11,
+    "resolution" : [
+      79,
+      80
+    ],
+    "target" : 79,
+    "tonic" : 8
+  },
+  {
+    "degree" : 0,
+    "resolution" : [
+      69
+    ],
+    "target" : 69,
+    "tonic" : 9
+  },
+  {
+    "degree" : 1,
+    "resolution" : [
+      70,
+      69
+    ],
+    "target" : 70,
+    "tonic" : 9
+  },
+  {
+    "degree" : 2,
+    "resolution" : [
+      71,
+      69
+    ],
+    "target" : 71,
+    "tonic" : 9
+  },
+  {
+    "degree" : 3,
+    "resolution" : [
+      72,
+      71,
+      69
+    ],
+    "target" : 72,
+    "tonic" : 9
+  },
+  {
+    "degree" : 4,
+    "resolution" : [
+      73,
+      71,
+      69
+    ],
+    "target" : 73,
+    "tonic" : 9
+  },
+  {
+    "degree" : 5,
+    "resolution" : [
+      74,
+      73,
+      71,
+      69
+    ],
+    "target" : 74,
+    "tonic" : 9
+  },
+  {
+    "degree" : 6,
+    "resolution" : [
+      75,
+      76,
+      78,
+      80,
+      81
+    ],
+    "target" : 75,
+    "tonic" : 9
+  },
+  {
+    "degree" : 7,
+    "resolution" : [
+      76,
+      78,
+      80,
+      81
+    ],
+    "target" : 76,
+    "tonic" : 9
+  },
+  {
+    "degree" : 8,
+    "resolution" : [
+      77,
+      78,
+      80,
+      81
+    ],
+    "target" : 77,
+    "tonic" : 9
+  },
+  {
+    "degree" : 9,
+    "resolution" : [
+      78,
+      80,
+      81
+    ],
+    "target" : 78,
+    "tonic" : 9
+  },
+  {
+    "degree" : 10,
+    "resolution" : [
+      79,
+      80,
+      81
+    ],
+    "target" : 79,
+    "tonic" : 9
+  },
+  {
+    "degree" : 11,
+    "resolution" : [
+      80,
+      81
+    ],
+    "target" : 80,
+    "tonic" : 9
+  },
+  {
+    "degree" : 0,
+    "resolution" : [
+      70
+    ],
+    "target" : 70,
+    "tonic" : 10
+  },
+  {
+    "degree" : 1,
+    "resolution" : [
+      71,
+      70
+    ],
+    "target" : 71,
+    "tonic" : 10
+  },
+  {
+    "degree" : 2,
+    "resolution" : [
+      72,
+      70
+    ],
+    "target" : 72,
+    "tonic" : 10
+  },
+  {
+    "degree" : 3,
+    "resolution" : [
+      73,
+      72,
+      70
+    ],
+    "target" : 73,
+    "tonic" : 10
+  },
+  {
+    "degree" : 4,
+    "resolution" : [
+      74,
+      72,
+      70
+    ],
+    "target" : 74,
+    "tonic" : 10
+  },
+  {
+    "degree" : 5,
+    "resolution" : [
+      75,
+      74,
+      72,
+      70
+    ],
+    "target" : 75,
+    "tonic" : 10
+  },
+  {
+    "degree" : 6,
+    "resolution" : [
+      76,
+      77,
+      79,
+      81,
+      82
+    ],
+    "target" : 76,
+    "tonic" : 10
+  },
+  {
+    "degree" : 7,
+    "resolution" : [
+      77,
+      79,
+      81,
+      82
+    ],
+    "target" : 77,
+    "tonic" : 10
+  },
+  {
+    "degree" : 8,
+    "resolution" : [
+      78,
+      79,
+      81,
+      82
+    ],
+    "target" : 78,
+    "tonic" : 10
+  },
+  {
+    "degree" : 9,
+    "resolution" : [
+      79,
+      81,
+      82
+    ],
+    "target" : 79,
+    "tonic" : 10
+  },
+  {
+    "degree" : 10,
+    "resolution" : [
+      80,
+      81,
+      82
+    ],
+    "target" : 80,
+    "tonic" : 10
+  },
+  {
+    "degree" : 11,
+    "resolution" : [
+      81,
+      82
+    ],
+    "target" : 81,
+    "tonic" : 10
+  },
+  {
+    "degree" : 0,
+    "resolution" : [
+      71
+    ],
+    "target" : 71,
+    "tonic" : 11
+  },
+  {
+    "degree" : 1,
+    "resolution" : [
+      72,
+      71
+    ],
+    "target" : 72,
+    "tonic" : 11
+  },
+  {
+    "degree" : 2,
+    "resolution" : [
+      73,
+      71
+    ],
+    "target" : 73,
+    "tonic" : 11
+  },
+  {
+    "degree" : 3,
+    "resolution" : [
+      74,
+      73,
+      71
+    ],
+    "target" : 74,
+    "tonic" : 11
+  },
+  {
+    "degree" : 4,
+    "resolution" : [
+      75,
+      73,
+      71
+    ],
+    "target" : 75,
+    "tonic" : 11
+  },
+  {
+    "degree" : 5,
+    "resolution" : [
+      76,
+      75,
+      73,
+      71
+    ],
+    "target" : 76,
+    "tonic" : 11
+  },
+  {
+    "degree" : 6,
+    "resolution" : [
+      77,
+      78,
+      80,
+      82,
+      83
+    ],
+    "target" : 77,
+    "tonic" : 11
+  },
+  {
+    "degree" : 7,
+    "resolution" : [
+      78,
+      80,
+      82,
+      83
+    ],
+    "target" : 78,
+    "tonic" : 11
+  },
+  {
+    "degree" : 8,
+    "resolution" : [
+      79,
+      80,
+      82,
+      83
+    ],
+    "target" : 79,
+    "tonic" : 11
+  },
+  {
+    "degree" : 9,
+    "resolution" : [
+      80,
+      82,
+      83
+    ],
+    "target" : 80,
+    "tonic" : 11
+  },
+  {
+    "degree" : 10,
+    "resolution" : [
+      81,
+      82,
+      83
+    ],
+    "target" : 81,
+    "tonic" : 11
+  },
+  {
+    "degree" : 11,
+    "resolution" : [
+      82,
+      83
+    ],
+    "target" : 82,
+    "tonic" : 11
+  }
+]
