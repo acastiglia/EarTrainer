@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { PracticeSettings, defaultPracticeSettings, parsePracticeSettings, questionCountOptions } from "../src/core";
+import {
+  PracticeSettings,
+  defaultPracticeSettings,
+  instrumentTitle,
+  instruments,
+  parsePracticeSettings,
+  questionCountOptions,
+} from "../src/core";
 
 describe("PracticeSettings", () => {
   it("has defaults", () => {
@@ -14,6 +21,7 @@ describe("PracticeSettings", () => {
       questionCount: 20,
       autoAdvance: false,
       playKeyArpeggio: false,
+      instrument: "piano",
     });
   });
 
@@ -29,6 +37,7 @@ describe("PracticeSettings", () => {
       questionCount: null,
       autoAdvance: true,
       playKeyArpeggio: true,
+      instrument: "synth",
     };
     expect(parsePracticeSettings(JSON.parse(JSON.stringify(settings)))).toEqual(settings);
   });
@@ -46,6 +55,7 @@ describe("PracticeSettings", () => {
       questionCount: 20,
       autoAdvance: false,
       playKeyArpeggio: false,
+      instrument: "piano",
     });
   });
 
@@ -77,6 +87,15 @@ describe("PracticeSettings", () => {
     }
   });
 
+  it("falls back to the piano for settings saved without an instrument", () => {
+    const parsed = parsePracticeSettings({ preset: "diatonic", labelStyles: ["number"], noteDuration: 0.5 });
+    expect(parsed.instrument).toBe("piano");
+  });
+
+  it("titles the instruments", () => {
+    expect(instruments.map(instrumentTitle)).toEqual(["Piano", "Synthesizer"]);
+  });
+
   it("titles the question count options", () => {
     expect(questionCountOptions.map((option) => option.title)).toEqual(["10", "20", "30", "50", "Unlimited"]);
   });
@@ -100,5 +119,6 @@ describe("PracticeSettings", () => {
     expect(() => parsePracticeSettings({ ...valid, questionCount: "20" })).toThrow();
     expect(() => parsePracticeSettings({ ...valid, autoAdvance: 1 })).toThrow();
     expect(() => parsePracticeSettings({ ...valid, playKeyArpeggio: "on" })).toThrow();
+    expect(() => parsePracticeSettings({ ...valid, instrument: "organ" })).toThrow();
   });
 });

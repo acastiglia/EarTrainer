@@ -7,7 +7,10 @@ import Observation
 @Observable
 final class AppModel {
     var settings: PracticeSettings {
-        didSet { save(settings, forKey: Keys.settings) }
+        didSet {
+            save(settings, forKey: Keys.settings)
+            audio.instrument = settings.instrument
+        }
     }
 
     private(set) var statistics: Statistics {
@@ -27,6 +30,7 @@ final class AppModel {
         self.defaults = defaults
         settings = Self.load(PracticeSettings.self, forKey: Keys.settings, from: defaults) ?? .default
         statistics = Self.load(Statistics.self, forKey: Keys.statistics, from: defaults) ?? Statistics()
+        audio.instrument = settings.instrument
     }
 
     func record(expected: ScaleDegree, answered: ScaleDegree) {

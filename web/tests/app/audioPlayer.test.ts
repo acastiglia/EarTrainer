@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ToneRenderer, noteEvent } from "../../src/core";
+import { PianoRenderer, PianoSamples, RecordedNote, ToneRenderer, noteEvent } from "../../src/core";
 import { AudioPlayer } from "../../src/app/audioPlayer";
 import type { PageLifecycle } from "../../src/app/audioPlayer";
 
@@ -103,6 +103,34 @@ describe("AudioPlayer", () => {
     expect(context.bufferLengths).toEqual([renderer.render(events).length]);
     expect(context.bufferRates).toEqual([renderer.sampleRate]);
     expect(context.sources[0].started).toBe(true);
+  });
+
+  describe("choosing the instrument", () => {
+    const samples = new PianoSamples([new RecordedNote(60, 48_000, Float32Array.of(0, 1, 0.5))]);
+    const synthLength = new ToneRenderer().render(events).length;
+    const pianoLength = new PianoRenderer(samples).render(events).length;
+
+    it("plays the synthesizer until the piano samples are loaded", async () => {
+      const { context, player } = makePlayer();
+      await player.unlock();
+      player.play(events);
+      player.usePianoSamples(samples);
+      player.play(events);
+      expect(pianoLength).not.toBe(synthLength);
+      expect(context.bufferLengths).toEqual([synthLength, pianoLength]);
+    });
+
+    it("plays the synthesizer when chosen, even with the samples loaded", async () => {
+      const { context, player } = makePlayer();
+      await player.unlock();
+      player.usePianoSamples(samples);
+      player.instrument = "synth";
+      player.play(events);
+      player.instrument = "piano";
+      player.play(events);
+      expect(context.bufferLengths).toEqual([synthLength, pianoLength]);
+      expect(context.bufferRates).toEqual([44_100, 44_100]);
+    });
   });
 
   it("stops the previous source when playing again", async () => {

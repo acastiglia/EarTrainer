@@ -120,12 +120,44 @@ describe("settings-screen", () => {
 
   it("reflects the current settings", () => {
     const model = new FakeModel();
-    model.updateSettings({ labelStyles: ["number", "noteName"], keyboardRange: "twoOctaves", context: "drone", noteDuration: 0.45 });
+    model.updateSettings({
+      labelStyles: ["number", "noteName"],
+      keyboardRange: "twoOctaves",
+      context: "drone",
+      noteDuration: 0.45,
+      instrument: "synth",
+    });
     const screen = settings(model);
     expect(checkedStyles(screen)).toEqual(["number", "noteName"]);
     expect(screen.querySelector<HTMLSelectElement>("[name=keyboardRange]")!.value).toBe("twoOctaves");
     expect(screen.querySelector<HTMLSelectElement>("[name=context]")!.value).toBe("drone");
+    expect(screen.querySelector<HTMLSelectElement>("[name=instrument]")!.value).toBe("synth");
     expect(screen.querySelector("output")!.textContent).toBe("0.45");
+  });
+
+  it("offers the piano and the synthesizer as the sound, piano first", () => {
+    const select = settings(new FakeModel()).querySelector<HTMLSelectElement>("[name=instrument]")!;
+    expect([...select.options].map((option) => option.textContent)).toEqual(["Piano", "Synthesizer"]);
+    expect(select.value).toBe("piano");
+  });
+
+  it("updates the sound through the model and follows changes to it", () => {
+    const model = new FakeModel();
+    const screen = settings(model);
+    const select = screen.querySelector<HTMLSelectElement>("[name=instrument]")!;
+    change(select, "synth");
+    expect(model.updates).toEqual([{ instrument: "synth" }]);
+    model.updateSettings({ instrument: "piano" });
+    expect(select.value).toBe("piano");
+  });
+
+  it("credits the piano samples with links to their source and licence", () => {
+    const credit = settings(new FakeModel()).querySelector(".credit")!;
+    expect(credit.textContent).toBe("Piano samples: Salamander Grand Piano by Alexander Holm, CC BY 3.0");
+    expect([...credit.querySelectorAll("a")].map((link) => link.getAttribute("href"))).toEqual([
+      "https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html",
+      "https://creativecommons.org/licenses/by/3.0/",
+    ]);
   });
 
   it("toggles each label style independently, in style order", () => {

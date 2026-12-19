@@ -164,6 +164,8 @@ input[type="range"] { accent-color: var(--accent); }
 .bar.poor > span { background: var(--red); }
 .slider { display: flex; align-items: center; gap: 8px; }
 .slider output { width: 40px; text-align: right; font-variant-numeric: tabular-nums; }
+.credit { font-size: 13px; color: var(--secondary); margin: 20px 16px 0; }
+.credit a { color: inherit; }
 .confirm-actions { display: flex; gap: 8px; }
 .empty-state { text-align: center; color: var(--secondary); padding: 64px 16px; }
 .empty-state h2 { color: var(--text); font-size: 20px; margin-bottom: 8px; }
