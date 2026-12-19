@@ -142,6 +142,17 @@ describe("settings-screen", () => {
     expect(checkedStyles(screen)).toEqual(["number", "noteName"]);
   });
 
+  it("toggles going to the next question automatically", () => {
+    const model = new FakeModel();
+    const screen = settings(model);
+    const box = screen.querySelector<HTMLInputElement>("[name=autoAdvance]")!;
+    expect(box.checked).toBe(false);
+    box.checked = true;
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+    box.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(model.updates).toEqual([{ autoAdvance: true }]);
+  });
+
   it("toggles dimming of notes outside the exercise", () => {
     const model = new FakeModel();
     const screen = settings(model);

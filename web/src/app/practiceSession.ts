@@ -1,4 +1,4 @@
-import { QuestionGenerator, SessionScore, degreeOf, noteEvent, systemRandomSource } from "../core";
+import { QuestionGenerator, SessionScore, degreeOf, noteEvent, noteEventEnd, systemRandomSource } from "../core";
 import type { NoteEvent, Pitch, Question, RandomSource } from "../core";
 import { changeEvent } from "./contracts";
 import type { AppModelApi, PracticeSessionApi } from "./contracts";
@@ -15,6 +15,9 @@ export const systemTimers: Timers = {
 
 const questionsPerKey = 5;
 
+/** With auto-advance on, the pause after the last sound before the next question. */
+export const autoAdvancePause = 1;
+
 export class PracticeSession extends EventTarget implements PracticeSessionApi {
   score = new SessionScore();
   question: Question;
@@ -27,6 +30,7 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
 
   private readonly generator: QuestionGenerator;
   private lightingHandle: unknown;
+  private advanceHandle: unknown;
 
   constructor(
     private readonly model: AppModelApi,
@@ -88,12 +92,12 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
 
   replayContext(): void {
     const { context, noteDuration } = this.model.settings;
-    this.model.player.play(this.question.contextEvents(context, noteDuration));
+    this.playAndDelayAdvance(this.question.contextEvents(context, noteDuration));
   }
 
   replayNote(): void {
     const { context, noteDuration } = this.model.settings;
-    this.model.player.play(this.question.targetEvents(context, noteDuration));
+    this.playAndDelayAdvance(this.question.targetEvents(context, noteDuration));
   }
 
   /** Grades the first answer to a question; once answered, keys just sound their note. */
@@ -108,7 +112,7 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
 
     const { context, noteDuration } = this.model.settings;
     const events = this.question.resolutionEvents(context, noteDuration);
-    this.model.player.play(events);
+    this.playAndDelayAdvance(events);
     this.notify();
     this.light(events, 0, 0);
   }
@@ -116,13 +120,33 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   private playPitch(pitch: Pitch): void {
     const event = noteEvent([pitch], 0, 1.5 * this.model.settings.noteDuration);
     this.cancelLighting();
-    this.model.player.play([event]);
+    this.playAndDelayAdvance([event]);
     this.litPitches = new Set([pitch]);
     this.notify();
     this.lightingHandle = this.timers.set(() => {
       this.litPitches = new Set();
       this.notify();
     }, event.duration);
+  }
+
+  /**
+   * Plays events; once the question is answered with auto-advance on, (re)starts the countdown
+   * to the next question so it begins a pause after the last sound.
+   */
+  private playAndDelayAdvance(events: readonly NoteEvent[]): void {
+    this.model.player.play(events);
+    if (!this.isAnswered || !this.model.settings.autoAdvance) return;
+    this.cancelAdvance();
+    const end = Math.max(0, ...events.map(noteEventEnd));
+    this.advanceHandle = this.timers.set(() => {
+      this.advanceHandle = undefined;
+      this.next();
+    }, end + autoAdvancePause);
+  }
+
+  private cancelAdvance(): void {
+    if (this.advanceHandle !== undefined) this.timers.clear(this.advanceHandle);
+    this.advanceHandle = undefined;
   }
 
   private get isLastQuestion(): boolean {
@@ -141,6 +165,7 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   }
 
   private clearQuestionState(): void {
+    this.cancelAdvance();
     this.cancelLighting();
     this.litPitches = new Set();
     this.answeredPitch = undefined;

@@ -12,6 +12,7 @@ describe("PracticeSettings", () => {
       dimUnusedKeys: true,
       practiceKey: "random",
       questionCount: 20,
+      autoAdvance: false,
     });
   });
 
@@ -25,6 +26,7 @@ describe("PracticeSettings", () => {
       dimUnusedKeys: false,
       practiceKey: 4,
       questionCount: null,
+      autoAdvance: true,
     };
     expect(parsePracticeSettings(JSON.parse(JSON.stringify(settings)))).toEqual(settings);
   });
@@ -40,6 +42,7 @@ describe("PracticeSettings", () => {
       dimUnusedKeys: true,
       practiceKey: "random",
       questionCount: 20,
+      autoAdvance: false,
     });
   });
 
@@ -92,5 +95,6 @@ describe("PracticeSettings", () => {
     expect(() => parsePracticeSettings({ ...valid, practiceKey: "C" })).toThrow();
     expect(() => parsePracticeSettings({ ...valid, questionCount: 15 })).toThrow();
     expect(() => parsePracticeSettings({ ...valid, questionCount: "20" })).toThrow();
+    expect(() => parsePracticeSettings({ ...valid, autoAdvance: 1 })).toThrow();
   });
 });

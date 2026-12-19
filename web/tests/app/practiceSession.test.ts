@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { degreeOf, noteEvent, seededRandomSource } from "../../src/core";
 import { AppModel } from "../../src/app/appModel";
 import { changeEvent } from "../../src/app/contracts";
-import { PracticeSession, systemTimers } from "../../src/app/practiceSession";
+import { PracticeSession, autoAdvancePause, systemTimers } from "../../src/app/practiceSession";
 import { FakePlayer, FakeStorage } from "./fakes";
 
 function makeSession() {
@@ -117,6 +117,72 @@ describe("PracticeSession", () => {
     expect(session.isAnswered).toBe(false);
     expect(session.question).not.toBe(previous);
     expect(player.played).toHaveLength(2);
+  });
+
+  describe("auto-advance", () => {
+    function resolutionEnd(session: PracticeSession, model: AppModel): number {
+      const events = session.question.resolutionEvents(model.settings.context, model.settings.noteDuration);
+      return Math.max(...events.map((event) => event.start + event.duration));
+    }
+
+    it("goes to the next question a pause after the resolution ends", async () => {
+      const { session, model } = makeSession();
+      model.updateSettings({ autoAdvance: true });
+      await session.start();
+      session.answer(session.question.target);
+      const wait = (resolutionEnd(session, model) + autoAdvancePause) * 1000;
+      vi.advanceTimersByTime(wait - 10);
+      expect(session.questionNumber).toBe(1);
+      vi.advanceTimersByTime(20);
+      expect(session.questionNumber).toBe(2);
+      expect(session.isAnswered).toBe(false);
+    });
+
+    it("stays on the answered question when off", async () => {
+      const { session } = makeSession();
+      await session.start();
+      session.answer(session.question.target);
+      vi.advanceTimersByTime(60_000);
+      expect(session.questionNumber).toBe(1);
+      expect(session.isAnswered).toBe(true);
+    });
+
+    it("waits for a key pressed or a replay after answering", async () => {
+      const { session, model } = makeSession();
+      model.updateSettings({ autoAdvance: true });
+      await session.start();
+      session.answer(session.question.target);
+      vi.advanceTimersByTime(resolutionEnd(session, model) * 1000);
+      session.answer(session.question.target + 2);
+      const noteWait = (1.5 * model.settings.noteDuration + autoAdvancePause) * 1000;
+      vi.advanceTimersByTime(noteWait - 10);
+      expect(session.questionNumber).toBe(1);
+      session.replayNote();
+      vi.advanceTimersByTime(noteWait - 10);
+      expect(session.questionNumber).toBe(1);
+      vi.advanceTimersByTime(60_000);
+      expect(session.questionNumber).toBe(2);
+    });
+
+    it("finishes after the last question and does nothing once ended", async () => {
+      const { session, model } = makeSession();
+      model.updateSettings({ autoAdvance: true, questionCount: 10 });
+      await session.start();
+      for (let index = 0; index < 10; index++) {
+        session.answer(session.question.target);
+        vi.advanceTimersByTime(60_000);
+      }
+      expect(session.isFinished).toBe(true);
+      expect(session.score.answered).toBe(10);
+
+      session.reset();
+      await session.start();
+      session.answer(session.question.target);
+      session.end();
+      vi.advanceTimersByTime(60_000);
+      expect(session.isFinished).toBe(true);
+      expect(session.questionNumber).toBe(1);
+    });
   });
 
   it("starts in the chosen key with the chosen question limit", async () => {
