@@ -1,19 +1,23 @@
-import { allKeys, builtInNoteSet, builtInNoteSets, degreeLabel, keyName, keyboardPitches, noteSetOf, questionCountOptions } from "../core";
-import type { DegreeLabelStyle, Key, PracticeSettings, ScaleDegree } from "../core";
+import { allKeys, builtInNoteSets, degreeLabel, keyName, keyboardPitches, questionCountOptions } from "../core";
+import type { DegreeLabelStyle, Key, NoteSet, PracticeSettings, ScaleDegree } from "../core";
 import { changeEvent } from "../app/contracts";
 import type { AppModelApi, PracticeSessionApi } from "../app/contracts";
+import { isCustomNoteSetID, practiceKeyboardRange } from "../app/customNoteSets";
 import { escapeHtml } from "./html";
+import type { NoteSetEditor } from "./noteSetEditor";
 import type { KeyPressDetail, PianoKeyboard } from "./pianoKeyboard";
 import { whitePitches } from "./pianoLayout";
 import { typingPitch } from "./typingKeyboard";
 
 const formControls = new Set(["INPUT", "SELECT", "TEXTAREA"]);
+const newNoteSetValue = "new";
 
 export class PracticeScreen extends HTMLElement {
   private _model: AppModelApi | undefined;
   private _session: PracticeSessionApi | undefined;
   private panel = document.createElement("div");
   private keyboard = document.createElement("piano-keyboard") as PianoKeyboard;
+  private editor = document.createElement("note-set-editor") as NoteSetEditor;
   private isStarting = false;
 
   get model(): AppModelApi | undefined { return this._model; }
@@ -21,6 +25,7 @@ export class PracticeScreen extends HTMLElement {
     this._model?.removeEventListener(changeEvent, this.render);
     this._model = value;
     this._model?.addEventListener(changeEvent, this.render);
+    this.editor.model = value;
     this.render();
   }
 
@@ -38,7 +43,7 @@ export class PracticeScreen extends HTMLElement {
     this.panel.addEventListener("click", this.onClick);
     this.panel.addEventListener("change", this.onChange);
     this.keyboard.addEventListener("key-press", this.onKeyPress);
-    this.append(this.panel, this.keyboard);
+    this.append(this.panel, this.keyboard, this.editor);
     window.addEventListener("keydown", this.onKeyDown);
     window.addEventListener("keyup", this.onKeyUp);
     this.render();
@@ -59,18 +64,18 @@ export class PracticeScreen extends HTMLElement {
   };
 
   private panelMarkup(model: AppModelApi, session: PracticeSessionApi): string {
-    if (!session.hasStarted) return startMarkup(model.settings);
+    if (!session.hasStarted) return startMarkup(model);
     if (session.isFinished) return summaryMarkup(session);
     return this.questionPanelMarkup(model, session);
   }
 
   private updateKeyboard(model: AppModelApi, session: PracticeSessionApi): void {
     this.keyboard.key = session.question.key;
-    const range = keyboardPitches(model.settings.keyboardRange, session.question.key);
+    const range = keyboardPitches(practiceKeyboardRange(model.settings.keyboardRange, model.noteSet), session.question.key);
     this.keyboard.range = range;
     this.keyboard.style.setProperty("--white-keys", String(whitePitches(range).length));
     this.keyboard.labelStyles = model.settings.labelStyles;
-    this.keyboard.activeDegrees = model.settings.dimUnusedKeys ? new Set(noteSetOf(model.settings).degrees) : undefined;
+    this.keyboard.activeDegrees = model.settings.dimUnusedKeys ? new Set(model.noteSet.degrees) : undefined;
     this.keyboard.litPitches = session.litPitches;
     this.keyboard.answeredPitch = session.answeredPitch;
     this.keyboard.answeredCorrectly = session.answeredCorrectly;
@@ -79,7 +84,7 @@ export class PracticeScreen extends HTMLElement {
   private questionPanelMarkup(model: AppModelApi, session: PracticeSessionApi): string {
     return (
       `<section class="question-panel">` +
-      headerMarkup(keyName(session.question.key), noteSetOf(model.settings).id) +
+      headerMarkup(keyName(session.question.key), model) +
       `<div class="controls"><button data-action="replay-note">Replay Note</button>` +
       `<button data-action="replay-key">Replay Key</button>` +
       (model.settings.playKeyArpeggio ? `<button data-action="replay-arpeggio">Replay Arpeggio</button>` : "") +
@@ -100,13 +105,29 @@ export class PracticeScreen extends HTMLElement {
     if (action === "replay-key") this._session?.replayContext();
     if (action === "replay-arpeggio") this._session?.replayArpeggio();
     if (action === "next") this._session?.next();
+    if (action === "edit-note-set") this.editor.open(this._model?.noteSet);
   };
 
   private onChange = (event: Event): void => {
     const target = event.target as HTMLSelectElement;
+    if (target.dataset.role === "noteSet") {
+      this.chooseNoteSet(target.value);
+      return;
+    }
     const changes = settingsChange(target.dataset.role, target.value);
     if (changes) this._model?.updateSettings(changes);
   };
+
+  private chooseNoteSet(value: string): void {
+    if (!this._model) return;
+    if (value === newNoteSetValue) {
+      this.render();
+      this.editor.open();
+      return;
+    }
+    const isKnown = allNoteSets(this._model).some(({ id }) => id === value);
+    if (isKnown) this._model.updateSettings({ noteSetID: value });
+  }
 
   private onKeyPress = (event: Event): void => {
     if (!this._session || !isInProgress(this._session)) return;
@@ -167,7 +188,6 @@ function isInProgress(session: PracticeSessionApi): boolean {
 }
 
 function settingsChange(role: string | undefined, value: string): Partial<PracticeSettings> | undefined {
-  if (role === "noteSet" && builtInNoteSet(value)) return { noteSetID: value };
   if (role === "practiceKey") return { practiceKey: value === "random" ? "random" : Number(value) };
   if (role === "questionCount") return { questionCount: value === "unlimited" ? null : Number(value) };
   return undefined;
@@ -179,7 +199,36 @@ function optionsMarkup(options: (readonly [string, string])[], selected: string)
     .join("");
 }
 
-const noteSetOptions = builtInNoteSets.map(({ id, title }) => [id, title] as const);
+function allNoteSets(model: AppModelApi): readonly NoteSet[] {
+  return [...builtInNoteSets, ...model.customNoteSets];
+}
+
+function noteSetGroupMarkup(label: string, noteSets: readonly NoteSet[], selected: string): string {
+  if (noteSets.length === 0) return "";
+  const options = noteSets.map(({ id, title }) => [id, title] as const);
+  return `<optgroup label="${escapeHtml(label)}">${optionsMarkup(options, selected)}</optgroup>`;
+}
+
+/** Built-in sets, then the learner's own, then, on the start card, an option to make a new one. */
+function noteSetOptionsMarkup(model: AppModelApi, offersNew: boolean): string {
+  const selected = model.noteSet.id;
+  return (
+    noteSetGroupMarkup("Built-in", builtInNoteSets, selected) +
+    noteSetGroupMarkup("My Note Sets", model.customNoteSets, selected) +
+    (offersNew ? `<option value="${newNoteSetValue}">New Note Set…</option>` : "")
+  );
+}
+
+function noteSetRow(model: AppModelApi): string {
+  const editButton = isCustomNoteSetID(model.noteSet.id)
+    ? `<button class="secondary-button" data-action="edit-note-set" aria-label="Edit note set">Edit</button>`
+    : "";
+  return (
+    `<div class="row"><span>Notes</span><span class="note-set-picker">` +
+    `<select data-role="noteSet" aria-label="Notes">${noteSetOptionsMarkup(model, true)}</select>` +
+    `${editButton}</span></div>`
+  );
+}
 
 function startRow(title: string, role: string, options: (readonly [string, string])[], selected: string): string {
   return (
@@ -188,14 +237,14 @@ function startRow(title: string, role: string, options: (readonly [string, strin
   );
 }
 
-function startMarkup(settings: Readonly<PracticeSettings>): string {
-  const { practiceKey, questionCount } = settings;
+function startMarkup(model: AppModelApi): string {
+  const { practiceKey, questionCount } = model.settings;
   const keyOptions = [["random", "Random"] as const, ...allKeys.map((key) => [String(key), keyName(key)] as const)];
   const countOptions = questionCountOptions.map(({ value, title }) => [String(value ?? "unlimited"), title] as const);
   return (
     `<section class="card"><h2>Practice</h2><div class="group">` +
     startRow("Key", "practiceKey", keyOptions, String(practiceKey)) +
-    startRow("Notes", "noteSet", [...noteSetOptions], noteSetOf(settings).id) +
+    noteSetRow(model) +
     startRow("Questions", "questionCount", countOptions, String(questionCount ?? "unlimited")) +
     `</div><button class="start-button" data-action="start">Start</button></section>`
   );
@@ -217,10 +266,10 @@ function summaryMarkup(session: PracticeSessionApi): string {
   );
 }
 
-function headerMarkup(keyTitle: string, selectedNoteSetID: string): string {
+function headerMarkup(keyTitle: string, model: AppModelApi): string {
   return (
     `<div class="question-header"><h2>${escapeHtml(keyTitle)}</h2><div class="header-actions">` +
-    `<select data-role="noteSet" aria-label="Notes">${optionsMarkup([...noteSetOptions], selectedNoteSetID)}</select>` +
+    `<select data-role="noteSet" aria-label="Notes">${noteSetOptionsMarkup(model, false)}</select>` +
     `<button class="secondary-button" data-action="end">End</button></div></div>`
   );
 }

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { arpeggioEvents, degreeOf, noteEvent, noteEventEnd, seededRandomSource } from "../../src/core";
+import { arpeggioEvents, degreeOf, makeNoteSet, noteEvent, noteEventEnd, seededRandomSource } from "../../src/core";
 import { AppModel } from "../../src/app/appModel";
 import { changeEvent } from "../../src/app/contracts";
 import { PracticeSession, autoAdvancePause, systemTimers } from "../../src/app/practiceSession";
@@ -399,6 +399,18 @@ describe("PracticeSession", () => {
       degrees.add(session.question.degree);
     }
     expect(degrees.size).toBeGreaterThan(3);
+  });
+
+  it("asks only the notes of a custom note set", async () => {
+    const { session, model } = makeSession();
+    model.saveNoteSet(makeNoteSet("custom-a", "Mi, Fa, Ti", [{ degree: 4, octave: 0 }, { degree: 5, octave: 0 }, { degree: 11, octave: 0 }])!);
+    await session.start();
+    const degrees = new Set<number>();
+    for (let index = 0; index < 30; index++) {
+      degrees.add(session.question.degree);
+      session.next();
+    }
+    expect([...degrees].sort((a, b) => a - b)).toEqual([4, 5, 11]);
   });
 
   it("dispatches a change event for start, answer and next", () => {
