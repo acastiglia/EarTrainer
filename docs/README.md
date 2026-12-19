@@ -1,0 +1,22 @@
+# Docs
+
+Design documents and project memory for Ear Trainer, written for both people and AI agents working on the repo.
+
+| Folder | What it holds | When to update it |
+| --- | --- | --- |
+| [`proposals/`](proposals/) | Design proposals: the reasoning behind the app and its larger features | When a design changes, or a new feature needs a write-up before code |
+| [`memory/`](memory/) | Short, current notes: decisions made and the state of the work | At the end of any change that settles a decision or changes what is built |
+
+## Proposals
+
+- [Functional pitch training](proposals/ear-trainer.md): the training method, features, architecture and phases of the app, and future work on realistic sound.
+- [Static web version](proposals/web-version.md): how the web app ports the core and where it is hosted.
+
+The proposals began as shared Claude Docs; the copies here are the ones to read and change. Date each change to a decision, and record it in `memory/decisions.md` too.
+
+## Memory
+
+- [Decisions](memory/decisions.md): a log of settled decisions and why, newest last. Read it before changing anything it covers.
+- [Status](memory/status.md): what is built on each platform, what is in progress and what comes next.
+
+Keep these files short and factual. Replace stale lines rather than appending corrections, and don't record personal details about anyone.

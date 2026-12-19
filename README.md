@@ -1,6 +1,6 @@
 # Ear Trainer
 
-A functional ear training app for iPhone, iPad and Mac, built with SwiftUI. It teaches you to hear each note as a scale degree within a key, the way movable-do solfège does, rather than as an interval from the previous note.
+A functional ear training app for iPhone, iPad and Mac, built with SwiftUI, with a web version at <https://acastiglia.github.io/EarTrainer/>. It teaches you to hear each note as a scale degree within a key, the way movable-do solfège does, rather than as an interval from the previous note.
 
 ## How it works
 
@@ -15,7 +15,7 @@ The key changes every five questions, so no fixed pitch becomes a crutch.
 
 ## Features
 
-- Three practice sets: do–mi–sol, all diatonic degrees, and all twelve chromatic degrees.
+- Practice sets: do–mi–sol, do–mi–sol–do, do–re–mi–fa, sol–la–ti–do, all diatonic degrees, and all twelve chromatic degrees.
 - Keys labelled with solfège, scale-degree numbers or note names.
 - Session score and streak, and lifetime accuracy per degree, including the degrees you most often confuse.
 - A small built-in synthesizer, so the app ships no audio files.
@@ -30,6 +30,7 @@ Packages/EarTrainerCore/     Foundation-only Swift package: keys, scale degrees,
                              resolutions, question generation, statistics and the synthesizer
 web/                         Web version: TypeScript port of the core, built with Vite
 fixtures/                    JSON test cases written by the Swift tests and checked by both cores
+docs/                        Design proposals and project memory (decisions and status)
 ```
 
 All music and training logic lives in `EarTrainerCore`, which builds and tests on macOS and Linux without Xcode. The app layer handles screens, input and audio playback.
@@ -90,4 +91,6 @@ Pull requests that touch the web UI (`web/src/ui/`, `web/src/main.ts` or `web/in
 
 ## Roadmap
 
-The MVP covers single notes in major keys. Later phases add minor keys, melodies, chord functions and progressions, a sampled piano, and answering by MIDI controller or by singing.
+The MVP covers single notes in major keys. Later phases add minor keys, melodies, chord functions and progressions, more realistic piano sound, and answering by MIDI controller or by singing.
+
+The design and its reasoning are in [`docs/`](docs/README.md): the [main proposal](docs/proposals/ear-trainer.md), the [web version proposal](docs/proposals/web-version.md), a [decision log](docs/memory/decisions.md) and the [current status](docs/memory/status.md).
