@@ -27,25 +27,40 @@ final class QuestionGeneratorTests: XCTestCase {
         }
     }
 
-    func testDegreeNeverRepeatsInARow() {
+    func testNoteNeverRepeatsInARow() {
         for preset in DegreePreset.allCases {
             var generator = makeGenerator(preset: preset, seed: 3)
-            var previous = generator.next().degree
+            var previous = note(of: generator.next())
             for _ in 0..<200 {
-                let degree = generator.next().degree
-                XCTAssertNotEqual(degree, previous)
-                previous = degree
+                let current = note(of: generator.next())
+                XCTAssertNotEqual(current, previous)
+                previous = current
             }
         }
     }
 
-    func testDegreesComeFromPreset() {
+    func testNotesComeFromPreset() {
         for preset in DegreePreset.allCases {
             var generator = makeGenerator(preset: preset, seed: 5)
             for _ in 0..<100 {
-                XCTAssertTrue(preset.degrees.contains(generator.next().degree))
+                XCTAssertTrue(preset.notes.contains(note(of: generator.next())))
             }
         }
+    }
+
+    func testDoMiSolDoAsksForTheUpperDo() {
+        var generator = makeGenerator(preset: .doMiSolDo, seed: 9)
+        let questions = (0..<100).map { _ in generator.next() }
+        let upper = questions.filter { $0.octave == 1 }
+        XCTAssertFalse(upper.isEmpty)
+        for question in upper {
+            XCTAssertEqual(question.degree, .one)
+            XCTAssertEqual(question.target, question.key.pitch(of: .one).transposed(by: 12))
+        }
+    }
+
+    private func note(of question: Question) -> PresetNote {
+        PresetNote(question.degree, octave: question.octave)
     }
 
     func testChangingPresetAppliesToNextQuestion() {

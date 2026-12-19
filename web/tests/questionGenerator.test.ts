@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { DegreePreset, QuestionGenerator, degreePresets, degreesOf, seededRandomSource } from "../src/core";
+import { DegreePreset, Question, QuestionGenerator, ScaleDegree, degreePresets, degreesOf, notesOf, pitchOf, seededRandomSource } from "../src/core";
+
+const noteOf = (question: Question) => ({ degree: question.degree, octave: question.octave });
 
 function makeGenerator(preset: DegreePreset = "diatonic", questionsPerKey = 5, seed = 1n) {
   return new QuestionGenerator(preset, questionsPerKey, seededRandomSource(seed));
@@ -40,14 +42,14 @@ describe("QuestionGenerator", () => {
     }
   });
 
-  it("never repeats a degree in a row", () => {
+  it("never repeats a note in a row", () => {
     for (const preset of degreePresets) {
       const generator = makeGenerator(preset, 5, 3n);
-      let previous = generator.next().degree;
+      let previous = noteOf(generator.next());
       for (let index = 0; index < 200; index++) {
-        const { degree } = generator.next();
-        expect(degree).not.toBe(previous);
-        previous = degree;
+        const current = noteOf(generator.next());
+        expect(current).not.toEqual(previous);
+        previous = current;
       }
     }
   });
@@ -56,8 +58,18 @@ describe("QuestionGenerator", () => {
     for (const preset of degreePresets) {
       const generator = makeGenerator(preset, 5, 5n);
       for (let index = 0; index < 100; index++) {
-        expect(degreesOf(preset)).toContain(generator.next().degree);
+        expect(notesOf(preset)).toContainEqual(noteOf(generator.next()));
       }
+    }
+  });
+
+  it("asks for the upper do in Do, Mi, Sol, Do", () => {
+    const generator = new QuestionGenerator("doMiSolDo", 5, seededRandomSource(9n));
+    const upper = Array.from({ length: 100 }, () => generator.next()).filter((question) => question.octave === 1);
+    expect(upper.length).toBeGreaterThan(0);
+    for (const question of upper) {
+      expect(question.degree).toBe(ScaleDegree.one);
+      expect(question.target).toBe(pitchOf(question.key, ScaleDegree.one) + 12);
     }
   });
 

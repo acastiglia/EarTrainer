@@ -13,11 +13,13 @@ final class FixtureTests: XCTestCase {
     }
 
     func testQuestionsFixture() throws {
+        let notes = ScaleDegree.allCases.map { PresetNote($0) } + [PresetNote(.one, octave: 1)]
         let questions = Key.all.flatMap { key in
-            ScaleDegree.allCases.map { degree in
-                let question = Question(key: key, degree: degree)
+            notes.map { note in
+                let question = Question(key: key, degree: note.degree, octave: note.octave)
                 return QuestionFixture(tonic: key.tonic,
-                                       degree: degree.rawValue,
+                                       degree: note.degree.rawValue,
+                                       octave: note.octave,
                                        target: question.target.midi,
                                        resolution: question.resolution.map(\.midi))
             }
@@ -90,6 +92,7 @@ private struct KeyFixture: Codable {
 private struct QuestionFixture: Codable {
     let tonic: Int
     let degree: Int
+    let octave: Int
     let target: Int
     let resolution: [Int]
 }

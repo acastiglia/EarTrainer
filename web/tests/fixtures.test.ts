@@ -37,12 +37,12 @@ describe.skipIf(!fixtureExists("keys.json"))("keys fixture", () => {
 
 describe.skipIf(!fixtureExists("questions.json"))("questions fixture", () => {
   it("matches targets and resolutions", () => {
-    const fixture = loadFixture<{ tonic: number; degree: ScaleDegree; target: number; resolution: number[] }[]>(
-      "questions.json",
-    );
-    expect(fixture).toHaveLength(144);
+    const fixture = loadFixture<
+      { tonic: number; degree: ScaleDegree; octave: number; target: number; resolution: number[] }[]
+    >("questions.json");
+    expect(fixture).toHaveLength(156);
     for (const entry of fixture) {
-      const question = new Question(entry.tonic, entry.degree);
+      const question = new Question(entry.tonic, entry.degree, undefined, entry.octave);
       expect(question.target).toBe(entry.target);
       expect(question.resolution).toEqual(entry.resolution);
     }
