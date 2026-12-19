@@ -21,7 +21,6 @@ Last updated 19 Dec 2026.
 - Presets spanning more than one octave would need the keyboard range to follow the preset.
 
 - Drone prompts can exceed the gain ceiling (with the synth as well as the piano), which scales the whole clip down, so the target is quieter than alone. Lower `peak` or the drone and voice levels.
-- `ci.yml` ignores `web/**`, so a change to only the sample files doesn't run the native build.
 
 ## Next steps
 
