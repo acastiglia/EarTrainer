@@ -18,7 +18,7 @@ The key changes every five questions, so no fixed pitch becomes a crutch.
 - Three practice sets: do–mi–sol, all diatonic degrees, and all twelve chromatic degrees.
 - Keys labelled with solfège, scale-degree numbers or note names.
 - Session score and streak, and lifetime accuracy per degree, including the degrees you most often confuse.
-- A small built-in synthesizer, so the app ships no audio files.
+- A recorded grand piano (see [Credits](#credits)), with a small built-in synthesizer as the fallback while the samples load or if they can't, and as a choice under Settings › Sound.
 - On Mac, and on iPad with a hardware keyboard, the A–K row plays the piano keys, Space replays the note and Return moves to the next question.
 
 ## Project layout
@@ -30,6 +30,7 @@ Packages/EarTrainerCore/     Foundation-only Swift package: keys, scale degrees,
                              resolutions, question generation, statistics and the synthesizer
 web/                         Web version: TypeScript port of the core, built with Vite
 fixtures/                    JSON test cases written by the Swift tests and checked by both cores
+web/public/samples/piano/    Recorded piano notes, played by both apps (the Xcode project bundles this folder)
 ```
 
 All music and training logic lives in `EarTrainerCore`, which builds and tests on macOS and Linux without Xcode. The app layer handles screens, input and audio playback.
@@ -90,4 +91,8 @@ Pull requests that touch the web UI (`web/src/ui/`, `web/src/main.ts` or `web/in
 
 ## Roadmap
 
-The MVP covers single notes in major keys. Later phases add minor keys, melodies, chord functions and progressions, a sampled piano, and answering by MIDI controller or by singing.
+The MVP covers single notes in major keys. Later phases add minor keys, melodies, chord functions and progressions, and answering by MIDI controller or by singing.
+
+## Credits
+
+The piano samples in `web/public/samples/piano/` come from the [Salamander Grand Piano](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html) by Alexander Holm, as packaged by FreePats, and are licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). We changed them: 18 notes were taken from one velocity layer, mixed to mono, trimmed to 4 seconds with a fade-out, normalized and converted to AAC. `scripts/make-piano-samples.sh` rebuilds them from the original release. Both apps also trim their leading silence and normalize them when loading.
