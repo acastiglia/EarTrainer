@@ -1,5 +1,5 @@
-import { ToneRenderer } from "../core";
-import type { NoteEvent } from "../core";
+import { PianoRenderer, ToneRenderer } from "../core";
+import type { Instrument, NoteEvent, PianoSamples } from "../core";
 import type { Player } from "./contracts";
 
 export type AudioContextFactory = () => AudioContext;
@@ -20,13 +20,16 @@ export interface PageLifecycle {
  * inside that gesture. Coming back to the page also tries a resume, which desktop browsers allow.
  */
 export class AudioPlayer implements Player {
+  /** The piano plays only once its samples are loaded; until then, and for "synth", the synthesizer plays. */
+  instrument: Instrument = "piano";
+  private piano: PianoRenderer | undefined;
   private context: AudioContext | undefined;
   private source: AudioBufferSourceNode | undefined;
   private needsNewContext = false;
 
   constructor(
     private readonly createContext: AudioContextFactory = () => new AudioContext(),
-    private readonly renderer = new ToneRenderer(),
+    private readonly synth = new ToneRenderer(),
     page: PageLifecycle | undefined = typeof document === "undefined" ? undefined : document,
   ) {
     const resumeIfVisible = () => {
@@ -44,15 +47,20 @@ export class AudioPlayer implements Player {
     await this.wake(true);
   }
 
+  usePianoSamples(samples: PianoSamples): void {
+    this.piano = new PianoRenderer(samples, this.synth);
+  }
+
   play(events: readonly NoteEvent[]): void {
     this.stop();
     if (!this.context) return;
     void this.wake(true);
     const context = this.context;
-    const samples = this.renderer.render([...events]);
+    const renderer = this.renderer;
+    const samples = renderer.render([...events]);
     if (samples.length === 0) return;
 
-    const buffer = context.createBuffer(1, samples.length, this.renderer.sampleRate);
+    const buffer = context.createBuffer(1, samples.length, renderer.sampleRate);
     buffer.getChannelData(0).set(samples);
     const source = context.createBufferSource();
     source.buffer = buffer;
@@ -68,6 +76,10 @@ export class AudioPlayer implements Player {
       // A source on a context that has since closed can't be stopped, and is silent anyway.
     }
     this.source = undefined;
+  }
+
+  private get renderer(): PianoRenderer | ToneRenderer {
+    return this.instrument === "piano" && this.piano ? this.piano : this.synth;
   }
 
   /**

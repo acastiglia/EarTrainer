@@ -27,6 +27,13 @@ describe("storage", () => {
     expect(loadStatistics(storage).isEmpty).toBe(true);
   });
 
+  it("loads settings saved before the sound could be chosen with the piano", () => {
+    const storage = new FakeStorage();
+    const { instrument: _, ...older } = { ...defaultPracticeSettings, preset: "chromatic" as const };
+    storage.setItem("earTrainer.settings", JSON.stringify(older));
+    expect(loadSettings(storage)).toEqual({ ...defaultPracticeSettings, preset: "chromatic" });
+  });
+
   it("returns defaults for malformed data", () => {
     const storage = new FakeStorage();
     storage.setItem("earTrainer.settings", "{not json");
