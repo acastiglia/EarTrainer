@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ToneRenderer, a4, middleC, noteEvent } from "../src/core";
+import { ToneRenderer, a4, cadenceEvents, middleC, noteEvent, toneCeiling } from "../src/core";
 
 const rate = 8_000;
 
@@ -14,12 +14,26 @@ describe("ToneRenderer", () => {
     expect(samples.length).toBe(Math.ceil((1 + renderer.release) * rate));
   });
 
-  it("normalises to the peak and releases by the end", () => {
+  it("keeps a single note within the peak and releases it by the end", () => {
     const renderer = new ToneRenderer({ sampleRate: rate });
-    const samples = renderer.render([noteEvent([60, 64, 67, 71], 0, 1)]);
-    const maxAmplitude = samples.reduce((max, s) => Math.max(max, Math.abs(s)), 0);
-    expect(maxAmplitude).toBeCloseTo(renderer.peak, 5);
+    const samples = renderer.render([noteEvent([a4], 0, 1)]);
+    const maxAmplitude = peakBetween(samples, 0, 2);
+    expect(maxAmplitude).toBeLessThanOrEqual(renderer.peak);
+    expect(maxAmplitude).toBeGreaterThan(renderer.peak / 2);
     expect(samples[samples.length - 1]).toBeCloseTo(0, 3);
+  });
+
+  it("plays a note as loud after a cadence as alone", () => {
+    const renderer = new ToneRenderer({ sampleRate: rate });
+    const afterCadence = renderer.render([...cadenceEvents(0, 0.6), noteEvent([67], 3, 0.9)]);
+    const alone = renderer.render([noteEvent([67], 0, 0.9)]);
+    expect(peakBetween(afterCadence, 3, 3.5)).toBeCloseTo(peakBetween(alone, 0, 0.5), 4);
+  });
+
+  it("scales a loud mix down to the ceiling", () => {
+    const renderer = new ToneRenderer({ sampleRate: rate });
+    const samples = renderer.render([noteEvent([60, 61, 62, 63, 64, 65, 66, 67], 0, 1)]);
+    expect(peakBetween(samples, 0, 2)).toBeCloseTo(toneCeiling, 4);
   });
 
   it("renders silence for empty input", () => {
@@ -47,6 +61,8 @@ describe("ToneRenderer", () => {
     const renderer = new ToneRenderer({ sampleRate: 1_000, harmonics: [1, 1], peak: 1 });
     const samples = renderer.render([noteEvent([81], 0, 0.5)]);
     const fundamentalOnly = new ToneRenderer({ sampleRate: 1_000, harmonics: [1], peak: 1 }).render([noteEvent([81], 0, 0.5)]);
-    expect(samples).toEqual(fundamentalOnly);
+    expect(Array.from(samples, (sample) => sample * 2)).toEqual(
+      Array.from(fundamentalOnly).map((sample) => expect.closeTo(sample, 5)),
+    );
   });
 });

@@ -10,13 +10,31 @@ final class ToneRendererTests: XCTestCase {
         XCTAssertEqual(samples.count, Int(((1.0 + renderer.release) * 8_000).rounded(.up)))
     }
 
-    func testOutputIsNormalisedToPeak() {
+    func testSingleNoteStaysWithinPeakAndIsReleasedByTheEnd() {
         let renderer = ToneRenderer(sampleRate: 8_000)
-        let chord = [NoteEvent(pitches: [60, 64, 67, 71].map(Pitch.init(midi:)), start: 0, duration: 1)]
-        let samples = renderer.render(chord)
+        let samples = renderer.render([NoteEvent(pitches: [.a4], start: 0, duration: 1)])
         let maxAmplitude = samples.map(abs).max()!
-        XCTAssertEqual(maxAmplitude, renderer.peak, accuracy: 1e-5)
+        XCTAssertLessThanOrEqual(maxAmplitude, renderer.peak)
+        XCTAssertGreaterThan(maxAmplitude, renderer.peak / 2)
         XCTAssertEqual(samples.last!, 0, accuracy: 1e-3, "note should be released by the end")
+    }
+
+    func testNoteIsAsLoudAfterACadenceAsAlone() {
+        let renderer = ToneRenderer(sampleRate: 8_000)
+        let key = Key(tonic: 0)
+        let cadence = Cadence.events(in: key, noteDuration: 0.6)
+        let target = NoteEvent(pitches: [Pitch(midi: 67)], start: 3, duration: 0.9)
+        let afterCadence = renderer.render(cadence + [target])
+        let alone = renderer.render([NoteEvent(pitches: [Pitch(midi: 67)], start: 0, duration: 0.9)])
+        XCTAssertEqual(peak(afterCadence, seconds: 3...3.5, rate: 8_000), peak(alone, seconds: 0...0.5, rate: 8_000),
+                       accuracy: 1e-4)
+    }
+
+    func testLoudMixIsScaledDownToTheCeiling() {
+        let renderer = ToneRenderer(sampleRate: 8_000)
+        let cluster = NoteEvent(pitches: (60..<68).map(Pitch.init(midi:)), start: 0, duration: 1)
+        let maxAmplitude = renderer.render([cluster]).map(abs).max()!
+        XCTAssertEqual(maxAmplitude, ToneRenderer.ceiling, accuracy: 1e-4)
     }
 
     func testEmptyInputRendersSilence() {
