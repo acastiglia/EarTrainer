@@ -1,8 +1,10 @@
-import { degreeLabel, degreePresets, isDegreePreset, keyName, presetTitle } from "../core";
+import { degreeLabel, degreesOf, degreePresets, isDegreePreset, keyName, keyboardPitches, presetTitle } from "../core";
+import type { DegreeLabelStyle, Key, ScaleDegree } from "../core";
 import { changeEvent } from "../app/contracts";
 import type { AppModelApi, PracticeSessionApi } from "../app/contracts";
 import { escapeHtml } from "./html";
 import type { KeyPressDetail, PianoKeyboard } from "./pianoKeyboard";
+import { whitePitches } from "./pianoLayout";
 import { typingPitch } from "./typingKeyboard";
 
 const formControls = new Set(["INPUT", "SELECT", "TEXTAREA"]);
@@ -57,7 +59,11 @@ export class PracticeScreen extends HTMLElement {
 
   private updateKeyboard(model: AppModelApi, session: PracticeSessionApi): void {
     this.keyboard.key = session.question.key;
-    this.keyboard.labelStyle = model.settings.labelStyle;
+    const range = keyboardPitches(model.settings.keyboardRange, session.question.key);
+    this.keyboard.range = range;
+    this.keyboard.style.setProperty("--white-keys", String(whitePitches(range).length));
+    this.keyboard.labelStyles = model.settings.labelStyles;
+    this.keyboard.activeDegrees = model.settings.dimUnusedKeys ? new Set(degreesOf(model.settings.preset)) : undefined;
     this.keyboard.litPitches = session.litPitches;
     this.keyboard.answeredPitch = session.answeredPitch;
     this.keyboard.answeredCorrectly = session.answeredCorrectly;
@@ -70,7 +76,7 @@ export class PracticeScreen extends HTMLElement {
       `<div class="controls"><button data-action="replay-note">Replay Note</button>` +
       `<button data-action="replay-key">Replay Key</button></div>` +
       scoreMarkup(session) +
-      feedbackMarkup(session, degreeLabel(model.settings.labelStyle, session.question.degree, session.question.key)) +
+      feedbackMarkup(session, targetLabel(model.settings.labelStyles, session.question.degree, session.question.key)) +
       `</section>`
     );
   }
@@ -131,6 +137,13 @@ export class PracticeScreen extends HTMLElement {
     if (event.ctrlKey || event.metaKey || event.altKey) return false;
     return !formControls.has((event.target as Element | null)?.tagName ?? "");
   }
+}
+
+function targetLabel(styles: readonly DegreeLabelStyle[], degree: ScaleDegree, key: Key): string {
+  const [first = "solfege", ...others] = styles;
+  const label = degreeLabel(first, degree, key);
+  if (others.length === 0) return label;
+  return `${label} (${others.map((style) => degreeLabel(style, degree, key)).join(", ")})`;
 }
 
 function startMarkup(): string {

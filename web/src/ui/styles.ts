@@ -87,11 +87,15 @@ practice-screen {
   gap: 16px;
   container-type: size;
 }
-.question-panel-slot { flex: 1; min-height: 0; display: grid; place-items: center; }
+.question-panel-slot { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; }
+.question-panel-slot:has(.start-button) { justify-content: center; }
 .keyboard-slot {
   display: block;
   flex: none;
-  height: min(max(35cqw, 200px), max(50cqh, 200px), 480px);
+  width: 100%;
+  max-width: calc(var(--white-keys, 15) * 80px);
+  margin-inline: auto;
+  height: min(max(50cqh, 200px), 420px);
 }
 .start-button { font-size: 20px; padding: 14px 40px; border-radius: 12px; }
 .question-panel { display: flex; flex-direction: column; gap: 16px; align-items: center; width: 100%; max-width: 640px; }
@@ -117,6 +121,9 @@ piano-keyboard svg { display: block; width: 100%; height: 100%; touch-action: ma
 .piano-key.black .fill { fill: #000; }
 .piano-key.tonic .fill { fill: color-mix(in srgb, var(--accent) 25%, #fff); }
 .piano-key.black.tonic .fill { fill: color-mix(in srgb, var(--accent) 60%, #000); }
+.piano-key.dimmed .fill { fill: color-mix(in srgb, #8e8e93 30%, #fff); }
+.piano-key.black.dimmed .fill { fill: color-mix(in srgb, #8e8e93 40%, #000); }
+.piano-key.dimmed text { opacity: 0.5; }
 .piano-key.lit .fill { fill: var(--accent); }
 .piano-key.correct .fill { fill: var(--green); }
 .piano-key.wrong .fill { fill: var(--red); }

@@ -1,5 +1,45 @@
-export const keyboardRange = { lowest: 60, highest: 84 } as const;
+import { Pitch, pitchClass } from "./pitch";
+import { Key, tonicPitch } from "./key";
+
+export type KeyboardRange = "oneOctave" | "twoOctaves";
+
+export const keyboardRanges: readonly KeyboardRange[] = ["oneOctave", "twoOctaves"];
+
+const rangeTitles: Record<KeyboardRange, string> = {
+  oneOctave: "One octave",
+  twoOctaves: "Two octaves",
+};
+
+export interface PitchRange {
+  lowest: Pitch;
+  highest: Pitch;
+}
+
+export const twoOctaveRange: Readonly<PitchRange> = { lowest: 60, highest: 84 };
+
+const blackPitchClasses = new Set([1, 3, 6, 8, 10]);
+
+export function isKeyboardRange(value: unknown): value is KeyboardRange {
+  return keyboardRanges.includes(value as KeyboardRange);
+}
+
+export function keyboardRangeTitle(range: KeyboardRange): string {
+  return rangeTitles[range];
+}
+
+export function isBlackKey(pitch: Pitch): boolean {
+  return blackPitchClasses.has(pitchClass(pitch));
+}
 
 export function keyboardContains(midi: number): boolean {
-  return midi >= keyboardRange.lowest && midi <= keyboardRange.highest;
+  return midi >= twoOctaveRange.lowest && midi <= twoOctaveRange.highest;
+}
+
+export function keyboardPitches(range: KeyboardRange, key: Key): PitchRange {
+  if (range === "twoOctaves") return twoOctaveRange;
+  const tonic = tonicPitch(key);
+  return {
+    lowest: isBlackKey(tonic) ? tonic - 1 : tonic,
+    highest: isBlackKey(tonic + 12) ? tonic + 13 : tonic + 12,
+  };
 }

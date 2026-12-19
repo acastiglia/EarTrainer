@@ -1,5 +1,6 @@
-import { degreeLabelStyles, isDegreeLabelStyle, isKeyContext, keyContextTitle, keyContexts, labelStyleTitle } from "../core";
+import { degreeLabelStyles, isKeyContext, isKeyboardRange, keyContextTitle, keyContexts, keyboardRangeTitle, keyboardRanges, labelStyleTitle } from "../core";
 import { changeEvent } from "../app/contracts";
+import type { DegreeLabelStyle } from "../core";
 import type { AppModelApi } from "../app/contracts";
 import { escapeHtml } from "./html";
 
@@ -7,7 +8,6 @@ const noteDurationRange = { min: 0.3, max: 1.0, step: 0.05 };
 
 export class SettingsScreen extends HTMLElement {
   private _model: AppModelApi | undefined;
-  private isConfirmingReset = false;
 
   get model(): AppModelApi | undefined { return this._model; }
   set model(value: AppModelApi | undefined) {
@@ -20,32 +20,35 @@ export class SettingsScreen extends HTMLElement {
   connectedCallback(): void {
     this.addEventListener("input", this.onInput);
     this.addEventListener("change", this.onInput);
-    this.addEventListener("click", this.onClick);
     this.render();
   }
 
   disconnectedCallback(): void {
     this.removeEventListener("input", this.onInput);
     this.removeEventListener("change", this.onInput);
-    this.removeEventListener("click", this.onClick);
   }
 
   private render(): void {
     if (!this.isConnected || !this._model) return;
-    const { labelStyle, context, noteDuration } = this._model.settings;
+    const { labelStyles, context, noteDuration, keyboardRange, dimUnusedKeys } = this._model.settings;
     this.innerHTML =
       `<div class="readable">` +
-      section("Labels", selectRow("Label style", "labelStyle", degreeLabelStyles.map((style) => [style, labelStyleTitle(style)]), labelStyle)) +
+      section("Labels", degreeLabelStyles.map((style) => labelStyleRow(style, labelStyles)).join("")) +
+      section("Keyboard", selectRow("Keyboard range", "keyboardRange", keyboardRanges.map((value) => [value, keyboardRangeTitle(value)]), keyboardRange) + toggleRow("Dim notes outside the exercise", "dimUnusedKeys", dimUnusedKeys)) +
       section("Key", selectRow("Key context", "context", keyContexts.map((value) => [value, keyContextTitle(value)]), context)) +
       section("Playback", noteLengthRow(noteDuration)) +
-      section("", resetMarkup(this.isConfirmingReset)) +
       `</div>`;
   }
 
   private syncValues = (): void => {
     if (!this.isConnected || !this._model) return;
-    const { labelStyle, context, noteDuration } = this._model.settings;
-    this.setValue("labelStyle", labelStyle);
+    const { labelStyles, context, noteDuration, keyboardRange } = this._model.settings;
+    for (const checkbox of this.querySelectorAll<HTMLInputElement>("[name=labelStyles]")) {
+      checkbox.checked = labelStyles.includes(checkbox.value as DegreeLabelStyle);
+    }
+    this.setValue("keyboardRange", keyboardRange);
+    const dim = this.querySelector<HTMLInputElement>("[name=dimUnusedKeys]");
+    if (dim) dim.checked = this._model.settings.dimUnusedKeys;
     this.setValue("context", context);
     this.setValue("noteDuration", String(noteDuration));
     const output = this.querySelector("output");
@@ -59,8 +62,12 @@ export class SettingsScreen extends HTMLElement {
 
   private onInput = (event: Event): void => {
     const target = event.target as HTMLInputElement | HTMLSelectElement;
-    if (target.name === "labelStyle" && isDegreeLabelStyle(target.value)) {
-      this._model?.updateSettings({ labelStyle: target.value });
+    if (target.name === "labelStyles") {
+      this._model?.updateSettings({ labelStyles: this.checkedLabelStyles() });
+    } else if (target.name === "dimUnusedKeys" && event.type === "change") {
+      this._model?.updateSettings({ dimUnusedKeys: (target as HTMLInputElement).checked });
+    } else if (target.name === "keyboardRange" && isKeyboardRange(target.value)) {
+      this._model?.updateSettings({ keyboardRange: target.value });
     } else if (target.name === "context" && isKeyContext(target.value)) {
       this._model?.updateSettings({ context: target.value });
     } else if (target.name === "noteDuration") {
@@ -68,19 +75,11 @@ export class SettingsScreen extends HTMLElement {
     }
   };
 
-  private onClick = (event: Event): void => {
-    const action = (event.target as Element).closest<HTMLElement>("[data-action]")?.dataset.action;
-    if (action === "reset") this.setConfirmingReset(true);
-    if (action === "cancel-reset") this.setConfirmingReset(false);
-    if (action === "confirm-reset") {
-      this._model?.resetStatistics();
-      this.setConfirmingReset(false);
-    }
-  };
-
-  private setConfirmingReset(value: boolean): void {
-    this.isConfirmingReset = value;
-    this.render();
+  private checkedLabelStyles(): DegreeLabelStyle[] {
+    const checked = new Set(
+      [...this.querySelectorAll<HTMLInputElement>("[name=labelStyles]:checked")].map((checkbox) => checkbox.value),
+    );
+    return degreeLabelStyles.filter((style) => checked.has(style));
   }
 }
 
@@ -96,20 +95,26 @@ function selectRow(title: string, name: string, options: (readonly [string, stri
   return `<label class="row"><span>${escapeHtml(title)}</span><select name="${name}">${optionsMarkup}</select></label>`;
 }
 
+function labelStyleRow(style: DegreeLabelStyle, selected: readonly DegreeLabelStyle[]): string {
+  const checked = selected.includes(style) ? " checked" : "";
+  return (
+    `<label class="row"><span>${escapeHtml(labelStyleTitle(style))}</span>` +
+    `<input type="checkbox" name="labelStyles" value="${style}"${checked}></label>`
+  );
+}
+
+function toggleRow(title: string, name: string, checked: boolean): string {
+  return (
+    `<label class="row"><span>${escapeHtml(title)}</span>` +
+    `<input type="checkbox" name="${name}"${checked ? " checked" : ""}></label>`
+  );
+}
+
 function noteLengthRow(noteDuration: number): string {
   const { min, max, step } = noteDurationRange;
   return (
     `<label class="row"><span>Note length</span><span class="slider">` +
     `<input type="range" name="noteDuration" min="${min}" max="${max}" step="${step}" value="${noteDuration}">` +
     `<output>${noteDuration.toFixed(2)}</output></span></label>`
-  );
-}
-
-function resetMarkup(isConfirming: boolean): string {
-  if (!isConfirming) return `<button class="row destructive" data-action="reset">Reset Progress</button>`;
-  return (
-    `<div class="row confirm"><span>Reset all progress?</span><span class="confirm-actions">` +
-    `<button data-action="cancel-reset">Cancel</button>` +
-    `<button class="destructive" data-action="confirm-reset">Reset Progress</button></span></div>`
   );
 }

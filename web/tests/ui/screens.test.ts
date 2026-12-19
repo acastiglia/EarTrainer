@@ -16,6 +16,16 @@ function settings(model: FakeModel): SettingsScreen {
   return screen;
 }
 
+function checkedStyles(screen: HTMLElement): string[] {
+  return [...screen.querySelectorAll<HTMLInputElement>("[name=labelStyles]:checked")].map((box) => box.value);
+}
+
+function toggle(screen: HTMLElement, style: string): void {
+  const box = screen.querySelector<HTMLInputElement>(`[name=labelStyles][value=${style}]`)!;
+  box.checked = !box.checked;
+  box.dispatchEvent(new Event("change", { bubbles: true }));
+}
+
 function change(control: HTMLInputElement | HTMLSelectElement, value: string, type = "change"): void {
   control.value = value;
   control.dispatchEvent(new Event(type, { bubbles: true }));
@@ -63,12 +73,45 @@ describe("progress-screen", () => {
     expect(rows[0].textContent).toBe("You hear mi as fa3×");
   });
 
-  it("uses the label style and updates on model changes", () => {
+  it("uses the first non-note-name style and updates on model changes", () => {
     const model = new FakeModel();
-    model.updateSettings({ labelStyle: "noteName" });
+    model.updateSettings({ labelStyles: ["noteName", "number"] });
     const screen = progress(model);
     model.record(0, 2);
-    expect(screen.querySelector(".confusion-row")!.textContent).toBe("You hear C as D1×");
+    expect(screen.querySelector(".confusion-row")!.textContent).toBe("You hear 1 as 21×");
+  });
+
+  it("falls back to solfège when only note names are chosen", () => {
+    const model = new FakeModel();
+    model.updateSettings({ labelStyles: ["noteName"] });
+    model.record(0, 0);
+    expect(progress(model).querySelector(".degree-row")!.textContent).toContain("do");
+  });
+
+  it("hides the reset button in the empty state", () => {
+    expect(progress(new FakeModel()).querySelector("[data-action=reset]")).toBeNull();
+  });
+
+  it("asks for confirmation before resetting progress", () => {
+    const model = new FakeModel();
+    model.record(0, 0);
+    const screen = progress(model);
+    screen.querySelector<HTMLElement>("[data-action=reset]")!.click();
+    expect(model.resetCalls).toBe(0);
+    expect(screen.textContent).toContain("Reset all progress?");
+    screen.querySelector<HTMLElement>("[data-action=confirm-reset]")!.click();
+    expect(model.resetCalls).toBe(1);
+    expect(screen.textContent).toContain("No answers yet");
+  });
+
+  it("cancelling the confirmation resets nothing", () => {
+    const model = new FakeModel();
+    model.record(0, 0);
+    const screen = progress(model);
+    screen.querySelector<HTMLElement>("[data-action=reset]")!.click();
+    screen.querySelector<HTMLElement>("[data-action=cancel-reset]")!.click();
+    expect(model.resetCalls).toBe(0);
+    expect(screen.querySelector("[data-action=reset]")).not.toBeNull();
   });
 });
 
@@ -77,20 +120,52 @@ describe("settings-screen", () => {
 
   it("reflects the current settings", () => {
     const model = new FakeModel();
-    model.updateSettings({ labelStyle: "number", context: "drone", noteDuration: 0.45 });
+    model.updateSettings({ labelStyles: ["number", "noteName"], keyboardRange: "twoOctaves", context: "drone", noteDuration: 0.45 });
     const screen = settings(model);
-    expect(screen.querySelector<HTMLSelectElement>("[name=labelStyle]")!.value).toBe("number");
+    expect(checkedStyles(screen)).toEqual(["number", "noteName"]);
+    expect(screen.querySelector<HTMLSelectElement>("[name=keyboardRange]")!.value).toBe("twoOctaves");
     expect(screen.querySelector<HTMLSelectElement>("[name=context]")!.value).toBe("drone");
     expect(screen.querySelector("output")!.textContent).toBe("0.45");
   });
 
-  it("updates the label style, context and note length through the model", () => {
+  it("toggles each label style independently, in style order", () => {
     const model = new FakeModel();
     const screen = settings(model);
-    change(screen.querySelector("[name=labelStyle]")!, "noteName");
+    toggle(screen, "noteName");
+    toggle(screen, "number");
+    toggle(screen, "solfege");
+    expect(model.updates).toEqual([
+      { labelStyles: ["solfege", "noteName"] },
+      { labelStyles: ["solfege", "number", "noteName"] },
+      { labelStyles: ["number", "noteName"] },
+    ]);
+    expect(checkedStyles(screen)).toEqual(["number", "noteName"]);
+  });
+
+  it("toggles dimming of notes outside the exercise", () => {
+    const model = new FakeModel();
+    const screen = settings(model);
+    const box = screen.querySelector<HTMLInputElement>("[name=dimUnusedKeys]")!;
+    expect(box.checked).toBe(true);
+    box.checked = false;
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+    box.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(model.updates).toEqual([{ dimUnusedKeys: false }]);
+  });
+
+  it("allows every label style to be unchecked", () => {
+    const model = new FakeModel();
+    toggle(settings(model), "solfege");
+    expect(model.updates).toEqual([{ labelStyles: [] }]);
+  });
+
+  it("updates the keyboard range, context and note length through the model", () => {
+    const model = new FakeModel();
+    const screen = settings(model);
+    change(screen.querySelector("[name=keyboardRange]")!, "twoOctaves");
     change(screen.querySelector("[name=context]")!, "drone");
     change(screen.querySelector("[name=noteDuration]")!, "0.8", "input");
-    expect(model.updates).toEqual([{ labelStyle: "noteName" }, { context: "drone" }, { noteDuration: 0.8 }]);
+    expect(model.updates).toEqual([{ keyboardRange: "twoOctaves" }, { context: "drone" }, { noteDuration: 0.8 }]);
     expect(screen.querySelector("output")!.textContent).toBe("0.80");
   });
 
@@ -99,25 +174,5 @@ describe("settings-screen", () => {
     const slider = screen.querySelector("[name=noteDuration]");
     change(slider as HTMLInputElement, "0.5", "input");
     expect(screen.querySelector("[name=noteDuration]")).toBe(slider);
-  });
-
-  it("asks for confirmation before resetting progress", () => {
-    const model = new FakeModel();
-    const screen = settings(model);
-    screen.querySelector<HTMLElement>("[data-action=reset]")!.click();
-    expect(model.resetCalls).toBe(0);
-    expect(screen.textContent).toContain("Reset all progress?");
-    screen.querySelector<HTMLElement>("[data-action=confirm-reset]")!.click();
-    expect(model.resetCalls).toBe(1);
-    expect(screen.querySelector("[data-action=reset]")).not.toBeNull();
-  });
-
-  it("cancelling the confirmation resets nothing", () => {
-    const model = new FakeModel();
-    const screen = settings(model);
-    screen.querySelector<HTMLElement>("[data-action=reset]")!.click();
-    screen.querySelector<HTMLElement>("[data-action=cancel-reset]")!.click();
-    expect(model.resetCalls).toBe(0);
-    expect(screen.querySelector("[data-action=reset]")).not.toBeNull();
   });
 });
