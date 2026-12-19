@@ -88,7 +88,7 @@ practice-screen {
   container-type: size;
 }
 .question-panel-slot { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; }
-.question-panel-slot:has(.start-button) { justify-content: center; }
+.question-panel-slot:has(.card) { justify-content: center; }
 .keyboard-slot {
   display: block;
   flex: none;
@@ -97,12 +97,17 @@ practice-screen {
   margin-inline: auto;
   height: min(max(50cqh, 200px), 420px);
 }
+.card { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; max-width: 360px; text-align: center; }
+.card .group { width: 100%; text-align: left; }
+.card .result { margin: 0; font-size: 18px; }
 .start-button { font-size: 20px; padding: 14px 40px; border-radius: 12px; }
 .question-panel { display: flex; flex-direction: column; gap: 16px; align-items: center; width: 100%; max-width: 640px; }
 .question-header { display: flex; justify-content: space-between; align-items: center; width: 100%; }
 .question-header h2 { font-size: 22px; }
+.header-actions { display: flex; gap: 8px; align-items: center; }
+button.secondary-button { background: none; border: 1px solid var(--separator); color: var(--secondary); }
 .controls { display: flex; gap: 12px; }
-.score { display: flex; gap: 16px; margin: 0; font-size: 14px; color: var(--secondary); font-variant-numeric: tabular-nums; }
+.score { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin: 0; font-size: 14px; color: var(--secondary); font-variant-numeric: tabular-nums; }
 .feedback { min-height: 44px; margin: 0; width: 100%; }
 .prompt { display: flex; align-items: center; justify-content: center; font-weight: 600; color: var(--secondary); }
 .answer { display: flex; align-items: center; gap: 12px; }

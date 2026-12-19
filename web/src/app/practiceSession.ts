@@ -16,11 +16,14 @@ export const systemTimers: Timers = {
 const questionsPerKey = 5;
 
 export class PracticeSession extends EventTarget implements PracticeSessionApi {
-  readonly score = new SessionScore();
+  score = new SessionScore();
   question: Question;
   answeredPitch: Pitch | undefined;
   litPitches: ReadonlySet<Pitch> = new Set();
   hasStarted = false;
+  isFinished = false;
+  questionCount: number | null = null;
+  questionNumber = 1;
 
   private readonly generator: QuestionGenerator;
   private lightingHandle: unknown;
@@ -45,19 +48,41 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
 
   start(): Promise<void> {
     if (this.hasStarted) return Promise.resolve();
+    const { practiceKey, questionCount, preset } = this.model.settings;
     this.hasStarted = true;
+    this.questionCount = questionCount;
+    this.questionNumber = 1;
+    this.score = new SessionScore();
+    this.generator.preset = preset;
+    this.generator.fixedKey = practiceKey === "random" ? undefined : practiceKey;
+    this.clearQuestionState();
+    this.question = this.generator.next();
     this.playPrompt();
     this.notify();
     return Promise.resolve();
   }
 
   next(): void {
-    this.cancelLighting();
-    this.litPitches = new Set();
-    this.answeredPitch = undefined;
+    if (this.isLastQuestion) {
+      this.finish();
+      return;
+    }
+    this.clearQuestionState();
+    this.questionNumber += 1;
     this.generator.preset = this.model.settings.preset;
     this.question = this.generator.next();
     this.playPrompt();
+    this.notify();
+  }
+
+  end(): void {
+    if (this.hasStarted && !this.isFinished) this.finish();
+  }
+
+  reset(): void {
+    this.stopPlayback();
+    this.hasStarted = false;
+    this.isFinished = false;
     this.notify();
   }
 
@@ -82,6 +107,27 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     this.model.player.play(events);
     this.notify();
     this.light(events, 0, 0);
+  }
+
+  private get isLastQuestion(): boolean {
+    return this.questionCount !== null && this.questionNumber >= this.questionCount;
+  }
+
+  private finish(): void {
+    this.stopPlayback();
+    this.isFinished = true;
+    this.notify();
+  }
+
+  private stopPlayback(): void {
+    this.model.player.stop();
+    this.clearQuestionState();
+  }
+
+  private clearQuestionState(): void {
+    this.cancelLighting();
+    this.litPitches = new Set();
+    this.answeredPitch = undefined;
   }
 
   private playPrompt(): void {

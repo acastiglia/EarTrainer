@@ -39,8 +39,13 @@ export class FakeSession extends EventTarget implements PracticeSessionApi {
   answeredPitch: Pitch | undefined;
   litPitches: ReadonlySet<Pitch> = new Set();
   hasStarted = false;
+  isFinished = false;
+  questionCount: number | null = 20;
+  questionNumber = 1;
   startCalls = 0;
   nextCalls = 0;
+  endCalls = 0;
+  resetCalls = 0;
   replayNoteCalls = 0;
   replayContextCalls = 0;
   answers: Pitch[] = [];
@@ -59,6 +64,19 @@ export class FakeSession extends EventTarget implements PracticeSessionApi {
   next(): void {
     this.nextCalls += 1;
     this.answeredPitch = undefined;
+    this.changed();
+  }
+
+  end(): void {
+    this.endCalls += 1;
+    this.isFinished = true;
+    this.changed();
+  }
+
+  reset(): void {
+    this.resetCalls += 1;
+    this.hasStarted = false;
+    this.isFinished = false;
     this.changed();
   }
 

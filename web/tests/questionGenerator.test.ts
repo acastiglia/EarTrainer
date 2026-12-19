@@ -15,6 +15,21 @@ describe("QuestionGenerator", () => {
     }
   });
 
+  it("uses the fixed key for every question", () => {
+    const generator = makeGenerator("diatonic", 1);
+    generator.fixedKey = 6;
+    for (let index = 0; index < 30; index++) expect(generator.next().key).toBe(6);
+  });
+
+  it("returns to random keys when the fixed key is cleared", () => {
+    const generator = makeGenerator("diatonic", 1);
+    generator.fixedKey = 6;
+    generator.next();
+    generator.fixedKey = undefined;
+    const keys = new Set(Array.from({ length: 50 }, () => generator.next().key));
+    expect(keys.size).toBeGreaterThan(1);
+  });
+
   it("never repeats the previous tonic", () => {
     const generator = makeGenerator("diatonic", 1);
     let previous = generator.next().key;

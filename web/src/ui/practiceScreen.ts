@@ -1,5 +1,5 @@
-import { degreeLabel, degreesOf, degreePresets, isDegreePreset, keyName, keyboardPitches, presetTitle } from "../core";
-import type { DegreeLabelStyle, Key, ScaleDegree } from "../core";
+import { allKeys, degreeLabel, degreesOf, degreePresets, isDegreePreset, keyName, keyboardPitches, presetTitle, questionCountOptions } from "../core";
+import type { DegreeLabelStyle, Key, PracticeSettings, ScaleDegree } from "../core";
 import { changeEvent } from "../app/contracts";
 import type { AppModelApi, PracticeSessionApi } from "../app/contracts";
 import { escapeHtml } from "./html";
@@ -51,11 +51,18 @@ export class PracticeScreen extends HTMLElement {
 
   private render = (): void => {
     if (!this.isConnected || !this._model || !this._session) return;
-    const started = this._session.hasStarted;
-    this.keyboard.hidden = !started;
-    this.panel.innerHTML = started ? this.questionPanelMarkup(this._model, this._session) : startMarkup();
-    if (started) this.updateKeyboard(this._model, this._session);
+    const session = this._session;
+    const inProgress = isInProgress(session);
+    this.keyboard.hidden = !inProgress;
+    this.panel.innerHTML = this.panelMarkup(this._model, session);
+    if (inProgress) this.updateKeyboard(this._model, session);
   };
+
+  private panelMarkup(model: AppModelApi, session: PracticeSessionApi): string {
+    if (!session.hasStarted) return startMarkup(model.settings);
+    if (session.isFinished) return summaryMarkup(session);
+    return this.questionPanelMarkup(model, session);
+  }
 
   private updateKeyboard(model: AppModelApi, session: PracticeSessionApi): void {
     this.keyboard.key = session.question.key;
@@ -83,7 +90,10 @@ export class PracticeScreen extends HTMLElement {
 
   private onClick = (event: Event): void => {
     const action = (event.target as Element).closest<HTMLElement>("[data-action]")?.dataset.action;
-    if (action === "start") void this.start();
+    if (action === "start") void this.start(false);
+    if (action === "restart") void this.start(true);
+    if (action === "done") this._session?.reset();
+    if (action === "end") this._session?.end();
     if (action === "replay-note") this._session?.replayNote();
     if (action === "replay-key") this._session?.replayContext();
     if (action === "next") this._session?.next();
@@ -91,20 +101,21 @@ export class PracticeScreen extends HTMLElement {
 
   private onChange = (event: Event): void => {
     const target = event.target as HTMLSelectElement;
-    if (target.dataset.role === "preset" && isDegreePreset(target.value)) {
-      this._model?.updateSettings({ preset: target.value });
-    }
+    const changes = settingsChange(target.dataset.role, target.value);
+    if (changes) this._model?.updateSettings(changes);
   };
 
   private onKeyPress = (event: Event): void => {
-    this._session?.answer((event as CustomEvent<KeyPressDetail>).detail.pitch);
+    if (!this._session || !isInProgress(this._session)) return;
+    this._session.answer((event as CustomEvent<KeyPressDetail>).detail.pitch);
   };
 
-  private async start(): Promise<void> {
+  private async start(restart: boolean): Promise<void> {
     if (!this._model || !this._session || this.isStarting) return;
     this.isStarting = true;
     try {
       await this._model.player.unlock();
+      if (restart) this._session.reset();
       await this._session.start();
     } finally {
       this.isStarting = false;
@@ -117,6 +128,8 @@ export class PracticeScreen extends HTMLElement {
     const session = this._session!;
     if (event.key === " ") {
       session.replayNote();
+    } else if (event.key === "Escape") {
+      session.end();
     } else if (event.key === "Enter") {
       if (!session.isAnswered) return;
       session.next();
@@ -133,7 +146,7 @@ export class PracticeScreen extends HTMLElement {
   };
 
   private acceptsShortcuts(event: KeyboardEvent): boolean {
-    if (!this._session?.hasStarted || this.closest("[hidden]")) return false;
+    if (!this._session || !isInProgress(this._session) || this.closest("[hidden]")) return false;
     if (event.ctrlKey || event.metaKey || event.altKey) return false;
     return !formControls.has((event.target as Element | null)?.tagName ?? "");
   }
@@ -146,23 +159,82 @@ function targetLabel(styles: readonly DegreeLabelStyle[], degree: ScaleDegree, k
   return `${label} (${others.map((style) => degreeLabel(style, degree, key)).join(", ")})`;
 }
 
-function startMarkup(): string {
-  return `<button class="start-button" data-action="start">Start</button>`;
+function isInProgress(session: PracticeSessionApi): boolean {
+  return session.hasStarted && !session.isFinished;
+}
+
+function settingsChange(role: string | undefined, value: string): Partial<PracticeSettings> | undefined {
+  if (role === "preset" && isDegreePreset(value)) return { preset: value };
+  if (role === "practiceKey") return { practiceKey: value === "random" ? "random" : Number(value) };
+  if (role === "questionCount") return { questionCount: value === "unlimited" ? null : Number(value) };
+  return undefined;
+}
+
+function optionsMarkup(options: (readonly [string, string])[], selected: string): string {
+  return options
+    .map(([value, text]) => `<option value="${value}"${value === selected ? " selected" : ""}>${escapeHtml(text)}</option>`)
+    .join("");
+}
+
+const presetOptions = degreePresets.map((preset) => [preset, presetTitle(preset)] as const);
+
+function startRow(title: string, role: string, options: (readonly [string, string])[], selected: string): string {
+  return (
+    `<label class="row"><span>${escapeHtml(title)}</span>` +
+    `<select data-role="${role}">${optionsMarkup(options, selected)}</select></label>`
+  );
+}
+
+function startMarkup({ practiceKey, preset, questionCount }: Readonly<PracticeSettings>): string {
+  const keyOptions = [["random", "Random"] as const, ...allKeys.map((key) => [String(key), keyName(key)] as const)];
+  const countOptions = questionCountOptions.map(({ value, title }) => [String(value ?? "unlimited"), title] as const);
+  return (
+    `<section class="card"><h2>Practice</h2><div class="group">` +
+    startRow("Key", "practiceKey", keyOptions, String(practiceKey)) +
+    startRow("Notes", "preset", [...presetOptions], preset) +
+    startRow("Questions", "questionCount", countOptions, String(questionCount ?? "unlimited")) +
+    `</div><button class="start-button" data-action="start">Start</button></section>`
+  );
+}
+
+function summaryMarkup(session: PracticeSessionApi): string {
+  const { answered, correct, accuracy, bestStreak } = session.score;
+  const complete = session.questionCount !== null && answered >= session.questionCount;
+  const result =
+    accuracy === undefined
+      ? "No questions answered"
+      : `${correct} of ${answered} correct (${Math.round(accuracy * 100)}%)`;
+  return (
+    `<section class="card"><h2>${complete ? "Session complete" : "Session ended"}</h2>` +
+    `<p class="result">${result}</p>` +
+    (answered > 0 ? `<p class="score">Best streak ${bestStreak}</p>` : "") +
+    `<div class="controls"><button class="primary" data-action="restart">Practice Again</button>` +
+    `<button data-action="done">Done</button></div></section>`
+  );
 }
 
 function headerMarkup(keyTitle: string, selectedPreset: string): string {
-  const options = degreePresets
-    .map((preset) => `<option value="${preset}"${preset === selectedPreset ? " selected" : ""}>${escapeHtml(presetTitle(preset))}</option>`)
-    .join("");
   return (
-    `<div class="question-header"><h2>${escapeHtml(keyTitle)}</h2>` +
-    `<select data-role="preset" aria-label="Notes">${options}</select></div>`
+    `<div class="question-header"><h2>${escapeHtml(keyTitle)}</h2><div class="header-actions">` +
+    `<select data-role="preset" aria-label="Notes">${optionsMarkup([...presetOptions], selectedPreset)}</select>` +
+    `<button class="secondary-button" data-action="end">End</button></div></div>`
   );
+}
+
+function progressText({ questionNumber, questionCount }: PracticeSessionApi): string {
+  return questionCount === null ? `Question ${questionNumber}` : `Question ${questionNumber} of ${questionCount}`;
 }
 
 function scoreMarkup(session: PracticeSessionApi): string {
   const { correct, answered, streak } = session.score;
-  return `<p class="score"><span>${correct}/${answered} correct</span><span>Streak ${streak}</span></p>`;
+  return (
+    `<p class="score"><span>${progressText(session)}</span>` +
+    `<span>${correct}/${answered} correct</span><span>Streak ${streak}</span></p>`
+  );
+}
+
+function nextLabel({ questionNumber, questionCount }: PracticeSessionApi): string {
+  return questionNumber === questionCount ? "Finish" : "Next";
 }
 
 function feedbackMarkup(session: PracticeSessionApi, targetLabel: string): string {
@@ -173,6 +245,6 @@ function feedbackMarkup(session: PracticeSessionApi, targetLabel: string): strin
     `<span class="icon" aria-hidden="true">${correct ? "✓" : "✗"}</span>` +
     `<div class="verdict"><strong>${correct ? "Correct" : "Not quite"}</strong>` +
     `<span>The note was ${escapeHtml(targetLabel)}</span></div>` +
-    `<button class="primary" data-action="next">Next</button></div>`
+    `<button class="primary" data-action="next">${nextLabel(session)}</button></div>`
   );
 }
