@@ -159,7 +159,7 @@ Added 19 Dec 2026. The built-in synthesizer is the only sound today. Three ways 
    - *Native:* load the same files into `AVAudioEngine`, either through `AVAudioUnitSampler` or by mixing buffers in the existing renderer.
    - *Testing:* the core keeps deciding which notes play and when; only the sample lookup and mixing are new, and they can be checked against short synthetic test samples.
 2. **A General MIDI SoundFont.** Bundle a SoundFont such as FluidR3 (MIT licence) and play it with `AVAudioUnitSampler` natively and a SoundFont player on the web. It brings other instruments for free (for example a string pad for the drone), but full banks run to many MB, so it would be trimmed to the instruments used (1–3 MB), and two different players make the native and web sound harder to keep identical.
-3. **A better synthesizer (in progress).** Improve the additive synthesizer: per-partial decay, slight inharmonicity, more partials in the bass, a short hammer noise, and a light reverb. It needs no download and stays fully deterministic and testable in both cores, but it can only approach a real piano.
+3. **A better synthesizer (in progress).** Improve the additive synthesizer: per-partial decay, slight inharmonicity, more partials in the bass, a short hammer noise, and a light reverb. It needs no download and stays fully deterministic and testable in both cores, but it can only approach a real piano. A possible later improvement is rendering at 22.05 kHz instead of 44.1 kHz: the sound has almost nothing above 10 kHz, so this would halve render time with little audible change.
 
 | | 1. Recorded samples | 2. SoundFont | 3. Better synth |
 | --- | --- | --- | --- |

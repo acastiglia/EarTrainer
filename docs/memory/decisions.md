@@ -21,6 +21,7 @@ Settled decisions and the reason for each, newest last. Change one only after di
 - **Rendered, not streamed.** Each prompt is rendered to one PCM buffer by `ToneRenderer` and played as a whole.
 - **Fixed gain.** Each note's gain is `peak / sum(harmonics)`, and a mix is scaled down only if it would clip, so the target note is as loud after a cadence as when played alone. The cadence voices play at 0.35.
 - **Web audio wakes on every play.** The player resumes the `AudioContext` before each sound and replaces a closed or stuck one, because iOS Safari suspends it when the page loses focus.
+- **44.1 kHz sample rate, for now.** Kept on 19 Dec 2026 when the piano-like synthesizer landed. 22.05 kHz would halve render time and is listed as a possible improvement in `status.md`.
 - **Realistic sound.** Recorded samples through a sampler of our own are the long-term plan for the piano, with the synthesizer kept for the drone and as the fallback; a better synthesizer comes first because it needs no download. See *Future work: realistic sound* in the proposal.
 
 ## Practice
