@@ -2,7 +2,7 @@ import EarTrainerCore
 import Foundation
 import Observation
 
-/// App-wide state: practice settings and lifetime statistics, saved to UserDefaults.
+/// App-wide state: practice settings, the learner's note sets and lifetime statistics, saved to UserDefaults.
 @MainActor
 @Observable
 final class AppModel {
@@ -17,6 +17,19 @@ final class AppModel {
         didSet { save(statistics, forKey: Keys.statistics) }
     }
 
+    private(set) var customNoteSets: [NoteSet] {
+        didSet {
+            if let data = try? NoteSet.encodeCustomSets(customNoteSets) {
+                defaults.set(data, forKey: Keys.noteSets)
+            }
+        }
+    }
+
+    /// The selected note set; Do, Mi, Sol if `settings.noteSetID` names none, for example after a deletion.
+    var noteSet: NoteSet {
+        NoteSet.resolve(id: settings.noteSetID, customSets: customNoteSets)
+    }
+
     let audio = AudioPlayer()
 
     private let defaults: UserDefaults
@@ -24,12 +37,14 @@ final class AppModel {
     private enum Keys {
         static let settings = "practiceSettings"
         static let statistics = "statistics"
+        static let noteSets = "noteSets"
     }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         settings = Self.load(PracticeSettings.self, forKey: Keys.settings, from: defaults) ?? .default
         statistics = Self.load(Statistics.self, forKey: Keys.statistics, from: defaults) ?? Statistics()
+        customNoteSets = defaults.data(forKey: Keys.noteSets).map(NoteSet.decodeCustomSets(from:)) ?? []
         audio.instrument = settings.instrument
     }
 
@@ -39,6 +54,23 @@ final class AppModel {
 
     func resetStatistics() {
         statistics.reset()
+    }
+
+    /// Adds the set, or replaces the one with its id, and selects it.
+    func saveNoteSet(_ noteSet: NoteSet) {
+        if let index = customNoteSets.firstIndex(where: { $0.id == noteSet.id }) {
+            customNoteSets[index] = noteSet
+        } else {
+            customNoteSets.append(noteSet)
+        }
+        settings.noteSetID = noteSet.id
+    }
+
+    func deleteNoteSet(id: String) {
+        customNoteSets.removeAll { $0.id == id }
+        if settings.noteSetID == id {
+            settings.noteSetID = NoteSet.doMiSol.id
+        }
     }
 
     private func save<T: Encodable>(_ value: T, forKey key: String) {

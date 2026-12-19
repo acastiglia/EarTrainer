@@ -31,7 +31,7 @@ public struct PracticeSettings: Codable, Equatable, Sendable {
         case preset
     }
 
-    /// The selected note set; Do, Mi, Sol if `noteSetID` names none.
+    /// The selected built-in set; Do, Mi, Sol if `noteSetID` names none. Custom sets resolve through `NoteSet.resolve(id:customSets:)`.
     public var noteSet: NoteSet {
         get { NoteSet.builtIn(id: noteSetID) ?? .doMiSol }
         set { noteSetID = newValue.id }

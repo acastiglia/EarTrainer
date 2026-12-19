@@ -7,6 +7,8 @@ import Observation
 @Observable
 final class PracticeSession {
     private(set) var question: Question
+    /// The note set `question` came from; a change of set takes effect at the next question.
+    private(set) var noteSet: NoteSet
     private(set) var score = SessionScore()
     private(set) var answeredPitch: Pitch?
     private(set) var litPitches: Set<Pitch> = []
@@ -18,7 +20,8 @@ final class PracticeSession {
 
     init(model: AppModel) {
         self.model = model
-        generator = RandomQuestionGenerator(noteSet: model.settings.noteSet)
+        noteSet = model.noteSet
+        generator = RandomQuestionGenerator(noteSet: model.noteSet)
         question = generator.next()
     }
 
@@ -41,7 +44,8 @@ final class PracticeSession {
         lightingTask?.cancel()
         litPitches = []
         answeredPitch = nil
-        generator.noteSet = model.settings.noteSet
+        noteSet = model.noteSet
+        generator.noteSet = noteSet
         question = generator.next()
         model.audio.play(question.promptEvents(context: context, noteDuration: noteDuration))
     }
