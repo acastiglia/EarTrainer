@@ -17,6 +17,16 @@ final class QuestionGeneratorTests: XCTestCase {
         }
     }
 
+    func testRestartBeginsAFullRunInANewKey() {
+        var generator = makeGenerator(questionsPerKey: 5)
+        for _ in 0..<3 { _ = generator.next() }
+        generator.restart()
+        let questions = (0..<10).map { _ in generator.next() }
+        XCTAssertEqual(Set(questions[0..<5].map(\.key)).count, 1)
+        XCTAssertEqual(Set(questions[5..<10].map(\.key)).count, 1)
+        XCTAssertNotEqual(questions[4].key, questions[5].key)
+    }
+
     func testNewKeyNeverRepeatsPreviousTonic() {
         var generator = makeGenerator(questionsPerKey: 1)
         var previous = generator.next().key

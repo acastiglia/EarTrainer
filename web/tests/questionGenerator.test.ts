@@ -17,6 +17,16 @@ describe("QuestionGenerator", () => {
     }
   });
 
+  it("begins a full run in a new key after restart", () => {
+    const generator = makeGenerator("diatonic", 5);
+    for (let index = 0; index < 3; index++) generator.next();
+    generator.restart();
+    const keys = Array.from({ length: 10 }, () => generator.next().key);
+    expect(new Set(keys.slice(0, 5)).size).toBe(1);
+    expect(new Set(keys.slice(5)).size).toBe(1);
+    expect(keys[4]).not.toBe(keys[5]);
+  });
+
   it("uses the fixed key for every question", () => {
     const generator = makeGenerator("diatonic", 1);
     generator.fixedKey = 6;

@@ -287,6 +287,28 @@ describe("PracticeSession", () => {
     expect(session.questionNumber).toBe(2);
   });
 
+  it("asks five questions in each key, from the first question of every session", async () => {
+    for (let seed = 1n; seed < 10n; seed++) {
+      const model = new AppModel(new FakeStorage(), new FakePlayer());
+      model.updateSettings({ questionCount: 20 });
+      const session = new PracticeSession(model, seededRandomSource(seed), systemTimers);
+      for (let round = 0; round < 2; round++) {
+        await session.start();
+        const keys = [session.question.key];
+        for (let index = 1; index < 20; index++) {
+          session.next();
+          keys.push(session.question.key);
+        }
+        for (let block = 0; block < 20; block += 5) {
+          expect(new Set(keys.slice(block, block + 5)).size, `seed ${seed}, block at ${block}`).toBe(1);
+        }
+        session.next();
+        expect(session.isFinished).toBe(true);
+        session.reset();
+      }
+    }
+  });
+
   it("starts in a random key by default", async () => {
     const keys = new Set<number>();
     for (let seed = 1n; seed < 20n; seed++) {
