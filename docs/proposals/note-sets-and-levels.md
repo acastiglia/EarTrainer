@@ -28,13 +28,13 @@ All of this lives in both cores (Swift and TypeScript), with shared fixtures, as
 | `notes` | The `PresetNote`s it asks for, kept sorted and without duplicates |
 
 - A set needs at least **two distinct degrees**, because the generator never asks the same degree twice in a row.
-- Notes may span **two octaves** (octave 0 or 1), as Do, Mi, Sol, Do already does. The keyboard range setting is raised to two octaves automatically while a set needs it.
+- Notes may span **two octaves** (octave 0 or 1), as Do, Mi, Sol, Do already does. The one-octave keyboard runs from do to upper do in the current key, so it already fits any set whose only octave-1 note is upper do. For sets with other octave-1 notes, the keyboard shows the two octaves from do to the do two octaves up, **in the current key**. Today's two-octave range is fixed at C4–C6, which can't hold, say, upper re in the key of B, so step 1 makes it key-relative.
 - The six presets become built-in note sets with the same ids and titles, so saved settings and statistics keep working. `DegreePreset` is removed once nothing uses it.
-- Custom sets are saved on the device, on the web under `earTrainer.noteSets`.
+- Custom sets are saved on the device, on the web under `earTrainer.noteSets`. If the selected set is deleted, practice falls back to Do, Mi, Sol.
 
 ### Exercises
 
-An **exercise** is what a session practises and what the session history compares by: a note set's notes plus the context (cadence or drone) and the cadence frequency (every question, or only on a key change). Its identity is derived from those, not from a name, for example `1.0,3.0,5.0|cadence|every`. Two sets with the same notes are the same exercise, so renaming or recreating a set keeps its history, and editing a set's notes starts a new one.
+An **exercise** is what a session practises and what the session history compares by: a note set's notes plus everything that changes how hard it is to hear them: the context (cadence or drone), the cadence frequency (every question, or only on a key change) and the target range. Its identity is derived from those, not from a name. For do, mi and sol (degrees 0, 4 and 7 in semitones, octave 0) after a cadence it is `0.0,4.0,7.0|cadence|every|oneOctave`. Note length, the key arpeggio and the practice key are left out: they change the experience less, and splitting on them would leave too little history to compare. Two sets with the same notes are the same exercise, so renaming or recreating a set keeps its history, and editing a set's notes starts a new one.
 
 ### Levels and paths
 
@@ -53,9 +53,13 @@ An **exercise** is what a session practises and what the session history compare
 | `levels` | In order |
 | `locksLevels` | Whether a level stays locked until the one before is passed. On for the built-in path; a learner's own path can turn it off and treat levels as a playlist |
 
-The built-in path is read-only; to change it, the learner duplicates it. Progress is kept per path: the current level and the levels passed. A level, once passed, stays passed, even if its rule is later made stricter.
+The built-in path is read-only; to change it, the learner duplicates it.
 
-Whether a level is passed is worked out from the session history, from sessions of the level's exercise, wherever they were practised. So practising "Do, Re, Mi, Sol" in free practice counts toward a level with those notes, and moving or editing a level never loses the answers already given.
+Whether a level's rule is met is worked out from the session history, from sessions of the level's exercise, wherever they were practised. So practising "Do, Re, Mi, Sol" in free practice counts toward a level with those notes, and moving or editing a level never loses the answers already given.
+
+Passing, though, is recorded: progress is kept per path as the current level and the set of levels passed. The rule is checked at the end of each session, and a level that meets it is added to the passed set and stays there, even if the history that passed it is later trimmed (the history keeps 500 sessions) or the rule is made stricter.
+
+A level can only be passed once it is unlocked. Sessions practised before then still count, so a learner who already practised a locked level's notes in free practice may pass it in their first session after unlocking it.
 
 ## Deciding when to move on
 
@@ -66,7 +70,8 @@ Lifetime accuracy is the wrong signal for moving up. It mixes the first, fumblin
 The window is the learner's **last 3 sessions** of the level's exercise, wherever they were practised (on the path or in free practice):
 
 - Only sessions with at least **10 answers** count, so a session ended after a few questions neither passes nor blocks a level.
-- If those sessions hold fewer than **30 answers** in all (short sessions), the window reaches back to earlier sessions until it has 30, up to 6 sessions.
+- If those sessions hold fewer than **30 answers** in all (short sessions), the window reaches back to earlier sessions until it has 30, up to 6 sessions. Every check below applies to every session in the window.
+- Days are calendar days in the learner's time zone.
 - Older sessions fall out as new ones arrive, so a bad day stops counting after three more sessions, and so does a lucky one.
 
 Sessions, rather than a count of answers, are the unit because they match how people practise: one tired evening is one data point, not a third of the evidence, and "pass your last three sessions" is easy to understand and to see on the level card.
@@ -79,7 +84,7 @@ A level is passed when, over the window:
 | --- | --- | --- |
 | **Overall accuracy** | At least 90% | The main measure |
 | **Every session** | Each at least 80% | Consistency: one excellent session can't carry two weak ones |
-| **Every degree** | Each of the level's degrees at least 80%, with at least 4 answers | A strong degree can't hide a weak one. A degree with fewer than 4 answers in the window is judged on its last 4 answers instead |
+| **Every degree** | Each of the level's degrees at least 80%, over at least 5 answers | A strong degree can't hide a weak one. A degree with fewer than 5 answers in the window is judged on its last 5 answers, reaching into earlier sessions; with fewer than 5 answers in all, it isn't met yet. Five is the smallest count where one miss still passes 80% (4 of 5) |
 | **Days** | Sessions on at least 2 different days | Passing should reflect what was remembered, not one long sitting |
 
 The rule presets in the level editor set these together:
@@ -195,7 +200,7 @@ Reached from **All levels ›**. It lists the path's levels in their stages, wit
 ```
 
 - Tapping a passed or current level makes it the current level, for review. Locked levels show their notes but can't be chosen.
-- **Test out ›** on a locked stage runs the 20-question check from the progressive exercises proposal.
+- **Test out ›** on a locked stage runs the 20-question check from the progressive exercises proposal. It arrives in step 9; until then the link isn't shown.
 - The **⋯** menu holds: switch path, **Duplicate Path**, and, on a learner's own path, **Edit Path**, **Rename** and **Delete**.
 
 On a phone this is a pushed screen inside the Practice tab, not a new tab. Progression is something you look at on the way to practising, and a fourth tab would split practice across two places. On iPad and Mac, where there is room, it can sit beside the start card.
@@ -271,25 +276,26 @@ The same screens map onto SwiftUI directly: the switch is a segmented `Picker`, 
 
 ### Accessibility
 
-- Meters carry their numbers as text, and locked, current and passed levels are told apart by words and symbols, not colour alone.
+- Unlock rows carry their numbers as text, and locked, current and passed levels are told apart by words and symbols, not colour alone.
 - Every drag has a Move Up and Move Down alternative.
 - The note set editor's keys are toggle buttons that VoiceOver reads as "Fa, selected".
 
 ## Implementation plan
 
-Each step is its own pull request and leaves the app working. Steps 1 to 3 deliver custom note sets; 4 and 5 lay the ground for levels; 6 to 9 deliver the path.
+Each step is its own pull request and leaves the app working. Steps 1 to 3 deliver custom note sets; 4 and 5 lay the ground for levels; 6 to 10 deliver the path.
 
 | Step | What | Where |
 | --- | --- | --- |
 | 1 | **Note sets in the core.** `NoteSet` with the six built-ins; the generator, dimming and keyboard range take a note set; settings store a note set id, and old saved preset names load unchanged. Exercise identity. No visible change. | Both cores, both apps, fixtures |
 | 2 | **Custom note sets on the web.** Storage, the grouped Notes picker, the note set editor, Edit and Delete. | Web |
 | 3 | **Custom note sets natively.** The same picker and editor sheet. | Native |
-| 4 | **Session history.** From the [session history proposal](session-history.md), keyed by exercise identity. Recording and the end-of-session comparison on the web. | Both cores, web |
+| 4 | **Session history.** From the [session history proposal](session-history.md), keyed by exercise identity (which replaces that proposal's "same practice set and context"). Recording and the end-of-session comparison on the web. | Both cores, web |
 | 5 | **Weighted generator.** New, weak and confused degrees come up more often, as in the progressive exercises proposal. Off in free practice. | Both cores |
-| 6 | **Levels and paths in the core.** `Level`, `Path`, unlock rules and their evaluation from history, the built-in Major keys path, path progress. Fixtures for unlock decisions. | Both cores |
-| 7 | **The path on the web.** The Path and Free practice switch, the level card with meters, the question header, the unlock summary and demonstration, the Path screen, settings set by a level. | Web |
-| 8 | **Editing paths on the web.** Duplicate, the editable path, the level editor, rule presets, Lock levels until passed. Then test-out checks, and the stage 5 options (cadence only on a key change, wider target range). | Web, both cores |
-| 9 | **The path natively.** After the native app has sessions and the history. | Native |
+| 6 | **Levels and paths in the core.** `Level`, `Path`, unlock rules and their evaluation from history, path progress, and the built-in Major keys path up to level 14. Fixtures for unlock decisions. | Both cores |
+| 7 | **The path on the web.** The Path and Free practice switch, the level card with its unlock rows, the question header, the unlock summary and demonstration, the Path screen, settings set by a level. | Web |
+| 8 | **Editing paths on the web.** Duplicate, the editable path, the level editor, rule presets, Lock levels until passed. | Web |
+| 9 | **Completing the path.** Test-out checks; the prompt options for stage 5 (cadence only on a key change, a two-octave target range) in both cores; and levels 15 and 16 of the built-in path, which need them. | Both cores, web |
+| 10 | **The path natively.** After the native app has sessions and the history. | Native |
 
 Each step includes its tests, and the steps that change a UI get screenshots from the existing workflows. The decision log and status file are updated as each lands.
 
