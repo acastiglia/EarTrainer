@@ -421,3 +421,168 @@ describe("PracticeSession", () => {
     expect(changes()).toBe(2);
   });
 });
+
+describe("session recording", () => {
+  const startTime = Date.parse("2026-12-19T10:00:00.000Z");
+
+  function makeRecordedSession(storage = new FakeStorage()) {
+    let now = startTime;
+    const model = new AppModel(storage, new FakePlayer());
+    const session = new PracticeSession(model, seededRandomSource(7n), systemTimers, () => now);
+    const promptLength = () => {
+      const { context, noteDuration, playKeyArpeggio } = model.settings;
+      const isFirst = session.questionNumber === 1;
+      return Math.max(...session.question.promptEvents(context, noteDuration, playKeyArpeggio && isFirst).map(noteEventEnd));
+    };
+    return { model, session, storage, promptLength, advance: (seconds: number) => (now += seconds * 1000) };
+  }
+
+  async function answerAll(session: PracticeSession, count: number) {
+    for (let index = 0; index < count; index++) {
+      session.answer(session.question.target);
+      session.next();
+    }
+  }
+
+  it("records a completed session with its settings and answers", async () => {
+    const { model, session, advance } = makeRecordedSession();
+    model.updateSettings({ questionCount: 10, practiceKey: 5, playKeyArpeggio: true });
+    await session.start();
+    const first = session.question;
+    advance(60);
+    await answerAll(session, 10);
+    const record = session.sessionRecord!;
+    expect(session.isFinished).toBe(true);
+    expect(model.sessionHistory.records).toEqual([record]);
+    expect(record.startedAt).toBe("2026-12-19T10:00:00.000Z");
+    expect(record.endedAt).toBe("2026-12-19T10:01:00.000Z");
+    expect(record.exercise).toBe("0.0,4.0,7.0|cadence|every|oneOctave");
+    expect(record.endedEarly).toBe(false);
+    expect(record.settings).toEqual({
+      noteSet: { id: "doMiSol", title: "Do, Mi, Sol", notes: model.noteSet.notes },
+      context: "cadence",
+      cadenceFrequency: "every",
+      keyboardRange: "oneOctave",
+      practiceKey: 5,
+      questionCount: 10,
+      playKeyArpeggio: true,
+    });
+    expect(record.answers).toHaveLength(10);
+    expect(record.answers[0]).toMatchObject({ key: 5, degree: first.degree, octave: first.octave, answered: first.degree });
+  });
+
+  it("leaves out a random key and an unlimited length, and isn't ended early when unlimited", async () => {
+    const { model, session } = makeRecordedSession();
+    model.updateSettings({ questionCount: null });
+    await session.start();
+    await answerAll(session, 3);
+    session.end();
+    const { settings, endedEarly } = session.sessionRecord!;
+    expect(settings).not.toHaveProperty("practiceKey");
+    expect(settings).not.toHaveProperty("questionCount");
+    expect(endedEarly).toBe(false);
+  });
+
+  it("records the answered degree of a wrong answer", async () => {
+    const { session } = makeRecordedSession();
+    await session.start();
+    const { key, target } = session.question;
+    session.answer(target + 1);
+    session.end();
+    expect(session.sessionRecord!.answers[0].answered).toBe(degreeOf(key, target + 1));
+  });
+
+  it("records a session ended early with at least one answer", async () => {
+    const { model, session } = makeRecordedSession();
+    await session.start();
+    session.answer(session.question.target);
+    session.next();
+    session.end();
+    expect(session.sessionRecord).toMatchObject({ endedEarly: true });
+    expect(session.sessionRecord!.answers).toHaveLength(1);
+    expect(model.sessionHistory.records).toHaveLength(1);
+  });
+
+  it("records nothing when ended without answers", async () => {
+    const { model, session } = makeRecordedSession();
+    await session.start();
+    session.next();
+    session.end();
+    expect(session.sessionRecord).toBeUndefined();
+    expect(model.sessionHistory.records).toEqual([]);
+  });
+
+  it("forgets the last record when the next session starts", async () => {
+    const { session } = makeRecordedSession();
+    await session.start();
+    session.answer(session.question.target);
+    session.end();
+    session.reset();
+    await session.start();
+    expect(session.sessionRecord).toBeUndefined();
+  });
+
+  it("counts replays of the note, the key and the arpeggio before answering only", async () => {
+    const { session } = makeRecordedSession();
+    await session.start();
+    session.replayNote();
+    session.replayContext();
+    session.replayArpeggio();
+    session.answer(session.question.target);
+    session.replayNote();
+    session.next();
+    session.answer(session.question.target);
+    session.end();
+    expect(session.sessionRecord!.answers.map(({ replays }) => replays)).toEqual([3, 0]);
+  });
+
+  it("times each answer from the end of its prompt, to a tenth of a second", async () => {
+    const { session, promptLength, advance } = makeRecordedSession();
+    await session.start();
+    advance(promptLength() + 1.26);
+    session.answer(session.question.target);
+    advance(5);
+    session.next();
+    advance(promptLength() + 0.04);
+    session.answer(session.question.target);
+    session.end();
+    expect(session.sessionRecord!.answers.map(({ seconds }) => seconds)).toEqual([1.3, 0]);
+  });
+
+  it("times an answer given during the prompt as zero", async () => {
+    const { session, promptLength, advance } = makeRecordedSession();
+    await session.start();
+    advance(promptLength() / 2);
+    session.answer(session.question.target);
+    session.end();
+    expect(session.sessionRecord!.answers[0].seconds).toBe(0);
+  });
+
+  it("splits the session when other notes are chosen mid-session", async () => {
+    const { model, session, advance } = makeRecordedSession();
+    model.updateSettings({ questionCount: 10 });
+    await session.start();
+    session.answer(session.question.target);
+    model.updateSettings({ noteSetID: "doReMiFa" });
+    session.next();
+    advance(30);
+    session.answer(session.question.target);
+    session.end();
+    const [before, after] = model.sessionHistory.records;
+    expect(model.sessionHistory.records).toHaveLength(2);
+    expect(before).toMatchObject({ exercise: "0.0,4.0,7.0|cadence|every|oneOctave", endedEarly: true });
+    expect(before.answers).toHaveLength(1);
+    expect(after).toMatchObject({ exercise: "0.0,2.0,4.0,5.0|cadence|every|oneOctave", startedAt: "2026-12-19T10:00:30.000Z" });
+    expect(after.settings.noteSet.id).toBe("doReMiFa");
+    expect(session.sessionRecord).toEqual(after);
+  });
+
+  it("saves the history so a new model loads it", async () => {
+    const storage = new FakeStorage();
+    const { session } = makeRecordedSession(storage);
+    await session.start();
+    session.answer(session.question.target);
+    session.end();
+    expect(new AppModel(storage, new FakePlayer()).sessionHistory.records).toEqual([session.sessionRecord]);
+  });
+});

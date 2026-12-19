@@ -3,6 +3,8 @@ import "../../src/ui";
 import type { PracticeScreen } from "../../src/ui/practiceScreen";
 import { Question, ScaleDegree, makeNoteSet } from "../../src/core";
 import type { NoteSetEditor } from "../../src/ui/noteSetEditor";
+import type { SessionRecord } from "../../src/core";
+import { sampleSessionRecord } from "../app/fakes";
 import { FakeModel, FakeSession, mount, press } from "./fakes";
 
 function setup(started = true) {
@@ -430,3 +432,79 @@ describe("practice-screen", () => {
 function tonicKeyPitch(screen: HTMLElement): number {
   return Number(screen.querySelector<HTMLElement>(".piano-key.tonic")!.dataset.pitch);
 }
+
+describe("practice-screen summary of the session history", () => {
+  beforeEach(() => { document.body.innerHTML = ""; });
+
+  function summary(history: SessionRecord[], record = history.at(-1), model = new FakeModel()) {
+    const context = setup();
+    context.screen.model = model;
+    for (const entry of history) model.recordSession(entry);
+    context.session.sessionRecord = record;
+    context.session.end();
+    return context.screen;
+  }
+
+  const text = (screen: HTMLElement, selector: string) => screen.querySelector(selector)?.textContent;
+
+  it("says when this is the first session of the exercise", () => {
+    const screen = summary([sampleSessionRecord("a")]);
+    expect(text(screen, ".comparison")).toBe("Your first Do, Mi, Sol session with a cadence");
+  });
+
+  it("compares with the mean of recent sessions", () => {
+    const screen = summary([sampleSessionRecord("a", 2), sampleSessionRecord("b", 3), sampleSessionRecord("c", 4)]);
+    expect(text(screen, ".comparison")).toBe("80%, up from 50% over your last 2 Do, Mi, Sol sessions with a cadence");
+  });
+
+  it("compares with a single earlier session with a drone", () => {
+    const drone = (record: SessionRecord): SessionRecord => ({ ...record, settings: { ...record.settings, context: "drone" } });
+    const screen = summary([drone(sampleSessionRecord("a", 4)), drone(sampleSessionRecord("b", 2))]);
+    expect(text(screen, ".comparison")).toBe("40%, down from 80% in your last Do, Mi, Sol session with a drone");
+  });
+
+  it("says when the score is level with recent sessions", () => {
+    const screen = summary([sampleSessionRecord("a", 4), sampleSessionRecord("b", 4)]);
+    expect(text(screen, ".comparison")).toBe("80%, level with your last Do, Mi, Sol session with a cadence");
+  });
+
+  it("escapes the note set's title", () => {
+    const record = sampleSessionRecord("a");
+    record.settings.noteSet.title = "<b>Mine</b>";
+    const screen = summary([record]);
+    expect(screen.querySelector(".comparison b")).toBeNull();
+    expect(text(screen, ".comparison")).toBe("Your first <b>Mine</b> session with a cadence");
+  });
+
+  it("shows a personal best only when there is one", () => {
+    expect(text(summary([sampleSessionRecord("a", 3), sampleSessionRecord("b", 4)]), ".personal-best")).toBe("New personal best");
+    expect(text(summary([sampleSessionRecord("a", 4), sampleSessionRecord("b", 4)]), ".personal-best")).toBeUndefined();
+  });
+
+  it("doesn't compare a short session", () => {
+    const screen = summary([sampleSessionRecord("a", 3), sampleSessionRecord("b", 4, 4)]);
+    expect(screen.querySelector(".comparison")).toBeNull();
+    expect(screen.querySelector(".personal-best")).toBeNull();
+  });
+
+  it("lists the degrees that moved", () => {
+    const screen = summary([sampleSessionRecord("a", 10, 20), sampleSessionRecord("b", 20, 20)]);
+    const items = [...screen.querySelectorAll(".moved-degrees li")].map((item) => item.textContent);
+    expect(items).toEqual(["mi: 50% → 100%"]);
+  });
+
+  it("names the degrees that moved by number with number labels", () => {
+    const model = new FakeModel();
+    model.settings.labelStyles = ["number", "solfege"];
+    const screen = summary([sampleSessionRecord("a", 10, 20), sampleSessionRecord("b", 20, 20)], undefined, model);
+    expect(text(screen, ".moved-degrees li")).toBe("3: 50% → 100%");
+  });
+
+  it("shows nothing from the history without a record", () => {
+    const { model, session, screen } = setup();
+    model.recordSession(sampleSessionRecord("a"));
+    session.end();
+    expect(screen.querySelector(".comparison")).toBeNull();
+    expect(screen.querySelector(".moved-degrees")).toBeNull();
+  });
+});

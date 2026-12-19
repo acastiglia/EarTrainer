@@ -31,7 +31,7 @@ Gaps:
 
 ## What a session records
 
-A session record is written when a session finishes, either after its last question or when it is ended early with at least one answer.
+A session record is written when a session finishes, either after its last question or when it is ended early with at least one answer. Choosing other notes mid-session ends the record so far, as ended early, and starts a new one (added 19 Dec 2026).
 
 | Field | Contents |
 | --- | --- |

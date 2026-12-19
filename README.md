@@ -19,6 +19,7 @@ The key changes every five questions, so no fixed pitch becomes a crutch.
 - On the web, your own note sets: pick any notes over two octaves on a keyboard, hear them after a cadence, and name, edit or delete the set.
 - Keys labelled with solfège, scale-degree numbers or note names.
 - Session score and streak, and lifetime accuracy per degree, including the degrees you most often confuse.
+- On the web, a history of your sessions: the end of each one compares it with your recent sessions of the same notes and context, marks a personal best, and lists the degrees that recently got better or worse.
 - A recorded grand piano (see [Credits](#credits)), with a small built-in synthesizer as the fallback while the samples load or if they can't, and as a choice under Settings › Sound.
 - On Mac, and on iPad with a hardware keyboard, the A–K row plays the piano keys, Space replays the note and Return moves to the next question.
 

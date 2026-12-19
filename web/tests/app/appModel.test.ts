@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ScaleDegree as D, defaultPracticeSettings, makeNoteSet } from "../../src/core";
 import { AppModel } from "../../src/app/appModel";
 import { changeEvent } from "../../src/app/contracts";
-import { FakePlayer, FakeStorage } from "./fakes";
+import { FakePlayer, FakeStorage, sampleSessionRecord } from "./fakes";
 
 function makeModel(storage = new FakeStorage()) {
   const model = new AppModel(storage, new FakePlayer());
@@ -39,6 +39,23 @@ describe("AppModel", () => {
     model.resetStatistics();
     expect(changes()).toBe(2);
     expect(makeModel(storage).model.statistics.isEmpty).toBe(true);
+  });
+
+  it("records, saves and announces sessions", () => {
+    const { model, storage, changes } = makeModel();
+    const record = sampleSessionRecord("a");
+    model.recordSession(record);
+    expect(model.sessionHistory.records).toEqual([record]);
+    expect(changes()).toBe(1);
+    expect(makeModel(storage).model.sessionHistory.records).toEqual([record]);
+  });
+
+  it("clears the session history when resetting", () => {
+    const { model, storage } = makeModel();
+    model.recordSession(sampleSessionRecord("a"));
+    model.resetStatistics();
+    expect(model.sessionHistory.records).toEqual([]);
+    expect(makeModel(storage).model.sessionHistory.records).toEqual([]);
   });
 
   describe("custom note sets", () => {
