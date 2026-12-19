@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NoteEvent, Question, ScaleDegree, SeededRandomNumberGenerator, allKeys, allScaleDegrees, keyName, noteName } from "../src/core";
+import { NoteEvent, Question, arpeggioEvents, ScaleDegree, SeededRandomNumberGenerator, allKeys, allScaleDegrees, keyName, noteName } from "../src/core";
 import { fixtureExists, loadFixture } from "./fixtures";
 
 const tolerance = 1e-9;
@@ -46,6 +46,14 @@ describe.skipIf(!fixtureExists("questions.json"))("questions fixture", () => {
       expect(question.target).toBe(entry.target);
       expect(question.resolution).toEqual(entry.resolution);
     }
+  });
+});
+
+describe.skipIf(!fixtureExists("arpeggios.json"))("arpeggios fixture", () => {
+  it("matches the I arpeggio in every key", () => {
+    const fixture = loadFixture<{ tonic: number; noteDuration: number; events: EventFixture[] }[]>("arpeggios.json");
+    expect(fixture).toHaveLength(12);
+    for (const entry of fixture) expectEvents(arpeggioEvents(entry.tonic, entry.noteDuration), entry.events);
   });
 });
 

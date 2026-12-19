@@ -40,6 +40,16 @@ final class FixtureTests: XCTestCase {
         try checkFixture(named: "events", expected: events)
     }
 
+    func testArpeggiosFixture() throws {
+        let noteDuration = 0.6
+        let arpeggios = Key.all.map { key in
+            ArpeggioFixture(tonic: key.tonic,
+                            noteDuration: noteDuration,
+                            events: Arpeggio.events(in: key, noteDuration: noteDuration).map(EventFixture.init))
+        }
+        try checkFixture(named: "arpeggios", expected: arpeggios)
+    }
+
     func testRandomFixture() throws {
         let seeds: [UInt64] = [0, 1, 42, .max]
         let sequences = seeds.map { seed in
@@ -118,6 +128,12 @@ private struct EventListsFixture: Codable {
     let target: [EventFixture]
     let prompt: [EventFixture]
     let resolution: [EventFixture]
+}
+
+private struct ArpeggioFixture: Codable {
+    let tonic: Int
+    let noteDuration: Double
+    let events: [EventFixture]
 }
 
 private struct EventsFixture: Codable {

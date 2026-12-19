@@ -30,14 +30,18 @@ export class SettingsScreen extends HTMLElement {
 
   private render(): void {
     if (!this.isConnected || !this._model) return;
-    const { labelStyles, context, noteDuration, keyboardRange, dimUnusedKeys, autoAdvance } = this._model.settings;
+    const { labelStyles, context, noteDuration, keyboardRange, dimUnusedKeys, autoAdvance, playKeyArpeggio } = this._model.settings;
     this.innerHTML =
       `<div class="readable">` +
       section("Labels", degreeLabelStyles.map((style) => labelStyleRow(style, labelStyles)).join("")) +
       section("Keyboard", selectRow("Keyboard range", "keyboardRange", keyboardRanges.map((value) => [value, keyboardRangeTitle(value)]), keyboardRange) + toggleRow("Dim notes outside the exercise", "dimUnusedKeys", dimUnusedKeys)) +
       section("Key", selectRow("Key context", "context", keyContexts.map((value) => [value, keyContextTitle(value)]), context)) +
       section("Playback", noteLengthRow(noteDuration)) +
-      section("Practice", toggleRow("Go to the next question automatically", "autoAdvance", autoAdvance)) +
+      section(
+        "Practice",
+        toggleRow("Play the I arpeggio on each new key", "playKeyArpeggio", playKeyArpeggio) +
+          toggleRow("Go to the next question automatically", "autoAdvance", autoAdvance),
+      ) +
       `</div>`;
   }
 
@@ -52,6 +56,8 @@ export class SettingsScreen extends HTMLElement {
     if (dim) dim.checked = this._model.settings.dimUnusedKeys;
     const advance = this.querySelector<HTMLInputElement>("[name=autoAdvance]");
     if (advance) advance.checked = this._model.settings.autoAdvance;
+    const arpeggio = this.querySelector<HTMLInputElement>("[name=playKeyArpeggio]");
+    if (arpeggio) arpeggio.checked = this._model.settings.playKeyArpeggio;
     this.setValue("context", context);
     this.setValue("noteDuration", String(noteDuration));
     const output = this.querySelector("output");
@@ -69,6 +75,8 @@ export class SettingsScreen extends HTMLElement {
       this._model?.updateSettings({ labelStyles: this.checkedLabelStyles() });
     } else if (target.name === "dimUnusedKeys" && event.type === "change") {
       this._model?.updateSettings({ dimUnusedKeys: (target as HTMLInputElement).checked });
+    } else if (target.name === "playKeyArpeggio" && event.type === "change") {
+      this._model?.updateSettings({ playKeyArpeggio: (target as HTMLInputElement).checked });
     } else if (target.name === "autoAdvance" && event.type === "change") {
       this._model?.updateSettings({ autoAdvance: (target as HTMLInputElement).checked });
     } else if (target.name === "keyboardRange" && isKeyboardRange(target.value)) {

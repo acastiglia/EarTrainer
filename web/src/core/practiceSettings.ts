@@ -13,6 +13,7 @@ export interface PracticeSettings {
   practiceKey: Key | "random";
   questionCount: number | null;
   autoAdvance: boolean;
+  playKeyArpeggio: boolean;
 }
 
 export const questionCountOptions: readonly { value: number | null; title: string }[] = [
@@ -33,6 +34,7 @@ export const defaultPracticeSettings: Readonly<PracticeSettings> = {
   practiceKey: "random",
   questionCount: 20,
   autoAdvance: false,
+  playKeyArpeggio: false,
 };
 
 function isPracticeKey(value: unknown): value is Key | "random" {
@@ -44,11 +46,11 @@ function isQuestionCount(value: unknown): value is number | null {
 }
 
 /**
- * Settings saved before `context`, `keyboardRange`, `dimUnusedKeys`, `practiceKey`, `questionCount` or `autoAdvance` existed fall back to their defaults,
+ * Settings saved before `context`, `keyboardRange`, `dimUnusedKeys`, `practiceKey`, `questionCount`, `autoAdvance` or `playKeyArpeggio` existed fall back to their defaults,
  * and a legacy single `labelStyle` becomes a one-element `labelStyles`.
  */
 export function parsePracticeSettings(json: unknown): PracticeSettings {
-  const { preset, noteDuration, context, keyboardRange, dimUnusedKeys, practiceKey, questionCount, autoAdvance } = (json ?? {}) as Record<string, unknown>;
+  const { preset, noteDuration, context, keyboardRange, dimUnusedKeys, practiceKey, questionCount, autoAdvance, playKeyArpeggio } = (json ?? {}) as Record<string, unknown>;
   if (!isDegreePreset(preset)) throw new Error(`Invalid preset: ${preset}`);
   const labelStyles = parseLabelStyles(json);
   if (typeof noteDuration !== "number" || !Number.isFinite(noteDuration)) {
@@ -68,6 +70,9 @@ export function parsePracticeSettings(json: unknown): PracticeSettings {
   if (autoAdvance !== undefined && typeof autoAdvance !== "boolean") {
     throw new Error(`Invalid autoAdvance: ${autoAdvance}`);
   }
+  if (playKeyArpeggio !== undefined && typeof playKeyArpeggio !== "boolean") {
+    throw new Error(`Invalid playKeyArpeggio: ${playKeyArpeggio}`);
+  }
   return {
     preset,
     labelStyles,
@@ -78,6 +83,7 @@ export function parsePracticeSettings(json: unknown): PracticeSettings {
     practiceKey: practiceKey ?? defaultPracticeSettings.practiceKey,
     questionCount: questionCount === undefined ? defaultPracticeSettings.questionCount : questionCount,
     autoAdvance: autoAdvance ?? defaultPracticeSettings.autoAdvance,
+    playKeyArpeggio: playKeyArpeggio ?? defaultPracticeSettings.playKeyArpeggio,
   };
 }
 
