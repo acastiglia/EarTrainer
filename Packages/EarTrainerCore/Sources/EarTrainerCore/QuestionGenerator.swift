@@ -5,7 +5,7 @@ public struct QuestionGenerator<RNG: RandomNumberGenerator> {
     private var rng: RNG
     private var key: Key?
     private var questionsInKey = 0
-    private var previousNote: PresetNote?
+    private var previousDegree: ScaleDegree?
 
     public init(preset: DegreePreset, questionsPerKey: Int = 5, rng: RNG) {
         self.preset = preset
@@ -15,8 +15,11 @@ public struct QuestionGenerator<RNG: RandomNumberGenerator> {
 
     public mutating func next() -> Question {
         let key = currentKey()
-        let note = preset.notes.filter { $0 != previousNote }.randomElement(using: &rng)!
-        previousNote = note
+        // Pick the degree first so a degree in two octaves (do in Do, Mi, Sol, Do) is asked
+        // no more often than the others, then pick one of its octaves.
+        let degree = preset.degrees.filter { $0 != previousDegree }.randomElement(using: &rng)!
+        let note = preset.notes.filter { $0.degree == degree }.randomElement(using: &rng)!
+        previousDegree = degree
         questionsInKey += 1
         return Question(key: key, degree: note.degree, octave: note.octave)
     }
