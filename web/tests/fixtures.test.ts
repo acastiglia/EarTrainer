@@ -14,14 +14,21 @@ import {
   arpeggioEvents,
   builtInNoteSet,
   builtInNoteSets,
+  decodeCustomNoteSets,
+  defaultNoteSetTitle,
   exerciseIdentity,
   frequency,
   keyName,
+  keyboardPitches,
+  keyboardRanges,
   makeNoteSet,
   noteName,
+  noteSetPreviewEventsInKey,
   parseSessionRecord,
+  practiceKeyboardRange,
+  resolveNoteSet,
 } from "../src/core";
-import type { CadenceFrequency, KeyContext, KeyboardRange, MovedDegree, PresetNote, SessionComparison, TrendPoint } from "../src/core";
+import type { CadenceFrequency, KeyContext, KeyboardRange, MovedDegree, NoteSet, PresetNote, SessionComparison, TrendPoint } from "../src/core";
 import { fixtureExists, loadFixture } from "./fixtures";
 
 const tolerance = 1e-9;
@@ -186,6 +193,47 @@ describe.skipIf(!fixtureExists("note-sets.json"))("note sets fixture", () => {
     expect(exercises).toHaveLength(28);
     for (const { noteSet, context, cadenceFrequency, targetRange, identity } of exercises) {
       expect(exerciseIdentity(builtInNoteSet(noteSet)!, context, cadenceFrequency, targetRange)).toBe(identity);
+    }
+  });
+});
+
+interface CustomNoteSetsFixture {
+  decoding: { stored: string; decoded: NoteSet[] }[];
+  resolution: { customSets: NoteSet[]; cases: { id: string; resolved: string }[] };
+  notes: { notes: PresetNote[]; defaultTitle: string; practiceKeyboardRanges?: KeyboardRange[] }[];
+  keyboards: { tonic: number; range: KeyboardRange; lowest: number; highest: number }[];
+  previews: { tonic: number; noteDuration: number; notes: PresetNote[]; events: EventFixture[] }[];
+}
+
+describe.skipIf(!fixtureExists("custom-note-sets.json"))("custom note sets fixture", () => {
+  const fixture = () => loadFixture<CustomNoteSetsFixture>("custom-note-sets.json");
+
+  it("matches decoding of stored sets", () => {
+    for (const { stored, decoded } of fixture().decoding) expect(decodeCustomNoteSets(stored)).toEqual(decoded);
+  });
+
+  it("matches resolution by id", () => {
+    const { customSets, cases } = fixture().resolution;
+    for (const { id, resolved } of cases) expect(resolveNoteSet(id, customSets).id).toBe(resolved);
+  });
+
+  it("matches default titles and practice keyboard ranges", () => {
+    for (const { notes, defaultTitle, practiceKeyboardRanges } of fixture().notes) {
+      expect(defaultNoteSetTitle(notes)).toBe(defaultTitle);
+      const noteSet = makeNoteSet("custom-case", "", notes);
+      expect(noteSet && keyboardRanges.map((setting) => practiceKeyboardRange(setting, noteSet))).toEqual(practiceKeyboardRanges);
+    }
+  });
+
+  it("matches the key-relative keyboard pitches", () => {
+    for (const { tonic, range, lowest, highest } of fixture().keyboards) {
+      expect(keyboardPitches(range, tonic)).toEqual({ lowest, highest });
+    }
+  });
+
+  it("matches preview events", () => {
+    for (const { tonic, noteDuration, notes, events } of fixture().previews) {
+      expectEvents(noteSetPreviewEventsInKey(notes, tonic, noteDuration), events);
     }
   });
 });

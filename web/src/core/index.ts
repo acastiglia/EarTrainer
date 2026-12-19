@@ -5,6 +5,7 @@ export * from "./keyContext";
 export * from "./keyboard";
 export * from "./labels";
 export * from "./noteSet";
+export * from "./customNoteSets";
 export * from "./exercise";
 export * from "./resolution";
 export * from "./noteEvent";

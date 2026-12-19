@@ -6,12 +6,12 @@ import {
   exerciseIdentity,
   noteEvent,
   noteEventEnd,
+  practiceKeyboardRange,
   systemRandomSource,
 } from "../core";
 import type { Key, KeyboardRange, NoteEvent, Pitch, Question, RandomSource, ScaleDegree, SessionRecord, SessionSettings } from "../core";
 import { changeEvent } from "./contracts";
 import type { AppModelApi, PracticeSessionApi } from "./contracts";
-import { practiceKeyboardRange } from "./customNoteSets";
 import { SessionRecorder } from "./sessionRecorder";
 import type { Clock } from "./sessionRecorder";
 

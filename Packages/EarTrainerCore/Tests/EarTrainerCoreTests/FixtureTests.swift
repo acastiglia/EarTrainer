@@ -112,6 +112,77 @@ final class FixtureTests: XCTestCase {
         try checkFixture(named: "note-sets", expected: fixture)
     }
 
+    func testCustomNoteSetsFixture() throws {
+        let triad = #"[{"degree": 0, "octave": 0}, {"degree": 4, "octave": 0}, {"degree": 7, "octave": 0}]"#
+        let stored = [
+            "",
+            "{not json",
+            "null",
+            #"{"id": "custom-1", "title": "Triad", "notes": \#(triad)}"#,
+            "[]",
+            #"[{"id": "custom-1", "title": "Triad", "notes": \#(triad)}, {"id": "custom-2", "title": "", "notes": [{"degree": 2, "octave": 1}, {"degree": 0, "octave": 0}, {"degree": 2, "octave": 1}], "extra": true}]"#,
+            #"""
+            [null, 1, "custom-1",
+             {"id": 1, "title": "Numeric id", "notes": \#(triad)},
+             {"id": "doMiSol", "title": "Built-in id", "notes": \#(triad)},
+             {"id": "mine", "title": "No prefix", "notes": \#(triad)},
+             {"id": "custom-1", "notes": \#(triad)},
+             {"id": "custom-1", "title": 3, "notes": \#(triad)},
+             {"id": "custom-1", "title": "No notes"},
+             {"id": "custom-1", "title": "Notes not a list", "notes": {}},
+             {"id": "custom-1", "title": "One degree", "notes": [{"degree": 0, "octave": 0}, {"degree": 0, "octave": 1}]},
+             {"id": "custom-1", "title": "Octave two", "notes": [{"degree": 0, "octave": 0}, {"degree": 4, "octave": 2}]},
+             {"id": "custom-1", "title": "Degree 12", "notes": [{"degree": 0, "octave": 0}, {"degree": 12, "octave": 0}]},
+             {"id": "custom-1", "title": "Negative degree", "notes": [{"degree": 0, "octave": 0}, {"degree": -1, "octave": 0}]},
+             {"id": "custom-1", "title": "Fractional degree", "notes": [{"degree": 0, "octave": 0}, {"degree": 4.5, "octave": 0}]},
+             {"id": "custom-1", "title": "Text degree", "notes": [{"degree": 0, "octave": 0}, {"degree": "4", "octave": 0}]},
+             {"id": "custom-1", "title": "Missing octave", "notes": [{"degree": 0, "octave": 0}, {"degree": 4}]},
+             {"id": "custom-3", "title": "Valid", "notes": [{"degree": 11, "octave": 0}, {"degree": 5, "octave": 0}]},
+             {"id": "custom-3", "title": "Repeated id", "notes": \#(triad)}]
+            """#,
+        ]
+        let customSets = NoteSet.decodeCustomSets(from: Data(stored[5].utf8))
+        let noteCases: [[PresetNote]] = [
+            [PresetNote(.seven), PresetNote(.three), PresetNote(.four)],
+            [PresetNote(.one, octave: 1), PresetNote(.five), PresetNote(.one)],
+            [PresetNote(.one), PresetNote(.two, octave: 1)],
+            [PresetNote(.one), PresetNote(.one, octave: 1), PresetNote(.seven, octave: 1)],
+            [PresetNote(.sharpFour), PresetNote(.flatTwo, octave: 1), PresetNote(.flatSix)],
+            [PresetNote(.five)],
+            [],
+        ]
+        let fixture = CustomNoteSetsFixture(
+            decoding: stored.map { json in
+                DecodingFixture(stored: json, decoded: NoteSet.decodeCustomSets(from: Data(json.utf8)).map(NoteSetFixture.init))
+            },
+            resolution: ResolutionFixture(
+                customSets: customSets.map(NoteSetFixture.init),
+                cases: ["doMiSol", "chromatic", "custom-1", "custom-2", "custom-3", "nope", ""].map { id in
+                    ResolutionCaseFixture(id: id, resolved: NoteSet.resolve(id: id, customSets: customSets).id)
+                }),
+            notes: noteCases.map { notes in
+                let noteSet = NoteSet(id: "custom-case", title: "", notes: notes)
+                return NotesFixture(notes: notes.map(NoteFixture.init),
+                                    defaultTitle: NoteSet.defaultTitle(for: notes),
+                                    practiceKeyboardRanges: noteSet.map { noteSet in
+                                        KeyboardRange.allCases.map { noteSet.practiceKeyboardRange(setting: $0).rawValue }
+                                    })
+            },
+            keyboards: Key.all.flatMap { key in
+                KeyboardRange.allCases.map { range in
+                    let pitches = Keyboard.pitches(range, in: key)
+                    return KeyboardFixture(tonic: key.tonic, range: range.rawValue, lowest: pitches.lowerBound, highest: pitches.upperBound)
+                }
+            },
+            previews: [0, 3, 11].map { tonic in
+                let notes = noteCases[2] + noteCases[0]
+                return PreviewFixture(tonic: tonic, noteDuration: 0.5, notes: notes.map(NoteFixture.init),
+                                      events: NoteSet.previewEvents(of: notes, in: Key(tonic: tonic), noteDuration: 0.5)
+                                          .map(EventFixture.init))
+            })
+        try checkFixture(named: "custom-note-sets", expected: fixture)
+    }
+
     func testSessionHistoryFixture() throws {
         let history = SessionHistory(records: SessionHistoryFixture.sampleRecords())
         let exercises = SessionHistoryFixture.exercises
@@ -215,6 +286,50 @@ private struct NoteSetsFixture: Codable {
     let builtIns: [NoteSetFixture]
     let normalization: [NormalizationFixture]
     let exercises: [ExerciseFixture]
+}
+
+private struct DecodingFixture: Codable {
+    let stored: String
+    let decoded: [NoteSetFixture]
+}
+
+private struct ResolutionCaseFixture: Codable {
+    let id: String
+    let resolved: String
+}
+
+private struct ResolutionFixture: Codable {
+    let customSets: [NoteSetFixture]
+    let cases: [ResolutionCaseFixture]
+}
+
+/// `practiceKeyboardRanges` holds the range for each setting, one octave then two, and is absent for an invalid set.
+private struct NotesFixture: Codable {
+    let notes: [NoteFixture]
+    let defaultTitle: String
+    let practiceKeyboardRanges: [String]?
+}
+
+private struct KeyboardFixture: Codable {
+    let tonic: Int
+    let range: String
+    let lowest: Int
+    let highest: Int
+}
+
+private struct PreviewFixture: Codable {
+    let tonic: Int
+    let noteDuration: Double
+    let notes: [NoteFixture]
+    let events: [EventFixture]
+}
+
+private struct CustomNoteSetsFixture: Codable {
+    let decoding: [DecodingFixture]
+    let resolution: ResolutionFixture
+    let notes: [NotesFixture]
+    let keyboards: [KeyboardFixture]
+    let previews: [PreviewFixture]
 }
 
 private struct EventFixture: Codable {

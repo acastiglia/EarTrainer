@@ -1,16 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { builtInNoteSets, cadenceEvents, makeNoteSet, noteEvent } from "../../src/core";
+import { builtInNoteSets, cadenceEvents, isCustomNoteSetID, makeNoteSet, noteEvent } from "../../src/core";
 import type { PresetNote } from "../../src/core";
-import {
-  defaultNoteSetTitle,
-  isCustomNoteSetID,
-  loadCustomNoteSets,
-  newNoteSetID,
-  noteSetPreviewEvents,
-  practiceKeyboardRange,
-  resolveNoteSet,
-  saveCustomNoteSets,
-} from "../../src/app/customNoteSets";
+import { loadCustomNoteSets, newNoteSetID, noteSetPreviewEvents, saveCustomNoteSets } from "../../src/app/customNoteSets";
 import { FakeStorage } from "./fakes";
 
 const note = (degree: PresetNote["degree"], octave = 0): PresetNote => ({ degree, octave });
@@ -89,57 +80,6 @@ describe("newNoteSetID", () => {
 
   it("gives a different id each time by default", () => {
     expect(newNoteSetID()).not.toBe(newNoteSetID());
-  });
-});
-
-describe("resolveNoteSet", () => {
-  it("finds built-in sets", () => {
-    expect(resolveNoteSet("diatonic", [miFaTi]).id).toBe("diatonic");
-  });
-
-  it("finds custom sets", () => {
-    expect(resolveNoteSet("custom-1", [miFaTi])).toBe(miFaTi);
-  });
-
-  it("falls back to Do, Mi, Sol for a missing or deleted set", () => {
-    expect(resolveNoteSet("custom-1", []).id).toBe("doMiSol");
-    expect(resolveNoteSet("", [miFaTi]).id).toBe("doMiSol");
-  });
-});
-
-describe("defaultNoteSetTitle", () => {
-  it("names the notes in ascending order, capitalised", () => {
-    expect(defaultNoteSetTitle([note(11), note(4), note(5)])).toBe("Mi, Fa, Ti");
-  });
-
-  it("names an upper octave note after its degree, as the built-in titles do", () => {
-    expect(defaultNoteSetTitle([note(0, 1), note(7), note(0)])).toBe("Do, Sol, Do");
-  });
-
-  it("is empty for no notes", () => {
-    expect(defaultNoteSetTitle([])).toBe("");
-  });
-});
-
-describe("practiceKeyboardRange", () => {
-  const withNotes = (notes: PresetNote[]) => makeNoteSet("custom-1", "", notes)!;
-
-  it("keeps the setting for sets within one octave", () => {
-    expect(practiceKeyboardRange("oneOctave", miFaTi)).toBe("oneOctave");
-    expect(practiceKeyboardRange("twoOctaves", miFaTi)).toBe("twoOctaves");
-  });
-
-  it("keeps the setting when upper do is the only octave-1 note", () => {
-    expect(practiceKeyboardRange("oneOctave", withNotes([note(0), note(7), note(0, 1)]))).toBe("oneOctave");
-  });
-
-  it("shows two octaves for any other octave-1 note", () => {
-    expect(practiceKeyboardRange("oneOctave", withNotes([note(0), note(2, 1)]))).toBe("twoOctaves");
-    expect(practiceKeyboardRange("oneOctave", withNotes([note(0), note(0, 1), note(11, 1)]))).toBe("twoOctaves");
-  });
-
-  it("keeps the setting for every built-in set", () => {
-    for (const noteSet of builtInNoteSets) expect(practiceKeyboardRange("oneOctave", noteSet)).toBe("oneOctave");
   });
 });
 

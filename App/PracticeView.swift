@@ -12,6 +12,7 @@ struct PracticeView: View {
 private struct PracticeContent: View {
     let model: AppModel
     @State private var session: PracticeSession
+    @State private var noteSetEditor: NoteSetEditorRequest?
     @FocusState private var isFocused: Bool
 
     init(model: AppModel) {
@@ -51,8 +52,15 @@ private struct PracticeContent: View {
             isFocused = true
             session.start()
             #if DEBUG
+            if let noteSet = ScreenshotMode.noteSetToEdit(in: model) {
+                noteSetEditor = NoteSetEditorRequest(editing: noteSet)
+            }
             await ScreenshotMode.answerWronglyIfNeeded(session)
             #endif
+        }
+        .sheet(item: $noteSetEditor) { request in
+            NoteSetEditorView(editing: request.editing)
+                .environment(model)
         }
     }
 
@@ -71,17 +79,49 @@ private struct PracticeContent: View {
     }
 
     private var header: some View {
-        @Bindable var model = model
-        return HStack {
+        HStack {
             Text(session.question.key.name)
                 .font(.title2.bold())
             Spacer()
-            Picker("Notes", selection: $model.settings.noteSet) {
-                ForEach(NoteSet.builtIns) { noteSet in
-                    Text(noteSet.title).tag(noteSet)
+            Picker("Notes", selection: noteSetSelection) {
+                Section("Built-in") {
+                    noteSetOptions(NoteSet.builtIns)
+                }
+                if !model.customNoteSets.isEmpty {
+                    Section("My Note Sets") {
+                        noteSetOptions(model.customNoteSets)
+                    }
+                }
+                Section {
+                    Text("New Note Set…").tag(Self.newNoteSetTag)
                 }
             }
             .pickerStyle(.menu)
+            if model.noteSet.isCustom {
+                Button("Edit") { noteSetEditor = NoteSetEditorRequest(editing: model.noteSet) }
+                    .accessibilityLabel("Edit note set")
+            }
+        }
+    }
+
+    private static let newNoteSetTag = "newNoteSet"
+
+    /// Choosing New Note Set… opens the editor and leaves the selection as it was.
+    private var noteSetSelection: Binding<String> {
+        Binding {
+            model.noteSet.id
+        } set: { id in
+            if id == Self.newNoteSetTag {
+                noteSetEditor = NoteSetEditorRequest(editing: nil)
+            } else {
+                model.settings.noteSetID = id
+            }
+        }
+    }
+
+    private func noteSetOptions(_ noteSets: [NoteSet]) -> some View {
+        ForEach(noteSets) { noteSet in
+            Text(noteSet.title).tag(noteSet.id)
         }
     }
 
@@ -116,6 +156,7 @@ private struct PracticeContent: View {
     private func keyboard(height: CGFloat) -> some View {
         PianoKeyboardView(
             key: session.question.key,
+            pitches: keyboardPitches,
             labelStyle: model.settings.labelStyle,
             litPitches: session.litPitches,
             answeredPitch: session.answeredPitch,
@@ -124,6 +165,18 @@ private struct PracticeContent: View {
         )
         .frame(height: height)
     }
+
+    /// C4 to C6, or two octaves up from the tonic while the question's note set has upper notes other than do.
+    private var keyboardPitches: ClosedRange<Int> {
+        session.noteSet.needsTwoOctaves ? Keyboard.pitches(.twoOctaves, in: session.question.key) : Keyboard.range
+    }
+}
+
+/// Opens the note set editor on a custom set, or on a new one when `editing` is nil.
+private struct NoteSetEditorRequest: Identifiable {
+    let editing: NoteSet?
+
+    var id: String { editing?.id ?? "new" }
 }
 
 private struct ScoreView: View {

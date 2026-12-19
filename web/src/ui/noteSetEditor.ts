@@ -1,6 +1,6 @@
-import { allScaleDegrees, diatonicDegrees, makeNoteSet, solfege, systemRandomSource } from "../core";
+import { allScaleDegrees, defaultNoteSetTitle, diatonicDegrees, makeNoteSet, solfege, systemRandomSource } from "../core";
 import type { NoteSet, PresetNote, RandomSource, ScaleDegree } from "../core";
-import { defaultNoteSetTitle, newNoteSetID, noteSetPreviewEvents } from "../app/customNoteSets";
+import { newNoteSetID, noteSetPreviewEvents } from "../app/customNoteSets";
 import type { AppModelApi } from "../app/contracts";
 import { escapeHtml } from "./html";
 import { blackKeyWidthRatio, blackKeyX, blackPitches, whitePitches } from "./pianoLayout";

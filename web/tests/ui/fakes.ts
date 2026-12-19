@@ -1,7 +1,6 @@
-import { Question, ScaleDegree, SessionHistory, SessionScore, Statistics, defaultNoteSet, defaultPracticeSettings } from "../../src/core";
+import { Question, ScaleDegree, SessionHistory, SessionScore, Statistics, defaultNoteSet, defaultPracticeSettings, resolveNoteSet } from "../../src/core";
 import type { NoteEvent, NoteSet, Pitch, PracticeSettings, SessionRecord } from "../../src/core";
 import { changeEvent } from "../../src/app/contracts";
-import { resolveNoteSet } from "../../src/app/customNoteSets";
 import type { AppModelApi, PracticeSessionApi } from "../../src/app/contracts";
 
 export class FakeModel extends EventTarget implements AppModelApi {
