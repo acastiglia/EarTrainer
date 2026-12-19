@@ -39,15 +39,34 @@ public struct Question: Identifiable, Sendable {
     }
 
     /// The context, a rest of one `noteDuration` (cadence) or two (drone), then the target.
-    public func promptEvents(context: KeyContext, noteDuration: Double) -> [NoteEvent] {
+    ///
+    /// With `withArpeggio`, the I arpeggio takes the target's place after the context, and the
+    /// target follows the arpeggio after a rest of one `noteDuration`; a drone keeps sounding under both.
+    public func promptEvents(context: KeyContext, noteDuration: Double, withArpeggio: Bool = false) -> [NoteEvent] {
+        let arpeggio = withArpeggio ? arpeggioPromptEvents(context: context, noteDuration: noteDuration) : []
+        let arpeggioEnd = arpeggio.map(\.end).max()
         switch context {
         case .cadence:
             let cadence = contextEvents(.cadence, noteDuration: noteDuration)
-            let targetStart = (cadence.last?.end ?? 0) + noteDuration
-            return cadence + [targetNote(start: targetStart, noteDuration: noteDuration)]
+            let targetStart = (arpeggioEnd ?? cadence.last?.end ?? 0) + noteDuration
+            return cadence + arpeggio + [targetNote(start: targetStart, noteDuration: noteDuration)]
         case .drone:
-            let target = targetNote(start: 2 * noteDuration, noteDuration: noteDuration)
-            return Drone.events(in: key, start: 0, duration: target.end + Drone.hold) + [target]
+            let targetStart = arpeggioEnd.map { $0 + noteDuration } ?? 2 * noteDuration
+            let target = targetNote(start: targetStart, noteDuration: noteDuration)
+            return Drone.events(in: key, start: 0, duration: target.end + Drone.hold) + arpeggio + [target]
+        }
+    }
+
+    /// The I arpeggio as placed in a prompt `withArpeggio`: where the target would otherwise start.
+    public func arpeggioPromptEvents(context: KeyContext, noteDuration: Double) -> [NoteEvent] {
+        let start: Double
+        switch context {
+        case .cadence: start = (contextEvents(.cadence, noteDuration: noteDuration).last?.end ?? 0) + noteDuration
+        case .drone: start = 2 * noteDuration
+        }
+        return Arpeggio.events(in: key, noteDuration: noteDuration).map { event in
+            NoteEvent(pitches: event.pitches, start: event.start + start, duration: event.duration,
+                      level: event.level, isSustained: event.isSustained)
         }
     }
 

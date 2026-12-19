@@ -247,6 +247,14 @@ describe("practice-screen", () => {
     expect(session.replayContextCalls).toBe(1);
   });
 
+  it("offers Replay Arpeggio only when the arpeggio option is on", () => {
+    const { model, session, screen } = setup();
+    expect(screen.querySelector('[data-action="replay-arpeggio"]')).toBeNull();
+    model.updateSettings({ playKeyArpeggio: true });
+    button(screen, "Replay Arpeggio").click();
+    expect(session.replayArpeggioCalls).toBe(1);
+  });
+
   it("changes the preset through the model", () => {
     const { model, screen } = setup();
     const select = screen.querySelector("select")!;

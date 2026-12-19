@@ -81,7 +81,9 @@ export class PracticeScreen extends HTMLElement {
       `<section class="question-panel">` +
       headerMarkup(keyName(session.question.key), model.settings.preset) +
       `<div class="controls"><button data-action="replay-note">Replay Note</button>` +
-      `<button data-action="replay-key">Replay Key</button></div>` +
+      `<button data-action="replay-key">Replay Key</button>` +
+      (model.settings.playKeyArpeggio ? `<button data-action="replay-arpeggio">Replay Arpeggio</button>` : "") +
+      `</div>` +
       scoreMarkup(session) +
       feedbackMarkup(session, targetLabel(model.settings.labelStyles, session.question.degree, session.question.key)) +
       `</section>`
@@ -96,6 +98,7 @@ export class PracticeScreen extends HTMLElement {
     if (action === "end") this._session?.end();
     if (action === "replay-note") this._session?.replayNote();
     if (action === "replay-key") this._session?.replayContext();
+    if (action === "replay-arpeggio") this._session?.replayArpeggio();
     if (action === "next") this._session?.next();
   };
 

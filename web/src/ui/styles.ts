@@ -106,7 +106,7 @@ practice-screen {
 .question-header h2 { font-size: 22px; }
 .header-actions { display: flex; gap: 8px; align-items: center; }
 button.secondary-button { background: none; border: 1px solid var(--separator); color: var(--secondary); }
-.controls { display: flex; gap: 12px; }
+.controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 12px; }
 .score { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin: 0; font-size: 14px; color: var(--secondary); font-variant-numeric: tabular-nums; }
 .feedback { min-height: 44px; margin: 0; width: 100%; }
 .prompt { display: flex; align-items: center; justify-content: center; font-weight: 600; color: var(--secondary); }

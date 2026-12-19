@@ -34,6 +34,7 @@ export interface PracticeSessionApi extends EventTarget {
   reset(): void;
   replayContext(): void;
   replayNote(): void;
+  replayArpeggio(): void;
   answer(pitch: Pitch): void;
 }
 
