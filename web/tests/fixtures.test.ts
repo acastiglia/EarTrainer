@@ -7,6 +7,7 @@ import {
   RecordedNote,
   ScaleDegree,
   SeededRandomNumberGenerator,
+  SessionHistory,
   ToneRenderer,
   allKeys,
   allScaleDegrees,
@@ -18,8 +19,9 @@ import {
   keyName,
   makeNoteSet,
   noteName,
+  parseSessionRecord,
 } from "../src/core";
-import type { CadenceFrequency, KeyContext, KeyboardRange, PresetNote } from "../src/core";
+import type { CadenceFrequency, KeyContext, KeyboardRange, MovedDegree, PresetNote, SessionComparison, TrendPoint } from "../src/core";
 import { fixtureExists, loadFixture } from "./fixtures";
 
 const tolerance = 1e-9;
@@ -185,5 +187,50 @@ describe.skipIf(!fixtureExists("note-sets.json"))("note sets fixture", () => {
     for (const { noteSet, context, cadenceFrequency, targetRange, identity } of exercises) {
       expect(exerciseIdentity(builtInNoteSet(noteSet)!, context, cadenceFrequency, targetRange)).toBe(identity);
     }
+  });
+});
+
+interface SessionHistoryFixture {
+  records: unknown[];
+  sessions: { exercise: string; ids: string[] }[];
+  comparisons: { sessionID: string; comparison?: SessionComparison }[];
+  movedDegrees: { exercise: string; moved: MovedDegree[] }[];
+  trends: { exercise: string; points: TrendPoint[] }[];
+}
+
+describe.skipIf(!fixtureExists("session-history.json"))("session history fixture", () => {
+  const fixture = () => loadFixture<SessionHistoryFixture>("session-history.json");
+  const history = () => new SessionHistory(fixture().records.map((json) => parseSessionRecord(json)!));
+
+  it("reads every record the Swift core wrote", () => {
+    const { records } = fixture();
+    expect(history().records).toEqual(records);
+  });
+
+  it("matches the sessions of each exercise", () => {
+    for (const { exercise, ids } of fixture().sessions) {
+      expect(history().sessionsFor(exercise).map(({ id }) => id)).toEqual(ids);
+    }
+  });
+
+  it("matches the comparisons", () => {
+    const sessions = history();
+    const { comparisons } = fixture();
+    expect(comparisons.some(({ comparison }) => comparison?.isPersonalBest)).toBe(true);
+    for (const [index, { sessionID, comparison }] of comparisons.entries()) {
+      const record = sessions.records[index];
+      expect(record.id).toBe(sessionID);
+      expect(sessions.comparison(record)).toEqual(comparison);
+    }
+  });
+
+  it("matches the moved degrees", () => {
+    const { movedDegrees } = fixture();
+    expect(movedDegrees.some(({ moved }) => moved.length > 1)).toBe(true);
+    for (const { exercise, moved } of movedDegrees) expect(history().movedDegrees(exercise)).toEqual(moved);
+  });
+
+  it("matches the trends", () => {
+    for (const { exercise, points } of fixture().trends) expect(history().trend(exercise)).toEqual(points);
   });
 });
