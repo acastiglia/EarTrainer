@@ -16,7 +16,6 @@ Last updated 19 Dec 2026.
 - The native app doesn't have the web app's practice options yet.
 - Settings › Keyboard range still reads One octave while a custom set forces two; it could say so.
 - Listen to the recorded piano on an iPhone, an iPad and a Mac, in both apps.
-- Level 12 (All twelve) differs from level 11 (Ra) only by dropping upper do, because upper do stays in play from level 3 to 11 and level 12 is the Chromatic set. Decide whether to keep both, and whether level 7 should be the Diatonic set (free-practice Diatonic sessions don't count toward it today).
 - Drone prompts can exceed the gain ceiling (with the synth as well as the piano), which scales the whole clip down, so the target is quieter than alone. Lower `peak` or the drone and voice levels.
 
 ## Next steps
