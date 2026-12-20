@@ -278,6 +278,13 @@ The open question on sharing in the note sets proposal covers sending a note set
 - A learner's own custom sets can be exported in the same shape (a pack of one's own), which gives teachers a way to hand students a sequence without a server.
 - Export and import ship as a separate step, after the built-in packs, and share a file format with path export if that is built.
 
+## Later uses
+
+Two future features are likely to get more out of packs than free practice does. Neither is needed for the first implementation, and nothing in the plan below depends on them (noted 20 Dec 2026):
+
+- **Customised learning paths.** When learners can build or copy paths ([note sets proposal](note-sets-and-levels.md#the-path-and-level-editors)), a pack's sets are ready-made material for levels: a short Blues or Bluegrass path could be assembled from a pack, or shipped with it (see "Paths in packs" under Open questions).
+- **Melodic dictation.** Phase 2 of the [main proposal](ear-trainer.md) adds short melodies. Sets such as the major blues scale, Mixolydian or the jazz guide tones are vocabularies more than single-note drills, so they are likely to be more useful once a melody can be drawn from them, as the progressive exercises proposal suggests for melodies drawn from a path's degrees.
+
 ## Implementation plan
 
 Each step is its own pull request and leaves the app working. Steps 1 to 3 deliver packs on the web, 4 to the native app, 5 and 6 are follow-ups.
@@ -299,7 +306,7 @@ Each step includes its tests; steps that change a UI get screenshots from the ex
 - **Upper do.** Pack sets are octave 0 except the major pentatonic, which includes upper do so it is exactly level 5. Should arpeggio and blues sets include upper do for a more melodic feel? It changes their identity from the same notes without upper do.
 - **Set titles.** Built-in sets are titled by their notes ("Do, Mi, Sol"); pack sets are titled by name, with the notes beside them in the browser. In the picker's closed state only the title shows. Should the start card show the notes under the picker?
 - **Modes need a minor cadence.** Dorian, Aeolian, Phrygian and Locrian wait for minor keys; whether the packs' later versions arrive with that work or earlier is open. When minor keys arrive a pack set will need a mode ([note sets proposal](note-sets-and-levels.md#open-questions)), so packs will get a `mode` field with a major default and fixtures for both.
-- **Paths in packs.** Whether a pack should be able to carry levels (a short Blues path, for example) and when. This proposal leaves room but does not plan it.
+- **Paths in packs.** Whether a pack should be able to carry levels (a short Blues path, for example) and when, likely together with customised learning paths (see [Later uses](#later-uses)). This proposal leaves room but does not plan it.
 - **Default packs.** Whether any pack, such as Pentatonic, should be on by default for new learners. The proposal says none, to keep the picker as it is.
 - **Pack updates.** Ids are stable and a pack's sets can grow between releases. Whether learners should be told when a pack they added gains sets.
 - **Three octaves and range.** Pack sets with octave-1 notes other than upper do switch the keyboard to two octaves, as custom sets do; none in the starter catalogue does.
