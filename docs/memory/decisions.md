@@ -29,7 +29,7 @@ Settled decisions and the reason for each, newest last. Change one only after di
 
 ## Practice
 
-- **Degree first, then octave.** The question generator picks a degree uniformly (never the previous one), then one of that degree's notes, so note sets with two dos don't favour the tonic. This scales to sets spanning more octaves.
+- **Degree first, then octave.** The question generator picks a degree by weight (the previous one weighted by `RepeatedNotes`, see below), then one of that degree's notes, so note sets with two dos don't favour the tonic. This scales to sets spanning more octaves.
 - **New key every five questions**, any of the 12 tonics. Each practice session starts a fresh key, so with 10, 20, 30 or 50 questions every key gets a full five.
 - **Arpeggio prompt order.** With the key arpeggio on, a new key plays cadence, arpeggio, cadence, then the target (or drone with the arpeggio over it), so the arpeggio doesn't give the answer away.
 - **One-octave keyboard by default** for beginners, with two octaves as a setting. Both run up from the tonic of the current key (widened to a white key at each end), so any note in octave 0 or 1 is on the keyboard. Notes outside the exercise are dimmed by default.
