@@ -54,15 +54,23 @@ describe("QuestionGenerator", () => {
     }
   });
 
-  it("never repeats a degree in a row", () => {
-    for (const set of builtInNoteSets) {
-      const generator = makeGenerator(set, 5, 3n);
-      let previous = generator.next().degree;
-      for (let index = 0; index < 200; index++) {
-        const { degree } = generator.next();
-        expect(degree).not.toBe(previous);
-        previous = degree;
-      }
+  it("repeats the last degree at half the weight of each other degree", () => {
+    // With n degrees, a repeat has weight 1 against 2 for each of the n - 1 others.
+    for (const [id, count] of [["doMiSol", 3], ["diatonic", 7], ["chromatic", 12]] as const) {
+      const generator = makeGenerator(noteSet(id), 5, 3n);
+      const degrees = Array.from({ length: 20_000 }, () => generator.next().degree);
+      const repeats = degrees.slice(1).filter((degree, index) => degree === degrees[index]).length;
+      const expected = 1 / (1 + 2 * (count - 1));
+      expect(Math.abs(repeats / (degrees.length - 1) - expected), id).toBeLessThan(0.01);
+    }
+  });
+
+  it("asks every degree equally often with repeats allowed", () => {
+    const generator = makeGenerator(noteSet("diatonic"), 5, 17n);
+    const degrees = Array.from({ length: 14_000 }, () => generator.next().degree);
+    for (const degree of noteSet("diatonic").degrees) {
+      const share = degrees.filter((candidate) => candidate === degree).length / degrees.length;
+      expect(Math.abs(share - 1 / 7)).toBeLessThan(0.015);
     }
   });
 
@@ -106,12 +114,13 @@ describe("QuestionGenerator", () => {
     expect(questions.every((question) => question.octave === 0)).toBe(true);
   });
 
-  it("alternates the degrees of a two-degree set", () => {
+  it("doesn't simply alternate the degrees of a two-degree set", () => {
     const set = makeNoteSet("custom", "Ti, Re", [{ degree: ScaleDegree.seven, octave: 0 }, { degree: ScaleDegree.two, octave: 1 }])!;
     const generator = makeGenerator(set, 5, 7n);
-    const degrees = Array.from({ length: 20 }, () => generator.next().degree);
-    degrees.slice(1).forEach((degree, index) => expect(degree).not.toBe(degrees[index]));
+    const degrees = Array.from({ length: 6_000 }, () => generator.next().degree);
     expect(new Set(degrees)).toEqual(new Set([ScaleDegree.seven, ScaleDegree.two]));
+    const repeats = degrees.slice(1).filter((degree, index) => degree === degrees[index]).length;
+    expect(Math.abs(repeats / (degrees.length - 1) - 1 / 3)).toBeLessThan(0.02);
   });
 
   it("applies a changed note set to the next question", () => {
