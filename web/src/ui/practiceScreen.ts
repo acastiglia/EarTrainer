@@ -301,7 +301,7 @@ function startMarkup(model: AppModelApi): string {
   const countOptions = questionCountOptions.map(({ value, title }) => [String(value ?? "unlimited"), title] as const);
   const isOnPath = model.practiceMode === "path";
   return (
-    `<section class="card"><h2 class="visually-hidden">Practice</h2>` +
+    `<section class="card start-card"><h2 class="visually-hidden">Practice</h2>` +
     modeSwitchMarkup(model.practiceMode) +
     (isOnPath ? levelCardMarkup(model) : "") +
     `<div class="group">` +
