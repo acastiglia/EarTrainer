@@ -22,7 +22,7 @@ Last updated 20 Dec 2026.
 
 ## Next steps
 
-- Curriculum, step 3 of the [plan](../proposals/curriculum.md#implementation-plan): the planner's blocks, exercise weights and degree weights, using `PlannerSettings` and needs review from step 2. Steps 2 and 4 are done; then the Functional hearing curriculum (step 5), which also adds Dictation to the course model. Session settings don't record `course` and `curriculum` yet; a course session sets `level` to the course id, which on Classic levels is the level id.
+- Curriculum, step 3 of the [plan](../proposals/curriculum.md#implementation-plan): the planner's blocks, exercise weights and degree weights, using `PlannerSettings` and needs review from step 2. Steps 2 and 4 are done; then the Scale degrees curriculum (step 5), which also adds Dictation to the course model. Session settings don't record `course` and `curriculum` yet; a course session sets `level` to the course id, which on Classic levels is the level id.
 - After the progression MVP (steps 6 and 7 of the [implementation plan](../proposals/note-sets-and-levels.md#implementation-plan) cut down, done; see `decisions.md`): the weighted generator (step 5, now replaced on the web by steps 1–3 of the [curriculum proposal](../proposals/curriculum.md#implementation-plan)), path editing, rule presets, test-out checks, levels 15 and 16, the unlock demonstration, "Set by Level N" in Settings and the native path. Steps 1 to 3 are done and step 4 (session history) has recording and the end-of-session summary on the web.
 - Web step 4: PWA manifest and service worker for offline use, and Playwright end-to-end tests.
 - Native parity for the practice options.
