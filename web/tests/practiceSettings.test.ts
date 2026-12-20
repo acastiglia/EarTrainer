@@ -23,7 +23,7 @@ describe("PracticeSettings", () => {
       practiceKey: "random",
       questionCount: 20,
       autoAdvance: false,
-      playKeyArpeggio: false,
+      playKeyArpeggio: true,
       instrument: "piano",
     });
   });
@@ -57,9 +57,14 @@ describe("PracticeSettings", () => {
       practiceKey: "random",
       questionCount: 20,
       autoAdvance: false,
-      playKeyArpeggio: false,
+      playKeyArpeggio: true,
       instrument: "piano",
     });
+  });
+
+  it("keeps an explicitly saved off arpeggio", () => {
+    const saved = { noteSetID: "doMiSol", labelStyles: ["solfege"], noteDuration: 0.6, playKeyArpeggio: false };
+    expect(parsePracticeSettings(saved).playKeyArpeggio).toBe(false);
   });
 
   it("reads a legacy preset as its note set", () => {

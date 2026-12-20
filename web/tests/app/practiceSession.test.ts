@@ -25,6 +25,7 @@ afterEach(() => vi.useRealTimers());
 describe("PracticeSession", () => {
   it("plays the prompt once on start and is idempotent", async () => {
     const { session, model, player } = makeSession();
+    model.updateSettings({ playKeyArpeggio: false });
     const { context, noteDuration } = model.settings;
     await session.start();
     await session.start();
@@ -181,8 +182,17 @@ describe("PracticeSession", () => {
       expect(lengths[1]).toBeLessThan(lengths[0]!);
     });
 
-    it("is off by default", async () => {
+    it("is on by default", async () => {
       const { session, model, player } = makeSession();
+      await session.start();
+      expect(player.played).toEqual([
+        session.question.promptEvents(model.settings.context, model.settings.noteDuration, true),
+      ]);
+    });
+
+    it("is skipped when turned off", async () => {
+      const { session, model, player } = makeSession();
+      model.updateSettings({ playKeyArpeggio: false });
       await session.start();
       expect(player.played).toEqual([session.question.promptEvents(model.settings.context, model.settings.noteDuration)]);
     });
@@ -636,6 +646,7 @@ describe("path levels", () => {
 
   it("plays a drone for the drone level without changing the context setting", async () => {
     const { model, session, player } = makeLevelSession(drone);
+    model.updateSettings({ playKeyArpeggio: false });
     await session.start();
     expect(player.played).toEqual([session.question.promptEvents("drone", model.settings.noteDuration)]);
     session.replayContext();
@@ -647,7 +658,7 @@ describe("path levels", () => {
 
   it("plays a cadence for a cadence level when the learner's setting is a drone", async () => {
     const { model, session, player } = makeLevelSession();
-    model.updateSettings({ context: "drone" });
+    model.updateSettings({ context: "drone", playKeyArpeggio: false });
     await session.start();
     expect(player.played).toEqual([session.question.promptEvents("cadence", model.settings.noteDuration)]);
   });

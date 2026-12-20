@@ -178,11 +178,11 @@ describe("settings-screen", () => {
     const model = new FakeModel();
     const screen = settings(model);
     const box = screen.querySelector<HTMLInputElement>("[name=playKeyArpeggio]")!;
-    expect(box.checked).toBe(false);
-    box.checked = true;
+    expect(box.checked).toBe(true);
+    box.checked = false;
     box.dispatchEvent(new Event("input", { bubbles: true }));
     box.dispatchEvent(new Event("change", { bubbles: true }));
-    expect(model.updates).toEqual([{ playKeyArpeggio: true }]);
+    expect(model.updates).toEqual([{ playKeyArpeggio: false }]);
   });
 
   it("toggles going to the next question automatically", () => {

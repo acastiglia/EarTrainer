@@ -37,7 +37,7 @@ export const defaultPracticeSettings: Readonly<PracticeSettings> = {
   practiceKey: "random",
   questionCount: 20,
   autoAdvance: false,
-  playKeyArpeggio: false,
+  playKeyArpeggio: true,
   instrument: "piano",
 };
 
