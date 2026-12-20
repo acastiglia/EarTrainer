@@ -108,6 +108,10 @@ practice-screen {
 }
 .card { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; max-width: 360px; text-align: center; }
 .card .group { width: 100%; text-align: left; }
+.card:has(.level-card) { gap: 12px; }
+.start-options { gap: 16px; }
+.start-option { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: 1; min-width: 0; }
+.start-option select { min-width: 0; }
 .card .result { margin: 0; font-size: 18px; }
 .card .comparison { margin: 0; font-size: 15px; }
 .card .personal-best { margin: 0; font-size: 15px; font-weight: 600; }
@@ -119,7 +123,7 @@ button.link-button { background: none; padding: 4px 8px; }
 .mode-switch button:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .mode-switch button[aria-pressed="true"] { background: var(--accent); color: #fff; font-weight: 600; cursor: default; }
 @media (prefers-color-scheme: dark) { .mode-switch button[aria-pressed="true"] { color: #000; } }
-.level-card { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
+.level-card { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
 .level-card p, .level-card h3 { margin: 0; }
 .level-position { font-size: 14px; color: var(--secondary); }
 .level-name { font-size: 22px; }
@@ -127,8 +131,9 @@ button.link-button { background: none; padding: 4px 8px; }
 .note-chip { padding: 4px 10px; border-radius: 14px; background: var(--surface); border: 1px solid var(--separator); }
 .note-chip.new { border-color: var(--accent); color: var(--accent); font-weight: 600; }
 .chip-legend { font-size: 13px; color: var(--secondary); }
-.level-card .unlock-heading { margin-top: 8px; font-size: 13px; font-weight: 400; text-transform: uppercase; color: var(--secondary); }
+.level-card .unlock-heading { margin-top: 4px; font-size: 13px; font-weight: 400; text-transform: uppercase; color: var(--secondary); }
 .unlock-rows { width: 100%; text-align: left; font-variant-numeric: tabular-nums; }
+.unlock-rows .row { padding-block: 6px; min-height: 0; font-size: 15px; }
 .unlock-rows dt { flex: none; }
 .unlock-rows dd { margin: 0; text-align: right; }
 .unlock-rows .needed { color: var(--secondary); font-size: 14px; white-space: nowrap; }
