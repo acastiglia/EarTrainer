@@ -99,6 +99,12 @@ The MVP covers single notes in major keys. Later phases add minor keys, melodies
 
 The design and its reasoning are in [`docs/`](docs/README.md): the [main proposal](docs/proposals/ear-trainer.md), the [web version proposal](docs/proposals/web-version.md), a [decision log](docs/memory/decisions.md) and the [current status](docs/memory/status.md).
 
+## License
+
+EarTrainer is free to use and will stay free. The code is under the [EarTrainer License](LICENSE): anyone may use, change and share it, but nobody may charge for it or for access to it, or earn money from it, including through ads. Donations toward hosting costs are fine, and teachers and schools may use it in paid lessons as long as students don't pay for the app itself. It is not an open-source license.
+
+Versions published before 20 Dec 2026 were released under the MIT License. Third-party audio keeps its own license, listed under Credits.
+
 ## Credits
 
 The piano samples in `web/public/samples/piano/` come from the [Salamander Grand Piano](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html) by Alexander Holm, as packaged by FreePats, and are licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). We changed them: 18 notes were taken from one velocity layer, mixed to mono, trimmed to 4 seconds with a fade-out, normalized and converted to AAC. `scripts/make-piano-samples.sh` rebuilds them from the original release. Both apps also trim their leading silence and normalize them when loading.

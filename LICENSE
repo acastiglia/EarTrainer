@@ -1,16 +1,47 @@
-MIT License
+EarTrainer License
 
 Copyright (c) 2026 Anthony Castiglia
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This license applies to versions of the Software published on or after
+20 December 2026. Earlier versions were released under the MIT License, and
+copies of them keep that license.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to use,
+copy, modify, merge, publish and distribute the Software, and modified versions
+of it, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions.
+
+1. Notice. The above copyright notice and this license shall be included in
+   all copies or substantial portions of the Software.
+
+2. No charge and no revenue. You may not provide the Software, a modified
+   version of it, or a product or service that consists mainly of the
+   Software, in any way that requires anyone to pay money, or that earns
+   revenue for you or for whoever provides it. This includes, for example:
+   selling copies; a paid app store listing; subscriptions; in-app purchases
+   or paid features; charging for access to a hosted copy; advertising;
+   sponsored or paid placements; and selling or licensing data about its
+   users.
+
+3. Donations. You may ask for voluntary donations to cover the costs of
+   hosting or distributing the Software, as long as no feature, content or
+   access depends on donating.
+
+4. Teaching and other use. You may use the Software while providing
+   something else, paid or unpaid, as long as the Software itself is not
+   charged for and earns no revenue as described in condition 2. For example:
+   private lessons, coaching, classes and courses; schools, universities and
+   music programmes, public or private; and an organisation's own use, such as
+   training its staff or members. A teacher may charge for lessons in which
+   students use the Software, but not for the Software or for access to it.
+
+5. Other material. Audio samples and other material by third parties that are
+   included with the Software are under their own licenses, listed in the
+   README. This license does not change their terms.
+
+6. Ending. If you do not meet these conditions, the permissions above end for
+   you.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
