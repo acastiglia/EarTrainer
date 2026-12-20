@@ -1,6 +1,6 @@
 # Ear Trainer
 
-Ear Trainer is a functional ear training app. It teaches you to hear each note as a scale degree within a key, the way movable-do solfège does, rather than as an interval from the previous note. It comes as a web app and as a SwiftUI app for iPhone, iPad and Mac.
+Ear Trainer is a scale-degree ear training app. It teaches you to hear each note by its place in the key, the way movable-do solfège does, rather than as an interval from the previous note. It comes as a web app and as a SwiftUI app for iPhone, iPad and Mac.
 
 **Try the web app: <https://acastiglia.github.io/EarTrainer/>**
 
@@ -17,17 +17,20 @@ Each question:
 
 The key changes every five questions, so no fixed pitch becomes a crutch. On the web, a new key is introduced by playing its I arpeggio first.
 
+The approach follows the one popularised by Functional Ear Trainer: a cadence sets the key, then you name the note. Ear Trainer is an independent project.
+
 ## Features
 
 ### Web app
 
 - A guided **Path** of 13 levels through major keys, from do and sol to all twelve degrees over a drone. Each level adds a note or two. A level card shows its notes and a checklist of what passing takes, and the app suggests the next level once one is passed. Nothing is locked, so you can practise any level. See the [manual](docs/manual/README.md#path-and-free-practice).
 - **Free practice** with any note set and setting: seven built-in sets from do–mi–sol to all twelve degrees, and your own sets, made by toggling keys over two octaves.
+- **Melody** (melodic dictation) in Free practice: a short melody of 2 to 6 notes from the chosen set, entered note by note.
 - Practice options: a fixed or random key, 10, 20, 30, 50 or unlimited questions, a cadence or drone, a one- or two-octave keyboard, auto-advance, the I arpeggio on a new key, how often a note may repeat, dimming keys outside the exercise, and replay buttons for the note, the key and the arpeggio.
 - Keys can be labelled with any combination of solfège syllables, scale degree numbers or note names.
 - At the end of a session, a summary that compares it with your recent sessions of the same notes, marks a personal best and lists the degrees that recently got better or worse. A Progress screen shows lifetime accuracy per degree and your most common mix-ups.
 - A recorded grand piano (see [Credits](#credits)), with a small built-in synthesizer as the fallback while the samples load, and as a choice under Settings.
-- Computer keyboard shortcuts: the A–K row plays piano notes, Space replays the note, Return moves to the next question and Escape ends the session.
+- Computer keyboard shortcuts: the A–K row plays piano notes, Space replays the note, Backspace deletes the last note of a melody, Return moves to the next question and Escape ends the session.
 - Everything is stored in your browser; there is no account and nothing is sent anywhere.
 
 ### Native app (iPhone, iPad, Mac)
