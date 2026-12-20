@@ -4,7 +4,17 @@ import { Key, allKeys } from "./key";
 import { KeyContext, isKeyContext } from "./keyContext";
 import { Instrument, isInstrument } from "./instrument";
 import { KeyboardRange, isKeyboardRange } from "./keyboard";
+import { ExerciseTypeID } from "./exercises/exerciseType";
+import { maxDictationLength, minDictationLength } from "./exercises/dictation";
 import { RepeatedNotes, defaultRepeatedNotes, isRepeatedNotes } from "./repeatedNotes";
+
+/** The exercises free practice offers. */
+export type PracticeExerciseType = Extract<ExerciseTypeID, "identify" | "dictation">;
+
+export const practiceExerciseTypes: readonly { value: PracticeExerciseType; title: string }[] = [
+  { value: "identify", title: "Name the note" },
+  { value: "dictation", title: "Melody" },
+];
 
 export interface PracticeSettings {
   noteSetID: string;
@@ -19,6 +29,11 @@ export interface PracticeSettings {
   playKeyArpeggio: boolean;
   instrument: Instrument;
   repeatedNotes: RepeatedNotes;
+  /** What free practice asks; the path always asks Identify. */
+  exerciseType: PracticeExerciseType;
+  /** Notes in a melody, from `minDictationLength` to `maxDictationLength`. */
+  dictationLength: number;
+  dictationStartOnDo: boolean;
 }
 
 export const questionCountOptions: readonly { value: number | null; title: string }[] = [
@@ -42,10 +57,21 @@ export const defaultPracticeSettings: Readonly<PracticeSettings> = {
   playKeyArpeggio: true,
   instrument: "piano",
   repeatedNotes: defaultRepeatedNotes,
+  exerciseType: "identify",
+  dictationLength: 3,
+  dictationStartOnDo: true,
 };
 
 function isPracticeKey(value: unknown): value is Key | "random" {
   return value === "random" || allKeys.includes(value as Key);
+}
+
+function isPracticeExerciseType(value: unknown): value is PracticeExerciseType {
+  return practiceExerciseTypes.some((option) => option.value === value);
+}
+
+function isDictationLength(value: unknown): value is number {
+  return Number.isInteger(value) && (value as number) >= minDictationLength && (value as number) <= maxDictationLength;
 }
 
 function isQuestionCount(value: unknown): value is number | null {
@@ -58,11 +84,11 @@ export function noteSetOf(settings: Readonly<PracticeSettings>): NoteSet {
 }
 
 /**
- * Settings saved before note sets name theirs under `preset`. Settings saved before `context`, `keyboardRange`, `dimUnusedKeys`, `practiceKey`, `questionCount`, `autoAdvance`, `playKeyArpeggio`, `instrument` or `repeatedNotes` existed fall back to their defaults,
+ * Settings saved before note sets name theirs under `preset`. Settings saved before `context`, `keyboardRange`, `dimUnusedKeys`, `practiceKey`, `questionCount`, `autoAdvance`, `playKeyArpeggio`, `instrument`, `repeatedNotes`, `exerciseType`, `dictationLength` or `dictationStartOnDo` existed fall back to their defaults,
  * and a legacy single `labelStyle` becomes a one-element `labelStyles`.
  */
 export function parsePracticeSettings(json: unknown): PracticeSettings {
-  const { noteDuration, context, keyboardRange, dimUnusedKeys, practiceKey, questionCount, autoAdvance, playKeyArpeggio, instrument, repeatedNotes } = (json ?? {}) as Record<string, unknown>;
+  const { noteDuration, context, keyboardRange, dimUnusedKeys, practiceKey, questionCount, autoAdvance, playKeyArpeggio, instrument, repeatedNotes, exerciseType, dictationLength, dictationStartOnDo } = (json ?? {}) as Record<string, unknown>;
   const noteSetID = parseNoteSetID(json);
   const labelStyles = parseLabelStyles(json);
   if (typeof noteDuration !== "number" || !Number.isFinite(noteDuration)) {
@@ -86,6 +112,11 @@ export function parsePracticeSettings(json: unknown): PracticeSettings {
     throw new Error(`Invalid playKeyArpeggio: ${playKeyArpeggio}`);
   }
   if (instrument !== undefined && !isInstrument(instrument)) throw new Error(`Invalid instrument: ${instrument}`);
+  if (exerciseType !== undefined && !isPracticeExerciseType(exerciseType)) throw new Error(`Invalid exercise type: ${exerciseType}`);
+  if (dictationLength !== undefined && !isDictationLength(dictationLength)) throw new Error(`Invalid dictation length: ${dictationLength}`);
+  if (dictationStartOnDo !== undefined && typeof dictationStartOnDo !== "boolean") {
+    throw new Error(`Invalid dictationStartOnDo: ${dictationStartOnDo}`);
+  }
   return {
     noteSetID,
     labelStyles,
@@ -99,6 +130,9 @@ export function parsePracticeSettings(json: unknown): PracticeSettings {
     playKeyArpeggio: playKeyArpeggio ?? defaultPracticeSettings.playKeyArpeggio,
     instrument: instrument ?? defaultPracticeSettings.instrument,
     repeatedNotes: isRepeatedNotes(repeatedNotes) ? repeatedNotes : defaultPracticeSettings.repeatedNotes,
+    exerciseType: exerciseType ?? defaultPracticeSettings.exerciseType,
+    dictationLength: dictationLength ?? defaultPracticeSettings.dictationLength,
+    dictationStartOnDo: dictationStartOnDo ?? defaultPracticeSettings.dictationStartOnDo,
   };
 }
 

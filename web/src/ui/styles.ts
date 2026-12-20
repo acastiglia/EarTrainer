@@ -183,6 +183,36 @@ button.secondary-button { background: none; border: 1px solid var(--separator); 
 .answer.correct .icon { }
 .answer.wrong .icon { color: var(--red); }
 .verdict { display: flex; flex-direction: column; flex: 1; }
+.answer-entry { display: flex; align-items: flex-start; gap: 8px; width: 100%; }
+.answer-slots { display: flex; flex: 1; justify-content: center; gap: 6px; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 72px;
+  min-height: 56px;
+  padding: 6px 2px;
+  border: 1.5px solid var(--separator);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 15px;
+  line-height: 1.25;
+  text-align: center;
+}
+.slot.empty { border-style: dashed; }
+.slot.filled { border-color: var(--accent); }
+.slot.correct { border-color: var(--green); }
+.slot.wrong { border-color: var(--red); }
+.slot-note, .slot-correct { display: flex; flex-direction: column; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.slot.wrong .slot-note { text-decoration: line-through; color: var(--secondary); }
+.slot-mark { font-weight: 700; }
+.slot.correct .slot-mark { color: var(--green); }
+.slot.wrong .slot-mark { color: var(--red); }
+.slot-correct { font-weight: 600; }
+.delete-button { flex: none; min-width: 44px; min-height: 56px; font-size: 20px; padding: 0 10px; }
 .verdict span { font-size: 14px; color: var(--secondary); }
 
 piano-keyboard { display: block; }

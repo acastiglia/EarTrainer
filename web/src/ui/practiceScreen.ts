@@ -5,10 +5,13 @@ import {
   isCustomNoteSetID,
   keyName,
   keyboardPitches,
+  maxDictationLength,
+  minDictationLength,
+  practiceExerciseTypes,
   practiceKeyboardRange,
   questionCountOptions,
 } from "../core";
-import type { DegreeLabelStyle, Key, NoteSet, PracticeSettings, ScaleDegree } from "../core";
+import type { DegreeLabelStyle, Key, NoteResult, NoteSet, PracticeSettings, ScaleDegree } from "../core";
 import { changeEvent } from "../app/contracts";
 import type { AppModelApi, PracticeSessionApi } from "../app/contracts";
 import type { PracticeMode } from "../app/storage";
@@ -98,12 +101,13 @@ export class PracticeScreen extends HTMLElement {
     return (
       `<section class="question-panel">` +
       headerMarkup(keyName(session.item.key), model, session) +
-      `<div class="controls"><button data-action="replay-note">Replay Note</button>` +
+      `<div class="controls"><button data-action="replay-note">${isDictation(session) ? "Replay Melody" : "Replay Note"}</button>` +
       `<button data-action="replay-key">Replay Key</button>` +
       (model.settings.playKeyArpeggio ? `<button data-action="replay-arpeggio">Replay Arpeggio</button>` : "") +
       `</div>` +
       scoreMarkup(session) +
-      feedbackMarkup(session, targetLabel(model.settings.labelStyles, session.item.expected[0].degree, session.item.key)) +
+      feedbackMarkup(session, model.settings.labelStyles) +
+      (isOneNote(session) ? "" : answerEntryMarkup(session, model.settings.labelStyles)) +
       `</section>`
     );
   }
@@ -120,6 +124,7 @@ export class PracticeScreen extends HTMLElement {
     if (action === "restart") void this.start(true);
     if (action === "done") this._session?.reset();
     if (action === "end") this._session?.end();
+    if (action === "delete-last") this._session?.deleteLast();
     if (action === "replay-note") this._session?.replayNote();
     if (action === "replay-key") this._session?.replayContext();
     if (action === "replay-arpeggio") this._session?.replayArpeggio();
@@ -128,9 +133,13 @@ export class PracticeScreen extends HTMLElement {
   };
 
   private onChange = (event: Event): void => {
-    const target = event.target as HTMLSelectElement;
+    const target = event.target as HTMLSelectElement | HTMLInputElement;
     if (target.dataset.role === "noteSet") {
       this.chooseNoteSet(target.value);
+      return;
+    }
+    if (target.dataset.role === "dictationStartOnDo") {
+      this._model?.updateSettings({ dictationStartOnDo: (target as HTMLInputElement).checked });
       return;
     }
     const changes = settingsChange(target.dataset.role, target.value);
@@ -200,6 +209,8 @@ export class PracticeScreen extends HTMLElement {
       session.replayNote();
     } else if (event.key === "Escape") {
       session.end();
+    } else if (event.key === "Backspace") {
+      session.deleteLast();
     } else if (event.key === "Enter") {
       if (!session.isAnswered) return;
       session.next();
@@ -229,12 +240,22 @@ function targetLabel(styles: readonly DegreeLabelStyle[], degree: ScaleDegree, k
   return `${label} (${others.map((style) => degreeLabel(style, degree, key)).join(", ")})`;
 }
 
+function isOneNote(session: PracticeSessionApi): boolean {
+  return session.item.expected.length === 1;
+}
+
+function isDictation(session: PracticeSessionApi): boolean {
+  return session.exerciseType === "dictation";
+}
+
 function isInProgress(session: PracticeSessionApi): boolean {
   return session.hasStarted && !session.isFinished;
 }
 
 function settingsChange(role: string | undefined, value: string): Partial<PracticeSettings> | undefined {
   if (role === "practiceKey") return { practiceKey: value === "random" ? "random" : Number(value) };
+  if (role === "exerciseType") return { exerciseType: value === "dictation" ? "dictation" : "identify" };
+  if (role === "dictationLength") return { dictationLength: Number(value) };
   if (role === "questionCount") return { questionCount: value === "unlimited" ? null : Number(value) };
   return undefined;
 }
@@ -295,6 +316,22 @@ function modeSwitchMarkup(selected: PracticeMode): string {
   return `<div class="mode-switch" role="group" aria-label="Practice mode">${buttons}</div>`;
 }
 
+function exerciseRows(model: AppModelApi): string {
+  const { exerciseType, dictationLength, dictationStartOnDo } = model.settings;
+  const exerciseOptions = practiceExerciseTypes.map(({ value, title }) => [value, title] as const);
+  const lengths = Array.from({ length: maxDictationLength - minDictationLength + 1 }, (_, index) => String(minDictationLength + index));
+  const melodyOptions =
+    `<div class="row start-options">` +
+    startOption("Length", "dictationLength", lengths.map((length) => [length, length] as const), String(dictationLength)) +
+    `<label class="start-option"><span>Start on do</span>` +
+    `<input type="checkbox" data-role="dictationStartOnDo"${dictationStartOnDo ? " checked" : ""}></label></div>`;
+  return (
+    `<div class="row"><span>Exercise</span>` +
+    `<select data-role="exerciseType" aria-label="Exercise">${optionsMarkup(exerciseOptions, exerciseType)}</select></div>` +
+    (exerciseType === "dictation" ? melodyOptions : "")
+  );
+}
+
 function startMarkup(model: AppModelApi): string {
   const { practiceKey, questionCount } = model.settings;
   const keyOptions = [["random", "Random"] as const, ...allKeys.map((key) => [String(key), keyName(key)] as const)];
@@ -306,7 +343,7 @@ function startMarkup(model: AppModelApi): string {
     `<div class="start-body">` +
     (isOnPath ? levelCardMarkup(model) : "") +
     `<div class="group">` +
-    (isOnPath ? "" : noteSetRow(model)) +
+    (isOnPath ? "" : noteSetRow(model) + exerciseRows(model)) +
     `<div class="row start-options">` +
     startOption("Key", "practiceKey", keyOptions, String(practiceKey)) +
     startOption("Questions", "questionCount", countOptions, String(questionCount ?? "unlimited")) +
@@ -372,14 +409,64 @@ function nextLabel({ questionNumber, questionCount }: PracticeSessionApi): strin
   return questionNumber === questionCount ? "Finish" : "Next";
 }
 
-function feedbackMarkup(session: PracticeSessionApi, targetLabel: string): string {
-  if (!session.isAnswered) return `<p class="feedback prompt">Which note was it?</p>`;
+function labelLines(styles: readonly DegreeLabelStyle[], degree: ScaleDegree, key: Key): string[] {
+  return (styles.length === 0 ? (["solfege"] as const) : styles).map((style) => degreeLabel(style, degree, key));
+}
+
+function primaryLabel(styles: readonly DegreeLabelStyle[], degree: ScaleDegree, key: Key): string {
+  return labelLines(styles, degree, key)[0];
+}
+
+function feedbackMarkup(session: PracticeSessionApi, styles: readonly DegreeLabelStyle[]): string {
+  if (!session.isAnswered) {
+    const prompt = isOneNote(session) ? "Which note was it?" : session.instruction;
+    return `<p class="feedback prompt">${escapeHtml(prompt)}</p>`;
+  }
+  const { item } = session;
   const correct = session.answeredCorrectly;
+  const detail = isOneNote(session)
+    ? `The note was ${targetLabel(styles, item.expected[0].degree, item.key)}`
+    : `The melody was ${item.expected.map(({ degree }) => primaryLabel(styles, degree, item.key)).join(", ")}`;
   return (
-    `<div class="feedback answer ${correct ? "correct" : "wrong"}">` +
+    `<div class="feedback answer ${correct ? "correct" : "wrong"}" role="status">` +
     `<span class="icon" aria-hidden="true">${correct ? "✓" : "✗"}</span>` +
     `<div class="verdict"><strong>${correct ? "Correct" : "Not quite"}</strong>` +
-    `<span>The note was ${escapeHtml(targetLabel)}</span></div>` +
+    `<span>${escapeHtml(detail)}</span></div>` +
     `<button class="primary" data-action="next">${nextLabel(session)}</button></div>`
+  );
+}
+
+function slotMarkup(session: PracticeSessionApi, index: number, styles: readonly DegreeLabelStyle[]): string {
+  const { item } = session;
+  const answered = session.answerSlots[index];
+  const result: NoteResult | undefined = session.noteResults[index];
+  const labels = (degree: ScaleDegree) => labelLines(styles, degree, item.key).map((label) => `<span>${escapeHtml(label)}</span>`).join("");
+  const number = index + 1;
+  if (answered === undefined) return `<li class="slot empty" aria-label="Note ${number}: empty"></li>`;
+  const answeredName = labelLines(styles, answered, item.key).join(", ");
+  if (result === undefined) {
+    return `<li class="slot filled" aria-label="Note ${number}: ${escapeHtml(answeredName)}"><div class="slot-note">${labels(answered)}</div></li>`;
+  }
+  if (result.correct) {
+    return (
+      `<li class="slot correct" aria-label="Note ${number}: ${escapeHtml(answeredName)}, correct">` +
+      `<div class="slot-note">${labels(answered)}</div><span class="slot-mark" aria-hidden="true">✓</span></li>`
+    );
+  }
+  const expectedName = labelLines(styles, result.expected, item.key).join(", ");
+  return (
+    `<li class="slot wrong" aria-label="Note ${number}: ${escapeHtml(answeredName)}, wrong, the note was ${escapeHtml(expectedName)}">` +
+    `<div class="slot-note">${labels(answered)}</div><span class="slot-mark" aria-hidden="true">✗</span>` +
+    `<div class="slot-correct" aria-hidden="true">${labels(result.expected)}</div></li>`
+  );
+}
+
+/** One slot per note of the melody, and the button that clears the last one filled. */
+function answerEntryMarkup(session: PracticeSessionApi, styles: readonly DegreeLabelStyle[]): string {
+  const slots = session.item.expected.map((_, index) => slotMarkup(session, index, styles)).join("");
+  const canDelete = !session.isAnswered && session.answerSlots.some((slot) => slot !== undefined);
+  return (
+    `<div class="answer-entry"><ol class="answer-slots" aria-label="Your answer">${slots}</ol>` +
+    `<button class="delete-button" data-action="delete-last" aria-label="Delete last note"${canDelete ? "" : " disabled"}>⌫</button></div>`
   );
 }

@@ -26,6 +26,9 @@ describe("PracticeSettings", () => {
       playKeyArpeggio: true,
       instrument: "piano",
       repeatedNotes: "sometimes",
+      exerciseType: "identify",
+      dictationLength: 3,
+      dictationStartOnDo: true,
     });
   });
 
@@ -43,6 +46,9 @@ describe("PracticeSettings", () => {
       playKeyArpeggio: true,
       instrument: "synth",
       repeatedNotes: "anyTime",
+      exerciseType: "dictation",
+      dictationLength: 5,
+      dictationStartOnDo: false,
     };
     expect(parsePracticeSettings(JSON.parse(JSON.stringify(settings)))).toEqual(settings);
   });
@@ -62,6 +68,9 @@ describe("PracticeSettings", () => {
       playKeyArpeggio: true,
       instrument: "piano",
       repeatedNotes: "sometimes",
+      exerciseType: "identify",
+      dictationLength: 3,
+      dictationStartOnDo: true,
     });
   });
 
@@ -129,6 +138,13 @@ describe("PracticeSettings", () => {
     expect(parsed.instrument).toBe("piano");
   });
 
+  it("falls back to the defaults for settings saved without the dictation settings", () => {
+    const parsed = parsePracticeSettings({ noteSetID: "diatonic", labelStyles: ["number"], noteDuration: 0.5 });
+    expect(parsed.exerciseType).toBe("identify");
+    expect(parsed.dictationLength).toBe(3);
+    expect(parsed.dictationStartOnDo).toBe(true);
+  });
+
   it("titles the instruments", () => {
     expect(instruments.map(instrumentTitle)).toEqual(["Piano", "Synthesizer"]);
   });
@@ -158,5 +174,10 @@ describe("PracticeSettings", () => {
     expect(() => parsePracticeSettings({ ...valid, autoAdvance: 1 })).toThrow();
     expect(() => parsePracticeSettings({ ...valid, playKeyArpeggio: "on" })).toThrow();
     expect(() => parsePracticeSettings({ ...valid, instrument: "organ" })).toThrow();
+    expect(() => parsePracticeSettings({ ...valid, exerciseType: "resolve" })).toThrow();
+    expect(() => parsePracticeSettings({ ...valid, dictationLength: 1 })).toThrow();
+    expect(() => parsePracticeSettings({ ...valid, dictationLength: 7 })).toThrow();
+    expect(() => parsePracticeSettings({ ...valid, dictationLength: 2.5 })).toThrow();
+    expect(() => parsePracticeSettings({ ...valid, dictationStartOnDo: "yes" })).toThrow();
   });
 });

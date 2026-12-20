@@ -775,4 +775,120 @@ describe("practice-screen on the path", () => {
       expect(button(screen, "Practice Again")).toBeDefined();
     });
   });
+
+  describe("melody", () => {
+    const melodyItem = { id: "melody", key: 0, given: [], expected: [{ degree: 0, octave: 0 }, { degree: 4, octave: 0 }, { degree: 7, octave: 0 }] } as const;
+
+    function melodySetup() {
+      const context = setup();
+      context.session.exerciseType = "dictation";
+      context.session.instruction = "Write down the 3-note melody";
+      context.session.item = { ...melodyItem, given: [], expected: [...melodyItem.expected] };
+      context.session.answerSlots = [undefined, undefined, undefined];
+      context.screen.session = context.session;
+      return context;
+    }
+
+    const slots = (screen: HTMLElement) => [...screen.querySelectorAll(".slot")];
+
+    it("offers the exercise and the melody options on the free practice start card", () => {
+      const { model, screen } = setup(false);
+      expect([...screen.querySelectorAll("[data-role=exerciseType] option")].map((option) => option.textContent)).toEqual(["Name the note", "Melody"]);
+      expect(screen.querySelector("[data-role=dictationLength]")).toBeNull();
+      model.settings = { ...model.settings, exerciseType: "dictation" };
+      model.updateSettings({});
+      expect(screen.querySelector<HTMLSelectElement>("[data-role=dictationLength]")!.value).toBe("3");
+      expect([...screen.querySelectorAll("[data-role=dictationLength] option")].map((option) => option.textContent)).toEqual(["2", "3", "4", "5", "6"]);
+      expect(screen.querySelector<HTMLInputElement>("[data-role=dictationStartOnDo]")!.checked).toBe(true);
+    });
+
+    it("keeps the exercise choice off the path", () => {
+      const { screen } = setup(false, "path");
+      expect(screen.querySelector("[data-role=exerciseType]")).toBeNull();
+    });
+
+    it("updates the exercise settings from the start card", () => {
+      const { model, screen } = setup(false);
+      const exercise = screen.querySelector<HTMLSelectElement>("[data-role=exerciseType]")!;
+      exercise.value = "dictation";
+      exercise.dispatchEvent(new Event("change", { bubbles: true }));
+      model.updateSettings({});
+      const length = screen.querySelector<HTMLSelectElement>("[data-role=dictationLength]")!;
+      length.value = "5";
+      length.dispatchEvent(new Event("change", { bubbles: true }));
+      const startOnDo = screen.querySelector<HTMLInputElement>("[data-role=dictationStartOnDo]")!;
+      startOnDo.checked = false;
+      startOnDo.dispatchEvent(new Event("change", { bubbles: true }));
+      expect(model.updates).toEqual([{ exerciseType: "dictation" }, {}, { dictationLength: 5 }, { dictationStartOnDo: false }]);
+    });
+
+    it("shows the instruction, empty slots and a disabled Delete button", () => {
+      const { screen } = melodySetup();
+      expect(screen.querySelector(".feedback")!.textContent).toBe("Write down the 3-note melody");
+      expect(slots(screen)).toHaveLength(3);
+      expect(slots(screen).every((slot) => slot.classList.contains("empty"))).toBe(true);
+      expect(screen.querySelector<HTMLButtonElement>("[aria-label='Delete last note']")!.disabled).toBe(true);
+      expect(button(screen, "Replay Melody")).toBeDefined();
+      expect(screen.querySelector("[data-action=next]")).toBeNull();
+    });
+
+    it("shows a filled slot as its note name, with every selected label style", () => {
+      const { model, session, screen } = melodySetup();
+      session.answerSlots = [4, undefined, undefined];
+      session.changed();
+      expect(slots(screen)[0].textContent).toBe("mi");
+      expect(screen.querySelector<HTMLButtonElement>("[aria-label='Delete last note']")!.disabled).toBe(false);
+      model.settings = { ...model.settings, labelStyles: ["solfege", "number"] };
+      model.updateSettings({});
+      expect(slots(screen)[0].textContent).toBe("mi3");
+    });
+
+    it("deletes the last note with the button and with Backspace", () => {
+      const { session, screen } = melodySetup();
+      session.answerSlots = [0, undefined, undefined];
+      session.changed();
+      screen.querySelector<HTMLButtonElement>("[aria-label='Delete last note']")!.click();
+      press("Backspace");
+      expect(session.deleteLastCalls).toBe(2);
+    });
+
+    it("marks each note right or wrong after the answer, naming the right note", () => {
+      const { session, screen } = melodySetup();
+      session.answerSlots = [0, 5, 7];
+      session.noteResults = [
+        { expected: 0, answered: 0, correct: true },
+        { expected: 4, answered: 5, correct: false },
+        { expected: 7, answered: 7, correct: true },
+      ];
+      session.changed();
+      expect(slots(screen).map((slot) => slot.className)).toEqual(["slot correct", "slot wrong", "slot correct"]);
+      expect(slots(screen)[1].textContent).toBe("fa✗mi");
+      expect(slots(screen)[1].getAttribute("aria-label")).toBe("Note 2: fa, wrong, the note was mi");
+      expect(screen.querySelector(".verdict")!.textContent).toContain("Not quite");
+      expect(screen.querySelector(".verdict")!.textContent).toContain("The melody was do, mi, sol");
+      expect(screen.querySelector(".feedback")!.getAttribute("role")).toBe("status");
+      expect(screen.querySelector<HTMLButtonElement>("[aria-label='Delete last note']")!.disabled).toBe(true);
+      expect(screen.querySelector("[data-action=next]")).not.toBeNull();
+    });
+
+    it("says Correct when every note is right", () => {
+      const { session, screen } = melodySetup();
+      session.answerSlots = [0, 4, 7];
+      session.noteResults = [0, 4, 7].map((degree) => ({ expected: degree as 0, answered: degree as 0, correct: true }));
+      session.changed();
+      expect(screen.querySelector(".verdict")!.textContent).toContain("Correct");
+    });
+
+    it("replays the melody with the Replay Melody button", () => {
+      const { session, screen } = melodySetup();
+      button(screen, "Replay Melody").click();
+      expect(session.replayNoteCalls).toBe(1);
+    });
+
+    it("has no answer slots for a one-note question", () => {
+      const { screen } = setup();
+      expect(screen.querySelector(".answer-slots")).toBeNull();
+      expect(button(screen, "Replay Note")).toBeDefined();
+    });
+  });
 });

@@ -15,9 +15,11 @@ import type {
   Curriculum,
   CurriculumProgress,
   Exercise,
+  ExerciseTypeID,
   Item,
   MasteryProgress,
   NoteEvent,
+  NoteResult,
   NoteSet,
   Pitch,
   PracticeSettings,
@@ -112,8 +114,13 @@ export class FakeModel extends EventTarget implements AppModelApi {
 
 export class FakeSession extends EventTarget implements PracticeSessionApi {
   item: Item = { id: "question", key: 0, given: [], expected: [{ degree: ScaleDegree.three, octave: 0 }] };
+  exerciseType: ExerciseTypeID = "identify";
+  instruction = "Name the note";
   score = new SessionScore();
   answeredPitch: Pitch | undefined;
+  answerSlots: (ScaleDegree | undefined)[] = [];
+  noteResults: NoteResult[] = [];
+  deleteLastCalls = 0;
   litPitches: ReadonlySet<Pitch> = new Set();
   hasStarted = false;
   isFinished = false;
@@ -131,8 +138,9 @@ export class FakeSession extends EventTarget implements PracticeSessionApi {
   replayArpeggioCalls = 0;
   answers: Pitch[] = [];
 
-  get isAnswered(): boolean { return this.answeredPitch !== undefined; }
+  get isAnswered(): boolean { return this.answeredPitch !== undefined || this.noteResults.length > 0; }
   get answeredCorrectly(): boolean {
+    if (this.noteResults.length > 0) return this.noteResults.every(({ correct }) => correct);
     return this.answeredPitch !== undefined && identify.grade(this.item, [this.answeredPitch]).correct;
   }
 
@@ -164,6 +172,7 @@ export class FakeSession extends EventTarget implements PracticeSessionApi {
   replayContext(): void { this.replayContextCalls += 1; }
   replayNote(): void { this.replayNoteCalls += 1; }
   replayArpeggio(): void { this.replayArpeggioCalls += 1; }
+  deleteLast(): void { this.deleteLastCalls += 1; }
 
   answer(pitch: Pitch): void {
     this.answers.push(pitch);
@@ -173,7 +182,7 @@ export class FakeSession extends EventTarget implements PracticeSessionApi {
     this.changed();
   }
 
-  private changed(): void {
+  changed(): void {
     this.dispatchEvent(new Event(changeEvent));
   }
 }
