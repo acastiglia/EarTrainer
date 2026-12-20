@@ -1,4 +1,5 @@
-import type { NoteEvent, SessionRecord } from "../../src/core";
+import { levelExercise } from "../../src/core";
+import type { Level, NoteEvent, ScaleDegree, SessionRecord } from "../../src/core";
 import type { Player } from "../../src/app/contracts";
 
 export class FakeStorage implements Storage {
@@ -70,4 +71,39 @@ export function sampleSessionRecord(id: string, correct = 4, count = 5): Session
     })),
     endedEarly: false,
   };
+}
+
+/** A session of the level's exercise whose first `wrong` answers are wrong, cycling through the level's notes. */
+export function levelSessionRecord(id: string, level: Level, startedAt: string, count = 20, wrong = 0): SessionRecord {
+  const { title, notes } = level.noteSet;
+  return {
+    id,
+    startedAt,
+    endedAt: startedAt,
+    exercise: levelExercise(level),
+    settings: {
+      noteSet: { id: level.id, title, notes: [...notes] },
+      context: level.context,
+      cadenceFrequency: level.cadenceFrequency,
+      keyboardRange: "oneOctave",
+      questionCount: count,
+      playKeyArpeggio: false,
+      level: level.id,
+    },
+    answers: Array.from({ length: count }, (_, index) => {
+      const { degree, octave } = notes[index % notes.length];
+      const answered = (index < wrong ? (degree + 1) % 12 : degree) as ScaleDegree;
+      return { key: 0, degree, octave, answered, replays: 0, seconds: 1 };
+    }),
+    endedEarly: false,
+  };
+}
+
+/** Three sessions of the level, all correct, on two days: enough to pass it. */
+export function passingSessions(level: Level): SessionRecord[] {
+  return [
+    levelSessionRecord(`${level.id}-a`, level, "2026-12-18T09:00:00.000Z"),
+    levelSessionRecord(`${level.id}-b`, level, "2026-12-19T09:00:00.000Z"),
+    levelSessionRecord(`${level.id}-c`, level, "2026-12-19T10:00:00.000Z"),
+  ];
 }

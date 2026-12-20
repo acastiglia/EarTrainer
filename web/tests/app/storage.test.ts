@@ -1,6 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { ScaleDegree as D, SessionHistory, Statistics, defaultPracticeSettings } from "../../src/core";
-import { loadSessionHistory, loadSettings, loadStatistics, saveSessionHistory, saveSettings, saveStatistics } from "../../src/app/storage";
+import {
+  loadPathProgress,
+  loadPracticeMode,
+  loadSelectedLevelID,
+  loadSessionHistory,
+  loadSettings,
+  loadStatistics,
+  savePathProgress,
+  savePracticeMode,
+  saveSelectedLevelID,
+  saveSessionHistory,
+  saveSettings,
+  saveStatistics,
+} from "../../src/app/storage";
 import { FakeStorage, sampleSessionRecord } from "./fakes";
 
 describe("storage", () => {
@@ -91,6 +104,71 @@ describe("storage", () => {
       const storage = new FakeStorage();
       storage.failWrites = true;
       expect(() => saveSessionHistory(storage, new SessionHistory([sampleSessionRecord("a")]))).not.toThrow();
+    });
+  });
+
+  describe("the path", () => {
+    it("starts on the path when no mode is saved", () => {
+      expect(loadPracticeMode(new FakeStorage())).toBe("path");
+    });
+
+    it("round-trips the practice mode under earTrainer.practiceMode", () => {
+      const storage = new FakeStorage();
+      savePracticeMode(storage, "free");
+      expect(storage.getItem("earTrainer.practiceMode")).toBe('"free"');
+      expect(loadPracticeMode(storage)).toBe("free");
+    });
+
+    it.each([["malformed JSON", "{not"], ["an unknown mode", '"levels"']])("starts on the path for %s", (_, text) => {
+      const storage = new FakeStorage();
+      storage.setItem("earTrainer.practiceMode", text);
+      expect(loadPracticeMode(storage)).toBe("path");
+    });
+
+    it("round-trips each path's progress under earTrainer.pathProgress", () => {
+      const storage = new FakeStorage();
+      savePathProgress(storage, "majorKeys", { passedLevelIDs: ["majorKeys.1", "majorKeys.2"] });
+      savePathProgress(storage, "other", { passedLevelIDs: ["other.1"] });
+      expect(JSON.parse(storage.getItem("earTrainer.pathProgress")!)).toEqual({
+        majorKeys: { passedLevelIDs: ["majorKeys.1", "majorKeys.2"] },
+        other: { passedLevelIDs: ["other.1"] },
+      });
+      expect(loadPathProgress(storage, "majorKeys")).toEqual({ passedLevelIDs: ["majorKeys.1", "majorKeys.2"] });
+    });
+
+    it.each([
+      ["nothing stored", undefined],
+      ["malformed JSON", "{not"],
+      ["a list", "[]"],
+      ["another path only", JSON.stringify({ other: { passedLevelIDs: ["other.1"] } })],
+      ["ids that aren't strings", JSON.stringify({ majorKeys: { passedLevelIDs: [1] } })],
+    ])("has no progress for %s", (_, text) => {
+      const storage = new FakeStorage();
+      if (text !== undefined) storage.setItem("earTrainer.pathProgress", text);
+      expect(loadPathProgress(storage, "majorKeys")).toEqual({ passedLevelIDs: [] });
+    });
+
+    it("round-trips and removes the chosen level under earTrainer.selectedLevel", () => {
+      const storage = new FakeStorage();
+      saveSelectedLevelID(storage, "majorKeys.4");
+      expect(loadSelectedLevelID(storage)).toBe("majorKeys.4");
+      saveSelectedLevelID(storage, undefined);
+      expect(storage.items.has("earTrainer.selectedLevel")).toBe(false);
+      expect(loadSelectedLevelID(storage)).toBeUndefined();
+    });
+
+    it.each([["malformed JSON", "{not"], ["a number", "4"]])("has no chosen level for %s", (_, text) => {
+      const storage = new FakeStorage();
+      storage.setItem("earTrainer.selectedLevel", text);
+      expect(loadSelectedLevelID(storage)).toBeUndefined();
+    });
+
+    it("ignores failed writes", () => {
+      const storage = new FakeStorage();
+      storage.failWrites = true;
+      expect(() => savePracticeMode(storage, "free")).not.toThrow();
+      expect(() => savePathProgress(storage, "majorKeys", { passedLevelIDs: [] })).not.toThrow();
+      expect(() => saveSelectedLevelID(storage, "majorKeys.1")).not.toThrow();
     });
   });
 });

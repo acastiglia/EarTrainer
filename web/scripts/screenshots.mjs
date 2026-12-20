@@ -13,6 +13,61 @@ const devices = [
   { name: "desktop", viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 },
 ];
 
+/** Level 6 of the Major keys path (Fa): its notes as [degree, octave] and its exercise identity. */
+const levelSix = {
+  notes: [[0, 0], [2, 0], [4, 0], [5, 0], [7, 0], [9, 0], [0, 1]],
+  exercise: "0.0,2.0,4.0,5.0,7.0,9.0,0.1|cadence|every|oneOctave",
+};
+const levelsBeforeSix = [1, 2, 3, 4, 5].map((number) => `majorKeys.${number}`);
+
+/** A 20-answer session of level 6, started `hoursAgo`, with wrong answers at `wrongIndices`. */
+function levelSixSession(id, hoursAgo, wrongIndices) {
+  const startedAt = new Date(Date.now() - hoursAgo * 3_600_000).toISOString();
+  const answers = Array.from({ length: 20 }, (_, index) => {
+    const [degree, octave] = levelSix.notes[index % levelSix.notes.length];
+    const answered = wrongIndices.includes(index) ? (degree + 1) % 12 : degree;
+    return { key: index % 12, degree, octave, answered, replays: 0, seconds: 1.5 };
+  });
+  const notes = levelSix.notes.map(([degree, octave]) => ({ degree, octave }));
+  return {
+    id,
+    startedAt,
+    endedAt: startedAt,
+    exercise: levelSix.exercise,
+    settings: {
+      noteSet: { id: "majorKeys.6", title: "Level 6 · Fa", notes },
+      context: "cadence",
+      cadenceFrequency: "every",
+      keyboardRange: "oneOctave",
+      questionCount: 20,
+      playKeyArpeggio: false,
+      level: "majorKeys.6",
+    },
+    answers,
+    endedEarly: false,
+  };
+}
+
+/** Two sessions of level 6 on one day, with fa still weak. */
+const levelSixUnderway = [levelSixSession("a", 3, [3]), levelSixSession("b", 2, [1, 10, 17])];
+/** Three strong sessions of level 6 on two days: the next session of it passes the level. */
+const levelSixReady = [levelSixSession("a", 50, [1]), levelSixSession("b", 2, []), levelSixSession("c", 1, [5])];
+
+/** Replaces the saved progress with levels 1 to 5 passed and `sessions`, and reloads on the path. */
+async function openPath(page, sessions) {
+  await page.evaluate(
+    ({ passed, sessions }) => {
+      localStorage.setItem("earTrainer.practiceMode", JSON.stringify("path"));
+      localStorage.setItem("earTrainer.pathProgress", JSON.stringify({ majorKeys: { passedLevelIDs: passed } }));
+      localStorage.setItem("earTrainer.sessions", JSON.stringify(sessions));
+      localStorage.removeItem("earTrainer.selectedLevel");
+      location.hash = "#practice";
+    },
+    { passed: levelsBeforeSix, sessions },
+  );
+  await page.reload();
+}
+
 const outputDir = resolve(process.argv[2] ?? "screenshots");
 await mkdir(outputDir, { recursive: true });
 
@@ -38,6 +93,7 @@ try {
     };
 
     await page.goto(baseUrl);
+    await page.getByRole("button", { name: "Free practice" }).click();
     await page.locator("[data-role=noteSet]").selectOption("new");
     await page.getByRole("button", { name: "Triad" }).click();
     await page.getByRole("button", { name: "Upper re" }).click();
@@ -60,6 +116,18 @@ try {
     await shoot("progress");
     await page.getByRole("link", { name: "Settings" }).click();
     await shoot("settings");
+    await openPath(page, levelSixUnderway);
+    await page.getByText("To pass Level 6").waitFor();
+    await shoot("path");
+    await page.getByRole("button", { name: "All levels ›" }).click();
+    await shoot("levels");
+    await openPath(page, levelSixReady);
+    await page.getByRole("button", { name: "Start", exact: true }).click();
+    await page.getByText("Which note was it?").waitFor();
+    await page.keyboard.press("s");
+    await page.keyboard.press("Escape");
+    await page.getByText("Level 6 · Fa passed").waitFor();
+    await shoot("path-summary");
     await context.close();
   }
 } finally {

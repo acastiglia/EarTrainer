@@ -9,7 +9,21 @@ import {
   practiceKeyboardRange,
   systemRandomSource,
 } from "../core";
-import type { Key, KeyboardRange, NoteEvent, Pitch, Question, RandomSource, ScaleDegree, SessionRecord, SessionSettings } from "../core";
+import type {
+  CadenceFrequency,
+  Key,
+  KeyContext,
+  KeyboardRange,
+  Level,
+  NoteEvent,
+  NoteSet,
+  Pitch,
+  Question,
+  RandomSource,
+  ScaleDegree,
+  SessionRecord,
+  SessionSettings,
+} from "../core";
 import { changeEvent } from "./contracts";
 import type { AppModelApi, PracticeSessionApi } from "./contracts";
 import { SessionRecorder } from "./sessionRecorder";
@@ -31,7 +45,7 @@ const questionsPerKey = 5;
 export const autoAdvancePause = 1;
 
 /** Questions ask a note set's own notes; a wider target range comes with the levels' later stages. */
-const targetRange: KeyboardRange = "oneOctave";
+const freePracticeTargetRange: KeyboardRange = "oneOctave";
 
 export class PracticeSession extends EventTarget implements PracticeSessionApi {
   score = new SessionScore();
@@ -43,6 +57,8 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   questionCount: number | null = null;
   questionNumber = 1;
   sessionRecord: SessionRecord | undefined;
+  level: Level | undefined;
+  passedLevels: Level[] = [];
 
   private readonly generator: QuestionGenerator;
   private readonly recorder: SessionRecorder;
@@ -79,8 +95,10 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     this.questionNumber = 1;
     this.score = new SessionScore();
     this.sessionRecord = undefined;
+    this.level = this.model.practiceMode === "path" ? this.model.selectedLevel : undefined;
+    this.passedLevels = [];
     this.recorder.start();
-    this.generator.noteSet = this.model.noteSet;
+    this.generator.noteSet = this.noteSet;
     this.generator.fixedKey = practiceKey === "random" ? undefined : practiceKey;
     // The question shown before Start, or the last one of the previous session, mustn't
     // count toward the first key, or that key would be cut short.
@@ -100,7 +118,7 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     }
     this.clearQuestionState();
     this.questionNumber += 1;
-    this.generator.noteSet = this.model.noteSet;
+    this.generator.noteSet = this.noteSet;
     this.question = this.generator.next();
     this.playPrompt();
     this.notify();
@@ -118,15 +136,13 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   }
 
   replayContext(): void {
-    const { context, noteDuration } = this.model.settings;
     this.countReplay();
-    this.playAndDelayAdvance(this.question.contextEvents(context, noteDuration));
+    this.playAndDelayAdvance(this.question.contextEvents(this.context, this.model.settings.noteDuration));
   }
 
   replayNote(): void {
-    const { context, noteDuration } = this.model.settings;
     this.countReplay();
-    this.playAndDelayAdvance(this.question.targetEvents(context, noteDuration));
+    this.playAndDelayAdvance(this.question.targetEvents(this.context, this.model.settings.noteDuration));
   }
 
   /** Plays the I arpeggio of the current key on its own, lighting each key as it sounds. */
@@ -149,8 +165,7 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     this.model.record(this.question.degree, answered);
     this.recordAnswer(answered);
 
-    const { context, noteDuration } = this.model.settings;
-    const events = this.question.resolutionEvents(context, noteDuration);
+    const events = this.question.resolutionEvents(this.context, this.model.settings.noteDuration);
     this.cancelLighting();
     this.litPitches = new Set();
     this.playAndDelayAdvance(events);
@@ -199,8 +214,22 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     this.isFinished = true;
     const answeredEveryQuestion = this.questionCount !== null && this.score.answered >= this.questionCount;
     this.sessionRecord = this.recorder.finish(this.questionCount !== null && !answeredEveryQuestion);
-    if (this.sessionRecord) this.model.recordSession(this.sessionRecord);
+    if (this.sessionRecord) this.saveRecord(this.sessionRecord);
     this.notify();
+  }
+
+  private saveRecord(record: SessionRecord): void {
+    this.passedLevels.push(...this.model.recordSession(record));
+  }
+
+  /** The level's notes on the path; in free practice the learner's set, which may change mid-session. */
+  private get noteSet(): NoteSet {
+    return this.level?.noteSet ?? this.model.noteSet;
+  }
+
+  /** The level's context on the path, whatever the learner's setting. */
+  private get context(): KeyContext {
+    return this.level?.context ?? this.model.settings.context;
   }
 
   private countReplay(): void {
@@ -208,24 +237,32 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   }
 
   private recordAnswer(answered: ScaleDegree): void {
-    const { noteSet } = this.generator;
-    const exercise = exerciseIdentity(noteSet, this.model.settings.context, "every", targetRange);
+    const exercise = exerciseIdentity(this.generator.noteSet, this.context, this.cadenceFrequency, this.targetRange);
     const previousPart = this.recorder.answered(this.question, answered, exercise, this.sessionSettings());
-    if (previousPart) this.model.recordSession(previousPart);
+    if (previousPart) this.saveRecord(previousPart);
+  }
+
+  private get cadenceFrequency(): CadenceFrequency {
+    return this.level?.cadenceFrequency ?? "every";
+  }
+
+  private get targetRange(): KeyboardRange {
+    return this.level?.targetRange ?? freePracticeTargetRange;
   }
 
   /** The settings of the current question: its note set, and the key and length the session started with. */
   private sessionSettings(): SessionSettings {
-    const { context, keyboardRange, playKeyArpeggio } = this.model.settings;
+    const { keyboardRange, playKeyArpeggio } = this.model.settings;
     const { noteSet, fixedKey } = this.generator;
     return {
       noteSet: { id: noteSet.id, title: noteSet.title, notes: [...noteSet.notes] },
-      context,
-      cadenceFrequency: "every",
+      context: this.context,
+      cadenceFrequency: this.cadenceFrequency,
       keyboardRange: practiceKeyboardRange(keyboardRange, noteSet),
       ...(fixedKey === undefined ? {} : { practiceKey: fixedKey }),
       ...(this.questionCount === null ? {} : { questionCount: this.questionCount }),
       playKeyArpeggio,
+      ...(this.level === undefined ? {} : { level: this.level.id }),
     };
   }
 
@@ -246,7 +283,8 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
    * I arpeggio sounds between the context and the target, lighting each key as it plays.
    */
   private playPrompt(): void {
-    const { context, noteDuration, playKeyArpeggio } = this.model.settings;
+    const { noteDuration, playKeyArpeggio } = this.model.settings;
+    const context = this.context;
     const isNewKey = this.question.key !== this.promptedKey;
     this.promptedKey = this.question.key;
     const withArpeggio = playKeyArpeggio && isNewKey;

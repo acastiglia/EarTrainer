@@ -1,14 +1,17 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import "../../src/ui";
 import type { PracticeScreen } from "../../src/ui/practiceScreen";
-import { Question, ScaleDegree, makeNoteSet } from "../../src/core";
+import { Question, ScaleDegree, majorKeysPath, makeNoteSet } from "../../src/core";
 import type { NoteSetEditor } from "../../src/ui/noteSetEditor";
-import type { SessionRecord } from "../../src/core";
-import { sampleSessionRecord } from "../app/fakes";
+import type { Level, SessionRecord } from "../../src/core";
+import { FakeStorage, levelSessionRecord, passingSessions, sampleSessionRecord } from "../app/fakes";
+import { PracticePath } from "../../src/app/practicePath";
+import type { PracticeMode } from "../../src/app/storage";
 import { FakeModel, FakeSession, mount, press } from "./fakes";
 
-function setup(started = true) {
+function setup(started = true, mode: PracticeMode = "free") {
   const model = new FakeModel();
+  model.setPracticeMode(mode);
   const session = new FakeSession();
   session.hasStarted = started;
   const screen = mount(document.createElement("practice-screen") as PracticeScreen);
@@ -506,5 +509,258 @@ describe("practice-screen summary of the session history", () => {
     session.end();
     expect(screen.querySelector(".comparison")).toBeNull();
     expect(screen.querySelector(".moved-degrees")).toBeNull();
+  });
+});
+
+describe("practice-screen on the path", () => {
+  beforeEach(() => { document.body.innerHTML = ""; });
+
+  const levels = majorKeysPath.levels;
+  const text = (element: Element | null | undefined) => element?.textContent ?? "";
+  const rowTexts = (screen: HTMLElement) => [...screen.querySelectorAll(".unlock-rows .row")].map(text);
+  const pathSetup = (started = false) => setup(started, "path");
+
+  function passLevel(model: FakeModel, index: number) {
+    for (const session of passingSessions(levels[index])) model.recordSession(session);
+  }
+
+  describe("the mode switch", () => {
+    const modeButton = (screen: HTMLElement, title: string) => button(screen, title);
+
+    it("starts on Path, showing the level instead of the Notes picker", () => {
+      const screen = mount(document.createElement("practice-screen") as PracticeScreen);
+      screen.model = new FakeModel();
+      screen.session = new FakeSession();
+      expect(modeButton(screen, "Path").getAttribute("aria-pressed")).toBe("true");
+      expect(modeButton(screen, "Free practice").getAttribute("aria-pressed")).toBe("false");
+      expect(screen.querySelector(".level-card")).not.toBeNull();
+      expect(screen.querySelector("[data-role=noteSet]")).toBeNull();
+      expect(screen.querySelector("[data-role=practiceKey]")).not.toBeNull();
+      expect(screen.querySelector("[data-role=questionCount]")).not.toBeNull();
+    });
+
+    it("switches to free practice and back through the model", () => {
+      const { model, screen } = pathSetup();
+      modeButton(screen, "Free practice").click();
+      expect(model.practiceMode).toBe("free");
+      expect(screen.querySelector(".level-card")).toBeNull();
+      expect(screen.querySelector("[data-role=noteSet]")).not.toBeNull();
+      expect(screen.querySelector("[data-action=show-levels]")).toBeNull();
+      modeButton(screen, "Path").click();
+      expect(model.practiceMode).toBe("path");
+      expect(document.activeElement).toBe(modeButton(screen, "Path"));
+    });
+
+    it("is a labelled group of toggle buttons", () => {
+      const { screen } = pathSetup();
+      expect(screen.querySelector(".mode-switch")!.getAttribute("role")).toBe("group");
+      expect(screen.querySelector(".mode-switch")!.getAttribute("aria-label")).toBe("Practice mode");
+    });
+  });
+
+  describe("the level card", () => {
+    it("shows the path, the level's place, its name and its notes with the new ones marked", () => {
+      const { model, screen } = pathSetup();
+      model.selectLevel(levels[2].id);
+      expect(text(screen.querySelector(".level-position"))).toBe("Major keys · Level 3 of 13");
+      expect(text(screen.querySelector(".level-name"))).toBe("Upper do");
+      const chips = [...screen.querySelectorAll(".note-chip")];
+      expect(chips.map(text)).toEqual(["Do", "Mi", "Sol", "Do′Upper do•, new"]);
+      expect(chips.map((chip) => chip.classList.contains("new"))).toEqual([false, false, false, true]);
+    });
+
+    it("leaves out the legend for a level without new notes", () => {
+      const { model, screen } = pathSetup();
+      model.selectLevel(levels[11].id);
+      expect(text(screen.querySelector(".level-name"))).toBe("All twelve");
+      expect(screen.querySelector(".chip-legend")).toBeNull();
+      expect(screen.querySelector(".note-chip.new")).toBeNull();
+    });
+
+    it("shows the unlock rows with nothing practised yet", () => {
+      const { screen } = pathSetup();
+      expect(text(screen.querySelector(".unlock-heading"))).toBe("To pass Level 1");
+      expect(rowTexts(screen)).toEqual([
+        "Last 3 sessions—not yet—not yet—not yet (80% each)",
+        "Overall—none yet (90% needed)",
+        "Weakest degreedo —none yet (80% needed)",
+        "Days0 of 2",
+      ]);
+    });
+
+    it("shows each session's score, the overall, the weakest degree and the days, marking the rows met", () => {
+      const { model, screen } = pathSetup();
+      model.recordSession(levelSessionRecord("a", levels[0], "2026-12-18T09:00:00.000Z", 20, 0));
+      model.recordSession(levelSessionRecord("b", levels[0], "2026-12-19T09:00:00.000Z", 20, 3));
+      expect(rowTexts(screen)).toEqual([
+        "Last 3 sessions100%85%—not yet (80% each)",
+        "Overall92% (90% needed) ✓, met",
+        "Weakest degreedo 90% (80% needed) ✓, met",
+        "Days2 of 2 ✓, met",
+      ]);
+    });
+
+    it("rounds percentages down, so a row isn't shown as reaching what it doesn't meet", () => {
+      const { model, screen } = pathSetup();
+      model.recordSession(levelSessionRecord("a", levels[0], "2026-12-19T09:00:00.000Z", 30, 3));
+      model.recordSession(levelSessionRecord("b", levels[0], "2026-12-19T10:00:00.000Z", 30, 4));
+      expect(rowTexts(screen)[1]).toBe("Overall88% (90% needed)");
+    });
+
+    it("names the weakest degree by number with number labels", () => {
+      const { model, screen } = pathSetup();
+      model.updateSettings({ labelStyles: ["number"] });
+      expect(rowTexts(screen)[2]).toBe("Weakest degree1 —none yet (80% needed)");
+    });
+
+    it("says a passed level is passed instead of showing the rows", () => {
+      const { model, screen } = pathSetup();
+      passLevel(model, 0);
+      model.selectLevel(levels[0].id);
+      expect(text(screen.querySelector(".level-passed"))).toBe("✓ Passed");
+      expect(screen.querySelector(".unlock-rows")).toBeNull();
+    });
+  });
+
+  describe("the level list", () => {
+    function openList() {
+      const context = pathSetup();
+      passLevel(context.model, 0);
+      button(context.screen, "All levels ›").click();
+      return context;
+    }
+    const rows = (screen: HTMLElement) => [...screen.querySelectorAll<HTMLButtonElement>(".level-row")];
+
+    it("lists every level in order with its notes", () => {
+      const { screen } = openList();
+      expect(rows(screen)).toHaveLength(13);
+      expect(rows(screen).map((row) => text(row.querySelector(".level-row-title")))).toEqual(levels.map(({ title }) => title));
+      expect(text(rows(screen)[1].querySelector(".level-row-notes"))).toBe("Do Mi•, new Sol");
+      expect(screen.querySelector(".level-card")).toBeNull();
+    });
+
+    it("recommends doing the levels in order", () => {
+      const { screen } = openList();
+      expect(text(screen.querySelector(".level-list-hint"))).toBe(
+        "Doing the levels in order is recommended, but you can practise any of them.",
+      );
+    });
+
+    it("gives each level's status in words, with a symbol, and marks the selected one", () => {
+      const { screen } = openList();
+      const statuses = rows(screen).map((row) => text(row.querySelector(".level-status")));
+      expect(statuses.slice(0, 3)).toEqual(["Passed", "SuggestedSelected", "Not yet passed"]);
+      expect(rows(screen).map((row) => text(row.querySelector(".level-symbol"))).slice(0, 3)).toEqual(["✓", "→", "○"]);
+      expect(rows(screen)[1].getAttribute("aria-current")).toBe("true");
+      expect(rows(screen).filter((row) => row.hasAttribute("aria-current"))).toHaveLength(1);
+    });
+
+    it("selects any level and returns to the start card", () => {
+      const { model, screen } = openList();
+      rows(screen)[8].click();
+      expect(model.selectedLevel).toBe(levels[8]);
+      expect(text(screen.querySelector(".level-name"))).toBe("Me, Le");
+      expect(document.activeElement).toBe(button(screen, "Start"));
+    });
+
+    it("goes back to the start card without changing the selection", () => {
+      const { model, screen } = openList();
+      expect(document.activeElement).toBe(button(screen, "‹ Practice"));
+      button(screen, "‹ Practice").click();
+      expect(model.selectedLevel).toBe(levels[1]);
+      expect(screen.querySelector(".level-card")).not.toBeNull();
+      expect(document.activeElement).toBe(button(screen, "All levels ›"));
+    });
+  });
+
+  describe("during a question", () => {
+    it("shows the level's title instead of the Notes picker, and End", () => {
+      const { session, screen } = pathSetup(true);
+      session.level = levels[5];
+      session.next();
+      expect(text(screen.querySelector(".header-level"))).toBe("Level 6 · Fa");
+      expect(screen.querySelector("[data-role=noteSet]")).toBeNull();
+      expect(button(screen, "End")).toBeDefined();
+    });
+
+    it("dims the keys outside the level's notes", () => {
+      const { model, session, screen } = pathSetup(true);
+      model.updateSettings({ noteSetID: "chromatic" });
+      session.level = levels[0];
+      session.next();
+      const lit = [...screen.querySelectorAll<HTMLElement>(".piano-key:not(.dimmed)")].map((key) => Number(key.dataset.pitch));
+      expect(lit).toEqual([60, 67, 72]);
+    });
+  });
+
+  describe("the end of the session", () => {
+    function finish(level: Level | undefined, answered = 10, passed: Level[] = [], prepare = (_: FakeModel) => {}) {
+      const context = pathSetup(true);
+      prepare(context.model);
+      context.session.level = level;
+      for (let index = 0; index < answered; index++) {
+        context.session.answeredPitch = undefined;
+        context.session.answer(64);
+      }
+      context.session.passedLevels = passed;
+      context.session.end();
+      return context;
+    }
+
+    it("says the level passed and offers the next suggested level", async () => {
+      const { model, session, screen } = finish(levels[5], 10, [levels[5]], (model) => passLevel(model, 5));
+      expect(text(screen.querySelector(".level-result"))).toBe("✓ Level 6 · Fa passed");
+      expect(text(screen.querySelector(".next-level"))).toBe("Next: Level 1 · Do, Sol");
+      expect(screen.querySelector(".unlock-rows")).toBeNull();
+      expect(screen.querySelector("[data-action=restart]")).toBeNull();
+      button(screen, "Start Level 1").click();
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(model.selectedLevel).toBe(levels[0]);
+      expect(session.resetCalls).toBe(1);
+      expect(session.startCalls).toBe(1);
+    });
+
+    it("says every level is passed after the last one", () => {
+      const everyLevel = { majorKeys: { passedLevelIDs: levels.map(({ id }) => id) } };
+      const { screen } = finish(levels[12], 10, [levels[12]], (model) => {
+        const storage = new FakeStorage();
+        storage.setItem("earTrainer.pathProgress", JSON.stringify(everyLevel));
+        model.practicePath = new PracticePath(storage);
+      });
+      expect(text(screen.querySelector(".next-level"))).toBe("Every level passed");
+      expect(button(screen, "Practice Again")).toBeDefined();
+    });
+
+    it("shows what passing still takes when the level isn't passed", () => {
+      const { screen } = finish(levels[0]);
+      expect(screen.querySelector(".level-result")).toBeNull();
+      expect(text(screen.querySelector(".unlock-heading"))).toBe("To pass Level 1");
+      expect(screen.querySelectorAll(".unlock-rows .row")).toHaveLength(4);
+      expect(screen.querySelector(".short-session")).toBeNull();
+      expect(button(screen, "Practice Again")).toBeDefined();
+    });
+
+    it("says a short session doesn't count", () => {
+      const { screen } = finish(levels[0], 4);
+      expect(text(screen.querySelector(".short-session"))).toBe("Sessions of fewer than 10 answers don't count toward passing.");
+    });
+
+    it("keeps the comparison with recent sessions", () => {
+      const context = pathSetup(true);
+      const record = levelSessionRecord("a", levels[0], "2026-12-19T09:00:00.000Z");
+      context.model.recordSession(record);
+      context.session.level = levels[0];
+      context.session.sessionRecord = record;
+      context.session.end();
+      expect(text(context.screen.querySelector(".comparison"))).toBe("Your first Level 1 · Do, Sol session with a cadence");
+    });
+
+    it("says which levels a free practice session passed", () => {
+      const { screen } = finish(undefined, 10, [levels[1]]);
+      expect(text(screen.querySelector(".level-result"))).toBe("✓ Level 2 · Mi passed");
+      expect(screen.querySelector(".unlock-rows")).toBeNull();
+      expect(button(screen, "Practice Again")).toBeDefined();
+    });
   });
 });
