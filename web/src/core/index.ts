@@ -31,3 +31,7 @@ export * from "./sessionHistory";
 export * from "./unlockRule";
 export * from "./level";
 export * from "./pathProgress";
+export * from "./curriculum/course";
+export * from "./curriculum/mastery";
+export * from "./curriculum/curriculumProgress";
+export * from "./curriculum/classicLevels";

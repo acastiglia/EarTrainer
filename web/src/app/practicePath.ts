@@ -1,47 +1,66 @@
-import { emptyPathProgress, levelInPath, majorKeysPath, newlyPassedLevels, passLevels, suggestedLevel } from "../core";
-import type { Level, LevelPath, PathProgress, SessionHistory, SessionRecord, UtcOffset } from "../core";
 import {
-  loadPathProgress,
+  SessionHistory,
+  builtInCurriculum,
+  classicLevels,
+  courseInCurriculum,
+  emptyCurriculumProgress,
+  recordSessionProgress,
+  suggestedCourse,
+} from "../core";
+import type { Course, Curriculum, CurriculumProgress, SessionRecord, UtcOffset } from "../core";
+import {
+  clearCurriculumProgress,
+  loadCurriculumID,
+  loadCurriculumProgress,
   loadPracticeMode,
-  loadSelectedLevelID,
-  savePathProgress,
+  loadSelectedCourseID,
+  migrateToCurricula,
+  saveCurriculumProgress,
   savePracticeMode,
-  saveSelectedLevelID,
+  saveSelectedCourseID,
 } from "./storage";
 import type { PracticeMode } from "./storage";
 
 /**
- * The learner's place on the built-in path, saved as it changes: path or free practice, the levels passed,
- * and the level chosen from the list, if any. Without a choice the selection follows the suggested level.
+ * The learner's place in the selected curriculum, saved as it changes: path or free practice, the progress, and the
+ * course chosen from the list, if any. Without a choice the selection follows the suggested course.
  */
 export class PracticePath {
-  readonly path: LevelPath = majorKeysPath;
+  readonly curriculum: Curriculum;
   private _mode: PracticeMode;
-  private _progress: PathProgress;
-  private chosenLevelID: string | undefined;
+  private _progress: CurriculumProgress;
+  private chosenCourseID: string | undefined;
 
-  constructor(private readonly storage: Storage) {
+  /** Migrates the levels' progress first; `history` and `now` date the exercises it marks mastered. */
+  constructor(
+    private readonly storage: Storage,
+    history: SessionHistory = new SessionHistory(),
+    now: Date = new Date(),
+  ) {
+    migrateToCurricula(storage, history, now);
+    const curriculumID = loadCurriculumID(storage);
+    this.curriculum = (curriculumID === undefined ? undefined : builtInCurriculum(curriculumID)) ?? classicLevels;
     this._mode = loadPracticeMode(storage);
-    this._progress = loadPathProgress(storage, this.path.id);
-    this.chosenLevelID = loadSelectedLevelID(storage);
+    this._progress = loadCurriculumProgress(storage, this.curriculum.id);
+    this.chosenCourseID = loadSelectedCourseID(storage);
   }
 
   get mode(): PracticeMode {
     return this._mode;
   }
 
-  get progress(): PathProgress {
+  get progress(): CurriculumProgress {
     return this._progress;
   }
 
-  get suggestedLevel(): Level | undefined {
-    return suggestedLevel(this._progress, this.path);
+  get suggestedCourse(): Course | undefined {
+    return suggestedCourse(this._progress, this.curriculum);
   }
 
-  /** The chosen level, else the suggested one, else, with every level passed, the last. */
-  get selectedLevel(): Level {
-    const chosen = this.chosenLevelID === undefined ? undefined : levelInPath(this.path, this.chosenLevelID);
-    return chosen ?? this.suggestedLevel ?? this.path.levels[this.path.levels.length - 1];
+  /** The chosen course, else the suggested one, else, with every course passed, the last. */
+  get selectedCourse(): Course {
+    const chosen = this.chosenCourseID === undefined ? undefined : courseInCurriculum(this.curriculum, this.chosenCourseID);
+    return chosen ?? this.suggestedCourse ?? this.curriculum.courses[this.curriculum.courses.length - 1];
   }
 
   setMode(mode: PracticeMode): void {
@@ -49,35 +68,33 @@ export class PracticePath {
     savePracticeMode(this.storage, mode);
   }
 
-  /** Choosing the suggested level follows the suggestion again. An id not on the path is ignored. */
-  selectLevel(id: string): void {
-    if (!levelInPath(this.path, id)) return;
-    this.setChosenLevelID(id === this.suggestedLevel?.id ? undefined : id);
+  /** Choosing the suggested course follows the suggestion again. An id not in the curriculum is ignored. */
+  selectCourse(id: string): void {
+    if (!courseInCurriculum(this.curriculum, id)) return;
+    this.setChosenCourseID(id === this.suggestedCourse?.id ? undefined : id);
   }
 
   /**
-   * Passes the levels whose rule `history`, which already holds `record`, now meets, with the earlier levels
-   * they include, and returns them.
-   * Passing the chosen level makes the selection follow the suggestion again.
+   * Marks the exercises that `history`, which already holds `record`, now shows mastered, passes the courses whose
+   * rule is then met and returns them. Passing the chosen course makes the selection follow the suggestion again.
    */
-  recordSession(record: SessionRecord, history: SessionHistory, utcOffset: UtcOffset): Level[] {
-    const passed = newlyPassedLevels(this._progress, record, this.path, history, utcOffset);
-    if (passed.length === 0) return passed;
-    this._progress = passLevels(this._progress, passed);
-    savePathProgress(this.storage, this.path.id, this._progress);
-    if (passed.some(({ id }) => id === this.chosenLevelID)) this.setChosenLevelID(undefined);
-    return passed;
+  recordSession(record: SessionRecord, history: SessionHistory, utcOffset: UtcOffset): Course[] {
+    const { progress, passedCourses } = recordSessionProgress(this._progress, this.curriculum, record, history, utcOffset);
+    this._progress = progress;
+    saveCurriculumProgress(this.storage, this.curriculum.id, progress);
+    if (passedCourses.some(({ id }) => id === this.chosenCourseID)) this.setChosenCourseID(undefined);
+    return passedCourses;
   }
 
-  /** Forgets the levels passed and the chosen level, keeping the mode. */
+  /** Forgets every curriculum's progress and the chosen course, keeping the mode. */
   reset(): void {
-    this._progress = emptyPathProgress;
-    savePathProgress(this.storage, this.path.id, this._progress);
-    this.setChosenLevelID(undefined);
+    this._progress = emptyCurriculumProgress;
+    clearCurriculumProgress(this.storage);
+    this.setChosenCourseID(undefined);
   }
 
-  private setChosenLevelID(id: string | undefined): void {
-    this.chosenLevelID = id;
-    saveSelectedLevelID(this.storage, id);
+  private setChosenCourseID(id: string | undefined): void {
+    this.chosenCourseID = id;
+    saveSelectedCourseID(this.storage, id);
   }
 }

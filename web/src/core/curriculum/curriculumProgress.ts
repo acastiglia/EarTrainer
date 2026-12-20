@@ -1,0 +1,118 @@
+import type { SessionHistory } from "../sessionHistory";
+import type { SessionRecord } from "../sessionRecord";
+import type { UtcOffset } from "../unlockRule";
+import { coreExercises, exerciseIdentityOf, splitExerciseTones } from "./course";
+import type { Course, Curriculum, Exercise } from "./course";
+import { isSlipping, masteryProgress } from "./mastery";
+
+/**
+ * A learner's progress on one curriculum: the courses passed, in the order they were passed, and the identities of
+ * the exercises mastered, each with when. Both are sticky, so they survive trimmed history and weaker sessions.
+ */
+export interface CurriculumProgress {
+  readonly passedCourseIDs: readonly string[];
+  /** Exercise identity → ISO 8601 time. */
+  readonly masteredExercises: Readonly<Record<string, string>>;
+}
+
+export const emptyCurriculumProgress: CurriculumProgress = { passedCourseIDs: [], masteredExercises: {} };
+
+export function isCoursePassed(progress: CurriculumProgress, course: Course): boolean {
+  return progress.passedCourseIDs.includes(course.id);
+}
+
+export function isExerciseMastered(progress: CurriculumProgress, exercise: Exercise): boolean {
+  return Object.hasOwn(progress.masteredExercises, exerciseIdentityOf(exercise));
+}
+
+/** Mastered, but below the review accuracy over its latest attempts. It stays mastered. */
+export function needsReview(progress: CurriculumProgress, exercise: Exercise, history: SessionHistory): boolean {
+  return isExerciseMastered(progress, exercise) && isSlipping(exercise, history);
+}
+
+/** The first course, in curriculum order, not yet passed; undefined once every course is passed. */
+export function suggestedCourse(progress: CurriculumProgress, curriculum: Curriculum): Course | undefined {
+  return curriculum.courses.find((course) => !isCoursePassed(progress, course));
+}
+
+/** Every core exercise mastered, and the difficulties of the mastered exercises add up to the course's points. */
+export function isPassRuleMet(progress: CurriculumProgress, course: Course): boolean {
+  const mastered = course.exercises.filter((exercise) => isExerciseMastered(progress, exercise));
+  const points = mastered.reduce((sum, { difficulty }) => sum + difficulty, 0);
+  return coreExercises(course).every((exercise) => mastered.includes(exercise)) && points >= course.pass.points;
+}
+
+/**
+ * Whether mastering `mastered` shows `other` is mastered too: the same type and other parameters, tones that all
+ * belong to `mastered`'s, and a difficulty no higher.
+ */
+function includesExercise(mastered: Exercise, other: Exercise): boolean {
+  const outer = splitExerciseTones(mastered);
+  const inner = splitExerciseTones(other);
+  return (
+    outer.otherParams === inner.otherParams &&
+    other.difficulty <= mastered.difficulty &&
+    inner.tones.notes.every((note) => outer.tones.notes.some(({ degree, octave }) => degree === note.degree && octave === note.octave))
+  );
+}
+
+export interface SessionProgress {
+  progress: CurriculumProgress;
+  /** In curriculum order. */
+  passedCourses: Course[];
+}
+
+/**
+ * Checks mastery of the curriculum's exercises practised in `session`, marks each newly mastered one and the
+ * exercises it includes mastered at the session's end, then passes every course whose rule is now met.
+ * `history` should already include the session.
+ */
+export function recordSessionProgress(
+  progress: CurriculumProgress,
+  curriculum: Curriculum,
+  session: SessionRecord,
+  history: SessionHistory,
+  utcOffset: UtcOffset,
+): SessionProgress {
+  const exercises = curriculum.courses.flatMap((course) => course.exercises);
+  const practised = new Set(session.attempts.map((attempt) => attempt.exercise));
+  const newlyMastered = exercises.filter(
+    (exercise) =>
+      practised.has(exerciseIdentityOf(exercise)) &&
+      !isExerciseMastered(progress, exercise) &&
+      masteryProgress(exercise, history, utcOffset).isMet,
+  );
+  const masteredExercises = { ...progress.masteredExercises };
+  for (const exercise of exercises) {
+    const identity = exerciseIdentityOf(exercise);
+    if (!Object.hasOwn(masteredExercises, identity) && newlyMastered.some((mastered) => includesExercise(mastered, exercise))) {
+      masteredExercises[identity] = session.endedAt;
+    }
+  }
+  const withMastery = { ...progress, masteredExercises };
+  const passedCourses = curriculum.courses.filter((course) => !isCoursePassed(progress, course) && isPassRuleMet(withMastery, course));
+  return { progress: passCourses(withMastery, passedCourses), passedCourses };
+}
+
+export function passCourses(progress: CurriculumProgress, courses: readonly Course[]): CurriculumProgress {
+  const passedCourseIDs = [...progress.passedCourseIDs];
+  for (const { id } of courses) {
+    if (!passedCourseIDs.includes(id)) passedCourseIDs.push(id);
+  }
+  return { ...progress, passedCourseIDs };
+}
+
+const isStringRecord = (value: unknown): value is Record<string, string> =>
+  typeof value === "object" &&
+  value !== null &&
+  !Array.isArray(value) &&
+  Object.values(value).every((entry) => typeof entry === "string");
+
+/** The progress stored as `json`, or undefined unless it has a list of course ids and a record of mastery times. */
+export function parseCurriculumProgress(json: unknown): CurriculumProgress | undefined {
+  if (typeof json !== "object" || json === null) return undefined;
+  const { passedCourseIDs, masteredExercises } = json as Record<string, unknown>;
+  if (!Array.isArray(passedCourseIDs) || !passedCourseIDs.every((id) => typeof id === "string")) return undefined;
+  if (!isStringRecord(masteredExercises)) return undefined;
+  return { passedCourseIDs, masteredExercises };
+}

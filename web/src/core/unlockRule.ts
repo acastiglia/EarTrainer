@@ -106,7 +106,9 @@ export function unlockWindow(history: SessionHistory, exercise: string, rule: Un
   return counted.slice(counted.length - count);
 }
 
-const meets = (percent: number, correct: number, answers: number): boolean => answers > 0 && correct * 100 >= percent * answers;
+/** Whether `correct` of `answers` reaches `percent`, compared in whole percents; never with no answers. */
+export const meetsPercent = (percent: number, correct: number, answers: number): boolean =>
+  answers > 0 && correct * 100 >= percent * answers;
 
 /** Judged over the window, or over the degree's last `rule.degreeAnswers` answers when the window has fewer. */
 function degreeResult(
@@ -126,11 +128,12 @@ function degreeResult(
     correct,
     answers: judged.length,
     ...(judged.length > 0 ? { accuracy: correct / judged.length } : {}),
-    isMet: judged.length >= rule.degreeAnswers && meets(rule.degreePercent, correct, judged.length),
+    isMet: judged.length >= rule.degreeAnswers && meetsPercent(rule.degreePercent, correct, judged.length),
   };
 }
 
-function weakest(degrees: readonly DegreeResult[]): DegreeResult {
+/** The lowest unmet degree if any is unmet, otherwise the lowest; a degree without answers is lowest. */
+export function weakestDegree(degrees: readonly DegreeResult[]): DegreeResult {
   const isLower = (a: DegreeResult, b: DegreeResult): boolean =>
     a.isMet !== b.isMet ? !a.isMet : (a.accuracy ?? -1) < (b.accuracy ?? -1);
   let lowest = degrees[0];
@@ -143,7 +146,7 @@ function weakest(degrees: readonly DegreeResult[]): DegreeResult {
 const isoTime = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
 
 /** The calendar day, as `yyyy-mm-dd`, of an ISO 8601 time; undefined if it can't be read. */
-function calendarDay(time: string, utcOffset: UtcOffset): string | undefined {
+export function calendarDay(time: string, utcOffset: UtcOffset): string | undefined {
   const milliseconds = isoTime.test(time) ? Date.parse(time) : NaN;
   if (Number.isNaN(milliseconds)) return undefined;
   const local = new Date(milliseconds + utcOffset(new Date(milliseconds)) * 60_000);
@@ -160,13 +163,14 @@ export function unlockProgress(level: Level, history: SessionHistory, utcOffset:
   const sessions = window.map((session) => {
     const correct = correctCount(session);
     const answers = noteAnswers(session).length;
-    return { id: session.id, correct, answers, accuracy: correct / answers, isMet: meets(rule.sessionPercent, correct, answers) };
+    const isMet = meetsPercent(rule.sessionPercent, correct, answers);
+    return { id: session.id, correct, answers, accuracy: correct / answers, isMet };
   });
   const degrees = level.noteSet.degrees.map((degree) => degreeResult(degree, windowAnswers, countedAnswers, rule));
   const correct = windowAnswers.filter(isCorrectAnswer).length;
   const days = new Set(window.map(({ startedAt }) => calendarDay(startedAt, utcOffset)).filter((day) => day !== undefined)).size;
   const hasEnoughSessions = window.length >= rule.sessions;
-  const isOverallMet = meets(rule.overallPercent, correct, windowAnswers.length);
+  const isOverallMet = meetsPercent(rule.overallPercent, correct, windowAnswers.length);
   const isEverySessionMet = sessions.length > 0 && sessions.every(({ isMet }) => isMet);
   const isEveryDegreeMet = degrees.every(({ isMet }) => isMet);
   const hasEnoughDays = days >= rule.days;
@@ -174,7 +178,7 @@ export function unlockProgress(level: Level, history: SessionHistory, utcOffset:
     sessions,
     ...(windowAnswers.length > 0 ? { overallAccuracy: correct / windowAnswers.length } : {}),
     degrees,
-    weakestDegree: weakest(degrees),
+    weakestDegree: weakestDegree(degrees),
     days,
     hasEnoughSessions,
     isOverallMet,

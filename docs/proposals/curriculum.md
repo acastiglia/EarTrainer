@@ -213,6 +213,8 @@ Today, passing a level passes earlier levels whose notes it includes. The genera
 
 On the built-in curriculum this behaves as today, and it also covers dictation and the other types.
 
+As built in step 2 (20 Dec 2026), on Classic levels it differs from today's rule in two places: mastering level 11 also masters level 12 (the same notes without upper do, at the same difficulty), and level 13's drone exercise no longer passes the cadence levels whose notes it includes, since its other parameters differ. Every attempt counts toward mastery, however short its session; a degree with fewer than 5 notes in the window is judged on its last 5 notes in all attempts of the exercise; Needs review judges only a full 20 attempts. Mastery is checked at the end of each session for the curriculum's exercises among its attempts. See `decisions.md` for where passing differs from the unlock rule.
+
 ### Difficulty
 
 Difficulty is an integer from 1 to 5, set per exercise by the curriculum's author. Each type's `defaultDifficulty` gives a starting value:
@@ -349,6 +351,8 @@ It records attempts with the same identity as a course exercise, so it counts to
 
 - **Mastered exercises are stored,** not only derived from history, so they survive the 500-session history limit, as passed levels do now.
 - **Old keys are left in place** for one release. Then they're removed.
+
+As built in step 2 (20 Dec 2026): `earTrainer.curriculum` defaults to Classic levels until Functional hearing exists. The migration runs once, while `earTrainer.curriculumProgress` is absent, and dates each mastered exercise by the newest session with an attempt of it, else the time of migration. Session settings don't gain `course` and `curriculum` yet; a course session records the course id in `level`, which on Classic levels is the level's id.
 
 ## UI (web)
 
