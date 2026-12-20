@@ -50,15 +50,20 @@ function levelSixSession(id, hoursAgo, wrongIndices) {
 
 /** Two sessions of level 6 on one day, with fa still weak. */
 const levelSixUnderway = [levelSixSession("a", 3, [3]), levelSixSession("b", 2, [1, 10, 17])];
-/** Three strong sessions of level 6 on two days: the next session of it passes the level. */
-const levelSixReady = [levelSixSession("a", 50, [1]), levelSixSession("b", 2, []), levelSixSession("c", 1, [5])];
+/**
+ * Strong sessions of level 6 on two days, the last two without a mistake, so one more answer, right or
+ * wrong, masters it: the last 30 answers then span two days with every degree at 80% or more.
+ */
+const levelSixReady = [levelSixSession("a", 50, [1]), levelSixSession("b", 26, []), levelSixSession("c", 1, [])];
 
 /** Replaces the saved progress with levels 1 to 5 passed and `sessions`, and reloads on the path. */
 async function openPath(page, sessions) {
   await page.evaluate(
     ({ passed, sessions }) => {
       localStorage.setItem("earTrainer.practiceMode", JSON.stringify("path"));
-      localStorage.setItem("earTrainer.pathProgress", JSON.stringify({ majorKeys: { passedLevelIDs: passed } }));
+      localStorage.setItem("earTrainer.curriculum", JSON.stringify("classic"));
+      localStorage.setItem("earTrainer.curriculumProgress", JSON.stringify({ classic: { passedCourseIDs: passed, masteredExercises: {} } }));
+      localStorage.removeItem("earTrainer.selectedCourse");
       localStorage.setItem("earTrainer.sessions", JSON.stringify(sessions));
       localStorage.removeItem("earTrainer.selectedLevel");
       location.hash = "#practice";
