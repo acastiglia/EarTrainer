@@ -130,7 +130,7 @@ Issues and pull requests are welcome at <https://github.com/acastiglia/EarTraine
 
 ## Roadmap
 
-Planned, and not yet available in the app: courses and curricula in place of the single-exercise levels, with new exercise types such as melodic dictation ([proposal](docs/proposals/curriculum.md)); more instrument sounds ([proposal](docs/proposals/instrument-sounds.md)); packs of ready-made note sets ([proposal](docs/proposals/note-set-packs.md)); and bringing the web app's practice options and Path to the native app. Later phases add minor keys, melodies, chord functions and progressions, and answering by MIDI controller or by singing. The [status](docs/memory/status.md) lists what is next.
+Planned, and not yet available in the app: courses and curricula in place of the single-exercise levels, with new exercise types such as melodic dictation ([proposal](docs/proposals/curriculum.md)); more instrument sounds ([proposal](docs/proposals/instrument-sounds.md)); packs of ready-made note sets ([proposal](docs/proposals/note-set-packs.md)); and one codebase for every platform: an installable, offline web app, with app store and desktop builds from the same code if wanted, and the SwiftUI app frozen ([proposal](docs/proposals/platforms.md)). Later phases add minor keys, melodies, chord functions and progressions, and answering by MIDI controller or by singing. The [status](docs/memory/status.md) lists what is next.
 
 ## License
 

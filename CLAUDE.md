@@ -7,6 +7,7 @@ SwiftUI ear training app for iOS 17+ and macOS 14+, with one multiplatform targe
 - Read `docs/memory/decisions.md` and `docs/memory/status.md` before starting work; they record what has been decided and what is built. Design proposals are in `docs/proposals/`, indexed by `docs/README.md`.
 - When a change settles a decision, add or update its entry in `decisions.md`. When it changes what is built, in progress or next, update `status.md`. Do this in the same PR as the change.
 - When a change departs from a proposal, update the proposal too, with the date.
+- When you add a proposal, add it to the index in `docs/README.md` and to the Roadmap in the project `README.md` in the same PR. When a proposal's work ships or is dropped, update the Roadmap to match.
 - Keep these files short and current: replace stale lines instead of appending corrections, and keep personal details out.
 
 ## Native app
