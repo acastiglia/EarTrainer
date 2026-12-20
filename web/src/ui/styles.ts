@@ -235,6 +235,7 @@ input[type="range"] { accent-color: var(--accent); }
 .section-footer { font-size: 13px; color: var(--secondary); margin: 6px 16px 0; }
 .credit { font-size: 13px; color: var(--secondary); margin: 20px 16px 0; }
 .credit a { color: inherit; }
+.link-row { color: inherit; text-decoration: none; }
 .confirm-actions { display: flex; gap: 8px; }
 .note-set-picker { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .note-set-picker select { min-width: 0; max-width: 200px; }

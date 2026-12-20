@@ -151,13 +151,14 @@ describe("settings-screen", () => {
     expect(select.value).toBe("piano");
   });
 
-  it("offers Repeated notes in an Advanced section at the end, with an explanation", () => {
+  it("offers Repeated notes in an Advanced section after the other settings, with an explanation", () => {
     const screen = settings(new FakeModel());
     const select = screen.querySelector<HTMLSelectElement>("[name=repeatedNotes]")!;
     expect([...select.options].map((option) => option.textContent)).toEqual(["Never", "Rarely", "Sometimes", "Any time"]);
     expect(select.querySelector<HTMLOptionElement>("option[selected]")!.value).toBe("sometimes");
     const sections = [...screen.querySelectorAll("section")];
-    const advanced = sections.at(-1)!;
+    const advanced = sections.at(-2)!;
+    expect(sections.at(-1)!.querySelector(".section-title")!.textContent).toBe("About");
     expect(advanced.querySelector(".section-title")!.textContent).toBe("Advanced");
     expect(advanced.contains(select)).toBe(true);
     expect(advanced.querySelector(".section-footer")!.textContent).toContain("note just asked");
@@ -171,6 +172,14 @@ describe("settings-screen", () => {
     expect(model.updates).toEqual([{ repeatedNotes: "anyTime" }]);
     model.updateSettings({ repeatedNotes: "never" });
     expect(select.value).toBe("never");
+  });
+
+  it("links to the source code in a new tab", () => {
+    const link = settings(new FakeModel()).querySelector<HTMLAnchorElement>("a.link-row")!;
+    expect(link.getAttribute("href")).toBe("https://github.com/acastiglia/EarTrainer");
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener");
+    expect(link.textContent).toBe("Source codeGitHub ›");
   });
 
   it("credits the piano samples with links to their source and licence", () => {
