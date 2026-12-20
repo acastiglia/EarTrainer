@@ -1,15 +1,59 @@
 import { describe, expect, it } from "vitest";
-import { NoteSet, Question, QuestionGenerator, ScaleDegree, builtInNoteSet, builtInNoteSets, makeNoteSet, pitchOf, seededRandomSource } from "../src/core";
+import { Planner, ScaleDegree, builtInNoteSet, builtInNoteSets, expectedPitches, identify, makeNoteSet, pitchOf, seededRandomSource } from "../src/core";
+import type { Item, NoteSet, RandomSource, RepeatedNotes } from "../src/core";
 
 const noteSet = (id: string): NoteSet => builtInNoteSet(id)!;
 
-const noteOf = (question: Question) => ({ degree: question.degree, octave: question.octave });
-
-function makeGenerator(set: NoteSet = noteSet("diatonic"), questionsPerKey = 5, seed = 1n) {
-  return new QuestionGenerator(set, questionsPerKey, seededRandomSource(seed));
+/** An Identify item, with its one note's degree, octave and pitch at hand. */
+interface Question {
+  key: number;
+  degree: ScaleDegree;
+  octave: number;
+  target: number;
 }
 
-describe("QuestionGenerator", () => {
+const questionOf = (item: Item): Question => ({ key: item.key, ...item.expected[0], target: expectedPitches(item)[0] });
+
+const noteOf = (question: Question) => ({ degree: question.degree, octave: question.octave });
+
+/** A planner of Identify items from `noteSet`, which can change between items. */
+class IdentifyPlanner {
+  readonly planner: Planner;
+
+  constructor(
+    public noteSet: NoteSet,
+    itemsPerKey = 5,
+    random?: RandomSource,
+  ) {
+    this.planner = new Planner(itemsPerKey, random);
+  }
+
+  get repeatedNotes(): RepeatedNotes {
+    return this.planner.repeatedNotes;
+  }
+
+  set repeatedNotes(repeatedNotes: RepeatedNotes) {
+    this.planner.repeatedNotes = repeatedNotes;
+  }
+
+  set fixedKey(key: number | undefined) {
+    this.planner.fixedKey = key;
+  }
+
+  next(): Question {
+    return questionOf(this.planner.next(identify, { tones: this.noteSet, context: "cadence", cadenceFrequency: "every", range: "oneOctave" }));
+  }
+
+  restart(): void {
+    this.planner.restart();
+  }
+}
+
+function makeGenerator(set: NoteSet = noteSet("diatonic"), questionsPerKey = 5, seed = 1n) {
+  return new IdentifyPlanner(set, questionsPerKey, seededRandomSource(seed));
+}
+
+describe("Planner", () => {
   it("changes key every questionsPerKey questions", () => {
     const generator = makeGenerator(noteSet("diatonic"), 5);
     const questions = Array.from({ length: 50 }, () => generator.next());
@@ -112,7 +156,7 @@ describe("QuestionGenerator", () => {
   });
 
   it("asks each degree of Do, Mi, Sol, Do equally often", () => {
-    const generator = new QuestionGenerator(noteSet("doMiSolDo"), 5, seededRandomSource(11n));
+    const generator = new IdentifyPlanner(noteSet("doMiSolDo"), 5, seededRandomSource(11n));
     const questions = Array.from({ length: 6_000 }, () => generator.next());
     for (const degree of noteSet("doMiSolDo").degrees) {
       const share = questions.filter((question) => question.degree === degree).length / questions.length;
@@ -133,7 +177,7 @@ describe("QuestionGenerator", () => {
   });
 
   it("asks for the upper do in Do, Mi, Sol, Do", () => {
-    const generator = new QuestionGenerator(noteSet("doMiSolDo"), 5, seededRandomSource(9n));
+    const generator = new IdentifyPlanner(noteSet("doMiSolDo"), 5, seededRandomSource(9n));
     const upper = Array.from({ length: 100 }, () => generator.next()).filter((question) => question.octave === 1);
     expect(upper.length).toBeGreaterThan(0);
     for (const question of upper) {
@@ -178,8 +222,17 @@ describe("QuestionGenerator", () => {
     }
   });
 
+  it("asks the same seeded sequence as the question generator it replaced", () => {
+    const generator = makeGenerator(noteSet("doMiSolDo"), 5, 42n);
+    const questions = Array.from({ length: 12 }, () => generator.next()).map(({ key, degree, octave }) => [key, degree, octave]);
+    expect(questions).toEqual([
+      [8, 0, 0], [8, 4, 0], [8, 7, 0], [8, 7, 0], [8, 4, 0], [5, 4, 0],
+      [5, 7, 0], [5, 0, 0], [5, 0, 1], [5, 7, 0], [7, 4, 0], [7, 0, 1],
+    ]);
+  });
+
   it("produces questions with the system random source", () => {
-    const generator = new QuestionGenerator(noteSet("doMiSol"));
+    const generator = new IdentifyPlanner(noteSet("doMiSol"));
     expect(noteSet("doMiSol").degrees).toContain(generator.next().degree);
   });
 });

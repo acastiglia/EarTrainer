@@ -18,6 +18,7 @@ import {
   suggestedLevel,
   unlockProgress,
   unlockWindow,
+  upgradedSessionRecord,
 } from "../src/core";
 import type { AnswerRecord, KeyContext, Level, ScaleDegree, SessionRecord, UnlockProgress } from "../src/core";
 
@@ -51,7 +52,7 @@ const time = (day: number, hour = 9): string =>
 
 function session(id: string, level: Level, startedAt: string, answers: AnswerRecord[], context: KeyContext = level.context): SessionRecord {
   const { title, notes } = level.noteSet;
-  return {
+  return upgradedSessionRecord({
     id,
     startedAt,
     endedAt: startedAt,
@@ -67,7 +68,7 @@ function session(id: string, level: Level, startedAt: string, answers: AnswerRec
     },
     answers,
     endedEarly: false,
-  };
+  });
 }
 
 const good = (id: string, day: number, count = 20): SessionRecord => session(id, doSol, time(day), levelAnswers(doSol, count));

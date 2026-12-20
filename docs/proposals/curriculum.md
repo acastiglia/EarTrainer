@@ -71,11 +71,19 @@ interface ExerciseType<Params> {
   /** A starting difficulty from the parameters; a course can override it. */
   defaultDifficulty(params: Params): number;
   /** The degrees an item of these parameters can ask for, for per-degree statistics and weighting. */
-  degrees(params: Params): ScaleDegree[];
+  degrees(params: Params): readonly ScaleDegree[];
   generate(params: Params, context: GenerationContext): Item;
   promptEvents(item: Item, params: Params, options: PromptOptions): NoteEvent[];
-  feedbackEvents(item: Item, params: Params): NoteEvent[];
+  /** The item's notes without the context, for the Replay Note button. */
+  replayEvents(item: Item, params: Params, noteDuration: number): NoteEvent[];
+  feedbackEvents(item: Item, params: Params, noteDuration: number): NoteEvent[];
   grade(item: Item, answers: readonly Pitch[]): ItemResult;
+}
+
+interface PromptOptions {
+  noteDuration: number;
+  /** The I arpeggio between the context and the item, on the first item in a new key. */
+  withArpeggio: boolean;
 }
 
 interface GenerationContext {
@@ -102,6 +110,8 @@ interface ItemResult {
 ```
 
 `Question` and `QuestionGenerator` become the Identify type and the planner. Today's prompt code (cadence, drone, arpeggio introduction, rests) moves unchanged into shared helpers, so every type plays the key the same way.
+
+As built in step 1 (20 Dec 2026): `replayEvents` was added and `feedbackEvents` takes the note duration. Replay Key and the arpeggio's place in the prompt depend only on the key and the context, so they are shared helpers in `exercises/prompt.ts` (`contextEvents`, `arpeggioPromptEvents`), not methods. `ExerciseTypeID` is only `"identify"` until the next type lands.
 
 ## Courses and curricula
 

@@ -1,6 +1,6 @@
 import {
-  Question,
   ScaleDegree,
+  identify,
   SessionHistory,
   SessionScore,
   Statistics,
@@ -10,7 +10,7 @@ import {
   resolveNoteSet,
   unlockProgress,
 } from "../../src/core";
-import type { Level, LevelPath, NoteEvent, NoteSet, PathProgress, Pitch, PracticeSettings, SessionRecord, UnlockProgress } from "../../src/core";
+import type { Item, Level, LevelPath, NoteEvent, NoteSet, PathProgress, Pitch, PracticeSettings, SessionRecord, UnlockProgress } from "../../src/core";
 import { changeEvent } from "../../src/app/contracts";
 import type { AppModelApi, PracticeSessionApi } from "../../src/app/contracts";
 import { PracticePath } from "../../src/app/practicePath";
@@ -99,7 +99,7 @@ export class FakeModel extends EventTarget implements AppModelApi {
 }
 
 export class FakeSession extends EventTarget implements PracticeSessionApi {
-  question = new Question(0, ScaleDegree.three, "question");
+  item: Item = { id: "question", key: 0, given: [], expected: [{ degree: ScaleDegree.three, octave: 0 }] };
   score = new SessionScore();
   answeredPitch: Pitch | undefined;
   litPitches: ReadonlySet<Pitch> = new Set();
@@ -121,7 +121,7 @@ export class FakeSession extends EventTarget implements PracticeSessionApi {
 
   get isAnswered(): boolean { return this.answeredPitch !== undefined; }
   get answeredCorrectly(): boolean {
-    return this.answeredPitch !== undefined && this.question.isCorrect(this.answeredPitch);
+    return this.answeredPitch !== undefined && identify.grade(this.item, [this.answeredPitch]).correct;
   }
 
   async start(): Promise<void> {
@@ -157,7 +157,7 @@ export class FakeSession extends EventTarget implements PracticeSessionApi {
     this.answers.push(pitch);
     if (this.isAnswered) return;
     this.answeredPitch = pitch;
-    this.score.record(this.question.isCorrect(pitch));
+    this.score.record(identify.grade(this.item, [pitch]).correct);
     this.changed();
   }
 

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import "../../src/ui";
 import type { PracticeScreen } from "../../src/ui/practiceScreen";
-import { Question, ScaleDegree, majorKeysPath, makeNoteSet } from "../../src/core";
+import { ScaleDegree, majorKeysPath, makeNoteSet } from "../../src/core";
 import type { NoteSetEditor } from "../../src/ui/noteSetEditor";
 import type { Level, SessionRecord } from "../../src/core";
 import { FakeStorage, levelSessionRecord, passingSessions, sampleSessionRecord } from "../app/fakes";
@@ -303,7 +303,7 @@ describe("practice-screen", () => {
 
   it("starts the one octave keyboard on a white key below a black key tonic", () => {
     const { model, session, screen } = setup();
-    session.question = new Question(1, ScaleDegree.three, "question");
+    session.item = { id: "question", key: 1, given: [], expected: [{ degree: ScaleDegree.three, octave: 0 }] };
     model.updateSettings({});
     const pitches = [...screen.querySelectorAll<HTMLElement>(".piano-key")].map((key) => Number(key.dataset.pitch));
     expect(Math.min(...pitches)).toBe(60);

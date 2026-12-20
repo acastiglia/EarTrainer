@@ -1,12 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { ScaleDegree as D, SessionHistory, builtInNoteSet, exerciseIdentity, parseSessionRecord, sessionAccuracy } from "../src/core";
-import type { ScaleDegree, SessionRecord } from "../src/core";
+import {
+  ScaleDegree as D,
+  SessionHistory,
+  attemptCorrect,
+  builtInNoteSet,
+  correctCount,
+  exerciseIdentity,
+  noteAnswers,
+  parseSessionRecord,
+  sessionAccuracy,
+  upgradedSessionRecord,
+} from "../src/core";
+import type { Attempt, ScaleDegree, SessionRecord, SessionRecordVersion1 } from "../src/core";
 
 const doMiSolSet = builtInNoteSet("doMiSol")!;
 const doMiSol = exerciseIdentity(doMiSolSet, "cadence", "every", "oneOctave");
 const doMiSolDrone = exerciseIdentity(doMiSolSet, "drone", "every", "oneOctave");
 
-function degreeSession(id: string, degree: ScaleDegree, results: boolean[], exercise = doMiSol): SessionRecord {
+function degreeSessionVersion1(id: string, degree: ScaleDegree, results: boolean[], exercise = doMiSol): SessionRecordVersion1 {
   const { title, notes } = doMiSolSet;
   return {
     id,
@@ -26,9 +37,17 @@ function degreeSession(id: string, degree: ScaleDegree, results: boolean[], exer
   };
 }
 
-function session(id: string, correct: number, count: number, exercise = doMiSol): SessionRecord {
+function degreeSession(id: string, degree: ScaleDegree, results: boolean[], exercise = doMiSol): SessionRecord {
+  return upgradedSessionRecord(degreeSessionVersion1(id, degree, results, exercise));
+}
+
+function sessionVersion1(id: string, correct: number, count: number, exercise = doMiSol): SessionRecordVersion1 {
   const results = [...Array<boolean>(correct).fill(true), ...Array<boolean>(count - correct).fill(false)];
-  return degreeSession(id, D.one, results, exercise);
+  return degreeSessionVersion1(id, D.one, results, exercise);
+}
+
+function session(id: string, correct: number, count: number, exercise = doMiSol): SessionRecord {
+  return upgradedSessionRecord(sessionVersion1(id, correct, count, exercise));
 }
 
 const window = (correct: number): boolean[] => [
@@ -48,17 +67,63 @@ describe("session records", () => {
     expect(parseSessionRecord(withLevel)).toEqual(withLevel);
   });
 
+  it("reads a version 1 record as Identify attempts of its exercise", () => {
+    const record = parseSessionRecord(JSON.parse(JSON.stringify(sessionVersion1("a", 1, 2))))!;
+    expect(record.version).toBe(2);
+    expect(record.attempts).toEqual([
+      { exercise: doMiSol, type: "identify", difficulty: 1, key: 2, given: [], expected: [{ degree: D.one, octave: 0 }], answered: [D.one], replays: 1, seconds: 1.2 },
+      { exercise: doMiSol, type: "identify", difficulty: 1, key: 2, given: [], expected: [{ degree: D.one, octave: 0 }], answered: [D.two], replays: 1, seconds: 1.2 },
+    ]);
+    expect(noteAnswers(record)).toEqual(sessionVersion1("a", 1, 2).answers);
+  });
+
+  it("gives version 1 drone sessions and larger note sets Identify's difficulty", () => {
+    const drone = sessionVersion1("a", 1, 1);
+    drone.settings.context = "drone";
+    expect(parseSessionRecord(drone)!.attempts[0].difficulty).toBe(2);
+    const chromatic = sessionVersion1("b", 1, 1);
+    chromatic.settings.noteSet = { id: "chromatic", title: "Chromatic", notes: [...builtInNoteSet("chromatic")!.notes] };
+    expect(parseSessionRecord(chromatic)!.attempts[0].difficulty).toBe(3);
+  });
+
+  it.each([
+    ["a missing id", (record: SessionRecordVersion1) => ({ ...record, id: undefined })],
+    ["an invalid key", (record: SessionRecordVersion1) => ({ ...record, answers: [{ ...record.answers[0], key: 12 }] })],
+    ["an invalid answered degree", (record: SessionRecordVersion1) => ({ ...record, answers: [{ ...record.answers[0], answered: 12 }] })],
+    ["negative replays", (record: SessionRecordVersion1) => ({ ...record, answers: [{ ...record.answers[0], replays: -1 }] })],
+    ["negative seconds", (record: SessionRecordVersion1) => ({ ...record, answers: [{ ...record.answers[0], seconds: -1 }] })],
+    ["an unknown context", (record: SessionRecordVersion1) => ({ ...record, settings: { ...record.settings, context: "choir" } })],
+    ["a null question count", (record: SessionRecordVersion1) => ({ ...record, settings: { ...record.settings, questionCount: null } })],
+    ["a note set without notes", (record: SessionRecordVersion1) => ({ ...record, settings: { ...record.settings, noteSet: { id: "x", title: "X" } } })],
+    ["answers that aren't a list", (record: SessionRecordVersion1) => ({ ...record, answers: {} })],
+  ])("rejects a version 1 record with %s", (_, corrupt) => {
+    expect(parseSessionRecord(corrupt(sessionVersion1("a", 3, 4)))).toBeUndefined();
+  });
+
+  const withAttempt = (record: SessionRecord, changes: Record<string, unknown>) => ({
+    ...record,
+    attempts: [{ ...record.attempts[0], ...changes }],
+  });
+
   it.each([
     ["a missing id", (record: SessionRecord) => ({ ...record, id: undefined })],
-    ["an invalid key", (record: SessionRecord) => ({ ...record, answers: [{ ...record.answers[0], key: 12 }] })],
-    ["an invalid answered degree", (record: SessionRecord) => ({ ...record, answers: [{ ...record.answers[0], answered: 12 }] })],
-    ["negative replays", (record: SessionRecord) => ({ ...record, answers: [{ ...record.answers[0], replays: -1 }] })],
-    ["negative seconds", (record: SessionRecord) => ({ ...record, answers: [{ ...record.answers[0], seconds: -1 }] })],
+    ["an unknown version", (record: SessionRecord) => ({ ...record, version: 3 })],
+    ["answers instead of attempts", (record: SessionRecord) => ({ ...record, attempts: undefined, answers: sessionVersion1("a", 3, 4).answers })],
+    ["attempts that aren't a list", (record: SessionRecord) => ({ ...record, attempts: {} })],
     ["an unknown context", (record: SessionRecord) => ({ ...record, settings: { ...record.settings, context: "choir" } })],
-    ["a null question count", (record: SessionRecord) => ({ ...record, settings: { ...record.settings, questionCount: null } })],
-    ["a note set without notes", (record: SessionRecord) => ({ ...record, settings: { ...record.settings, noteSet: { id: "x", title: "X" } } })],
-    ["answers that aren't a list", (record: SessionRecord) => ({ ...record, answers: {} })],
-  ])("rejects %s", (_, corrupt) => {
+    ["a missing exercise", (record: SessionRecord) => withAttempt(record, { exercise: undefined })],
+    ["an unknown type", (record: SessionRecord) => withAttempt(record, { type: "sing" })],
+    ["a zero difficulty", (record: SessionRecord) => withAttempt(record, { difficulty: 0 })],
+    ["a fractional difficulty", (record: SessionRecord) => withAttempt(record, { difficulty: 1.5 })],
+    ["an invalid key", (record: SessionRecord) => withAttempt(record, { key: 12 })],
+    ["an invalid given note", (record: SessionRecord) => withAttempt(record, { given: [{ degree: 12, octave: 0 }] })],
+    ["no expected notes", (record: SessionRecord) => withAttempt(record, { expected: [], answered: [] })],
+    ["an invalid expected note", (record: SessionRecord) => withAttempt(record, { expected: [{ degree: 0, octave: 0.5 }] })],
+    ["an invalid answered degree", (record: SessionRecord) => withAttempt(record, { answered: [12] })],
+    ["fewer answers than expected notes", (record: SessionRecord) => withAttempt(record, { expected: [{ degree: 0, octave: 0 }, { degree: 4, octave: 0 }] })],
+    ["negative replays", (record: SessionRecord) => withAttempt(record, { replays: -1 })],
+    ["negative seconds", (record: SessionRecord) => withAttempt(record, { seconds: -1 })],
+  ])("rejects a version 2 record with %s", (_, corrupt) => {
     expect(parseSessionRecord(corrupt(session("a", 3, 4)))).toBeUndefined();
   });
 
@@ -71,6 +136,30 @@ describe("session records", () => {
   it("has no accuracy without answers", () => {
     expect(sessionAccuracy(session("a", 0, 0))).toBeUndefined();
     expect(sessionAccuracy(session("a", 3, 4))).toBe(0.75);
+  });
+
+  it("counts each note of an attempt as an answer, and the attempt right only if every note is", () => {
+    const attempt: Attempt = {
+      exercise: "dictation",
+      type: "identify",
+      difficulty: 2,
+      key: 5,
+      given: [],
+      expected: [{ degree: D.one, octave: 0 }, { degree: D.five, octave: 0 }],
+      answered: [D.one, D.four],
+      replays: 2,
+      seconds: 3,
+    };
+    const record: SessionRecord = { ...session("a", 0, 0), attempts: [attempt, { ...attempt, answered: [D.one, D.five] }] };
+    expect(noteAnswers(record)).toEqual([
+      { key: 5, degree: D.one, octave: 0, answered: D.one, replays: 2, seconds: 3 },
+      { key: 5, degree: D.five, octave: 0, answered: D.four, replays: 2, seconds: 3 },
+      { key: 5, degree: D.one, octave: 0, answered: D.one, replays: 2, seconds: 3 },
+      { key: 5, degree: D.five, octave: 0, answered: D.five, replays: 2, seconds: 3 },
+    ]);
+    expect(record.attempts.map(attemptCorrect)).toEqual([false, true]);
+    expect(correctCount(record)).toBe(3);
+    expect(sessionAccuracy(record)).toBe(0.75);
   });
 });
 

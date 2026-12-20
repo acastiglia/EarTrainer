@@ -21,6 +21,7 @@ SwiftUI ear training app for iOS 17+ and macOS 14+, with one multiplatform targe
 
 - `web/` is a TypeScript port of the core plus a web UI in plain TypeScript Web Components, with no UI framework. Run `npm test` and `npm run build` in `web/`.
 - Keep the two cores' behaviour identical. `fixtures/` is written by the Swift `FixtureTests` and read by the web tests; when the Swift core's behaviour changes, run `UPDATE_FIXTURES=1 swift test --package-path Packages/EarTrainerCore`, commit the fixtures, and update the TypeScript port to match.
+- Exception: the curriculum types (exercise types, the planner, session records version 2) are web-only until that design settles; see `docs/proposals/curriculum.md`.
 - To check the web UI visually, run `npm run build` then `npm run screenshots -- <dir>`, which saves phone, iPad-landscape and desktop shots of each screen and fails on page errors. Set `CHROMIUM_PATH` if Playwright's own browser isn't installed.
 
 ## Delegation

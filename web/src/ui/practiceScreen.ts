@@ -82,9 +82,9 @@ export class PracticeScreen extends HTMLElement {
   }
 
   private updateKeyboard(model: AppModelApi, session: PracticeSessionApi): void {
-    this.keyboard.key = session.question.key;
+    this.keyboard.key = session.item.key;
     const noteSet = session.level?.noteSet ?? model.noteSet;
-    const range = keyboardPitches(practiceKeyboardRange(model.settings.keyboardRange, noteSet), session.question.key);
+    const range = keyboardPitches(practiceKeyboardRange(model.settings.keyboardRange, noteSet), session.item.key);
     this.keyboard.range = range;
     this.keyboard.style.setProperty("--white-keys", String(whitePitches(range).length));
     this.keyboard.labelStyles = model.settings.labelStyles;
@@ -97,13 +97,13 @@ export class PracticeScreen extends HTMLElement {
   private questionPanelMarkup(model: AppModelApi, session: PracticeSessionApi): string {
     return (
       `<section class="question-panel">` +
-      headerMarkup(keyName(session.question.key), model, session) +
+      headerMarkup(keyName(session.item.key), model, session) +
       `<div class="controls"><button data-action="replay-note">Replay Note</button>` +
       `<button data-action="replay-key">Replay Key</button>` +
       (model.settings.playKeyArpeggio ? `<button data-action="replay-arpeggio">Replay Arpeggio</button>` : "") +
       `</div>` +
       scoreMarkup(session) +
-      feedbackMarkup(session, targetLabel(model.settings.labelStyles, session.question.degree, session.question.key)) +
+      feedbackMarkup(session, targetLabel(model.settings.labelStyles, session.item.expected[0].degree, session.item.key)) +
       `</section>`
     );
   }
