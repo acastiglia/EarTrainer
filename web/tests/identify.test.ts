@@ -164,12 +164,12 @@ describe("identify", () => {
     [12, "cadence", 3],
     [3, "drone", 2],
     [12, "drone", 4],
-  ] as const)("starts %i degrees with a %s at difficulty %i", (count, context, difficulty) => {
+  ] as const)("starts %i notes with a %s at difficulty %i", (count, context, difficulty) => {
     expect(identify.defaultDifficulty(params(context, makeNoteSet("set", "Set", pitches(count))!))).toBe(difficulty);
   });
 
-  it("counts degrees, not notes, toward difficulty", () => {
+  it("counts notes, not degrees, toward difficulty", () => {
     const fiveDegreesSixNotes = makeNoteSet("set", "Set", [...pitches(5), { degree: ScaleDegree.one, octave: 1 }])!;
-    expect(identify.defaultDifficulty(params("cadence", fiveDegreesSixNotes))).toBe(1);
+    expect(identify.defaultDifficulty(params("cadence", fiveDegreesSixNotes))).toBe(2);
   });
 });

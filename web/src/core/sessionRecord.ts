@@ -120,8 +120,8 @@ export function sessionAccuracy(record: SessionRecord): number | undefined {
 /** Each answer becomes an Identify attempt of the record's exercise. */
 export function upgradedSessionRecord({ answers, ...record }: SessionRecordVersion1): SessionRecord {
   const { noteSet, context } = record.settings;
-  const degreeCount = new Set(noteSet.notes.map(({ degree }) => degree)).size;
-  const difficulty = identifyDifficulty(degreeCount, context);
+  const noteCount = new Set(noteSet.notes.map(({ degree, octave }) => `${degree}.${octave}`)).size;
+  const difficulty = identifyDifficulty(noteCount, context);
   const attempts = answers.map(({ key, degree, octave, answered, replays, seconds }): Attempt => ({
     exercise: record.exercise,
     type: "identify",

@@ -86,6 +86,13 @@ describe("session records", () => {
     expect(parseSessionRecord(chromatic)!.attempts[0].difficulty).toBe(3);
   });
 
+  it("counts notes, not degrees, for a version 1 session's difficulty", () => {
+    const sixNotes = sessionVersion1("c", 1, 1);
+    const pentatonicAndUpperDo = [D.one, D.two, D.three, D.five, D.six].map((degree) => ({ degree, octave: 0 }));
+    sixNotes.settings.noteSet = { id: "custom-a", title: "Pentatonic", notes: [...pentatonicAndUpperDo, { degree: D.one, octave: 1 }] };
+    expect(parseSessionRecord(sixNotes)!.attempts[0].difficulty).toBe(2);
+  });
+
   it.each([
     ["a missing id", (record: SessionRecordVersion1) => ({ ...record, id: undefined })],
     ["an invalid key", (record: SessionRecordVersion1) => ({ ...record, answers: [{ ...record.answers[0], key: 12 }] })],

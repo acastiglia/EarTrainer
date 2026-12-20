@@ -24,9 +24,12 @@ export interface IdentifyParams {
   range: KeyboardRange;
 }
 
-/** 1, plus 1 at 6 or more degrees, 1 more at 10 or more, and 1 over a drone. */
-export function identifyDifficulty(degreeCount: number, context: KeyContext): number {
-  return 1 + Number(degreeCount >= 6) + Number(degreeCount >= 10) + Number(context === "drone");
+/**
+ * 1, plus 1 at 6 or more notes, 1 more at 10 or more, and 1 over a drone. Notes, not degrees, are
+ * counted, so upper do makes a set harder: it is one more place to hear.
+ */
+export function identifyDifficulty(noteCount: number, context: KeyContext): number {
+  return 1 + Number(noteCount >= 6) + Number(noteCount >= 10) + Number(context === "drone");
 }
 
 function weightedDegree(degrees: readonly ScaleDegree[], weights: ReadonlyMap<ScaleDegree, number>, random: RandomSource): ScaleDegree {
@@ -69,7 +72,7 @@ export const identify: ExerciseType<IdentifyParams> = {
   id: "identify",
   instruction: () => "Name the note",
   identity: ({ tones, context, cadenceFrequency, range }) => exerciseIdentity(tones, context, cadenceFrequency, range),
-  defaultDifficulty: ({ tones, context }) => identifyDifficulty(tones.degrees.length, context),
+  defaultDifficulty: ({ tones, context }) => identifyDifficulty(tones.notes.length, context),
   degrees: ({ tones }) => tones.degrees,
   generate,
   promptEvents: (item, { context }, options) => promptEvents(item.key, context, targetNotes(item, options.noteDuration), options),
