@@ -54,14 +54,51 @@ describe("QuestionGenerator", () => {
     }
   });
 
-  it("repeats the last degree at half the weight of each other degree", () => {
-    // With n degrees, a repeat has weight 1 against 2 for each of the n - 1 others.
-    for (const [id, count] of [["doMiSol", 3], ["diatonic", 7], ["chromatic", 12]] as const) {
-      const generator = makeGenerator(noteSet(id), 5, 3n);
-      const degrees = Array.from({ length: 20_000 }, () => generator.next().degree);
-      const repeats = degrees.slice(1).filter((degree, index) => degree === degrees[index]).length;
-      const expected = 1 / (1 + 2 * (count - 1));
-      expect(Math.abs(repeats / (degrees.length - 1) - expected), id).toBeLessThan(0.01);
+  const repeatCases = [
+    ["never", 0, 1],
+    ["rarely", 1, 4],
+    ["sometimes", 1, 2],
+    ["anyTime", 1, 1],
+  ] as const;
+
+  it("repeats the last degree at its weight against each other degree", () => {
+    for (const [repeatedNotes, repeatWeight, otherWeight] of repeatCases) {
+      for (const [id, count] of [["doMiSol", 3], ["diatonic", 7], ["chromatic", 12]] as const) {
+        const generator = makeGenerator(noteSet(id), 5, 3n);
+        generator.repeatedNotes = repeatedNotes;
+        const degrees = Array.from({ length: 20_000 }, () => generator.next().degree);
+        const repeats = degrees.slice(1).filter((degree, index) => degree === degrees[index]).length;
+        const expected = repeatWeight / (repeatWeight + otherWeight * (count - 1));
+        expect(Math.abs(repeats / (degrees.length - 1) - expected), `${repeatedNotes} ${id}`).toBeLessThan(0.01);
+      }
+    }
+  });
+
+  it("repeats Sometimes by default", () => {
+    const generator = makeGenerator(noteSet("doMiSol"));
+    expect(generator.repeatedNotes).toBe("sometimes");
+  });
+
+  it("asks every degree equally often whatever the repeated notes setting", () => {
+    for (const [repeatedNotes] of repeatCases) {
+      const generator = makeGenerator(noteSet("diatonic"), 5, 21n);
+      generator.repeatedNotes = repeatedNotes;
+      const degrees = Array.from({ length: 14_000 }, () => generator.next().degree);
+      for (const degree of noteSet("diatonic").degrees) {
+        const share = degrees.filter((candidate) => candidate === degree).length / degrees.length;
+        expect(Math.abs(share - 1 / 7), repeatedNotes).toBeLessThan(0.015);
+      }
+    }
+  });
+
+  it("applies a changed repeated notes setting from the next question", () => {
+    const generator = makeGenerator(noteSet("doMiSol"));
+    generator.repeatedNotes = "never";
+    let previous = generator.next().degree;
+    for (let index = 0; index < 100; index++) {
+      const { degree } = generator.next();
+      expect(degree).not.toBe(previous);
+      previous = degree;
     }
   });
 

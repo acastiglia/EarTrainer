@@ -148,6 +148,7 @@ button.link-button { background: none; padding: 4px 8px; }
 .card .level-result { margin: 0; font-size: 18px; font-weight: 600; }
 .card .next-level, .card .short-session { margin: 0; font-size: 15px; }
 .card .short-session { color: var(--secondary); }
+.card .earlier-passed { margin: 0; font-size: 15px; color: var(--secondary); }
 .level-list { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 480px; }
 .level-list-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
 .level-list-header h2 { font-size: 17px; }
@@ -231,6 +232,7 @@ input[type="range"] { accent-color: var(--accent); }
 .bar.poor > span { background: var(--red); }
 .slider { display: flex; align-items: center; gap: 8px; }
 .slider output { width: 40px; text-align: right; font-variant-numeric: tabular-nums; }
+.section-footer { font-size: 13px; color: var(--secondary); margin: 6px 16px 0; }
 .credit { font-size: 13px; color: var(--secondary); margin: 20px 16px 0; }
 .credit a { color: inherit; }
 .confirm-actions { display: flex; gap: 8px; }

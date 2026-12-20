@@ -75,7 +75,7 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   ) {
     super();
     this.recorder = new SessionRecorder(clock);
-    this.generator = new QuestionGenerator(model.noteSet, questionsPerKey, random);
+    this.generator = new QuestionGenerator(model.noteSet, questionsPerKey, random, model.settings.repeatedNotes);
     this.question = this.generator.next();
   }
 
@@ -99,6 +99,7 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     this.passedLevels = [];
     this.recorder.start();
     this.generator.noteSet = this.noteSet;
+    this.generator.repeatedNotes = this.model.settings.repeatedNotes;
     this.generator.fixedKey = practiceKey === "random" ? undefined : practiceKey;
     // The question shown before Start, or the last one of the previous session, mustn't
     // count toward the first key, or that key would be cut short.
@@ -119,6 +120,7 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     this.clearQuestionState();
     this.questionNumber += 1;
     this.generator.noteSet = this.noteSet;
+    this.generator.repeatedNotes = this.model.settings.repeatedNotes;
     this.question = this.generator.next();
     this.playPrompt();
     this.notify();

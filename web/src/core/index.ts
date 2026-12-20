@@ -19,6 +19,7 @@ export * from "./questionGenerator";
 export * from "./sessionScore";
 export * from "./statistics";
 export * from "./instrument";
+export * from "./repeatedNotes";
 export * from "./practiceSettings";
 export * from "./toneRenderer";
 export * from "./pianoSamples";

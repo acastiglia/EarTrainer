@@ -23,8 +23,9 @@ describe("PracticeSettings", () => {
       practiceKey: "random",
       questionCount: 20,
       autoAdvance: false,
-      playKeyArpeggio: false,
+      playKeyArpeggio: true,
       instrument: "piano",
+      repeatedNotes: "sometimes",
     });
   });
 
@@ -41,6 +42,7 @@ describe("PracticeSettings", () => {
       autoAdvance: true,
       playKeyArpeggio: true,
       instrument: "synth",
+      repeatedNotes: "anyTime",
     };
     expect(parsePracticeSettings(JSON.parse(JSON.stringify(settings)))).toEqual(settings);
   });
@@ -57,9 +59,22 @@ describe("PracticeSettings", () => {
       practiceKey: "random",
       questionCount: 20,
       autoAdvance: false,
-      playKeyArpeggio: false,
+      playKeyArpeggio: true,
       instrument: "piano",
+      repeatedNotes: "sometimes",
     });
+  });
+
+  it("falls back to Sometimes for unknown repeated notes", () => {
+    const saved = { noteSetID: "doMiSol", labelStyles: ["solfege"], noteDuration: 0.6 };
+    expect(parsePracticeSettings({ ...saved, repeatedNotes: "often" }).repeatedNotes).toBe("sometimes");
+    expect(parsePracticeSettings({ ...saved, repeatedNotes: 3 }).repeatedNotes).toBe("sometimes");
+    expect(parsePracticeSettings({ ...saved, repeatedNotes: "never" }).repeatedNotes).toBe("never");
+  });
+
+  it("keeps an explicitly saved off arpeggio", () => {
+    const saved = { noteSetID: "doMiSol", labelStyles: ["solfege"], noteDuration: 0.6, playKeyArpeggio: false };
+    expect(parsePracticeSettings(saved).playKeyArpeggio).toBe(false);
   });
 
   it("reads a legacy preset as its note set", () => {

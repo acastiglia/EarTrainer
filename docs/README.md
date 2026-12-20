@@ -15,6 +15,7 @@ Design documents and project memory for Ear Trainer, written for both people and
 - [Progressive exercises](proposals/progressive-exercises.md): a guided path of levels from the tonic triad to all twelve degrees, with unlock rules and weighting, based on Berklee, Kodály and research.
 - [Custom note sets and levels](proposals/note-sets-and-levels.md): note sets learners can make, levels and paths built on them, the UI for both, and the implementation plan.
 - [More instrument sounds](proposals/instrument-sounds.md): guitar, organ, voice and others from openly licensed samples, their licences and size, how they would be cut down, and the plan for Settings › Sound.
+- [Note set packs](proposals/note-set-packs.md): named collections of note sets (bluegrass, blues, pentatonic, modes, jazz chord tones, chord colours) that learners add from the Notes picker, without lengthening it.
 
 The first two proposals began as shared Claude Docs; the copies here are the ones to read and change. Date each change to a decision, and record it in `memory/decisions.md` too.
 

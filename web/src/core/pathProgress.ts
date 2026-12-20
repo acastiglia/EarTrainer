@@ -25,8 +25,9 @@ export function suggestedLevel(progress: PathProgress, path: LevelPath): Level |
 }
 
 /**
- * The levels of the session's exercise, in path order, not passed before but whose rule `history` now meets.
- * `history` should already include the session.
+ * The levels, in path order, that the session passes: those of its exercise not passed before whose rule
+ * `history` now meets, and every earlier level not passed before whose notes all belong to one of them, since
+ * passing a level shows the earlier ones it includes are known. `history` should already include the session.
  */
 export function newlyPassedLevels(
   progress: PathProgress,
@@ -35,11 +36,24 @@ export function newlyPassedLevels(
   history: SessionHistory,
   utcOffset: UtcOffset,
 ): Level[] {
-  return path.levels.filter(
+  const met = path.levels.filter(
     (level) =>
       levelExercise(level) === session.exercise &&
       !isLevelPassed(progress, level) &&
       unlockProgress(level, history, utcOffset).isMet,
+  );
+  return path.levels.filter(
+    (level, index) =>
+      met.includes(level) ||
+      (!isLevelPassed(progress, level) &&
+        met.some((passed) => path.levels.indexOf(passed) > index && includesNotes(passed, level))),
+  );
+}
+
+/** Whether every note of `inner` is a note of `outer`. */
+function includesNotes(outer: Level, inner: Level): boolean {
+  return inner.noteSet.notes.every((note) =>
+    outer.noteSet.notes.some(({ degree, octave }) => degree === note.degree && octave === note.octave),
   );
 }
 

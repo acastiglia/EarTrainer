@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { RepeatedNotes } from "../../src/core";
 import { arpeggioEvents, degreeOf, fixedUtcOffset, levelExercise, majorKeysPath, makeNoteSet, noteEvent, noteEventEnd, seededRandomSource } from "../../src/core";
 import { AppModel } from "../../src/app/appModel";
 import { changeEvent } from "../../src/app/contracts";
@@ -25,6 +26,7 @@ afterEach(() => vi.useRealTimers());
 describe("PracticeSession", () => {
   it("plays the prompt once on start and is idempotent", async () => {
     const { session, model, player } = makeSession();
+    model.updateSettings({ playKeyArpeggio: false });
     const { context, noteDuration } = model.settings;
     await session.start();
     await session.start();
@@ -120,6 +122,47 @@ describe("PracticeSession", () => {
     expect(player.played).toHaveLength(2);
   });
 
+  describe("repeated notes", () => {
+    const repeatRate = async (repeatedNotes: RepeatedNotes) => {
+      const { session, model } = makeSession();
+      model.updateSettings({ repeatedNotes, questionCount: null });
+      await session.start();
+      const degrees = [session.question.degree];
+      for (let index = 0; index < 3_000; index++) {
+        session.next();
+        degrees.push(session.question.degree);
+      }
+      return degrees.slice(1).filter((degree, index) => degree === degrees[index]).length / (degrees.length - 1);
+    };
+
+    it("never repeats when set to Never", async () => {
+      expect(await repeatRate("never")).toBe(0);
+    });
+
+    it("repeats about one time in three with Do, Mi, Sol when set to Any time", async () => {
+      expect(Math.abs((await repeatRate("anyTime")) - 1 / 3)).toBeLessThan(0.03);
+    });
+
+    it("applies a change from the next question", async () => {
+      const { session, model } = makeSession();
+      model.updateSettings({ repeatedNotes: "never", questionCount: null });
+      await session.start();
+      let previous = session.question.degree;
+      for (let index = 0; index < 100; index++) {
+        session.next();
+        expect(session.question.degree).not.toBe(previous);
+        previous = session.question.degree;
+      }
+      model.updateSettings({ repeatedNotes: "anyTime" });
+      const degrees = [previous];
+      for (let index = 0; index < 300; index++) {
+        session.next();
+        degrees.push(session.question.degree);
+      }
+      expect(degrees.slice(1).some((degree, index) => degree === degrees[index])).toBe(true);
+    });
+  });
+
   describe("I arpeggio on a new key", () => {
     it("plays the cadence, the arpeggio, then the target on the first question", async () => {
       const { session, model, player } = makeSession();
@@ -181,8 +224,17 @@ describe("PracticeSession", () => {
       expect(lengths[1]).toBeLessThan(lengths[0]!);
     });
 
-    it("is off by default", async () => {
+    it("is on by default", async () => {
       const { session, model, player } = makeSession();
+      await session.start();
+      expect(player.played).toEqual([
+        session.question.promptEvents(model.settings.context, model.settings.noteDuration, true),
+      ]);
+    });
+
+    it("is skipped when turned off", async () => {
+      const { session, model, player } = makeSession();
+      model.updateSettings({ playKeyArpeggio: false });
       await session.start();
       expect(player.played).toEqual([session.question.promptEvents(model.settings.context, model.settings.noteDuration)]);
     });
@@ -636,6 +688,7 @@ describe("path levels", () => {
 
   it("plays a drone for the drone level without changing the context setting", async () => {
     const { model, session, player } = makeLevelSession(drone);
+    model.updateSettings({ playKeyArpeggio: false });
     await session.start();
     expect(player.played).toEqual([session.question.promptEvents("drone", model.settings.noteDuration)]);
     session.replayContext();
@@ -647,9 +700,21 @@ describe("path levels", () => {
 
   it("plays a cadence for a cadence level when the learner's setting is a drone", async () => {
     const { model, session, player } = makeLevelSession();
-    model.updateSettings({ context: "drone" });
+    model.updateSettings({ context: "drone", playKeyArpeggio: false });
     await session.start();
     expect(player.played).toEqual([session.question.promptEvents("cadence", model.settings.noteDuration)]);
+  });
+
+  it("passes the repeated notes setting to a level's questions", async () => {
+    const { model, session } = makeLevelSession();
+    model.updateSettings({ repeatedNotes: "never", questionCount: null });
+    await session.start();
+    let previous = session.question.degree;
+    for (let index = 0; index < 100; index++) {
+      session.next();
+      expect(session.question.degree).not.toBe(previous);
+      previous = session.question.degree;
+    }
   });
 
   it("records the level, its notes and its exercise", async () => {
@@ -703,8 +768,8 @@ describe("path levels", () => {
     await answerAll(session, 10);
     expect(session.level).toBeUndefined();
     expect(session.sessionRecord!.settings).not.toHaveProperty("level");
-    expect(session.passedLevels).toEqual([doMiSol]);
-    expect(model.pathProgress.passedLevelIDs).toEqual([doMiSol.id]);
+    expect(session.passedLevels).toEqual([levels[0], doMiSol]);
+    expect(model.pathProgress.passedLevelIDs).toEqual([levels[0].id, doMiSol.id]);
   });
 
   it("forgets the passed levels when the next session starts", async () => {
