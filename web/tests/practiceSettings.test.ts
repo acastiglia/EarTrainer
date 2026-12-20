@@ -29,6 +29,7 @@ describe("PracticeSettings", () => {
       exerciseType: "identify",
       dictationLength: 3,
       dictationStartOnDo: true,
+      weightWeakNotes: false,
     });
   });
 
@@ -49,6 +50,7 @@ describe("PracticeSettings", () => {
       exerciseType: "dictation",
       dictationLength: 5,
       dictationStartOnDo: false,
+      weightWeakNotes: true,
     };
     expect(parsePracticeSettings(JSON.parse(JSON.stringify(settings)))).toEqual(settings);
   });
@@ -71,6 +73,7 @@ describe("PracticeSettings", () => {
       exerciseType: "identify",
       dictationLength: 3,
       dictationStartOnDo: true,
+      weightWeakNotes: false,
     });
   });
 
@@ -145,6 +148,11 @@ describe("PracticeSettings", () => {
     expect(parsed.dictationStartOnDo).toBe(true);
   });
 
+  it("loads settings saved without Weight weak notes with it off", () => {
+    const parsed = parsePracticeSettings({ noteSetID: "diatonic", labelStyles: ["number"], noteDuration: 0.5 });
+    expect(parsed.weightWeakNotes).toBe(false);
+  });
+
   it("titles the instruments", () => {
     expect(instruments.map(instrumentTitle)).toEqual(["Piano", "Synthesizer"]);
   });
@@ -179,5 +187,6 @@ describe("PracticeSettings", () => {
     expect(() => parsePracticeSettings({ ...valid, dictationLength: 7 })).toThrow();
     expect(() => parsePracticeSettings({ ...valid, dictationLength: 2.5 })).toThrow();
     expect(() => parsePracticeSettings({ ...valid, dictationStartOnDo: "yes" })).toThrow();
+    expect(() => parsePracticeSettings({ ...valid, weightWeakNotes: "on" })).toThrow();
   });
 });

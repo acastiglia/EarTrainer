@@ -46,14 +46,21 @@ export class SessionRecorder {
   }
 
   /**
-   * Records the first answer to an item. If the exercise changed since the last answer, for example
-   * after choosing other notes mid-session, returns the session so far, ended early, and starts a new one.
+   * Records the first answer to an item. `sessionExercise` is the session's exercise identity, the attempt's own unless
+   * a course mixes exercises. If it changed since the last answer, for example after choosing other notes mid-session,
+   * returns the session so far, ended early, and starts a new one.
    */
-  answered(item: Item, result: ItemResult, exercise: RecordedExercise, settings: SessionSettings): SessionRecord | undefined {
+  answered(
+    item: Item,
+    result: ItemResult,
+    exercise: RecordedExercise,
+    settings: SessionSettings,
+    sessionExercise: string = exercise.identity,
+  ): SessionRecord | undefined {
     const now = this.clock();
     const { exercise: recordedExercise } = this.recording;
     const finished =
-      recordedExercise !== undefined && recordedExercise !== exercise.identity ? this.recordUntil(now, true) : undefined;
+      recordedExercise !== undefined && recordedExercise !== sessionExercise ? this.recordUntil(now, true) : undefined;
     if (finished) this.recording = { startedAt: now, attempts: [] };
     const seconds = Math.round(Math.max(0, now - this.promptEndsAt) / 100) / 10;
     this.recording.attempts.push({
@@ -67,9 +74,14 @@ export class SessionRecorder {
       replays: this.replays,
       seconds,
     });
-    this.recording.exercise = exercise.identity;
+    this.recording.exercise = sessionExercise;
     this.recording.settings = settings;
     return finished;
+  }
+
+  /** The session so far, as if it ended now, without ending it; undefined if nothing was answered. */
+  inProgress(): SessionRecord | undefined {
+    return this.recordUntil(this.clock(), false);
   }
 
   /** The session so far; undefined if nothing was answered. */

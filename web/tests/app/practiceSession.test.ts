@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { IdentifyParams, KeyContext, RepeatedNotes } from "../../src/core";
+import { ScaleDegree as D } from "../../src/core";
+import type { Course, Exercise, IdentifyParams, KeyContext, RepeatedNotes, ScaleDegree } from "../../src/core";
 import {
   arpeggioEvents,
   arpeggioPromptEvents,
@@ -19,11 +20,12 @@ import {
   noteEvent,
   noteEventEnd,
   seededRandomSource,
+  builtInNoteSet,
 } from "../../src/core";
 import { AppModel } from "../../src/app/appModel";
 import { changeEvent } from "../../src/app/contracts";
 import { PracticeSession, autoAdvancePause, systemTimers } from "../../src/app/practiceSession";
-import { FakePlayer, FakeStorage, passingSessions } from "./fakes";
+import { FakePlayer, FakeStorage, courseSessionRecord, passingSessions } from "./fakes";
 
 function makeSession() {
   const player = new FakePlayer();
@@ -990,5 +992,190 @@ describe("path courses", () => {
     await session.start();
     expect(session.passedCourses).toEqual([]);
     expect(session.course).toBe(levels[1]);
+  });
+});
+
+describe("planned blocks and degree weights", () => {
+  const levels = classicLevels.courses;
+  const now = Date.parse("2026-12-20T12:00:00.000Z");
+
+  /** An app model whose path practises `course`, which needn't belong to the curriculum. */
+  class CourseModel extends AppModel {
+    constructor(private readonly course: Course) {
+      super(new FakeStorage(), new FakePlayer(), fixedUtcOffset(0));
+    }
+
+    override get selectedCourse(): Course {
+      return this.course;
+    }
+  }
+
+  function identifyExercise(id: string, difficulty: number, context: KeyContext, core: boolean): Exercise {
+    const params: IdentifyParams = { tones: builtInNoteSet("doMiSol")!, context, cadenceFrequency: "every", range: "oneOctave" };
+    return { id, type: "identify", params, difficulty, core };
+  }
+
+  const cadence = identifyExercise("cadence", 1, "cadence", true);
+  const drone = identifyExercise("drone", 2, "drone", false);
+  const twoExerciseCourse: Course = {
+    ...levels[1],
+    id: "mixed",
+    exercises: [cadence, drone],
+    pass: { points: 1 },
+    blockLength: 3,
+  };
+
+  function pathSession(model: AppModel, seed = 7n) {
+    model.setPracticeMode("path");
+    return new PracticeSession(model, seededRandomSource(seed), systemTimers, () => now);
+  }
+
+  /** The keys and notes of `count` items, moving on without answering. */
+  function unansweredItems(session: PracticeSession, count: number) {
+    return Array.from({ length: count }, (_, index) => {
+      if (index > 0) session.next();
+      return { key: session.item.key, expected: session.item.expected, exercise: session.courseExercise?.id, isStretch: session.isStretch };
+    });
+  }
+
+  function shareOf(degree: ScaleDegree, items: readonly { expected: readonly { degree: ScaleDegree }[] }[]): number {
+    return items.filter(({ expected }) => expected[0].degree === degree).length / items.length;
+  }
+
+  it("asks a block of the course's exercise in one key, then another exercise in a new key", async () => {
+    const model = new CourseModel(twoExerciseCourse);
+    model.updateSettings({ questionCount: null });
+    const session = pathSession(model);
+    await session.start();
+    const items = unansweredItems(session, 12);
+    for (let start = 0; start < 12; start += 3) {
+      const block = items.slice(start, start + 3);
+      expect(new Set(block.map(({ exercise }) => exercise)).size).toBe(1);
+      expect(new Set(block.map(({ key }) => key)).size).toBe(1);
+      if (start > 0) {
+        expect(block[0].exercise).not.toBe(items[start - 1].exercise);
+        expect(block[0].key).not.toBe(items[start - 1].key);
+      }
+    }
+  });
+
+  it("marks the items of a stretch exercise", async () => {
+    const model = new CourseModel(twoExerciseCourse);
+    model.updateSettings({ questionCount: null });
+    const session = pathSession(model);
+    await session.start();
+    const items = unansweredItems(session, 12);
+    expect(items.some(({ isStretch }) => isStretch)).toBe(true);
+    for (const { exercise, isStretch } of items) expect(isStretch).toBe(exercise === "drone");
+  });
+
+  it("records each attempt with its exercise's identity, type and difficulty, in one session", async () => {
+    const model = new CourseModel(twoExerciseCourse);
+    model.updateSettings({ questionCount: 6 });
+    const session = pathSession(model);
+    await session.start();
+    const asked: (string | undefined)[] = [];
+    for (let index = 0; index < 6; index++) {
+      asked.push(session.courseExercise?.id);
+      session.answer(targetOf(session));
+      session.next();
+    }
+    const record = session.sessionRecord!;
+    const byID = new Map([cadence, drone].map((exercise) => [exercise.id, exercise]));
+    expect(record.attempts.map(({ exercise, type, difficulty }) => ({ exercise, type, difficulty }))).toEqual(
+      asked.map((id) => ({ exercise: exerciseIdentityOf(byID.get(id!)!), type: "identify", difficulty: byID.get(id!)!.difficulty })),
+    );
+    expect(new Set(asked)).toEqual(new Set(["cadence", "drone"]));
+    expect(record.exercise).toBe(exerciseIdentityOf(cadence));
+    expect(model.sessionHistory.records).toEqual([record]);
+  });
+
+  it("asks a Classic levels course's core exercise, never as a stretch, in blocks of the curriculum's length", async () => {
+    const model = new AppModel(new FakeStorage(), new FakePlayer(), fixedUtcOffset(0));
+    model.updateSettings({ questionCount: null });
+    model.selectCourse(levels[1].id);
+    const session = pathSession(model);
+    await session.start();
+    const items = unansweredItems(session, 15);
+    expect(items.every(({ exercise, isStretch }) => exercise === "identify" && !isStretch)).toBe(true);
+    for (let start = 0; start < 15; start += 5) expect(new Set(items.slice(start, start + 5).map(({ key }) => key)).size).toBe(1);
+  });
+
+  it("asks a one-exercise course exactly as free practice of the same notes when no degree is weighted", async () => {
+    const course = levels[1];
+    const withHistory = (): AppModel => {
+      const model = new AppModel(new FakeStorage(), new FakePlayer(), fixedUtcOffset(0));
+      model.recordSession(courseSessionRecord("a", course, "2026-12-19T09:00:00.000Z", 30));
+      model.recordSession(courseSessionRecord("b", course, "2026-12-19T10:00:00.000Z", 30));
+      model.updateSettings({ questionCount: null, noteSetID: "doMiSol" });
+      model.selectCourse(course.id);
+      return model;
+    };
+    const path = pathSession(withHistory(), 42n);
+    const freeModel = withHistory();
+    freeModel.setPracticeMode("free");
+    const free = new PracticeSession(freeModel, seededRandomSource(42n), systemTimers, () => now);
+    await path.start();
+    await free.start();
+    const strip = (items: ReturnType<typeof unansweredItems>) => items.map(({ key, expected }) => ({ key, expected }));
+    expect(strip(unansweredItems(path, 40))).toEqual(strip(unansweredItems(free, 40)));
+  });
+
+  it("asks a course's new tone twice as often until it has 20 answers", async () => {
+    const course = levels[1];
+    const fresh = new AppModel(new FakeStorage(), new FakePlayer(), fixedUtcOffset(0));
+    fresh.updateSettings({ questionCount: null, repeatedNotes: "anyTime" });
+    fresh.selectCourse(course.id);
+    const freshSession = pathSession(fresh, 3n);
+    await freshSession.start();
+    expect(Math.abs(shareOf(D.three, unansweredItems(freshSession, 3_000)) - 0.5)).toBeLessThan(0.03);
+
+    const practised = new AppModel(new FakeStorage(), new FakePlayer(), fixedUtcOffset(0));
+    practised.recordSession(courseSessionRecord("a", course, "2026-12-19T09:00:00.000Z", 60));
+    practised.updateSettings({ questionCount: null, repeatedNotes: "anyTime" });
+    practised.selectCourse(course.id);
+    const practisedSession = pathSession(practised, 3n);
+    await practisedSession.start();
+    expect(Math.abs(shareOf(D.three, unansweredItems(practisedSession, 3_000)) - 1 / 3)).toBeLessThan(0.03);
+  });
+
+  /** Free practice of Do, Mi, Sol whose history has do answered wrong 10 times. */
+  function freeSessionWithWeakDo(weightWeakNotes: boolean) {
+    const model = new AppModel(new FakeStorage(), new FakePlayer(), fixedUtcOffset(0));
+    model.setPracticeMode("free");
+    model.updateSettings({ questionCount: null, repeatedNotes: "anyTime", noteSetID: "doMiSol", weightWeakNotes });
+    const record = courseSessionRecord("weak", levels[1], "2026-12-19T09:00:00.000Z", 30);
+    const weakDo = { ...record, attempts: record.attempts.map((attempt) => (attempt.expected[0].degree === D.one ? { ...attempt, answered: [D.two] } : attempt)) };
+    model.recordSession(weakDo);
+    return new PracticeSession(model, seededRandomSource(5n), systemTimers, () => now);
+  }
+
+  it("asks weak notes equally often in free practice with Weight weak notes off", async () => {
+    const session = freeSessionWithWeakDo(false);
+    await session.start();
+    expect(Math.abs(shareOf(D.one, unansweredItems(session, 3_000)) - 1 / 3)).toBeLessThan(0.03);
+  });
+
+  it("asks weak notes more often in free practice with Weight weak notes on", async () => {
+    const session = freeSessionWithWeakDo(true);
+    await session.start();
+    expect(Math.abs(shareOf(D.one, unansweredItems(session, 3_000)) - 1.5 / 3.5)).toBeLessThan(0.03);
+  });
+
+  it("weights a note missed within the session from the next item", async () => {
+    const model = new AppModel(new FakeStorage(), new FakePlayer(), fixedUtcOffset(0));
+    model.setPracticeMode("free");
+    model.updateSettings({ questionCount: null, repeatedNotes: "anyTime", noteSetID: "doMiSol", weightWeakNotes: true });
+    const session = new PracticeSession(model, seededRandomSource(9n), systemTimers, () => now);
+    await session.start();
+    let missedDo = 0;
+    while (missedDo < 5) {
+      const isDo = degreeAsked(session) === D.one;
+      session.answer(isDo ? wrongPitch(session) : targetOf(session));
+      if (isDo) missedDo += 1;
+      session.next();
+    }
+    expect(model.sessionHistory.records).toEqual([]);
+    expect(Math.abs(shareOf(D.one, unansweredItems(session, 3_000)) - 1.5 / 3.5)).toBeLessThan(0.03);
   });
 });

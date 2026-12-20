@@ -54,6 +54,15 @@ describe("storage", () => {
     expect(loadStatistics(storage).isEmpty).toBe(true);
   });
 
+  it("saves Weight weak notes and loads settings saved before it with it off", () => {
+    const storage = new FakeStorage();
+    saveSettings(storage, { ...defaultPracticeSettings, weightWeakNotes: true });
+    expect(loadSettings(storage).weightWeakNotes).toBe(true);
+    const { weightWeakNotes: _, ...older } = defaultPracticeSettings;
+    storage.setItem("earTrainer.settings", JSON.stringify(older));
+    expect(loadSettings(storage).weightWeakNotes).toBe(false);
+  });
+
   it("loads settings saved before the sound could be chosen with the piano", () => {
     const storage = new FakeStorage();
     const { instrument: _, ...older } = { ...defaultPracticeSettings, noteSetID: "chromatic" };

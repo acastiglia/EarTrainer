@@ -1,12 +1,17 @@
 import {
   Planner,
+  SessionHistory,
   SessionScore,
   arpeggioEvents,
   arpeggioPromptEvents,
   contextEvents,
   coreExercises,
+  defaultPlannerSettings,
   degreeOf,
+  degreeWeights,
   dictation,
+  exerciseChoices,
+  exerciseIdentityOf,
   identify,
   melodyShapes,
   noteEvent,
@@ -17,7 +22,9 @@ import {
 import type {
   CadenceFrequency,
   Course,
+  DegreeWeighting,
   Exercise,
+  ExerciseChoice,
   ExerciseTypeID,
   Item,
   ItemResult,
@@ -33,7 +40,7 @@ import type {
   SessionRecord,
   SessionSettings,
 } from "../core";
-import { activeExercise } from "./activeExercise";
+import { activeExercise, courseActiveExercise } from "./activeExercise";
 import type { ActiveExercise } from "./activeExercise";
 import { changeEvent } from "./contracts";
 import type { AppModelApi, PracticeSessionApi } from "./contracts";
@@ -49,8 +56,6 @@ export const systemTimers: Timers = {
   set: (callback, seconds) => setTimeout(callback, seconds * 1000),
   clear: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
 };
-
-const itemsPerKey = 5;
 
 /** With auto-advance on, the pause after the last sound before the next question. */
 export const autoAdvancePause = 1;
@@ -72,6 +77,8 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
 
   private readonly planner: Planner;
   private readonly recorder: SessionRecorder;
+  /** The course exercise of the current block; undefined in free practice. */
+  private choice: ExerciseChoice | undefined;
   /** The notes the current item was generated from; free practice may change them before the next. */
   private tones: NoteSet;
   private exercise: ActiveExercise;
@@ -86,14 +93,14 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     private readonly model: AppModelApi,
     random: RandomSource = systemRandomSource,
     private readonly timers: Timers = systemTimers,
-    clock: Clock = Date.now,
+    private readonly clock: Clock = Date.now,
   ) {
     super();
     this.recorder = new SessionRecorder(clock);
-    this.planner = new Planner(itemsPerKey, random, model.settings.repeatedNotes);
+    this.planner = new Planner(defaultPlannerSettings.blockLength, random, model.settings.repeatedNotes);
     this.tones = model.noteSet;
     this.exercise = this.makeExercise();
-    this.item = this.exercise.next(this.planner);
+    this.item = this.exercise.next(this.planner, this.degreeWeights());
   }
 
   get exerciseType(): ExerciseTypeID {
@@ -102,6 +109,14 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
 
   get instruction(): string {
     return this.exercise.instruction;
+  }
+
+  get courseExercise(): Exercise | undefined {
+    return this.choice?.exercise;
+  }
+
+  get isStretch(): boolean {
+    return this.choice?.status === "stretch";
   }
 
   /** The pitch that answered a one-note item; undefined for longer items, whose slots show each answer. */
@@ -141,6 +156,7 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     this.passedCourses = [];
     this.recorder.start();
     this.planner.fixedKey = practiceKey === "random" ? undefined : practiceKey;
+    this.planner.blockLength = this.blockLength;
     // The question shown before Start, or the last one of the previous session, mustn't
     // count toward the first key, or that key would be cut short.
     this.planner.restart();
@@ -281,11 +297,6 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     this.passedCourses.push(...this.model.recordSession(record));
   }
 
-  /** The course's core exercise on the path; undefined in free practice. */
-  private get courseExercise(): Exercise | undefined {
-    return this.course === undefined ? undefined : coreExercises(this.course)[0];
-  }
-
   /** The exercise's notes on the path; in free practice the learner's set, which may change mid-session. */
   private get noteSet(): NoteSet {
     return this.courseExercise?.params.tones ?? this.model.noteSet;
@@ -302,25 +313,73 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
 
   private recordAttempt(result: ItemResult): void {
     const { identity, type, difficulty } = this.exercise;
-    const previousPart = this.recorder.answered(this.item, result, { identity, type, difficulty }, this.sessionSettings());
+    const previousPart = this.recorder.answered(this.item, result, { identity, type, difficulty }, this.sessionSettings(), this.sessionExercise);
     if (previousPart) this.saveRecord(previousPart);
   }
 
-  /** The path asks its course's exercise; free practice asks what the learner chose, with the course's or the learner's context, cadence and range. */
+  /** A course session keeps its first core exercise's identity whichever exercise a block asks, so it isn't split. */
+  private get sessionExercise(): string {
+    if (this.course === undefined) return this.exercise.identity;
+    return exerciseIdentityOf(coreExercises(this.course)[0] ?? this.course.exercises[0]);
+  }
+
+  /** The path asks the block's course exercise; free practice asks what the learner chose, with the learner's notes and context. */
   private makeExercise(): ActiveExercise {
+    if (this.courseExercise !== undefined) return courseActiveExercise(this.courseExercise);
     const { exerciseType, dictationLength, dictationStartOnDo } = this.model.settings;
     const params = { tones: this.tones, context: this.context, cadenceFrequency: this.cadenceFrequency, range: this.targetRange };
-    const courseExercise = this.courseExercise;
-    if (courseExercise !== undefined) return { ...activeExercise(identify, params), difficulty: courseExercise.difficulty };
     if (exerciseType === "identify") return activeExercise(identify, params);
     return activeExercise(dictation, { ...params, length: dictationLength, shapes: melodyShapes, startOn: dictationStartOnDo ? "do" : "any" });
   }
 
   private nextItem(): void {
+    const course = this.course;
+    this.choice = course === undefined ? undefined : this.planner.exerciseFor(() => this.exerciseChoices(course));
     this.tones = this.noteSet;
     this.planner.repeatedNotes = this.model.settings.repeatedNotes;
     this.exercise = this.makeExercise();
-    this.item = this.exercise.next(this.planner);
+    this.item = this.exercise.next(this.planner, this.degreeWeights());
+  }
+
+  /** The saved history with the session so far, so the planner reacts to answers within a session. */
+  private historyWithSession(): SessionHistory {
+    const current = this.recorder.inProgress();
+    const { sessionHistory } = this.model;
+    return current === undefined ? sessionHistory : new SessionHistory([...sessionHistory.records, current]);
+  }
+
+  private get blockLength(): number {
+    if (this.course === undefined) return defaultPlannerSettings.blockLength;
+    return this.course.blockLength ?? this.model.curriculum.planner.blockLength;
+  }
+
+  private exerciseChoices(course: Course): ExerciseChoice[] {
+    const { curriculumProgress, curriculum } = this.model;
+    return exerciseChoices(course, curriculumProgress, this.historyWithSession(), new Date(this.clock()), curriculum.planner);
+  }
+
+  /**
+   * The path weights the course's new tones and the exercise's weak degrees; free practice weights weak degrees only
+   * with Weight weak notes on. Computed once per item.
+   */
+  private degreeWeights(): ReadonlyMap<ScaleDegree, number> {
+    const weighting = this.degreeWeighting();
+    if (weighting === undefined) return new Map();
+    return degreeWeights(this.exercise.degrees, this.exercise.identity, this.historyWithSession(), weighting);
+  }
+
+  private degreeWeighting(): DegreeWeighting | undefined {
+    const course = this.course;
+    if (course !== undefined) {
+      return {
+        newTones: [...new Set(course.newTones.map(({ degree }) => degree))],
+        courseExercises: course.exercises.map(exerciseIdentityOf),
+        weakDegrees: true,
+        settings: this.model.curriculum.planner,
+      };
+    }
+    if (!this.model.settings.weightWeakNotes) return undefined;
+    return { newTones: [], courseExercises: [], weakDegrees: true, settings: defaultPlannerSettings };
   }
 
   private get cadenceFrequency(): CadenceFrequency {

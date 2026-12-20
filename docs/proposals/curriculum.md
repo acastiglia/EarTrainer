@@ -259,6 +259,8 @@ Two adjustments:
 - **Starting values.** The weights (4 for the frontier, 1 for stretch, so a stretch block about one in five) and the struggling rule are starting values. Evaluate in testing whether stretch exercises feel introduced or intrusive.
 - **Back to back.** The same exercise never gets two blocks in a row unless it's the only one with any weight.
 
+As built in step 3 (20 Dec 2026): the mastered statuses are `masteredStale` and `masteredRecent`, and "last practised" is the end of the latest session with an attempt of the exercise, or its mastery time if later. A struggling stretch exercise weighs at most 0.5. Statuses are worked out at the start of each block, over the saved history plus the session so far; a new session forgets the previous block. A pick draws a random number only when two or more exercises have weight, so one-exercise courses ask the same seeded items as before. A course session's record keeps its first core exercise's identity while each attempt has its own exercise's, so changing exercise between blocks doesn't split the session. The Stretch label waits for step 5.
+
 ### Choosing the notes
 
 Within an item, the type asks for degrees with the planner's weights. These are the progressive exercises proposal's weighting, never built, now applied to every type:
@@ -266,6 +268,8 @@ Within an item, the type asks for degrees with the planner's weights. These are 
 - **Weak degrees** (below 80% over their last 20 answers in this exercise): ×1.5. The open question there suggests ×1.5 rather than ×2, and a short, per-degree window rather than the unlock window.
 - **Repeats:** the degree just asked keeps its `RepeatedNotes` weight. For melodies, this applies note to note within the melody.
 - **Cap:** no degree is more than 3 times as likely as the least likely one.
+
+As built in step 3 (20 Dec 2026): new and weak multiply, the cap then lowers any weight above 3 times the least, and the repeat weight multiplies in last, so Never still rules a repeat out; the cap is applied before repeats, so it bounds the learner's weighting, not the repeat setting. New tones are counted per degree (a new upper do counts every do answer). Weak degrees need at least 5 answers in the window of 20 and compare in whole percents. Weights are recomputed for each item over the saved history plus the session so far. Free practice applies only weak degrees, with **Weight weak notes** on (off by default).
 
 ### Melodies
 
