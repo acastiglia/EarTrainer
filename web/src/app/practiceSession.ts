@@ -4,7 +4,10 @@ import {
   arpeggioEvents,
   arpeggioPromptEvents,
   contextEvents,
+  degreeOf,
+  dictation,
   identify,
+  melodyShapes,
   noteEvent,
   noteEventEnd,
   practiceKeyboardRange,
@@ -12,7 +15,7 @@ import {
 } from "../core";
 import type {
   CadenceFrequency,
-  IdentifyParams,
+  ExerciseTypeID,
   Item,
   ItemResult,
   Key,
@@ -20,12 +23,16 @@ import type {
   KeyboardRange,
   Level,
   NoteEvent,
+  NoteResult,
   NoteSet,
   Pitch,
   RandomSource,
+  ScaleDegree,
   SessionRecord,
   SessionSettings,
 } from "../core";
+import { activeExercise } from "./activeExercise";
+import type { ActiveExercise } from "./activeExercise";
 import { changeEvent } from "./contracts";
 import type { AppModelApi, PracticeSessionApi } from "./contracts";
 import { SessionRecorder } from "./sessionRecorder";
@@ -52,7 +59,6 @@ const freePracticeTargetRange: KeyboardRange = "oneOctave";
 export class PracticeSession extends EventTarget implements PracticeSessionApi {
   score = new SessionScore();
   item: Item;
-  answeredPitch: Pitch | undefined;
   litPitches: ReadonlySet<Pitch> = new Set();
   hasStarted = false;
   isFinished = false;
@@ -66,6 +72,8 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   private readonly recorder: SessionRecorder;
   /** The notes the current item was generated from; free practice may change them before the next. */
   private tones: NoteSet;
+  private exercise: ActiveExercise;
+  private answeredPitches: Pitch[] = [];
   private result: ItemResult | undefined;
   private lightingHandle: unknown;
   private advanceHandle: unknown;
@@ -82,11 +90,37 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     this.recorder = new SessionRecorder(clock);
     this.planner = new Planner(itemsPerKey, random, model.settings.repeatedNotes);
     this.tones = model.noteSet;
-    this.item = this.planner.next(identify, this.params);
+    this.exercise = this.makeExercise();
+    this.item = this.exercise.next(this.planner);
+  }
+
+  get exerciseType(): ExerciseTypeID {
+    return this.exercise.type;
+  }
+
+  get instruction(): string {
+    return this.exercise.instruction;
+  }
+
+  /** The pitch that answered a one-note item; undefined for longer items, whose slots show each answer. */
+  get answeredPitch(): Pitch | undefined {
+    return this.item.expected.length === 1 ? this.answeredPitches[0] : undefined;
+  }
+
+  get answerSlots(): (ScaleDegree | undefined)[] {
+    return this.item.expected.map((_, index) => {
+      const pitch = this.answeredPitches[index];
+      return pitch === undefined ? undefined : degreeOf(this.item.key, pitch);
+    });
+  }
+
+  /** Empty until the item is answered. */
+  get noteResults(): readonly NoteResult[] {
+    return this.result?.notes ?? [];
   }
 
   get isAnswered(): boolean {
-    return this.answeredPitch !== undefined;
+    return this.result !== undefined;
   }
 
   get answeredCorrectly(): boolean {
@@ -146,7 +180,7 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
 
   replayNote(): void {
     this.countReplay();
-    this.playAndDelayAdvance(identify.replayEvents(this.item, this.params, this.model.settings.noteDuration));
+    this.playAndDelayAdvance(this.exercise.replayEvents(this.item, this.model.settings.noteDuration));
   }
 
   /** Plays the I arpeggio of the current key on its own, lighting each key as it sounds. */
@@ -157,25 +191,43 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     this.lightArpeggio(arpeggio);
   }
 
-  /** Grades the first answer to a question; once answered, keys just sound their note. */
+  /**
+   * Fills the next slot of the answer, and grades the item when the last one fills; once answered,
+   * keys just sound their note.
+   */
   answer(pitch: Pitch): void {
     if (this.isAnswered) {
       this.playPitch(pitch);
       return;
     }
-    this.answeredPitch = pitch;
-    const result = identify.grade(this.item, [pitch]);
+    this.answeredPitches.push(pitch);
+    if (this.answeredPitches.length < this.item.expected.length) {
+      this.playPitch(pitch);
+      return;
+    }
+    this.gradeAnswer();
+  }
+
+  private gradeAnswer(): void {
+    const result = this.exercise.grade(this.item, this.answeredPitches);
     this.result = result;
     this.score.record(result.correct);
     for (const { expected, answered } of result.notes) this.model.record(expected, answered);
     this.recordAttempt(result);
 
-    const events = identify.feedbackEvents(this.item, this.params, this.model.settings.noteDuration);
+    const events = this.exercise.feedbackEvents(this.item, this.model.settings.noteDuration);
     this.cancelLighting();
     this.litPitches = new Set();
     this.playAndDelayAdvance(events);
     this.notify();
     this.light(events, 0, 0);
+  }
+
+  /** Clears the last filled slot; nothing happens once the item is answered. */
+  deleteLast(): void {
+    if (this.isAnswered || this.answeredPitches.length === 0) return;
+    this.answeredPitches.pop();
+    this.notify();
   }
 
   private playPitch(pitch: Pitch): void {
@@ -242,21 +294,24 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   }
 
   private recordAttempt(result: ItemResult): void {
-    const params = this.params;
-    const exercise = { identity: identify.identity(params), type: identify.id, difficulty: identify.defaultDifficulty(params) };
-    const previousPart = this.recorder.answered(this.item, result, exercise, this.sessionSettings());
+    const { identity, type, difficulty } = this.exercise;
+    const previousPart = this.recorder.answered(this.item, result, { identity, type, difficulty }, this.sessionSettings());
     if (previousPart) this.saveRecord(previousPart);
   }
 
-  /** The current item's notes, with the level's or the learner's context, cadence and range. */
-  private get params(): IdentifyParams {
-    return { tones: this.tones, context: this.context, cadenceFrequency: this.cadenceFrequency, range: this.targetRange };
+  /** The path asks Identify; free practice asks what the learner chose, with the level's or the learner's context, cadence and range. */
+  private makeExercise(): ActiveExercise {
+    const { exerciseType, dictationLength, dictationStartOnDo } = this.model.settings;
+    const params = { tones: this.tones, context: this.context, cadenceFrequency: this.cadenceFrequency, range: this.targetRange };
+    if (this.level !== undefined || exerciseType === "identify") return activeExercise(identify, params);
+    return activeExercise(dictation, { ...params, length: dictationLength, shapes: melodyShapes, startOn: dictationStartOnDo ? "do" : "any" });
   }
 
   private nextItem(): void {
     this.tones = this.noteSet;
     this.planner.repeatedNotes = this.model.settings.repeatedNotes;
-    this.item = this.planner.next(identify, this.params);
+    this.exercise = this.makeExercise();
+    this.item = this.exercise.next(this.planner);
   }
 
   private get cadenceFrequency(): CadenceFrequency {
@@ -293,7 +348,7 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     this.cancelAdvance();
     this.cancelLighting();
     this.litPitches = new Set();
-    this.answeredPitch = undefined;
+    this.answeredPitches = [];
     this.result = undefined;
   }
 
@@ -308,7 +363,7 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     const isNewKey = key !== this.promptedKey;
     this.promptedKey = key;
     const withArpeggio = playKeyArpeggio && isNewKey;
-    const prompt = identify.promptEvents(this.item, this.params, { noteDuration, withArpeggio });
+    const prompt = this.exercise.promptEvents(this.item, { noteDuration, withArpeggio });
     this.model.player.play(prompt);
     this.recorder.promptPlayed(Math.max(0, ...prompt.map(noteEventEnd)));
     if (withArpeggio) this.lightArpeggio(arpeggioPromptEvents(key, context, noteDuration));

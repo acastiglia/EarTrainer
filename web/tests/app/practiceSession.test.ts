@@ -6,6 +6,8 @@ import {
   contextEvents,
   defaultNoteSet,
   degreeOf,
+  dictation,
+  parseSessionRecord,
   expectedPitches,
   fixedUtcOffset,
   identify,
@@ -688,6 +690,158 @@ describe("session recording", () => {
     session.answer(targetOf(session));
     session.end();
     expect(new AppModel(storage, new FakePlayer()).sessionHistory.records).toEqual([session.sessionRecord]);
+  });
+});
+
+describe("dictation in free practice", () => {
+  async function startDictation(length = 3) {
+    const made = makeSession();
+    made.model.updateSettings({ exerciseType: "dictation", dictationLength: length, noteSetID: "doMiSolDo", playKeyArpeggio: false });
+    await made.session.start();
+    return { ...made, melody: expectedPitches(made.session.item) };
+  }
+
+  const noteDuration = (model: AppModel) => model.settings.noteDuration;
+
+  it("asks a melody of the chosen length with empty slots", async () => {
+    const { session } = await startDictation(4);
+    expect(session.exerciseType).toBe("dictation");
+    expect(session.instruction).toBe("Write down the 4-note melody");
+    expect(session.item.expected).toHaveLength(4);
+    expect(session.answerSlots).toEqual([undefined, undefined, undefined, undefined]);
+    expect(session.noteResults).toEqual([]);
+  });
+
+  it("fills the next slot with each key and plays the note, without grading yet", async () => {
+    const { session, model, player, melody } = await startDictation();
+    session.answer(melody[0] + 12);
+    expect(session.answerSlots).toEqual([degreeOf(session.item.key, melody[0]), undefined, undefined]);
+    expect(session.isAnswered).toBe(false);
+    expect(session.answeredPitch).toBeUndefined();
+    expect(session.score.answered).toBe(0);
+    expect(model.statistics.recordFor(session.item.expected[0].degree).attempts).toBe(0);
+    expect(player.played.at(-1)).toEqual([noteEvent([melody[0] + 12], 0, 1.5 * noteDuration(model))]);
+    expect([...session.litPitches]).toEqual([melody[0] + 12]);
+  });
+
+  it("grades the melody when the last slot fills, scoring one item and recording each note", async () => {
+    const { session, model, player, melody } = await startDictation();
+    for (const pitch of melody) session.answer(pitch);
+    expect(session.isAnswered).toBe(true);
+    expect(session.answeredCorrectly).toBe(true);
+    expect(session.noteResults.map(({ correct }) => correct)).toEqual([true, true, true]);
+    expect(session.score).toMatchObject({ answered: 1, correct: 1 });
+    const attempts = [...new Set(session.item.expected.map(({ degree }) => degree))].map((degree) => model.statistics.recordFor(degree).attempts);
+    expect(attempts.reduce((sum, count) => sum + count, 0)).toBe(3);
+    const feedback = dictation.feedbackEvents(session.item, { tones: model.noteSet, length: 3, shapes: [], startOn: "do", context: "cadence", cadenceFrequency: "every", range: "oneOctave" }, noteDuration(model));
+    expect(player.played.at(-1)).toEqual(feedback);
+  });
+
+  it("marks the wrong notes and counts the item wrong", async () => {
+    const { session, melody } = await startDictation();
+    session.answer(melody[0]);
+    session.answer(melody[1] + 1);
+    session.answer(melody[2]);
+    expect(session.answeredCorrectly).toBe(false);
+    expect(session.noteResults.map(({ correct }) => correct)).toEqual([true, false, true]);
+    expect(session.score).toMatchObject({ answered: 1, correct: 0 });
+  });
+
+  it("clears the last filled slot with deleteLast", async () => {
+    const { session, melody } = await startDictation();
+    session.answer(melody[0]);
+    session.answer(melody[1]);
+    session.deleteLast();
+    expect(session.answerSlots[1]).toBeUndefined();
+    expect(session.answerSlots[0]).toBeDefined();
+    session.answer(melody[2]);
+    expect(session.answerSlots[1]).toBe(degreeOf(session.item.key, melody[2]));
+    expect(session.isAnswered).toBe(false);
+  });
+
+  it("ignores deleteLast with nothing to delete and after the answer", async () => {
+    const { session, changes, melody } = await startDictation();
+    const before = changes();
+    session.deleteLast();
+    expect(changes()).toBe(before);
+    for (const pitch of melody) session.answer(pitch);
+    session.deleteLast();
+    expect(session.answerSlots.every((slot) => slot !== undefined)).toBe(true);
+    expect(session.isAnswered).toBe(true);
+  });
+
+  it("only sounds keys pressed after the answer", async () => {
+    const { session, melody } = await startDictation();
+    for (const pitch of melody) session.answer(pitch);
+    session.answer(melody[0] + 1);
+    expect(session.score.answered).toBe(1);
+    expect(session.answerSlots).toEqual(session.item.expected.map(({ degree }) => degree));
+  });
+
+  it("clears the slots for the next melody", async () => {
+    const { session, melody } = await startDictation();
+    for (const pitch of melody) session.answer(pitch);
+    session.next();
+    expect(session.answerSlots).toEqual([undefined, undefined, undefined]);
+    expect(session.noteResults).toEqual([]);
+    expect(session.isAnswered).toBe(false);
+  });
+
+  it("replays the melody alone, counting the replay", async () => {
+    const { session, model, player } = await startDictation();
+    session.replayNote();
+    const params = { tones: model.noteSet, length: 3, shapes: [], startOn: "do" as const, context: model.settings.context, cadenceFrequency: "every" as const, range: "oneOctave" as const };
+    expect(player.played.at(-1)).toEqual(dictation.replayEvents(session.item, params, noteDuration(model)));
+    session.answer(expectedPitches(session.item)[0]);
+    expect(player.played.at(-1)).not.toEqual(dictation.replayEvents(session.item, params, noteDuration(model)));
+  });
+
+  it("goes to the next question after the melody has played, with auto-advance on", async () => {
+    const { session, model, melody } = await startDictation();
+    model.updateSettings({ autoAdvance: true });
+    const first = session.item;
+    for (const pitch of melody) session.answer(pitch);
+    vi.advanceTimersByTime(60_000);
+    expect(session.questionNumber).toBe(2);
+    expect(session.item).not.toBe(first);
+  });
+
+  it("records a dictation attempt with the melody and the degrees answered", async () => {
+    const { session, melody } = await startDictation();
+    session.answer(melody[0]);
+    session.answer(melody[1] + 1);
+    session.answer(melody[2]);
+    session.end();
+    const record = parseSessionRecord(JSON.parse(JSON.stringify(session.sessionRecord)))!;
+    expect(record.exercise).toMatch(/^dictation\|0\.0,4\.0,7\.0,0\.1\|len3\|startDo\|cadence\|every\|oneOctave$/);
+    expect(record.attempts).toHaveLength(1);
+    expect(record.attempts[0]).toMatchObject({
+      type: "dictation",
+      difficulty: 3,
+      expected: session.item.expected,
+      answered: [degreeOf(session.item.key, melody[0]), degreeOf(session.item.key, melody[1] + 1), degreeOf(session.item.key, melody[2])],
+    });
+    expect(noteAnswers(record)).toHaveLength(3);
+  });
+
+  it("splits the session when the melody length changes mid-session", async () => {
+    const { session, model, melody } = await startDictation();
+    for (const pitch of melody) session.answer(pitch);
+    model.updateSettings({ dictationLength: 4 });
+    session.next();
+    for (const pitch of expectedPitches(session.item)) session.answer(pitch);
+    session.end();
+    expect(model.sessionHistory.records.map(({ exercise }) => exercise.split("|")[2])).toEqual(["len3", "len4"]);
+  });
+
+  it("always asks Identify on the path", async () => {
+    const model = new AppModel(new FakeStorage(), new FakePlayer());
+    model.updateSettings({ exerciseType: "dictation" });
+    model.setPracticeMode("path");
+    const session = new PracticeSession(model, seededRandomSource(7n), systemTimers);
+    await session.start();
+    expect(session.exerciseType).toBe("identify");
+    expect(session.item.expected).toHaveLength(1);
   });
 });
 

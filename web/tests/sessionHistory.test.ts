@@ -67,6 +67,20 @@ describe("session records", () => {
     expect(parseSessionRecord(withLevel)).toEqual(withLevel);
   });
 
+  it("accepts dictation attempts with one answer per note", () => {
+    const record = session("a", 3, 4);
+    const attempt = {
+      ...record.attempts[0],
+      type: "dictation",
+      expected: [{ degree: D.one, octave: 0 }, { degree: D.three, octave: 0 }, { degree: D.five, octave: 0 }],
+      answered: [D.one, D.three, D.two],
+    };
+    const dictated = { ...record, attempts: [attempt] };
+    expect(parseSessionRecord(JSON.parse(JSON.stringify(dictated)))).toEqual(dictated);
+    expect(parseSessionRecord({ ...record, attempts: [{ ...attempt, answered: [D.one, D.three] }] })).toBeUndefined();
+    expect(parseSessionRecord({ ...record, attempts: [{ ...attempt, type: "melody" }] })).toBeUndefined();
+  });
+
   it("reads a version 1 record as Identify attempts of its exercise", () => {
     const record = parseSessionRecord(JSON.parse(JSON.stringify(sessionVersion1("a", 1, 2))))!;
     expect(record.version).toBe(2);

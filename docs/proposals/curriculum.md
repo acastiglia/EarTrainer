@@ -111,7 +111,7 @@ interface ItemResult {
 
 `Question` and `QuestionGenerator` become the Identify type and the planner. Today's prompt code (cadence, drone, arpeggio introduction, rests) moves unchanged into shared helpers, so every type plays the key the same way.
 
-As built in step 1 (20 Dec 2026): `replayEvents` was added and `feedbackEvents` takes the note duration. Replay Key and the arpeggio's place in the prompt depend only on the key and the context, so they are shared helpers in `exercises/prompt.ts` (`contextEvents`, `arpeggioPromptEvents`), not methods. `ExerciseTypeID` is only `"identify"` until the next type lands.
+As built in step 1 (20 Dec 2026): `replayEvents` was added and `feedbackEvents` takes the note duration. Replay Key and the arpeggio's place in the prompt depend only on the key and the context, so they are shared helpers in `exercises/prompt.ts` (`contextEvents`, `arpeggioPromptEvents`), not methods. `ExerciseTypeID` was only `"identify"` until step 4.
 
 ## Courses and curricula
 
@@ -162,7 +162,7 @@ Courses are defined as data, as levels are today. A learner-made course editor i
 
 ### Identity
 
-An exercise's identity is its type plus the parameters that change what is heard, for example `dictation|0.0,4.0,7.0|len3|startDo|cadence|oneOctave`. Difficulty and the `core` flag are not part of it. Mastery is per identity, not per course. So the same exercise in two courses, or in two curricula, or in free practice, shares its history, as levels and free practice do today.
+An exercise's identity is its type plus the parameters that change what is heard, for example `dictation|0.0,4.0,7.0|len3|startDo|cadence|every|oneOctave`. Difficulty and the `core` flag are not part of it. Mastery is per identity, not per course. So the same exercise in two courses, or in two curricula, or in free practice, shares its history, as levels and free practice do today.
 
 For Identify, the identity is today's string, `0.0,4.0,7.0|cadence|every|oneOctave`, so existing history keeps counting.
 
@@ -281,6 +281,8 @@ Dictation melodies are built from a few simple shapes, so they sound like music,
 - Degree weights apply to the start and to the free choices inside a shape, such as which way the leap goes. Repeat weighting applies between melodies, to the first note.
 - A shape longer than `length` is cut; a shorter one is extended by repeating its last move or turning back.
 - Random notes within a maximum leap are not used.
+
+As built in step 4 (20 Dec 2026): a leap is two or more tones, in either direction. A run, arch or neighbour in a longer melody turns back at the edge of the set. Start on do means the lowest do, and any note if the set has no do. A chord outline is a run through the I chord tones present. The allowed shapes join the identity (`…|run+arch`) only when they aren't all five. The `tempo` parameter isn't built: notes follow the note length setting. Free practice always allows every shape, and offers only the length (2–6) and start on do.
 
 ### Settings per curriculum
 
