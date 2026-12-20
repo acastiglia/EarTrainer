@@ -15,6 +15,7 @@ The key changes every five questions, so no fixed pitch becomes a crutch.
 
 ## Features
 
+- On the web, a path of 13 levels through major keys, from do and sol to all twelve degrees over a drone. Each level adds a note or two; the start card shows the level's notes and what passing it takes (three sessions of 90% over two days, with no degree below 80%), and suggests the next level once one is passed. Any level can be practised, and Free practice keeps every note set and setting open.
 - Practice sets: do–mi–sol, do–mi–sol–do, do–mi–fa–sol–ti (the triad with the tendency tones fa and ti), do–re–mi–fa, sol–la–ti–do, all diatonic degrees, and all twelve chromatic degrees.
 - Your own note sets: pick any notes over two octaves on a keyboard, hear them after a cadence, and name, edit or delete the set.
 - Keys labelled with solfège, scale-degree numbers or note names.
