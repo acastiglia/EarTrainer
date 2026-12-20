@@ -30,6 +30,14 @@ body {
   font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 [hidden] { display: none !important; }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 button, select, input { font: inherit; color: inherit; }
 button {
   background: color-mix(in srgb, var(--accent) 15%, transparent);
@@ -88,8 +96,8 @@ practice-screen {
   gap: 16px;
   container-type: size;
 }
-.question-panel-slot { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; }
-.question-panel-slot:has(.card) { justify-content: center; }
+.question-panel-slot { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; }
+.question-panel-slot:has(.card) { justify-content: center; justify-content: safe center; }
 .keyboard-slot {
   display: block;
   flex: none;
@@ -105,6 +113,47 @@ practice-screen {
 .card .personal-best { margin: 0; font-size: 15px; font-weight: 600; }
 .moved-degrees { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin: 0; padding: 0; list-style: none; font-size: 14px; color: var(--secondary); font-variant-numeric: tabular-nums; }
 .start-button { font-size: 20px; padding: 14px 40px; border-radius: 12px; }
+button.link-button { background: none; padding: 4px 8px; }
+.mode-switch { display: flex; width: 100%; padding: 2px; gap: 2px; border-radius: 9px; background: color-mix(in srgb, var(--secondary) 18%, transparent); }
+.mode-switch button { flex: 1; padding: 6px 8px; border-radius: 7px; background: none; color: var(--text); }
+.mode-switch button[aria-pressed="true"] { background: var(--surface); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
+.level-card { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
+.level-card p, .level-card h3 { margin: 0; }
+.level-position { font-size: 14px; color: var(--secondary); }
+.level-name { font-size: 22px; }
+.note-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.note-chip { padding: 4px 10px; border-radius: 14px; background: var(--surface); border: 1px solid var(--separator); }
+.note-chip.new { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.chip-legend { font-size: 13px; color: var(--secondary); }
+.level-card .unlock-heading { margin-top: 8px; font-size: 13px; font-weight: 400; text-transform: uppercase; color: var(--secondary); }
+.unlock-rows { width: 100%; text-align: left; font-variant-numeric: tabular-nums; }
+.unlock-rows dt { flex: none; }
+.unlock-rows dd { margin: 0; text-align: right; }
+.unlock-rows .needed { color: var(--secondary); font-size: 14px; white-space: nowrap; }
+.session-scores { display: inline-flex; gap: 10px; }
+.level-passed { font-weight: 600; }
+.card .level-result { margin: 0; font-size: 18px; font-weight: 600; }
+.card .next-level, .card .short-session { margin: 0; font-size: 15px; }
+.card .short-session { color: var(--secondary); }
+.level-list { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 480px; }
+.level-list-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+.level-list-header h2 { font-size: 17px; }
+.level-list-header .back-button { justify-self: start; background: none; padding-inline: 0; }
+.level-list-hint { margin: 0 16px; font-size: 14px; color: var(--secondary); }
+.level-row { background: none; color: var(--text); }
+li + li > .level-row { border-top: 1px solid var(--separator); }
+.level-row.selected { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.level-symbol { width: 1.2em; text-align: center; font-weight: 700; color: var(--secondary); }
+.level-row.passed .level-symbol { color: var(--green); }
+.level-row.suggested .level-symbol { color: var(--accent); }
+.level-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.level-row-title { font-weight: 500; }
+.level-row.suggested .level-row-title { font-weight: 700; }
+.level-row-notes { font-size: 13px; color: var(--secondary); }
+.level-status { display: flex; flex-direction: column; align-items: flex-end; font-size: 14px; color: var(--secondary); text-align: right; }
+.level-row.suggested .level-status { color: var(--accent); font-weight: 600; }
+.level-selected { font-size: 12px; }
+.header-level { color: var(--secondary); font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .question-panel { display: flex; flex-direction: column; gap: 16px; align-items: center; width: 100%; max-width: 640px; }
 .question-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; }
 .question-header h2 { font-size: 22px; white-space: nowrap; }

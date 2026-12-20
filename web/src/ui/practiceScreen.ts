@@ -11,7 +11,9 @@ import {
 import type { DegreeLabelStyle, Key, NoteSet, PracticeSettings, ScaleDegree } from "../core";
 import { changeEvent } from "../app/contracts";
 import type { AppModelApi, PracticeSessionApi } from "../app/contracts";
+import type { PracticeMode } from "../app/storage";
 import { escapeHtml } from "./html";
+import { levelCardMarkup, levelListMarkup, levelNumber, levelSummaryMarkup } from "./levelMarkup";
 import type { NoteSetEditor } from "./noteSetEditor";
 import { sessionHistoryMarkup } from "./sessionSummary";
 import type { KeyPressDetail, PianoKeyboard } from "./pianoKeyboard";
@@ -28,6 +30,7 @@ export class PracticeScreen extends HTMLElement {
   private keyboard = document.createElement("piano-keyboard") as PianoKeyboard;
   private editor = document.createElement("note-set-editor") as NoteSetEditor;
   private isStarting = false;
+  private isShowingLevels = false;
 
   get model(): AppModelApi | undefined { return this._model; }
   set model(value: AppModelApi | undefined) {
@@ -73,18 +76,19 @@ export class PracticeScreen extends HTMLElement {
   };
 
   private panelMarkup(model: AppModelApi, session: PracticeSessionApi): string {
-    if (!session.hasStarted) return startMarkup(model);
+    if (!session.hasStarted) return this.isShowingLevels ? levelListMarkup(model) : startMarkup(model);
     if (session.isFinished) return summaryMarkup(model, session);
     return this.questionPanelMarkup(model, session);
   }
 
   private updateKeyboard(model: AppModelApi, session: PracticeSessionApi): void {
     this.keyboard.key = session.question.key;
-    const range = keyboardPitches(practiceKeyboardRange(model.settings.keyboardRange, model.noteSet), session.question.key);
+    const noteSet = session.level?.noteSet ?? model.noteSet;
+    const range = keyboardPitches(practiceKeyboardRange(model.settings.keyboardRange, noteSet), session.question.key);
     this.keyboard.range = range;
     this.keyboard.style.setProperty("--white-keys", String(whitePitches(range).length));
     this.keyboard.labelStyles = model.settings.labelStyles;
-    this.keyboard.activeDegrees = model.settings.dimUnusedKeys ? new Set(model.noteSet.degrees) : undefined;
+    this.keyboard.activeDegrees = model.settings.dimUnusedKeys ? new Set(noteSet.degrees) : undefined;
     this.keyboard.litPitches = session.litPitches;
     this.keyboard.answeredPitch = session.answeredPitch;
     this.keyboard.answeredCorrectly = session.answeredCorrectly;
@@ -93,7 +97,7 @@ export class PracticeScreen extends HTMLElement {
   private questionPanelMarkup(model: AppModelApi, session: PracticeSessionApi): string {
     return (
       `<section class="question-panel">` +
-      headerMarkup(keyName(session.question.key), model) +
+      headerMarkup(keyName(session.question.key), model, session) +
       `<div class="controls"><button data-action="replay-note">Replay Note</button>` +
       `<button data-action="replay-key">Replay Key</button>` +
       (model.settings.playKeyArpeggio ? `<button data-action="replay-arpeggio">Replay Arpeggio</button>` : "") +
@@ -105,7 +109,13 @@ export class PracticeScreen extends HTMLElement {
   }
 
   private onClick = (event: Event): void => {
-    const action = (event.target as Element).closest<HTMLElement>("[data-action]")?.dataset.action;
+    const button = (event.target as Element).closest<HTMLElement>("[data-action]");
+    const action = button?.dataset.action;
+    if (action === "mode") this.setMode(button!.dataset.mode as PracticeMode);
+    if (action === "show-levels") this.showLevels(true);
+    if (action === "hide-levels") this.showLevels(false);
+    if (action === "select-level") this.selectLevel(button!.dataset.level!);
+    if (action === "start-level") this.startLevel(button!.dataset.level!);
     if (action === "start") void this.start(false);
     if (action === "restart") void this.start(true);
     if (action === "done") this._session?.reset();
@@ -126,6 +136,33 @@ export class PracticeScreen extends HTMLElement {
     const changes = settingsChange(target.dataset.role, target.value);
     if (changes) this._model?.updateSettings(changes);
   };
+
+  private setMode(mode: PracticeMode): void {
+    this._model?.setPracticeMode(mode);
+    this.focusInPanel(`[data-mode="${mode}"]`);
+  }
+
+  private showLevels(isShowing: boolean): void {
+    this.isShowingLevels = isShowing;
+    this.render();
+    this.focusInPanel(isShowing ? "[data-action=hide-levels]" : "[data-action=show-levels]");
+  }
+
+  private selectLevel(id: string): void {
+    this.isShowingLevels = false;
+    this._model?.selectLevel(id);
+    this.render();
+    this.focusInPanel("[data-action=start]");
+  }
+
+  private startLevel(id: string): void {
+    this._model?.selectLevel(id);
+    void this.start(true);
+  }
+
+  private focusInPanel(selector: string): void {
+    this.panel.querySelector<HTMLElement>(selector)?.focus();
+  }
 
   private chooseNoteSet(value: string): void {
     if (!this._model) return;
@@ -246,16 +283,34 @@ function startRow(title: string, role: string, options: (readonly [string, strin
   );
 }
 
+const practiceModes: readonly { mode: PracticeMode; title: string }[] = [
+  { mode: "path", title: "Path" },
+  { mode: "free", title: "Free practice" },
+];
+
+function modeSwitchMarkup(selected: PracticeMode): string {
+  const buttons = practiceModes
+    .map(({ mode, title }) => `<button data-action="mode" data-mode="${mode}" aria-pressed="${mode === selected}">${title}</button>`)
+    .join("");
+  return `<div class="mode-switch" role="group" aria-label="Practice mode">${buttons}</div>`;
+}
+
 function startMarkup(model: AppModelApi): string {
   const { practiceKey, questionCount } = model.settings;
   const keyOptions = [["random", "Random"] as const, ...allKeys.map((key) => [String(key), keyName(key)] as const)];
   const countOptions = questionCountOptions.map(({ value, title }) => [String(value ?? "unlimited"), title] as const);
+  const isOnPath = model.practiceMode === "path";
   return (
-    `<section class="card"><h2>Practice</h2><div class="group">` +
+    `<section class="card"><h2>Practice</h2>` +
+    modeSwitchMarkup(model.practiceMode) +
+    (isOnPath ? levelCardMarkup(model) : "") +
+    `<div class="group">` +
     startRow("Key", "practiceKey", keyOptions, String(practiceKey)) +
-    noteSetRow(model) +
+    (isOnPath ? "" : noteSetRow(model)) +
     startRow("Questions", "questionCount", countOptions, String(questionCount ?? "unlimited")) +
-    `</div><button class="start-button" data-action="start">Start</button></section>`
+    `</div><button class="start-button" data-action="start">Start</button>` +
+    (isOnPath ? `<button class="link-button" data-action="show-levels">All levels ›</button>` : "") +
+    `</section>`
   );
 }
 
@@ -270,16 +325,31 @@ function summaryMarkup(model: AppModelApi, session: PracticeSessionApi): string 
     `<section class="card"><h2>${complete ? "Session complete" : "Session ended"}</h2>` +
     `<p class="result">${result}</p>` +
     (answered > 0 ? `<p class="score">Best streak ${bestStreak}</p>` : "") +
+    levelSummaryMarkup(model, session.level, session.passedLevels, answered) +
     (session.sessionRecord ? sessionHistoryMarkup(model.sessionHistory, session.sessionRecord, model.settings.labelStyles) : "") +
-    `<div class="controls"><button class="primary" data-action="restart">Practice Again</button>` +
-    `<button data-action="done">Done</button></div></section>`
+    `<div class="controls">${summaryActionMarkup(model, session)}<button data-action="done">Done</button></div></section>`
   );
 }
 
-function headerMarkup(keyTitle: string, model: AppModelApi): string {
+/** Start the next suggested level once the session's level is passed, otherwise practise again. */
+function summaryActionMarkup(model: AppModelApi, session: PracticeSessionApi): string {
+  const next = model.suggestedLevel;
+  const hasPassedLevel = session.level !== undefined && session.passedLevels.includes(session.level);
+  if (!hasPassedLevel || !next) return `<button class="primary" data-action="restart">Practice Again</button>`;
+  return (
+    `<button class="primary" data-action="start-level" data-level="${escapeHtml(next.id)}">` +
+    `Start Level ${levelNumber(model.levelPath, next)}</button>`
+  );
+}
+
+/** The level's title on the path, which can't change mid-session; otherwise the note set picker. */
+function headerMarkup(keyTitle: string, model: AppModelApi, session: PracticeSessionApi): string {
+  const notes = session.level
+    ? `<span class="header-level">${escapeHtml(session.level.title)}</span>`
+    : `<select data-role="noteSet" aria-label="Notes">${noteSetOptionsMarkup(model, false)}</select>`;
   return (
     `<div class="question-header"><h2>${escapeHtml(keyTitle)}</h2><div class="header-actions">` +
-    `<select data-role="noteSet" aria-label="Notes">${noteSetOptionsMarkup(model, false)}</select>` +
+    notes +
     `<button class="secondary-button" data-action="end">End</button></div></div>`
   );
 }

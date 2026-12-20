@@ -1,5 +1,5 @@
 import { degreeNumber, solfege } from "../core";
-import type { DegreeLabelStyle, MovedDegree, SessionComparison, SessionHistory, SessionRecord } from "../core";
+import type { DegreeLabelStyle, MovedDegree, ScaleDegree, SessionComparison, SessionHistory, SessionRecord } from "../core";
 import { escapeHtml } from "./html";
 
 const percent = (accuracy: number): string => `${Math.round(accuracy * 100)}%`;
@@ -22,10 +22,13 @@ export function comparisonText(comparison: SessionComparison, record: SessionRec
   return `${percent(accuracy)}, ${direction} from ${percent(previousAccuracy)} ${count === 1 ? "in" : "over"} ${recent}`;
 }
 
-/** Degrees by number with the number labels, otherwise by solfège, as note names depend on the key. */
+/** By number with the number labels, otherwise by solfège, as note names depend on the key. */
+export function degreeName(styles: readonly DegreeLabelStyle[], degree: ScaleDegree): string {
+  return styles[0] === "number" ? degreeNumber(degree) : solfege(degree);
+}
+
 function degreeText(styles: readonly DegreeLabelStyle[], { degree, previousAccuracy, recentAccuracy }: MovedDegree): string {
-  const label = styles[0] === "number" ? degreeNumber(degree) : solfege(degree);
-  return `${label}: ${percent(previousAccuracy)} → ${percent(recentAccuracy)}`;
+  return `${degreeName(styles, degree)}: ${percent(previousAccuracy)} → ${percent(recentAccuracy)}`;
 }
 
 /** The comparison with recent sessions, a personal best and the degrees that moved, under the session's score. */
