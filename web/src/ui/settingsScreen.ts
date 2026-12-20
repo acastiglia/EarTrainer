@@ -8,6 +8,15 @@ const noteDurationRange = { min: 0.3, max: 1.0, step: 0.05 };
 
 const repeatedNotesFooter = "How often the note just asked can come up again. Sometimes keeps the next note unpredictable.";
 
+/** Where the code lives, so learners who want to help know where to go. */
+export const sourceCodeURL = "https://github.com/acastiglia/EarTrainer";
+
+const aboutSection =
+  `<section><h2 class="section-title">About</h2><div class="group">` +
+  `<a class="row link-row" href="${sourceCodeURL}" target="_blank" rel="noopener">` +
+  `<span>Source code</span><span class="secondary">GitHub ›</span></a></div>` +
+  `<p class="section-footer">EarTrainer is free and open source. Bug reports, ideas and contributions are welcome.</p></section>`;
+
 const pianoCredit =
   `<p class="credit">Piano samples: ` +
   `<a href="https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html" target="_blank" rel="noopener">Salamander Grand Piano</a> ` +
@@ -59,6 +68,7 @@ export class SettingsScreen extends HTMLElement {
         selectRow("Repeated notes", "repeatedNotes", repeatedNotesOptions.map((value) => [value, repeatedNotesTitle(value)]), repeatedNotes),
         repeatedNotesFooter,
       ) +
+      aboutSection +
       pianoCredit +
       `</div>`;
   }
