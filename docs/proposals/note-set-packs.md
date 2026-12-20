@@ -96,7 +96,7 @@ Modes are shown here **relative to the same tonic** (parallel modes: C Mixolydia
 | **Later:** Dorian | do, re, me, fa, sol, la, te | me, te | Needs a minor cadence |
 | **Later:** Aeolian | do, re, me, fa, sol, le, te | me, le, te | Needs a minor cadence |
 | **Later:** Phrygian | do, ra, me, fa, sol, le, te | ra, me, le, te | Needs a minor cadence |
-| **Later:** Locrian | do, ra, me, fa, le, te | ra, me, le, te, ♭5 | Needs a diminished sound the cadence can't give |
+| **Later:** Locrian | do, ra, me, fa, fi, le, te | ra, me, fi (♭5), le, te | Needs a diminished sound the cadence can't give |
 
 Dorian and Aeolian can already be *selected* with a major cadence (the notes are valid), but they would teach the wrong thing: the cadence sets up a major tonic, so the ear hears "major with lowered notes" rather than a minor mode. They are marked Later until the app has minor keys, when each gets a minor cadence ([note sets proposal, open questions](note-sets-and-levels.md#open-questions)). A smaller step available now is a **Borrowed notes** set, do, me, sol, le, te (♭3, ♭6, ♭7 borrowed from the parallel minor), which is how these notes are met in major-key songs. It is in the catalogue below as "Borrowed from the minor", under Chord colours.
 
@@ -122,7 +122,7 @@ Triad qualities on do, for hearing what a changed chord tone does. Major is buil
 | --- | --- | --- |
 | Minor triad | do, me, sol | The third lowered |
 | Diminished triad | do, me, fi | Both third and fifth lowered |
-| Augmented triad | do, mi, le | The fifth raised |
+| Augmented triad | do, mi, le | The fifth raised: ♯5, which the app names le, the same key as ♭6 |
 | Suspended | do, re, fa, sol | The third replaced by re (sus2) or fa (sus4) |
 | Borrowed from the minor | do, me, sol, le, te | ♭3, ♭6, ♭7 as heard in major-key songs |
 
