@@ -125,8 +125,9 @@ button.link-button { background: none; padding: 4px 8px; }
 @media (prefers-color-scheme: dark) { .mode-switch button[aria-pressed="true"] { color: #000; } }
 .level-card { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
 .level-card p, .level-card h3 { margin: 0; }
-.level-position { font-size: 14px; color: var(--secondary); }
-.level-name { font-size: 22px; }
+.level-path { font-size: 14px; color: var(--secondary); }
+.level-position { font-size: 22px; }
+.level-context { font-size: 14px; }
 .note-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .note-chip { padding: 4px 10px; border-radius: 14px; background: var(--surface); border: 1px solid var(--separator); }
 .note-chip.new { border-color: var(--accent); color: var(--accent); font-weight: 600; }
