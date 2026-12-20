@@ -303,6 +303,7 @@ function startMarkup(model: AppModelApi): string {
   return (
     `<section class="card start-card"><h2 class="visually-hidden">Practice</h2>` +
     modeSwitchMarkup(model.practiceMode) +
+    `<div class="start-body">` +
     (isOnPath ? levelCardMarkup(model) : "") +
     `<div class="group">` +
     (isOnPath ? "" : noteSetRow(model)) +
@@ -311,7 +312,7 @@ function startMarkup(model: AppModelApi): string {
     startOption("Questions", "questionCount", countOptions, String(questionCount ?? "unlimited")) +
     `</div></div><button class="start-button" data-action="start">Start</button>` +
     (isOnPath ? `<button class="link-button" data-action="show-levels">All levels ›</button>` : "") +
-    `</section>`
+    `</div></section>`
   );
 }
 

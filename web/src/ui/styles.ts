@@ -98,8 +98,11 @@ practice-screen {
 }
 .question-panel-slot { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; }
 .question-panel-slot:has(.card) { justify-content: center; justify-content: safe center; }
-/* The start card stays at the top, so the Path / Free practice switch doesn't move when the card's height changes. */
+/* The Path / Free practice switch stays at the top, so it doesn't move when the mode changes;
+   the options below it are centred in the space that's left. */
 .question-panel-slot:has(.start-card) { justify-content: flex-start; }
+.start-card { flex: 1 0 auto; }
+.start-body { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: inherit; width: 100%; }
 .keyboard-slot {
   display: block;
   flex: none;
