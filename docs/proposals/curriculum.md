@@ -25,7 +25,7 @@ The pieces that carry over are the exercise identity idea (practice counts where
 
 | Term | Meaning | Example |
 | --- | --- | --- |
-| **Curriculum** | An ordered list of courses, grouped into units, with a teaching method's defaults for the planner | "Functional hearing: major keys" |
+| **Curriculum** | An ordered list of courses, grouped into units, with a teaching method's defaults for the planner | "Scale degrees: major keys" |
 | **Unit** | A heading that groups courses, for display only | "The tonic triad" |
 | **Course** | A learning objective, the tones it works with, the exercises that serve it, and how it is passed | "Hear do and sol" |
 | **Exercise type** | A kind of task: how an item is generated, played, answered and graded. Written in code | Melodic dictation |
@@ -308,7 +308,7 @@ These are part of what makes a teaching method. For example, one method might us
 
 ### The built-in curriculum
 
-**Functional hearing: major keys** keeps today's order of tones and adds exercise types early. Its first five courses:
+**Scale degrees: major keys** keeps today's order of tones and adds exercise types early. (Renamed from "Functional hearing" on 20 Dec 2026, so the app isn't confused with the Functional Ear Trainer app.) Its first five courses:
 
 | Course | Objective | Exercises (difficulty, ★ = core) | Points |
 | --- | --- | --- | --- |
@@ -351,14 +351,14 @@ It records attempts with the same identity as a course exercise, so it counts to
 | Key | Holds | Migration |
 | --- | --- | --- |
 | `earTrainer.sessions` | Session records, version 2: each has `attempts`, each with the exercise identity, type, difficulty, key, the expected notes, the answered notes, replays and seconds. A session's settings gain `course` and `curriculum` | Version 1 records are read as Identify attempts with the record's identity. They're converted on load and saved as version 2 on the next write |
-| `earTrainer.curriculumProgress` | Curriculum id → `{ passedCourseIDs, masteredExercises: { identity → date } }` | From `earTrainer.pathProgress`: `majorKeys.N` maps to course N of Classic levels, and to course N of Functional hearing for N up to 12; level 13 there is the drone exercise of course 12. The passed levels' Identify exercises are marked mastered |
-| `earTrainer.curriculum` | The selected curriculum | Default: Functional hearing |
+| `earTrainer.curriculumProgress` | Curriculum id → `{ passedCourseIDs, masteredExercises: { identity → date } }` | From `earTrainer.pathProgress`: `majorKeys.N` maps to course N of Classic levels, and to course N of Scale degrees for N up to 12; level 13 there is the drone exercise of course 12. The passed levels' Identify exercises are marked mastered |
+| `earTrainer.curriculum` | The selected curriculum | Default: Scale degrees |
 | `earTrainer.selectedCourse` | The course picked, as `selectedLevel` today | From `earTrainer.selectedLevel` |
 
 - **Mastered exercises are stored,** not only derived from history, so they survive the 500-session history limit, as passed levels do now.
 - **Old keys are left in place** for one release. Then they're removed.
 
-As built in step 2 (20 Dec 2026): `earTrainer.curriculum` defaults to Classic levels until Functional hearing exists. The migration runs once, while `earTrainer.curriculumProgress` is absent, and dates each mastered exercise by the newest session with an attempt of it, else the time of migration. Session settings don't gain `course` and `curriculum` yet; a course session records the course id in `level`, which on Classic levels is the level's id.
+As built in step 2 (20 Dec 2026): `earTrainer.curriculum` defaults to Classic levels until Scale degrees exists. The migration runs once, while `earTrainer.curriculumProgress` is absent, and dates each mastered exercise by the newest session with an attempt of it, else the time of migration. Session settings don't gain `course` and `curriculum` yet; a course session records the course id in `level`, which on Classic levels is the level's id.
 
 ## UI (web)
 
@@ -387,10 +387,10 @@ Each step is a pull request, web only.
 | 2 | `Course`, `Curriculum`, `PassRule`, mastery over attempts, passing by core and points, the subset rule. The Classic levels curriculum generated from `LevelPath.majorKeys`. Progress migration. The Path tab runs on curricula | Nothing, except passing now uses the attempt window. Check that the 13 levels pass on the same sessions in tests, and note any difference |
 | 3 | The planner: blocks, exercise weights, degree weights. Still one exercise per course, so only the note weighting shows | Weak and new tones come up more |
 | 4 | Dictation type with melody shapes, slots and the Delete key, feedback | Free practice offers Dictation |
-| 5 | The Functional hearing curriculum, courses 1–5 with Dictation and the drone. Course card with exercises, difficulty and points. Curriculum picker | Dictation from course 1 |
+| 5 | The Scale degrees curriculum, courses 1–5 with Dictation and the drone. Course card with exercises, difficulty and points. Curriculum picker | Dictation from course 1 |
 | 6 | Resolve type; courses 4–7 gain it | |
 | 7 | Complete the arpeggio type; courses 2 onward gain it | |
-| 8 | Functional hearing courses 6–12 | |
+| 8 | Scale degrees courses 6–12 | |
 | 9 | Progress screen by course and type | |
 | 10 | Docs: `decisions.md` and `status.md`, with the results of the testing notes below | |
 
@@ -408,7 +408,7 @@ Steps 1–3 replace the plan's remaining "weighted generator" step from the prog
 Settled with the owner on 20 Dec 2026:
 
 1. **Naming.** The UI says "Course" ("Course 2 · Mi") and "Curriculum".
-2. **Points vary by course.** Courses 1–5 of Functional hearing pass on Identify alone; from Fa on, a course needs Identify and at least one other exercise (Resolve for Fa and Ti).
+2. **Points vary by course.** Courses 1–5 of Scale degrees pass on Identify alone; from Fa on, a course needs Identify and at least one other exercise (Resolve for Fa and Ti).
 3. **Dictation is all or nothing** per item toward the overall check; per-degree accuracy counts each note.
 4. **Melodies are built from simple shapes** (run, arch, neighbour, leap and return, chord outline), not random notes.
 5. **Blocks** are 5 items, one key, by default; a course can set its own length.

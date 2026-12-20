@@ -1,4 +1,4 @@
-# Ear Trainer: functional pitch training proposal
+# Ear Trainer: scale-degree ear training proposal
 
 Dec 18, 2026
 

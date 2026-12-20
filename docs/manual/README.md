@@ -10,9 +10,11 @@ On the **Practice** tab, choose **Path** or **Free practice**, then tap **Start*
 
 ## Path and Free practice
 
-**Path** takes you through 13 levels, starting with do and sol and adding a note or two at a time. The card shows the level's notes (new ones are marked) and a checklist of what it takes to pass. When you pass a level, the next one is suggested, and earlier levels that use only its notes are marked passed too. Nothing is locked: tap **All levels ›** to pick any level.
+**Path** takes you through 13 levels, starting with do and sol and adding a note or two at a time. The card shows the level's notes (new ones are marked) and a checklist of what it takes to pass. A level passes when your recent answers to it are accurate enough, on more than one day; the checklist shows how close you are. When you pass a level, the next one is suggested, and earlier levels that use only its notes are marked passed too. Nothing is locked: tap **All levels ›** to pick any level.
 
-**Free practice** lets you choose the notes yourself from **Notes**: seven built-in sets, from Do, Mi, Sol to Chromatic, and your own sets under My Note Sets. Free practice of exactly a level's notes counts toward that level.
+**Free practice** lets you choose the notes yourself from **Notes**: seven built-in sets, from Do, Mi, Sol to Chromatic, and your own sets under My Note Sets. Free practice of exactly a level's notes, with the same key context, counts toward that level.
+
+In Free practice, **Exercise** chooses what you are asked: **Name the note** (one note at a time) or **Melody**, a short melody to write down note by note. For a melody, **Length** sets the number of notes (2 to 6) and **Start on do** makes every melody begin on do.
 
 On both, choose a **Key** (Random, or one fixed key) and the number of **Questions** (10 to 50, or Unlimited).
 
@@ -30,10 +32,11 @@ Each question sets the key (a cadence, or a drone), then asks you to identify wh
 
 - **Answer** by pressing a key on the on-screen piano. The keyboard starts on do. Any octave counts. Keys not in the exercise are dimmed.
 - **After answering**, the result is shown and the right note plays its way to do. You can then play any key to compare. Tap **Next**, or turn on auto-advance in Settings.
-- **Replay Note**, **Replay Key** and **Replay Arpeggio** play those parts again. Replays don't count against you.
+- **Melodies** have a row of slots above the keyboard. Each key you press fills the next slot; the delete button (or Backspace) clears the last one. When the last slot fills, the melody is marked: it counts as right only if every note is.
+- **Replay Note** (or **Replay Melody**), **Replay Key** and **Replay Arpeggio** play those parts again. Replays don't count against you.
 - **End** stops the session early. It is still saved.
 
-On a computer keyboard, the A–K row plays the white keys from C, and W, E, T, Y and U the black keys. These are fixed pitches, so they line up with the screen only in C major. **Space** replays the note, **Return** goes to the next question and **Escape** ends the session.
+On a computer keyboard, the A–K row plays the white keys from C, and W, E, T, Y and U the black keys. These are fixed pitches, so they line up with the screen only in C major. **Space** replays the note or melody, **Backspace** deletes the last note of a melody, **Return** goes to the next question and **Escape** ends the session.
 
 ## Progress
 

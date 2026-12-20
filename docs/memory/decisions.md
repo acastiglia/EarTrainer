@@ -4,7 +4,7 @@ Settled decisions and the reason for each, newest last. Change one only after di
 
 ## Product
 
-- **Functional hearing, movable do.** Every question first sets a key with a cadence or drone; the learner names the scale degree. Any octave counts. See [the proposal](../proposals/ear-trainer.md).
+- **Scale-degree hearing, movable do.** Every question first sets a key with a cadence or drone; the learner names the scale degree. Any octave counts. See [the proposal](../proposals/ear-trainer.md).
 - **Resolution after every answer.** The target walks stepwise to the nearest tonic, right or wrong.
 - **MVP scope.** Single notes in major keys; minor keys, levels, adaptive weighting and sampled sound wait for phase 2.
 
