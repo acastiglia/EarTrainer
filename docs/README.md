@@ -4,8 +4,13 @@ Design documents and project memory for Ear Trainer, written for both people and
 
 | Folder | What it holds | When to update it |
 | --- | --- | --- |
+| [`manual/`](manual/) | The user manual for learners | When a change alters what learners see or do |
 | [`proposals/`](proposals/) | Design proposals: the reasoning behind the app and its larger features | When a design changes, or a new feature needs a write-up before code |
 | [`memory/`](memory/) | Short, current notes: decisions made and the state of the work | At the end of any change that settles a decision or changes what is built |
+
+## User manual
+
+- [User manual](manual/README.md): how to use the web app, for learners.
 
 ## Proposals
 

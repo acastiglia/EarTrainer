@@ -1,28 +1,38 @@
 # Ear Trainer
 
-A functional ear training app for iPhone, iPad and Mac, built with SwiftUI, with a web version at <https://acastiglia.github.io/EarTrainer/>. It teaches you to hear each note as a scale degree within a key, the way movable-do solfège does, rather than as an interval from the previous note.
+Ear Trainer is a functional ear training app. It teaches you to hear each note as a scale degree within a key, the way movable-do solfège does, rather than as an interval from the previous note. It comes as a web app and as a SwiftUI app for iPhone, iPad and Mac.
+
+**Try the web app: <https://acastiglia.github.io/EarTrainer/>**
+
+New here? Read the [user manual](docs/manual/README.md). Want to help? See [Contributing](#contributing).
 
 ## How it works
 
 Each question:
 
-1. Plays an I–IV–V–I cadence to establish a major key.
+1. Establishes the key, either by playing an I–IV–V–I cadence or a drone on the tonic.
 2. Plays one note in that key.
 3. You press the key on the on-screen piano keyboard where you think the note sits. Any octave counts.
 4. The note resolves stepwise to the nearest tonic, lighting each key as it sounds, whether you were right or wrong.
 
-The key changes every five questions, so no fixed pitch becomes a crutch.
+The key changes every five questions, so no fixed pitch becomes a crutch. On the web, a new key is introduced by playing its I arpeggio first.
 
 ## Features
 
-- On the web, a path of 13 levels through major keys, from do and sol to all twelve degrees over a drone. Each level adds a note or two; the start card shows the level's notes and what passing it takes (three sessions of 90% over two days, with no degree below 80%), and suggests the next level once one is passed. Any level can be practised, and Free practice keeps every note set and setting open.
-- Practice sets: do–mi–sol, do–mi–sol–do, do–mi–fa–sol–ti (the triad with the tendency tones fa and ti), do–re–mi–fa, sol–la–ti–do, all diatonic degrees, and all twelve chromatic degrees.
-- Your own note sets: pick any notes over two octaves on a keyboard, hear them after a cadence, and name, edit or delete the set.
-- Keys labelled with solfège, scale-degree numbers or note names.
-- Session score and streak, and lifetime accuracy per degree, including the degrees you most often confuse.
-- On the web, a history of your sessions: the end of each one compares it with your recent sessions of the same notes and context, marks a personal best, and lists the degrees that recently got better or worse.
-- A recorded grand piano (see [Credits](#credits)), with a small built-in synthesizer as the fallback while the samples load or if they can't, and as a choice under Settings › Sound.
-- On Mac, and on iPad with a hardware keyboard, the A–K row plays the piano keys, Space replays the note and Return moves to the next question.
+### Web app
+
+- A guided **Path** of 13 levels through major keys, from do and sol to all twelve degrees over a drone. Each level adds a note or two. A level card shows its notes and a checklist of what passing takes, and the app suggests the next level once one is passed. Nothing is locked, so you can practise any level. See the [manual](docs/manual/README.md#path-and-free-practice).
+- **Free practice** with any note set and setting: seven built-in sets from do–mi–sol to all twelve degrees, and your own sets, made by toggling keys over two octaves.
+- Practice options: a fixed or random key, 10, 20, 30, 50 or unlimited questions, a cadence or drone, a one- or two-octave keyboard, auto-advance, the I arpeggio on a new key, how often a note may repeat, dimming keys outside the exercise, and replay buttons for the note, the key and the arpeggio.
+- Keys can be labelled with any combination of solfège syllables, scale degree numbers or note names.
+- At the end of a session, a summary that compares it with your recent sessions of the same notes, marks a personal best and lists the degrees that recently got better or worse. A Progress screen shows lifetime accuracy per degree and your most common mix-ups.
+- A recorded grand piano (see [Credits](#credits)), with a small built-in synthesizer as the fallback while the samples load, and as a choice under Settings.
+- Computer keyboard shortcuts: the A–K row plays piano notes, Space replays the note, Return moves to the next question and Escape ends the session.
+- Everything is stored in your browser; there is no account and nothing is sent anywhere.
+
+### Native app (iPhone, iPad, Mac)
+
+The native app currently has fewer features than the web app. It has the Practice, Progress and Settings screens, the on-screen keyboard (and the A–K row on Mac and with an iPad hardware keyboard), Replay Note and Replay Key, solfège, number or note-name labels, a cadence or drone, the recorded piano, your own note sets, accuracy per degree, and iPad layouts in both orientations. It does not yet have the Path, session history, practice options or the key arpeggio. It builds in CI but has not yet been run on a device. See [`docs/memory/status.md`](docs/memory/status.md).
 
 ## Project layout
 
@@ -31,15 +41,28 @@ project.yml                  XcodeGen spec: one multiplatform app target (iOS 17
 App/                         SwiftUI app shared by iOS and macOS
 Packages/EarTrainerCore/     Foundation-only Swift package: keys, scale degrees, cadences,
                              resolutions, question generation, statistics and the synthesizer
-web/                         Web version: TypeScript port of the core, built with Vite
+web/                         Web version: TypeScript port of the core plus the web UI, built with Vite
 fixtures/                    JSON test cases written by the Swift tests and checked by both cores
 web/public/samples/piano/    Recorded piano notes, played by both apps (the Xcode project bundles this folder)
-docs/                        Design proposals and project memory (decisions and status)
+scripts/                     Piano sample and screenshot helper scripts
+docs/                        User manual, design proposals and project memory (decisions and status)
 ```
 
-All music and training logic lives in `EarTrainerCore`, which builds and tests on macOS and Linux without Xcode. The app layer handles screens, input and audio playback.
+All music and training logic lives in `EarTrainerCore` (Swift) and its TypeScript port in `web/src/core`, which build and test without Xcode. The app layers handle screens, input and audio playback. The web UI is plain TypeScript Web Components with no UI framework.
 
 ## Getting started
+
+### Web
+
+You need Node 22.
+
+```bash
+cd web && npm ci && npm run dev
+```
+
+Then open the address Vite prints. To build the site into `web/dist`, run `npm run build`.
+
+### Native
 
 You need Xcode 16 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen). The `.xcodeproj` is generated from `project.yml` and isn't committed.
 
@@ -61,7 +84,13 @@ Run `xcodegen generate` again after adding, removing or renaming files.
 
 ## Tests
 
-The core package's tests run from the command line:
+Web tests and type check:
+
+```bash
+cd web && npm test && npm run typecheck
+```
+
+The Swift core's tests run from the command line, on macOS or Linux:
 
 ```bash
 swift test --package-path Packages/EarTrainerCore
@@ -69,17 +98,7 @@ swift test --package-path Packages/EarTrainerCore
 
 They also run from Xcode with **Product › Test** on the EarTrainer scheme.
 
-CI (`.github/workflows/ci.yml`) runs the core tests on Linux and builds the app for the iOS Simulator and for macOS.
-
-### Web
-
-The web version lives in `web/` and needs Node 22:
-
-```bash
-cd web && npm install && npm test
-```
-
-`npm run dev` serves it locally. The `Web` workflow runs the tests and build on pull requests, and deploys to GitHub Pages from main.
+CI (`.github/workflows/ci.yml`) runs the core tests on Linux and builds the app for the iOS Simulator and for macOS. The `Web` workflow runs the web tests and build on pull requests, and deploys to GitHub Pages from main.
 
 Both cores are checked against `fixtures/`. After changing the Swift core's behaviour, regenerate the fixtures and commit them:
 
@@ -91,13 +110,31 @@ UPDATE_FIXTURES=1 swift test --package-path Packages/EarTrainerCore
 
 Screenshot workflows run only for pull requests that change a UI, and only for the UI that changed. To see the iOS UI without a Mac, open a pull request that touches `App/`, `UITests/` or `project.yml`: the **iOS screenshots** workflow posts a comment on it showing every screen, and updates that comment on each push. The images are kept on the `screenshots` branch, one folder per pull request. The workflow can also be run from the Actions tab; the full-size images are in the run's `screenshots` artifact, which holds iPhone and iPad simulator screenshots of the practice, answered, progress and settings screens, with the iPad in both portrait and landscape. Debug builds accept `-screenshot <scene>` as a launch argument to produce them; the landscape shots come from the `EarTrainerUITests` UI test, which rotates the simulator.
 
-Pull requests that touch the web UI (`web/src/ui/`, `web/src/main.ts` or `web/index.html`) get their own comment from the **Web screenshots** workflow: the same four screens of the web app in Chromium at phone, iPad-landscape and desktop sizes. To take them locally, run `npm run build` and then `npm run screenshots -- <output-dir>` in `web/`.
+Pull requests that touch the web UI (`web/src/ui/`, `web/src/main.ts` or `web/index.html`) get their own comment from the **Web screenshots** workflow: the main screens of the web app in Chromium at phone, iPad-landscape and desktop sizes. To take them locally, run `npm run build` and then `npm run screenshots -- <output-dir>` in `web/`.
+
+## Contributing
+
+Issues and pull requests are welcome at <https://github.com/acastiglia/EarTrainer>; the web app links there too, from Settings › About › Source code. Before you start:
+
+- Read [`CLAUDE.md`](CLAUDE.md) for the conventions, and the [decision log](docs/memory/decisions.md) and [status](docs/memory/status.md) so you know what has been settled and what is in progress.
+- Keep the Swift and TypeScript cores' behaviour identical, checked through `fixtures/`. The exception is the curriculum work, which is web-only until its design settles.
+- For a larger feature, write or update a proposal in [`docs/proposals/`](docs/proposals/) first.
+- Run the tests (above) before opening a pull request. Changes to a UI get screenshots from CI.
+
+## Documentation
+
+- [User manual](docs/manual/README.md): how to use the web app.
+- [Design proposals](docs/proposals/): the reasoning behind the app and its larger features.
+- [Decision log](docs/memory/decisions.md) and [status](docs/memory/status.md): what has been decided and what is built.
+- [`docs/README.md`](docs/README.md): the index of all of the above.
 
 ## Roadmap
 
-The MVP covers single notes in major keys. Later phases add minor keys, melodies, chord functions and progressions, and answering by MIDI controller or by singing.
+Planned, and not yet available in the app: courses and curricula in place of the single-exercise levels, with new exercise types such as melodic dictation ([proposal](docs/proposals/curriculum.md)); more instrument sounds ([proposal](docs/proposals/instrument-sounds.md)); packs of ready-made note sets ([proposal](docs/proposals/note-set-packs.md)); and bringing the web app's practice options and Path to the native app. Later phases add minor keys, melodies, chord functions and progressions, and answering by MIDI controller or by singing. The [status](docs/memory/status.md) lists what is next.
 
-The design and its reasoning are in [`docs/`](docs/README.md): the [main proposal](docs/proposals/ear-trainer.md), the [web version proposal](docs/proposals/web-version.md), a [decision log](docs/memory/decisions.md) and the [current status](docs/memory/status.md).
+## License
+
+Ear Trainer is released under the [MIT License](LICENSE).
 
 ## Credits
 
