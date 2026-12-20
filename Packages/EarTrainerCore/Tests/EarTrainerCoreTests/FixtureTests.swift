@@ -195,6 +195,19 @@ final class FixtureTests: XCTestCase {
         try checkFixture(named: "session-history", expected: fixture)
     }
 
+    func testLevelsFixture() throws {
+        let path = LevelPath.majorKeys
+        let fixture = LevelsFixture(
+            path: PathFixture(path),
+            windowLimits: WindowLimitsFixture(minimumSessionAnswers: UnlockRule.minimumSessionAnswers,
+                                              windowAnswers: UnlockRule.windowAnswers,
+                                              maximumWindowSessions: UnlockRule.maximumWindowSessions),
+            histories: LevelsFixture.histories.map { HistoryFixture(name: $0.key, records: $0.value) }.sorted { $0.name < $1.name },
+            evaluations: LevelsFixture.evaluationCases.map { $0.evaluated() },
+            progressions: LevelsFixture.progressionCases.map { $0.replayed(on: path) })
+        try checkFixture(named: "levels", expected: fixture)
+    }
+
     private func eventLists(for question: Question, context: KeyContext, noteDuration: Double) -> EventListsFixture {
         EventListsFixture(
             context: question.contextEvents(context, noteDuration: noteDuration).map(EventFixture.init),
@@ -496,4 +509,256 @@ private struct SessionHistoryFixture: Codable {
         }
         return records
     }
+}
+
+private struct LevelFixture: Codable {
+    let id: String
+    let title: String
+    let notes: [NoteFixture]
+    let degrees: [Int]
+    let newNotes: [NoteFixture]
+    let context: String
+    let cadenceFrequency: String
+    let targetRange: String
+    let exercise: String
+    let unlock: UnlockRule
+
+    init(_ level: Level) {
+        id = level.id
+        title = level.title
+        notes = level.noteSet.notes.map(NoteFixture.init)
+        degrees = level.noteSet.degrees.map(\.rawValue)
+        newNotes = level.newNotes.map(NoteFixture.init)
+        context = level.context.rawValue
+        cadenceFrequency = level.cadenceFrequency.rawValue
+        targetRange = level.targetRange.rawValue
+        exercise = level.exercise
+        unlock = level.unlock
+    }
+}
+
+private struct PathFixture: Codable {
+    let id: String
+    let title: String
+    let locksLevels: Bool
+    let levels: [LevelFixture]
+
+    init(_ path: LevelPath) {
+        id = path.id
+        title = path.title
+        locksLevels = path.locksLevels
+        levels = path.levels.map(LevelFixture.init)
+    }
+}
+
+private struct WindowLimitsFixture: Codable {
+    let minimumSessionAnswers: Int
+    let windowAnswers: Int
+    let maximumWindowSessions: Int
+}
+
+private struct HistoryFixture: Codable {
+    let name: String
+    let records: [SessionRecord]
+}
+
+/// A built-in level, judged by `rule` instead of its own, over a named history with days in a fixed UTC offset.
+private struct EvaluationFixture: Codable {
+    let name: String
+    let level: String
+    let rule: UnlockRule
+    let utcOffsetMinutes: Int
+    let history: String
+    let window: [String]
+    let progress: UnlockProgress
+}
+
+private struct ProgressionStepFixture: Codable {
+    let session: String
+    let newlyPassed: [String]
+    let passed: [String]
+    /// Absent once every level is passed.
+    let suggested: String?
+}
+
+/// A named history's records added one at a time to an empty history, each followed by passing the levels it newly passes.
+private struct ProgressionFixture: Codable {
+    let name: String
+    let utcOffsetMinutes: Int
+    let initialPassed: [String]
+    let history: String
+    let steps: [ProgressionStepFixture]
+}
+
+private struct LevelsFixture: Codable {
+    let path: PathFixture
+    let windowLimits: WindowLimitsFixture
+    let histories: [HistoryFixture]
+    let evaluations: [EvaluationFixture]
+    let progressions: [ProgressionFixture]
+
+    struct EvaluationCase {
+        let name: String
+        let level: Level
+        var rule = UnlockRule.standard
+        var utcOffsetMinutes = 0
+        let history: String
+
+        func evaluated() -> EvaluationFixture {
+            let judged = Level(id: level.id, title: level.title, notes: level.noteSet.notes, newNotes: level.newNotes,
+                               context: level.context, cadenceFrequency: level.cadenceFrequency,
+                               targetRange: level.targetRange, unlock: rule)!
+            let records = SessionHistory(records: LevelsFixture.histories[history]!)
+            return EvaluationFixture(
+                name: name, level: level.id, rule: rule, utcOffsetMinutes: utcOffsetMinutes, history: history,
+                window: records.unlockWindow(for: judged.exercise, rule: rule).map(\.id),
+                progress: records.unlockProgress(for: judged, timeZone: TimeZone(secondsFromGMT: utcOffsetMinutes * 60)!))
+        }
+    }
+
+    struct ProgressionCase {
+        let name: String
+        var utcOffsetMinutes = 0
+        var initialPassed: [String] = []
+        let history: String
+
+        func replayed(on path: LevelPath) -> ProgressionFixture {
+            let timeZone = TimeZone(secondsFromGMT: utcOffsetMinutes * 60)!
+            var records = SessionHistory()
+            var progress = PathProgress(passedLevelIDs: initialPassed)
+            let steps = LevelsFixture.histories[history]!.map { record in
+                records.add(record)
+                let newlyPassed = progress.newlyPassedLevels(after: record, on: path, history: records, timeZone: timeZone)
+                progress.pass(newlyPassed)
+                return ProgressionStepFixture(session: record.id, newlyPassed: newlyPassed.map(\.id),
+                                              passed: progress.passedLevelIDs, suggested: progress.suggestedLevel(in: path)?.id)
+            }
+            return ProgressionFixture(name: name, utcOffsetMinutes: utcOffsetMinutes, initialPassed: initialPassed,
+                                      history: history, steps: steps)
+        }
+    }
+
+    private static let levels = LevelPath.majorKeys.levels
+    private static let doSol = levels[0]
+    private static let doMiSol = levels[1]
+    private static let allTwelve = levels[11]
+    private static let drone = levels[12]
+
+    private static func time(day: Int, hour: Int = 9, minute: Int = 0) -> String {
+        String(format: "2026-12-%02dT%02d:%02d:00.000Z", day, hour, minute)
+    }
+
+    private static func session(_ id: String, _ level: Level, day: Int, hour: Int = 9, count: Int, wrong: Int = 0) -> SessionRecord {
+        LevelSessions.session(id, level, startedAt: time(day: day, hour: hour),
+                              answers: LevelSessions.answers(for: level, count: count, wrong: wrong))
+    }
+
+    private static func session(_ id: String, _ level: Level, day: Int, answers: [AnswerRecord]) -> SessionRecord {
+        LevelSessions.session(id, level, startedAt: time(day: day), answers: answers)
+    }
+
+    private static func freePractice(_ noteSet: NoteSet, day: Int, answers: [AnswerRecord]) -> SessionRecord {
+        let exercise = noteSet.exerciseIdentity(context: .cadence, cadenceFrequency: .every, targetRange: .oneOctave)
+        return SessionRecord(id: "free-\(day)", startedAt: time(day: day), endedAt: time(day: day, minute: 5), exercise: exercise,
+                             settings: .init(noteSet: .init(noteSet), context: .cadence, questionCount: answers.count),
+                             answers: answers, endedEarly: false)
+    }
+
+    static let histories: [String: [SessionRecord]] = {
+        let weakThenGood = [session("weak", doMiSol, day: 1, count: 12, wrong: 6), session("a", doMiSol, day: 1, count: 12),
+                            session("b", doMiSol, day: 2, count: 12)]
+        let solOnlyInTheLast = ["a", "b", "c"].map { id in
+            session(id, doSol, day: id == "c" ? 3 : 2, answers: LevelSessions.answers(.one, correct: 10)
+                + (id == "c" ? LevelSessions.answers(.five, correct: 3) : []))
+        }
+        return [
+            "empty": [],
+            "do, mi, sol with a short session": [
+                session("a", doMiSol, day: 1, count: 12), session("short", doMiSol, day: 2, count: 9, wrong: 9),
+                session("b", doMiSol, day: 2, count: 12), session("c", doMiSol, day: 3, count: 12),
+            ],
+            "do, mi, sol in two sessions": [session("a", doMiSol, day: 1, count: 15), session("b", doMiSol, day: 2, count: 15)],
+            "do, mi, sol in sessions of ten, one weak": [
+                session("a", doMiSol, day: 1, count: 10), session("b", doMiSol, day: 1, count: 10, wrong: 3),
+                session("c", doMiSol, day: 1, count: 10), session("d", doMiSol, day: 1, count: 10),
+            ],
+            "do, mi, sol with a weak last session": [
+                session("a", doMiSol, day: 1, count: 20), session("b", doMiSol, day: 1, count: 20),
+                session("c", doMiSol, day: 2, count: 10, wrong: 3),
+            ],
+            "do, mi, sol, a weak session then two good": weakThenGood,
+            "do, mi, sol, a weak session then three good": weakThenGood + [session("c", doMiSol, day: 2, count: 12)],
+            "do, mi, sol on one day": ["a", "b", "c"].map { session($0, doMiSol, day: 1, count: 12) },
+            "do, mi, sol late at night": [
+                session("a", doMiSol, day: 1, hour: 22, count: 12), session("b", doMiSol, day: 1, hour: 23, count: 12),
+                session("c", doMiSol, day: 2, hour: 0, count: 12),
+            ],
+            "do, sol with sol in an earlier session": [
+                session("earlier", doSol, day: 1, answers: LevelSessions.answers(.five, correct: 1, wrong: 1)
+                    + LevelSessions.answers(.one, correct: 10)),
+            ] + solOnlyInTheLast,
+            "do, sol with sol only in the last session": solOnlyInTheLast,
+            "do, sol with do the weaker": (1...3).map { day in
+                session("s\(day)", doSol, day: day, answers: LevelSessions.answers(.one, correct: 9, wrong: 1)
+                    + LevelSessions.answers(.five, correct: 10))
+            },
+            "chromatic with a cadence, then a drone": (1...3).map { session("cadence-\($0)", allTwelve, day: $0, count: 24) }
+                + (4...6).map { session("drone-\($0)", drone, day: $0, count: 24) },
+            "level 1, then level 2": [
+                session("1a", doSol, day: 1, count: 10), session("1b", doSol, day: 1, count: 10),
+                session("1c", doSol, day: 2, count: 10), session("2a", doMiSol, day: 2, count: 12),
+                session("2b", doMiSol, day: 3, count: 12), session("2c", doMiSol, day: 3, count: 12),
+            ],
+            "level 1 passed, then weak": [
+                session("a", doSol, day: 1, count: 10), session("b", doSol, day: 1, count: 10),
+                session("c", doSol, day: 2, count: 10), session("weak-a", doSol, day: 3, count: 10, wrong: 10),
+                session("weak-b", doSol, day: 3, count: 10, wrong: 10), session("weak-c", doSol, day: 4, count: 10, wrong: 10),
+            ],
+            "level 1, one weak session": [session("weak", doSol, day: 1, count: 10, wrong: 10)],
+            "free practice of do, mi, sol, do": (1...3).map { day in
+                freePractice(.doMiSolDo, day: day, answers: LevelSessions.answers(for: levels[2], count: 12))
+            },
+        ]
+    }()
+
+    static let evaluationCases: [EvaluationCase] = {
+        let relaxed = UnlockRule(sessions: 2, overallPercent: 85, sessionPercent: 75, degreePercent: 70, degreeAnswers: 5, days: 1)
+        return [
+            EvaluationCase(name: "no sessions", level: doSol, history: "empty"),
+            EvaluationCase(name: "short sessions are skipped", level: doMiSol, history: "do, mi, sol with a short session"),
+            EvaluationCase(name: "two sessions are not enough", level: doMiSol, history: "do, mi, sol in two sessions"),
+            EvaluationCase(name: "the window extends to 30 answers and takes in a weak session", level: doMiSol, rule: relaxed,
+                           history: "do, mi, sol in sessions of ten, one weak"),
+            EvaluationCase(name: "one weak session fails with a high overall", level: doMiSol,
+                           history: "do, mi, sol with a weak last session"),
+            EvaluationCase(name: "a weak session in the window", level: doMiSol, history: "do, mi, sol, a weak session then two good"),
+            EvaluationCase(name: "the weak session has left the window", level: doMiSol,
+                           history: "do, mi, sol, a weak session then three good"),
+            EvaluationCase(name: "all sessions on one day", level: doMiSol, history: "do, mi, sol on one day"),
+            EvaluationCase(name: "late sessions in UTC are on two days", level: doMiSol, history: "do, mi, sol late at night"),
+            EvaluationCase(name: "late sessions two hours east of UTC are on one day", level: doMiSol, utcOffsetMinutes: 120,
+                           history: "do, mi, sol late at night"),
+            EvaluationCase(name: "late sessions five hours west of UTC are on one day", level: doMiSol, utcOffsetMinutes: -300,
+                           history: "do, mi, sol late at night"),
+            EvaluationCase(name: "a degree with few answers in the window is judged on its last five", level: doSol,
+                           history: "do, sol with sol in an earlier session"),
+            EvaluationCase(name: "a degree with fewer than five answers in all", level: doSol,
+                           history: "do, sol with sol only in the last session"),
+            EvaluationCase(name: "the weakest degree is the lowest when all are met", level: doSol, history: "do, sol with do the weaker"),
+            EvaluationCase(name: "all twelve counts only cadence sessions", level: allTwelve,
+                           history: "chromatic with a cadence, then a drone"),
+            EvaluationCase(name: "the drone level counts only drone sessions", level: drone,
+                           history: "chromatic with a cadence, then a drone"),
+        ]
+    }()
+
+    static let progressionCases: [ProgressionCase] = [
+        ProgressionCase(name: "levels pass in turn and the suggestion follows", history: "level 1, then level 2"),
+        ProgressionCase(name: "a passed level stays passed after weak sessions", history: "level 1 passed, then weak"),
+        ProgressionCase(name: "passed levels stay passed when the history is trimmed", initialPassed: ["majorKeys.3", "majorKeys.1"],
+                        history: "level 1, one weak session"),
+        ProgressionCase(name: "free practice of a level's notes passes it", history: "free practice of do, mi, sol, do"),
+        ProgressionCase(name: "cadence sessions pass all twelve, drone sessions the drone level, and then nothing is suggested",
+                        initialPassed: levels.prefix(11).map(\.id), history: "chromatic with a cadence, then a drone"),
+    ]
 }

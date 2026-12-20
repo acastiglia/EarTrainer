@@ -17,18 +17,41 @@ import {
   decodeCustomNoteSets,
   defaultNoteSetTitle,
   exerciseIdentity,
+  fixedUtcOffset,
   frequency,
   keyName,
   keyboardPitches,
   keyboardRanges,
+  levelExercise,
+  levelInPath,
+  majorKeysPath,
   makeNoteSet,
+  newlyPassedLevels,
   noteName,
   noteSetPreviewEventsInKey,
   parseSessionRecord,
+  passLevels,
   practiceKeyboardRange,
   resolveNoteSet,
+  suggestedLevel,
+  unlockProgress,
+  unlockWindow,
+  unlockWindowLimits,
 } from "../src/core";
-import type { CadenceFrequency, KeyContext, KeyboardRange, MovedDegree, NoteSet, PresetNote, SessionComparison, TrendPoint } from "../src/core";
+import type {
+  CadenceFrequency,
+  KeyContext,
+  KeyboardRange,
+  MovedDegree,
+  NoteSet,
+  PathProgress,
+  PresetNote,
+  SessionComparison,
+  SessionRecord,
+  TrendPoint,
+  UnlockProgress,
+  UnlockRule,
+} from "../src/core";
 import { fixtureExists, loadFixture } from "./fixtures";
 
 const tolerance = 1e-9;
@@ -280,5 +303,108 @@ describe.skipIf(!fixtureExists("session-history.json"))("session history fixture
 
   it("matches the trends", () => {
     for (const { exercise, points } of fixture().trends) expect(history().trend(exercise)).toEqual(points);
+  });
+});
+
+interface LevelFixture {
+  id: string;
+  title: string;
+  notes: PresetNote[];
+  degrees: number[];
+  newNotes: PresetNote[];
+  context: string;
+  cadenceFrequency: string;
+  targetRange: string;
+  exercise: string;
+  unlock: UnlockRule;
+}
+
+interface LevelsFixture {
+  path: { id: string; title: string; locksLevels: boolean; levels: LevelFixture[] };
+  windowLimits: typeof unlockWindowLimits;
+  histories: { name: string; records: unknown[] }[];
+  evaluations: {
+    name: string;
+    level: string;
+    rule: UnlockRule;
+    utcOffsetMinutes: number;
+    history: string;
+    window: string[];
+    progress: UnlockProgress;
+  }[];
+  progressions: {
+    name: string;
+    utcOffsetMinutes: number;
+    initialPassed: string[];
+    history: string;
+    steps: { session: string; newlyPassed: string[]; passed: string[]; suggested?: string }[];
+  }[];
+}
+
+describe.skipIf(!fixtureExists("levels.json"))("levels fixture", () => {
+  const fixture = () => loadFixture<LevelsFixture>("levels.json");
+  const records = (name: string): SessionRecord[] =>
+    fixture()
+      .histories.find((history) => history.name === name)!
+      .records.map((json) => parseSessionRecord(json)!);
+
+  it("matches the built-in path", () => {
+    const { path } = fixture();
+    expect({ id: majorKeysPath.id, title: majorKeysPath.title, locksLevels: majorKeysPath.locksLevels }).toEqual({
+      id: path.id,
+      title: path.title,
+      locksLevels: path.locksLevels,
+    });
+    expect(
+      majorKeysPath.levels.map((level) => ({
+        id: level.id,
+        title: level.title,
+        notes: level.noteSet.notes,
+        degrees: level.noteSet.degrees,
+        newNotes: level.newNotes,
+        context: level.context,
+        cadenceFrequency: level.cadenceFrequency,
+        targetRange: level.targetRange,
+        exercise: levelExercise(level),
+        unlock: level.unlock,
+      })),
+    ).toEqual(path.levels);
+  });
+
+  it("matches the window limits", () => {
+    expect(unlockWindowLimits).toEqual(fixture().windowLimits);
+  });
+
+  it("reads every record the Swift core wrote", () => {
+    for (const { name, records: json } of fixture().histories) expect(records(name)).toEqual(json);
+  });
+
+  it("matches the unlock evaluations", () => {
+    for (const { name, level: id, rule, utcOffsetMinutes, history, window, progress } of fixture().evaluations) {
+      const level = { ...levelInPath(majorKeysPath, id)!, unlock: rule };
+      const sessions = new SessionHistory(records(history));
+      expect(unlockWindow(sessions, levelExercise(level), rule).map(({ id }) => id), name).toEqual(window);
+      expect(unlockProgress(level, sessions, fixedUtcOffset(utcOffsetMinutes)), name).toEqual(progress);
+    }
+  });
+
+  it("matches the path progressions", () => {
+    for (const { name, utcOffsetMinutes, initialPassed, history, steps } of fixture().progressions) {
+      const sessions = new SessionHistory();
+      let progress: PathProgress = { passedLevelIDs: initialPassed };
+      const replayed = records(history).map((record) => {
+        sessions.add(record);
+        const newlyPassed = newlyPassedLevels(progress, record, majorKeysPath, sessions, fixedUtcOffset(utcOffsetMinutes));
+        progress = passLevels(progress, newlyPassed);
+        const suggested = suggestedLevel(progress, majorKeysPath)?.id;
+        return {
+          session: record.id,
+          newlyPassed: newlyPassed.map(({ id }) => id),
+          passed: progress.passedLevelIDs,
+          ...(suggested ? { suggested } : {}),
+        };
+      });
+      expect(replayed, name).toEqual(steps);
+    }
   });
 });

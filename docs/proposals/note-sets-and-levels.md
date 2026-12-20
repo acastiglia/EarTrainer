@@ -51,15 +51,15 @@ An **exercise** is what a session practises and what the session history compare
 | --- | --- |
 | `id`, `title` | The built-in path is "Major keys"; copies are "Major keys (copy)" until renamed |
 | `levels` | In order |
-| `locksLevels` | Whether a level stays locked until the one before is passed. On for the built-in path; a learner's own path can turn it off and treat levels as a playlist |
+| `locksLevels` | Whether a level stays locked until the one before is passed. On for the built-in path; a learner's own path can turn it off and treat levels as a playlist. In the MVP (19 Dec 2026) it is off for the built-in path too: nothing is locked, and the path suggests the first level not yet passed |
 
 The built-in path is read-only; to change it, the learner duplicates it.
 
 Whether a level's rule is met is worked out from the session history, from sessions of the level's exercise, wherever they were practised. So practising "Do, Re, Mi, Sol" in free practice counts toward a level with those notes, and moving or editing a level never loses the answers already given.
 
-Passing, though, is recorded: progress is kept per path as the current level and the set of levels passed. The rule is checked at the end of each session, and a level that meets it is added to the passed set and stays there, even if the history that passed it is later trimmed (the history keeps 500 sessions) or the rule is made stricter.
+Passing, though, is recorded: progress is kept per path as the current level and the set of levels passed. In the MVP (19 Dec 2026) progress is only the passed levels, and the suggested level, the first in path order not yet passed, stands in for the current level. The rule is checked at the end of each session, and a level that meets it is added to the passed set and stays there, even if the history that passed it is later trimmed (the history keeps 500 sessions) or the rule is made stricter.
 
-A level can only be passed once it is unlocked. Sessions practised before then still count, so a learner who already practised a locked level's notes in free practice may pass it in their first session after unlocking it.
+A level can only be passed once it is unlocked. Sessions practised before then still count, so a learner who already practised a locked level's notes in free practice may pass it in their first session after unlocking it. In the MVP (19 Dec 2026) nothing is locked, so any level passes whenever its rule is met.
 
 ## Deciding when to move on
 
@@ -291,7 +291,7 @@ Each step is its own pull request and leaves the app working. Steps 1 to 3 deliv
 | 3 | **Custom note sets natively.** The same picker and editor sheet. The native app has no start card yet, so New Note Set… and Edit sit by the Notes picker in the practice header (19 Dec 2026). The rules both apps share moved into the cores with a fixture. | Both cores, native |
 | 4 | **Session history.** From the [session history proposal](session-history.md), keyed by exercise identity (which replaces that proposal's "same practice set and context"). Recording and the end-of-session comparison on the web. | Both cores, web |
 | 5 | **Weighted generator.** New, weak and confused degrees come up more often, as in the progressive exercises proposal. In free practice only behind a setting, off by default. | Both cores |
-| 6 | **Levels and paths in the core.** `Level`, `Path`, unlock rules and their evaluation from history, path progress, and the built-in Major keys path up to level 14. Fixtures for unlock decisions. | Both cores |
+| 6 | **Levels and paths in the core.** `Level`, `Path`, unlock rules and their evaluation from history, path progress, and the built-in Major keys path up to level 14. Fixtures for unlock decisions. Done for the MVP (19 Dec 2026): the path is `LevelPath`, has 13 levels (level 8, the same exercise as level 7, is left out) and doesn't lock; only the Standard rule. | Both cores |
 | 7 | **The path on the web.** The Path and Free practice switch, the level card with its unlock rows, the question header, the unlock summary and demonstration, the Path screen, settings set by a level. | Web |
 | 8 | **Editing paths on the web.** Duplicate, the editable path, the level editor, rule presets, Lock levels until passed. | Web |
 | 9 | **Completing the path.** Test-out checks; the prompt options for stage 5 (cadence only on a key change, a two-octave target range) in both cores; and levels 15 and 16 of the built-in path, which need them. | Both cores, web |
@@ -300,6 +300,8 @@ Each step is its own pull request and leaves the app working. Steps 1 to 3 deliv
 Each step includes its tests, and the steps that change a UI get screenshots from the existing workflows. The decision log and status file are updated as each lands.
 
 This order replaces the plan in the progressive exercises proposal, which assumed levels would be built directly.
+
+**The progression MVP** (19 Dec 2026) is steps 6 and 7 cut down: levels, the built-in path, the Standard unlock rule and path progress in both cores, then the path on the web. Left for later: the weighted generator (step 5), path and level editing, rule presets other than Standard, test-out checks, levels 15 and 16, the unlock demonstration, "Set by Level N" in Settings, and the native app. Nothing is locked: learners can pick any level, and the path suggests the first level, in path order, not yet passed. The built-in path has 13 levels, the progressive exercises proposal's levels 1 to 14 without level 8; upper do stays in play from level 3 to level 11, and level 12 is the Chromatic set.
 
 ## Open questions
 

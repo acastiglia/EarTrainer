@@ -23,7 +23,7 @@ The Berklee and Kodály orders agree on the main points: the tonic triad first, 
 
 ## The path
 
-Every level asks for scale degrees after a cadence, in a new random key every five questions, as today. A level lists the degrees it asks for; all earlier degrees stay in play.
+Every level asks for scale degrees after a cadence, in a new random key every five questions, as today. A level lists the degrees it asks for; all earlier degrees stay in play. The first built-in path (19 Dec 2026) leaves out level 8, the same exercise as level 7 until weighting exists, and leaves 15 and 16 for later, so its levels are this table's 1 to 7 and 9 to 14, numbered 1 to 13; see the [custom note sets and levels proposal](note-sets-and-levels.md#implementation-plan).
 
 ### Stage 1: the tonic triad
 
@@ -112,6 +112,7 @@ The [custom note sets and levels proposal](note-sets-and-levels.md) covers these
 - **Thresholds.** The unlock rule's numbers (last 3 sessions, 90% overall, 80% per session and per degree, two days) and the 70% slip warning are starting values.
 - **Weighting strength.** Doubling a weak degree's weight may be too much: a learner struggling with one note could hear it so often that sessions feel like drilling it alone, and a run of correct answers would drop it back abruptly. The weights (double for new and weak degrees, one and a half for confused pairs, at most three times the least likely) are starting values; check them in human testing, for example by trying one and a half for weak degrees or scaling the weight with how far below 80% the degree is.
 - **The weak-degree window.** "Weak" uses the unlock window (the last 3 qualifying sessions of the exercise, extended to 30 answers), so one measure drives unlocking and weighting. That may be too restrictive: a degree that was weak two sessions ago stays weighted up until those sessions leave the window, even after the learner has improved. Check it in human testing, for example against a shorter window of the degree's most recent answers.
+- **Upper do along the path.** Upper do stays in play from level 3 to level 11 (20 Dec 2026), so octave recognition is practised throughout. In human testing, check whether that earns its place: level 12 (All twelve) then differs from level 11 only by dropping upper do, and free-practice Diatonic sessions don't count toward level 7. Dropping upper do after level 3 would make level 7 the Diatonic set and level 11 the Chromatic set, leaving 12 levels.
 - **Singing.** Every method above pairs hearing with singing. The planned "sing or play it back" exercise (phase 4) could later become part of passing a level.
 - **Melodies.** Phase 2 melodies could reuse the same path, asking for short melodies drawn from the unlocked degrees.
 
