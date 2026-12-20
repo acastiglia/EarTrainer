@@ -37,15 +37,23 @@ final class QuestionGeneratorTests: XCTestCase {
         }
     }
 
-    func testDegreeNeverRepeatsInARow() {
-        for noteSet in NoteSet.builtIns {
+    func testDegreeRepeatsAtHalfTheWeightOfEachOtherDegree() {
+        // With n degrees, a repeat has weight 1 against 2 for each of the n - 1 others.
+        for (noteSet, count) in [(NoteSet.doMiSol, 3), (.diatonic, 7), (.chromatic, 12)] {
             var generator = makeGenerator(noteSet: noteSet, seed: 3)
-            var previous = generator.next().degree
-            for _ in 0..<200 {
-                let degree = generator.next().degree
-                XCTAssertNotEqual(degree, previous)
-                previous = degree
-            }
+            let degrees = (0..<20_000).map { _ in generator.next().degree }
+            let repeats = zip(degrees, degrees.dropFirst()).filter { $0 == $1 }.count
+            let expected = 1.0 / Double(1 + 2 * (count - 1))
+            XCTAssertEqual(Double(repeats) / Double(degrees.count - 1), expected, accuracy: 0.01, noteSet.id)
+        }
+    }
+
+    func testEveryDegreeIsAskedEquallyOftenWithRepeatsAllowed() {
+        var generator = makeGenerator(noteSet: .diatonic, seed: 17)
+        let degrees = (0..<14_000).map { _ in generator.next().degree }
+        for degree in NoteSet.diatonic.degrees {
+            let share = Double(degrees.filter { $0 == degree }.count) / Double(degrees.count)
+            XCTAssertEqual(share, 1.0 / 7, accuracy: 0.015, "\(degree)")
         }
     }
 
@@ -88,14 +96,13 @@ final class QuestionGeneratorTests: XCTestCase {
         XCTAssertTrue(questions.allSatisfy { $0.octave == 0 })
     }
 
-    func testTwoDegreeSetAlternates() {
+    func testTwoDegreeSetDoesNotSimplyAlternate() {
         let noteSet = NoteSet(id: "custom", title: "Ti, Re", notes: [PresetNote(.seven), PresetNote(.two, octave: 1)])!
         var generator = makeGenerator(noteSet: noteSet, seed: 7)
-        let degrees = (0..<20).map { _ in generator.next().degree }
-        for (previous, degree) in zip(degrees, degrees.dropFirst()) {
-            XCTAssertNotEqual(previous, degree)
-        }
+        let degrees = (0..<6_000).map { _ in generator.next().degree }
         XCTAssertEqual(Set(degrees), [.seven, .two])
+        let repeats = zip(degrees, degrees.dropFirst()).filter { $0 == $1 }.count
+        XCTAssertEqual(Double(repeats) / Double(degrees.count - 1), 1.0 / 3, accuracy: 0.02)
     }
 
     private func note(of question: Question) -> PresetNote {

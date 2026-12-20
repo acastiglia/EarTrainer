@@ -89,12 +89,12 @@ A level never locks again. If a degree slips below 70% over the same window of r
 
 ## Weighting inside a level
 
-Today the generator picks each degree equally often (never the same one twice in a row). On the path it picks degrees with weights instead:
+Today the generator picks each degree equally often, with the degree just asked at half the weight of each other one (20 Dec 2026; it used to never repeat, which made two-note levels strictly alternate). On the path it picks degrees with weights instead:
 
 - A **new** degree counts double until it has 20 answers in the level, so it gets practice without being drilled alone.
 - A **weak** degree, below 80% over the learner's recent sessions of the level, counts double; this is the "adaptive weighting" of phase 2.
 - **Confused pairs:** when degree A is often answered as B, B counts one and a half times too, so the two are heard side by side.
-- No degree is more than three times as likely as the least likely one, and none repeats in a row, so every session still mixes everything.
+- No degree is more than three times as likely as the least likely one, so every session still mixes everything. The degree just asked keeps its halved weight on top of these.
 
 Free practice keeps the current equal weighting unless the learner turns on **Weight weak notes** in Settings, off by default. It applies the same weights to the chosen note set, with "new" meaning nothing, so weighting can be tried before the path exists.
 
@@ -113,6 +113,7 @@ The [custom note sets and levels proposal](note-sets-and-levels.md) covers these
 - **Weighting strength.** Doubling a weak degree's weight may be too much: a learner struggling with one note could hear it so often that sessions feel like drilling it alone, and a run of correct answers would drop it back abruptly. The weights (double for new and weak degrees, one and a half for confused pairs, at most three times the least likely) are starting values; check them in human testing, for example by trying one and a half for weak degrees or scaling the weight with how far below 80% the degree is.
 - **The weak-degree window.** "Weak" uses the unlock window (the last 3 qualifying sessions of the exercise, extended to 30 answers), so one measure drives unlocking and weighting. That may be too restrictive: a degree that was weak two sessions ago stays weighted up until those sessions leave the window, even after the learner has improved. Check it in human testing, for example against a shorter window of the degree's most recent answers.
 - **Upper do along the path.** Upper do stays in play from level 3 to level 11 (20 Dec 2026), so octave recognition is practised throughout. In human testing, check whether that earns its place: level 12 (All twelve) then differs from level 11 only by dropping upper do, and free-practice Diatonic sessions don't count toward level 7. Dropping upper do after level 3 would make level 7 the Diatonic set and level 11 the Chromatic set, leaving 12 levels.
+- **Repeat weight.** A repeat of the degree just asked has half the weight of each other degree (20 Dec 2026), so with two notes a repeat comes up one time in three and with seven, one in thirteen. Check in human testing whether repeats feel natural or still too rare or too frequent.
 - **Singing.** Every method above pairs hearing with singing. The planned "sing or play it back" exercise (phase 4) could later become part of passing a level.
 - **Melodies.** Phase 2 melodies could reuse the same path, asking for short melodies drawn from the unlocked degrees.
 
