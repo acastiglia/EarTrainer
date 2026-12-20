@@ -1,5 +1,16 @@
-import { SessionHistory, Statistics, defaultNoteSet, localUtcOffset, resolveNoteSet, unlockProgress } from "../core";
-import type { Level, LevelPath, NoteSet, PathProgress, PracticeSettings, ScaleDegree, SessionRecord, UnlockProgress, UtcOffset } from "../core";
+import { SessionHistory, Statistics, defaultNoteSet, localUtcOffset, masteryProgress, resolveNoteSet } from "../core";
+import type {
+  Course,
+  Curriculum,
+  CurriculumProgress,
+  Exercise,
+  MasteryProgress,
+  NoteSet,
+  PracticeSettings,
+  ScaleDegree,
+  SessionRecord,
+  UtcOffset,
+} from "../core";
 import { changeEvent } from "./contracts";
 import type { AppModelApi, Player } from "./contracts";
 import { loadCustomNoteSets, saveCustomNoteSets } from "./customNoteSets";
@@ -18,13 +29,14 @@ export class AppModel extends EventTarget implements AppModelApi {
     private readonly storage: Storage,
     readonly player: Player,
     private readonly utcOffset: UtcOffset = localUtcOffset,
+    now: Date = new Date(),
   ) {
     super();
     this.settings = loadSettings(storage);
     this.statistics = loadStatistics(storage);
     this.sessionHistory = loadSessionHistory(storage);
     this.customNoteSets = loadCustomNoteSets(storage);
-    this.practicePath = new PracticePath(storage);
+    this.practicePath = new PracticePath(storage, this.sessionHistory, now);
   }
 
   get noteSet(): NoteSet {
@@ -35,20 +47,20 @@ export class AppModel extends EventTarget implements AppModelApi {
     return this.practicePath.mode;
   }
 
-  get levelPath(): LevelPath {
-    return this.practicePath.path;
+  get curriculum(): Curriculum {
+    return this.practicePath.curriculum;
   }
 
-  get pathProgress(): PathProgress {
+  get curriculumProgress(): CurriculumProgress {
     return this.practicePath.progress;
   }
 
-  get suggestedLevel(): Level | undefined {
-    return this.practicePath.suggestedLevel;
+  get suggestedCourse(): Course | undefined {
+    return this.practicePath.suggestedCourse;
   }
 
-  get selectedLevel(): Level {
-    return this.practicePath.selectedLevel;
+  get selectedCourse(): Course {
+    return this.practicePath.selectedCourse;
   }
 
   setPracticeMode(mode: PracticeMode): void {
@@ -56,13 +68,13 @@ export class AppModel extends EventTarget implements AppModelApi {
     this.dispatchEvent(new Event(changeEvent));
   }
 
-  selectLevel(id: string): void {
-    this.practicePath.selectLevel(id);
+  selectCourse(id: string): void {
+    this.practicePath.selectCourse(id);
     this.dispatchEvent(new Event(changeEvent));
   }
 
-  unlockProgress(level: Level): UnlockProgress {
-    return unlockProgress(level, this.sessionHistory, this.utcOffset);
+  masteryProgress(exercise: Exercise): MasteryProgress {
+    return masteryProgress(exercise, this.sessionHistory, this.utcOffset);
   }
 
   updateSettings(changes: Partial<PracticeSettings>): void {
@@ -92,7 +104,7 @@ export class AppModel extends EventTarget implements AppModelApi {
     this.saveStatisticsAndNotify();
   }
 
-  recordSession(record: SessionRecord): Level[] {
+  recordSession(record: SessionRecord): Course[] {
     this.sessionHistory.add(record);
     saveSessionHistory(this.storage, this.sessionHistory);
     const passed = this.practicePath.recordSession(record, this.sessionHistory, this.utcOffset);

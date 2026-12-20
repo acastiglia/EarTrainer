@@ -1,5 +1,5 @@
-import { isLevelPassed, solfege, unlockWindowLimits } from "../core";
-import type { DegreeLabelStyle, Level, LevelPath, PresetNote, UnlockProgress } from "../core";
+import { coreExercises, isCoursePassed, masteryRule, solfege } from "../core";
+import type { Course, Curriculum, DegreeLabelStyle, MasteryProgress, PresetNote } from "../core";
 import type { AppModelApi } from "../app/contracts";
 import { escapeHtml } from "./html";
 import { degreeName } from "./sessionSummary";
@@ -21,30 +21,30 @@ const unlockPercent = (accuracy: number): string => `${Math.floor(accuracy * 100
 
 const capitalized = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
-export function levelNumber(path: LevelPath, level: Level): number {
-  return path.levels.indexOf(level) + 1;
+export function levelNumber(curriculum: Curriculum, course: Course): number {
+  return curriculum.courses.indexOf(course) + 1;
 }
 
-function levelStatus(model: AppModelApi, level: Level): LevelStatus {
-  if (isLevelPassed(model.pathProgress, level)) return "passed";
-  return level === model.suggestedLevel ? "suggested" : "notPassed";
+function levelStatus(model: AppModelApi, course: Course): LevelStatus {
+  if (isCoursePassed(model.curriculumProgress, course)) return "passed";
+  return course === model.suggestedCourse ? "suggested" : "notPassed";
 }
 
-const isNewNote = (level: Level, { degree, octave }: PresetNote): boolean =>
-  level.newNotes.some((note) => note.degree === degree && note.octave === octave);
+const isNewNote = (course: Course, { degree, octave }: PresetNote): boolean =>
+  course.newTones.some((note) => note.degree === degree && note.octave === octave);
 
 /** "Do", or "Do′" read as "Upper do"; a new note gets a dot, read as "new". */
-function noteMarkup(level: Level, note: PresetNote): string {
+function noteMarkup(course: Course, note: PresetNote): string {
   const name = capitalized(solfege(note.degree));
   const label = note.octave === 0 ? escapeHtml(name) : shown(`${name}′`) + hidden(`Upper ${solfege(note.degree)}`);
-  return isNewNote(level, note) ? `${label}${shown("•")}${hidden(", new")}` : label;
+  return isNewNote(course, note) ? `${label}${shown("•")}${hidden(", new")}` : label;
 }
 
-function noteChipsMarkup(level: Level): string {
-  const chips = level.noteSet.notes
-    .map((note) => `<li class="note-chip${isNewNote(level, note) ? " new" : ""}">${noteMarkup(level, note)}</li>`)
+function noteChipsMarkup(course: Course): string {
+  const chips = course.tones.notes
+    .map((note) => `<li class="note-chip${isNewNote(course, note) ? " new" : ""}">${noteMarkup(course, note)}</li>`)
     .join("");
-  const legend = level.newNotes.length > 0 ? `<p class="chip-legend" aria-hidden="true">• new at this level</p>` : "";
+  const legend = course.newTones.length > 0 ? `<p class="chip-legend" aria-hidden="true">• new at this level</p>` : "";
   return `<ul class="note-chips" aria-label="Notes">${chips}</ul>${legend}`;
 }
 
@@ -55,26 +55,15 @@ function unlockRow(title: string, value: string, isMet: boolean): string {
 
 const needed = (text: string): string => ` <span class="needed">(${escapeHtml(text)})</span>`;
 
-function sessionScoresMarkup(progress: UnlockProgress, sessions: number): string {
-  const scores = progress.sessions.map(({ accuracy }) => `<span>${unlockPercent(accuracy)}</span>`);
-  const missing = Math.max(0, sessions - scores.length);
-  const notYet = Array.from({ length: missing }, () => `<span>${shown("—")}${hidden("not yet")}</span>`);
-  return `<span class="session-scores">${[...scores, ...notYet].join("")}</span>`;
-}
-
-function unlockRowsMarkup(level: Level, progress: UnlockProgress, styles: readonly DegreeLabelStyle[]): string {
-  const rule = level.unlock;
+function unlockRowsMarkup(progress: MasteryProgress, styles: readonly DegreeLabelStyle[]): string {
+  const rule = masteryRule;
   const { overallAccuracy, weakestDegree: weakest } = progress;
   const notYet = shown("—") + hidden("none yet");
   const overall = overallAccuracy === undefined ? notYet : unlockPercent(overallAccuracy);
   const weakestScore = weakest.accuracy === undefined ? notYet : unlockPercent(weakest.accuracy);
   return (
     `<dl class="group unlock-rows">` +
-    unlockRow(
-      `Last ${rule.sessions} sessions`,
-      sessionScoresMarkup(progress, rule.sessions) + needed(`${rule.sessionPercent}% each`),
-      progress.hasEnoughSessions && progress.isEverySessionMet,
-    ) +
+    unlockRow(`Last ${rule.attempts} answers`, `${progress.attempts} of ${rule.attempts}`, progress.hasEnoughAttempts) +
     unlockRow("Overall", overall + needed(`${rule.overallPercent}% needed`), progress.isOverallMet) +
     unlockRow(
       "Weakest degree",
@@ -86,69 +75,71 @@ function unlockRowsMarkup(level: Level, progress: UnlockProgress, styles: readon
   );
 }
 
-/** What passing the level takes and where the learner stands, or that it is passed. */
-export function unlockMarkup(model: AppModelApi, level: Level): string {
-  if (isLevelPassed(model.pathProgress, level)) {
+/** What mastering the course's core exercise takes and where the learner stands, or that the course is passed. */
+export function unlockMarkup(model: AppModelApi, course: Course): string {
+  if (isCoursePassed(model.curriculumProgress, course)) {
     return `<p class="level-passed">${shown("✓ ")}Passed</p>`;
   }
-  const heading = `<h3 class="unlock-heading">To pass Level ${levelNumber(model.levelPath, level)}</h3>`;
-  return heading + unlockRowsMarkup(level, model.unlockProgress(level), model.settings.labelStyles);
+  const heading = `<h3 class="unlock-heading">To pass Level ${levelNumber(model.curriculum, course)}</h3>`;
+  const exercise = coreExercises(course)[0];
+  return heading + unlockRowsMarkup(model.masteryProgress(exercise), model.settings.labelStyles);
 }
 
-/** The selected level on the start card: where it is on the path, its notes and what passing it takes. */
+/** The selected course on the start card: where it is in the curriculum, its notes and what passing it takes. */
 export function levelCardMarkup(model: AppModelApi): string {
-  const level = model.selectedLevel;
-  const path = model.levelPath;
+  const course = model.selectedCourse;
+  const curriculum = model.curriculum;
+  const isOverDrone = coreExercises(course)[0].params.context === "drone";
   return (
     `<div class="level-card">` +
-    `<p class="level-path">${escapeHtml(path.title)}</p>` +
-    `<h3 class="level-position">Level ${levelNumber(path, level)} of ${path.levels.length}</h3>` +
-    noteChipsMarkup(level) +
-    (level.context === "drone" ? `<p class="level-context">Over a drone instead of a cadence</p>` : "") +
-    unlockMarkup(model, level) +
+    `<p class="level-path">${escapeHtml(curriculum.title)}</p>` +
+    `<h3 class="level-position">Level ${levelNumber(curriculum, course)} of ${curriculum.courses.length}</h3>` +
+    noteChipsMarkup(course) +
+    (isOverDrone ? `<p class="level-context">Over a drone instead of a cadence</p>` : "") +
+    unlockMarkup(model, course) +
     `</div>`
   );
 }
 
-function levelRowMarkup(model: AppModelApi, level: Level): string {
-  const status = levelStatus(model, level);
+function levelRowMarkup(model: AppModelApi, course: Course): string {
+  const status = levelStatus(model, course);
   const { symbol, words } = statusText[status];
-  const isSelected = level === model.selectedLevel;
-  const notes = level.noteSet.notes.map((note) => noteMarkup(level, note)).join(" ");
+  const isSelected = course === model.selectedCourse;
+  const notes = course.tones.notes.map((note) => noteMarkup(course, note)).join(" ");
   return (
     `<li><button class="row level-row ${status}${isSelected ? " selected" : ""}" data-action="select-level" ` +
-    `data-level="${escapeHtml(level.id)}"${isSelected ? ` aria-current="true"` : ""}>` +
+    `data-level="${escapeHtml(course.id)}"${isSelected ? ` aria-current="true"` : ""}>` +
     `<span class="level-symbol" aria-hidden="true">${symbol}</span>` +
-    `<span class="level-text"><span class="level-row-title">${escapeHtml(level.title)}</span>` +
+    `<span class="level-text"><span class="level-row-title">${escapeHtml(course.title)}</span>` +
     `<span class="level-row-notes">${notes}</span></span>` +
     `<span class="level-status"><span>${words}</span>${isSelected ? `<span class="level-selected">Selected</span>` : ""}</span>` +
     `</button></li>`
   );
 }
 
-/** Every level of the path, in order, with its status; any of them can be chosen. */
+/** Every course of the curriculum, in order, with its status; any of them can be chosen. */
 export function levelListMarkup(model: AppModelApi): string {
-  const path = model.levelPath;
-  const rows = path.levels.map((level) => levelRowMarkup(model, level)).join("");
+  const curriculum = model.curriculum;
+  const rows = curriculum.courses.map((course) => levelRowMarkup(model, course)).join("");
   return (
     `<section class="level-list"><div class="level-list-header">` +
     `<button class="back-button" data-action="hide-levels">‹ Practice</button>` +
-    `<h2>${escapeHtml(path.title)}</h2></div>` +
+    `<h2>${escapeHtml(curriculum.title)}</h2></div>` +
     `<p class="level-list-hint">Doing the levels in order is recommended, but you can practise any of them.</p>` +
     `<ol class="group" aria-label="Levels">${rows}</ol></section>`
   );
 }
 
-const passedMarkup = (level: Level): string => `<p class="level-result">${shown("✓ ")}${escapeHtml(level.title)} passed</p>`;
+const passedMarkup = (course: Course): string => `<p class="level-result">${shown("✓ ")}${escapeHtml(course.title)} passed</p>`;
 
 /**
- * The levels a session passed: the highest one by name, and the earlier ones that passing it marked passed as a
- * short list, for example "Also marked passed: Levels 1–5".
+ * The courses a session passed: the highest one by name, and the earlier ones as a short list, for example
+ * "Also marked passed: Levels 1–5".
  */
-function passedSummaryMarkup(path: LevelPath, passedLevels: readonly Level[]): string {
-  const highest = passedLevels.at(-1);
+function passedSummaryMarkup(curriculum: Curriculum, passedCourses: readonly Course[]): string {
+  const highest = passedCourses.at(-1);
   if (!highest) return "";
-  const earlier = passedLevels.slice(0, -1).map((level) => levelNumber(path, level));
+  const earlier = passedCourses.slice(0, -1).map((course) => levelNumber(curriculum, course));
   if (earlier.length === 0) return passedMarkup(highest);
   const label = earlier.length === 1 ? `Level ${earlier[0]}` : `Levels ${numberRanges(earlier)}`;
   return passedMarkup(highest) + `<p class="earlier-passed">Also marked passed: ${label}</p>`;
@@ -168,19 +159,15 @@ function numberRanges(numbers: readonly number[]): string {
 }
 
 /**
- * At the end of a session: the levels it passed and, on the path, the next suggested level, or what
- * passing the level practised still takes.
+ * At the end of a session: the courses it passed and, on the path, the next suggested course, or what
+ * passing the course practised still takes.
  */
-export function levelSummaryMarkup(model: AppModelApi, level: Level | undefined, passedLevels: readonly Level[], answered: number): string {
-  const passed = passedSummaryMarkup(model.levelPath, passedLevels);
-  if (!level) return passed;
-  if (passedLevels.includes(level)) {
-    const next = model.suggestedLevel;
+export function levelSummaryMarkup(model: AppModelApi, course: Course | undefined, passedCourses: readonly Course[]): string {
+  const passed = passedSummaryMarkup(model.curriculum, passedCourses);
+  if (!course) return passed;
+  if (passedCourses.includes(course)) {
+    const next = model.suggestedCourse;
     return passed + (next ? `<p class="next-level">Next: ${escapeHtml(next.title)}</p>` : `<p class="next-level">Every level passed</p>`);
   }
-  const isTooShort = answered > 0 && answered < unlockWindowLimits.minimumSessionAnswers && !isLevelPassed(model.pathProgress, level);
-  const shortNote = isTooShort
-    ? `<p class="short-session">Sessions of fewer than ${unlockWindowLimits.minimumSessionAnswers} answers don't count toward passing.</p>`
-    : "";
-  return passed + `<div class="level-card">${unlockMarkup(model, level)}</div>` + shortNote;
+  return passed + `<div class="level-card">${unlockMarkup(model, course)}</div>`;
 }

@@ -1,5 +1,5 @@
-import { levelExercise, upgradedSessionRecord } from "../../src/core";
-import type { Level, NoteEvent, ScaleDegree, SessionRecord, SessionRecordVersion1 } from "../../src/core";
+import { coreExercises, exerciseIdentityOf, upgradedSessionRecord } from "../../src/core";
+import type { Course, NoteEvent, ScaleDegree, SessionRecord, SessionRecordVersion1 } from "../../src/core";
 import type { Player } from "../../src/app/contracts";
 
 export class FakeStorage implements Storage {
@@ -78,22 +78,23 @@ export function sampleSessionRecord(id: string, correct = 4, count = 5): Session
   return upgradedSessionRecord(sampleSessionRecordVersion1(id, correct, count));
 }
 
-/** A session of the level's exercise whose first `wrong` answers are wrong, cycling through the level's notes. */
-export function levelSessionRecord(id: string, level: Level, startedAt: string, count = 20, wrong = 0): SessionRecord {
-  const { title, notes } = level.noteSet;
+/** A session of the course's core exercise whose first `wrong` answers are wrong, cycling through the course's notes. */
+export function courseSessionRecord(id: string, course: Course, startedAt: string, count = 20, wrong = 0): SessionRecord {
+  const exercise = coreExercises(course)[0];
+  const { title, notes } = course.tones;
   return upgradedSessionRecord({
     id,
     startedAt,
     endedAt: startedAt,
-    exercise: levelExercise(level),
+    exercise: exerciseIdentityOf(exercise),
     settings: {
-      noteSet: { id: level.id, title, notes: [...notes] },
-      context: level.context,
-      cadenceFrequency: level.cadenceFrequency,
+      noteSet: { id: course.id, title, notes: [...notes] },
+      context: exercise.params.context,
+      cadenceFrequency: exercise.params.cadenceFrequency,
       keyboardRange: "oneOctave",
       questionCount: count,
       playKeyArpeggio: false,
-      level: level.id,
+      level: course.id,
     },
     answers: Array.from({ length: count }, (_, index) => {
       const { degree, octave } = notes[index % notes.length];
@@ -104,11 +105,11 @@ export function levelSessionRecord(id: string, level: Level, startedAt: string, 
   });
 }
 
-/** Three sessions of the level, all correct, on two days: enough to pass it. */
-export function passingSessions(level: Level): SessionRecord[] {
+/** Three sessions of the course, all correct, whose last 30 answers are on two days: enough to pass it. */
+export function passingSessions(course: Course): SessionRecord[] {
   return [
-    levelSessionRecord(`${level.id}-a`, level, "2026-12-18T09:00:00.000Z"),
-    levelSessionRecord(`${level.id}-b`, level, "2026-12-19T09:00:00.000Z"),
-    levelSessionRecord(`${level.id}-c`, level, "2026-12-19T10:00:00.000Z"),
+    courseSessionRecord(`${course.id}-a`, course, "2026-12-18T09:00:00.000Z"),
+    courseSessionRecord(`${course.id}-b`, course, "2026-12-18T10:00:00.000Z"),
+    courseSessionRecord(`${course.id}-c`, course, "2026-12-19T09:00:00.000Z"),
   ];
 }

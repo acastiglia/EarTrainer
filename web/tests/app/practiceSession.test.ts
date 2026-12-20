@@ -10,9 +10,10 @@ import {
   parseSessionRecord,
   expectedPitches,
   fixedUtcOffset,
+  classicLevels,
+  coreExercises,
+  exerciseIdentityOf,
   identify,
-  levelExercise,
-  majorKeysPath,
   makeNoteSet,
   noteAnswers,
   noteEvent,
@@ -845,14 +846,14 @@ describe("dictation in free practice", () => {
   });
 });
 
-describe("path levels", () => {
-  const levels = majorKeysPath.levels;
+describe("path courses", () => {
+  const levels = classicLevels.courses;
   const fa = levels[5];
   const drone = levels[12];
 
   function makeLevelSession(level = fa) {
     const model = new AppModel(new FakeStorage(), new FakePlayer(), fixedUtcOffset(0));
-    model.selectLevel(level.id);
+    model.selectCourse(level.id);
     const now = Date.parse("2026-12-19T12:00:00.000Z");
     const session = new PracticeSession(model, seededRandomSource(7n), systemTimers, () => now);
     return { model, session, player: model.player as FakePlayer };
@@ -874,8 +875,8 @@ describe("path levels", () => {
       degrees.add(degreeAsked(session));
       session.next();
     }
-    expect(session.level).toBe(fa);
-    expect([...degrees].sort((a, b) => a - b)).toEqual([...fa.noteSet.degrees]);
+    expect(session.course).toBe(fa);
+    expect([...degrees].sort((a, b) => a - b)).toEqual([...fa.tones.degrees]);
   });
 
   it("keeps the level's notes when the learner's note set changes mid-session", async () => {
@@ -887,7 +888,7 @@ describe("path levels", () => {
       session.next();
       degrees.add(degreeAsked(session));
     }
-    expect([...degrees].sort((a, b) => a - b)).toEqual([...fa.noteSet.degrees]);
+    expect([...degrees].sort((a, b) => a - b)).toEqual([...fa.tones.degrees]);
   });
 
   it("plays a drone for the drone level without changing the context setting", async () => {
@@ -927,10 +928,11 @@ describe("path levels", () => {
     await answerAll(session, 2);
     session.end();
     const record = session.sessionRecord!;
-    expect(record.exercise).toBe(levelExercise(drone));
+    expect(record.exercise).toBe(exerciseIdentityOf(coreExercises(drone)[0]));
+    expect(record.attempts[0].difficulty).toBe(coreExercises(drone)[0].difficulty);
     expect(record.settings).toMatchObject({
       level: drone.id,
-      noteSet: { id: drone.id, title: drone.title, notes: drone.noteSet.notes },
+      noteSet: { id: drone.id, title: drone.title, notes: drone.tones.notes },
       context: "drone",
       cadenceFrequency: "every",
     });
@@ -946,9 +948,9 @@ describe("path levels", () => {
     await session.start();
     await answerAll(session, 10);
     expect(session.isFinished).toBe(true);
-    expect(session.passedLevels).toEqual([levels[0]]);
-    expect(model.pathProgress.passedLevelIDs).toEqual([levels[0].id]);
-    expect(model.selectedLevel).toBe(levels[1]);
+    expect(session.passedCourses).toEqual([levels[0]]);
+    expect(model.curriculumProgress.passedCourseIDs).toEqual([levels[0].id]);
+    expect(model.selectedCourse).toBe(levels[1]);
   });
 
   it("passes nothing for a session that doesn't meet the rule", async () => {
@@ -956,8 +958,8 @@ describe("path levels", () => {
     model.updateSettings({ questionCount: 10 });
     await session.start();
     await answerAll(session, 10);
-    expect(session.passedLevels).toEqual([]);
-    expect(model.pathProgress.passedLevelIDs).toEqual([]);
+    expect(session.passedCourses).toEqual([]);
+    expect(model.curriculumProgress.passedCourseIDs).toEqual([]);
   });
 
   it("passes a level with the same notes in free practice", async () => {
@@ -970,10 +972,10 @@ describe("path levels", () => {
     model.updateSettings({ noteSetID: "doMiSol", questionCount: 10 });
     await session.start();
     await answerAll(session, 10);
-    expect(session.level).toBeUndefined();
+    expect(session.course).toBeUndefined();
     expect(session.sessionRecord!.settings).not.toHaveProperty("level");
-    expect(session.passedLevels).toEqual([levels[0], doMiSol]);
-    expect(model.pathProgress.passedLevelIDs).toEqual([levels[0].id, doMiSol.id]);
+    expect(session.passedCourses).toEqual([levels[0], doMiSol]);
+    expect(model.curriculumProgress.passedCourseIDs).toEqual([levels[0].id, doMiSol.id]);
   });
 
   it("forgets the passed levels when the next session starts", async () => {
@@ -986,7 +988,7 @@ describe("path levels", () => {
     await answerAll(session, 10);
     session.reset();
     await session.start();
-    expect(session.passedLevels).toEqual([]);
-    expect(session.level).toBe(levels[1]);
+    expect(session.passedCourses).toEqual([]);
+    expect(session.course).toBe(levels[1]);
   });
 });

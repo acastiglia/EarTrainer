@@ -4,6 +4,7 @@ import {
   arpeggioEvents,
   arpeggioPromptEvents,
   contextEvents,
+  coreExercises,
   degreeOf,
   dictation,
   identify,
@@ -15,13 +16,14 @@ import {
 } from "../core";
 import type {
   CadenceFrequency,
+  Course,
+  Exercise,
   ExerciseTypeID,
   Item,
   ItemResult,
   Key,
   KeyContext,
   KeyboardRange,
-  Level,
   NoteEvent,
   NoteResult,
   NoteSet,
@@ -65,8 +67,8 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   questionCount: number | null = null;
   questionNumber = 1;
   sessionRecord: SessionRecord | undefined;
-  level: Level | undefined;
-  passedLevels: Level[] = [];
+  course: Course | undefined;
+  passedCourses: Course[] = [];
 
   private readonly planner: Planner;
   private readonly recorder: SessionRecorder;
@@ -135,8 +137,8 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     this.questionNumber = 1;
     this.score = new SessionScore();
     this.sessionRecord = undefined;
-    this.level = this.model.practiceMode === "path" ? this.model.selectedLevel : undefined;
-    this.passedLevels = [];
+    this.course = this.model.practiceMode === "path" ? this.model.selectedCourse : undefined;
+    this.passedCourses = [];
     this.recorder.start();
     this.planner.fixedKey = practiceKey === "random" ? undefined : practiceKey;
     // The question shown before Start, or the last one of the previous session, mustn't
@@ -276,17 +278,22 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   }
 
   private saveRecord(record: SessionRecord): void {
-    this.passedLevels.push(...this.model.recordSession(record));
+    this.passedCourses.push(...this.model.recordSession(record));
   }
 
-  /** The level's notes on the path; in free practice the learner's set, which may change mid-session. */
+  /** The course's core exercise on the path; undefined in free practice. */
+  private get courseExercise(): Exercise | undefined {
+    return this.course === undefined ? undefined : coreExercises(this.course)[0];
+  }
+
+  /** The exercise's notes on the path; in free practice the learner's set, which may change mid-session. */
   private get noteSet(): NoteSet {
-    return this.level?.noteSet ?? this.model.noteSet;
+    return this.courseExercise?.params.tones ?? this.model.noteSet;
   }
 
-  /** The level's context on the path, whatever the learner's setting. */
+  /** The exercise's context on the path, whatever the learner's setting. */
   private get context(): KeyContext {
-    return this.level?.context ?? this.model.settings.context;
+    return this.courseExercise?.params.context ?? this.model.settings.context;
   }
 
   private countReplay(): void {
@@ -299,11 +306,13 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     if (previousPart) this.saveRecord(previousPart);
   }
 
-  /** The path asks Identify; free practice asks what the learner chose, with the level's or the learner's context, cadence and range. */
+  /** The path asks its course's exercise; free practice asks what the learner chose, with the course's or the learner's context, cadence and range. */
   private makeExercise(): ActiveExercise {
     const { exerciseType, dictationLength, dictationStartOnDo } = this.model.settings;
     const params = { tones: this.tones, context: this.context, cadenceFrequency: this.cadenceFrequency, range: this.targetRange };
-    if (this.level !== undefined || exerciseType === "identify") return activeExercise(identify, params);
+    const courseExercise = this.courseExercise;
+    if (courseExercise !== undefined) return { ...activeExercise(identify, params), difficulty: courseExercise.difficulty };
+    if (exerciseType === "identify") return activeExercise(identify, params);
     return activeExercise(dictation, { ...params, length: dictationLength, shapes: melodyShapes, startOn: dictationStartOnDo ? "do" : "any" });
   }
 
@@ -315,11 +324,11 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   }
 
   private get cadenceFrequency(): CadenceFrequency {
-    return this.level?.cadenceFrequency ?? "every";
+    return this.courseExercise?.params.cadenceFrequency ?? "every";
   }
 
   private get targetRange(): KeyboardRange {
-    return this.level?.targetRange ?? freePracticeTargetRange;
+    return this.courseExercise?.params.range ?? freePracticeTargetRange;
   }
 
   /** The settings of the current question: its note set, and the key and length the session started with. */
@@ -335,7 +344,7 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
       ...(fixedKey === undefined ? {} : { practiceKey: fixedKey }),
       ...(this.questionCount === null ? {} : { questionCount: this.questionCount }),
       playKeyArpeggio,
-      ...(this.level === undefined ? {} : { level: this.level.id }),
+      ...(this.course === undefined ? {} : { level: this.course.id }),
     };
   }
 

@@ -7,10 +7,24 @@ import {
   defaultNoteSet,
   defaultPracticeSettings,
   fixedUtcOffset,
+  masteryProgress,
   resolveNoteSet,
-  unlockProgress,
 } from "../../src/core";
-import type { ExerciseTypeID, Item, Level, LevelPath, NoteEvent, NoteResult, NoteSet, PathProgress, Pitch, PracticeSettings, SessionRecord, UnlockProgress } from "../../src/core";
+import type {
+  Course,
+  Curriculum,
+  CurriculumProgress,
+  Exercise,
+  ExerciseTypeID,
+  Item,
+  MasteryProgress,
+  NoteEvent,
+  NoteResult,
+  NoteSet,
+  Pitch,
+  PracticeSettings,
+  SessionRecord,
+} from "../../src/core";
 import { changeEvent } from "../../src/app/contracts";
 import type { AppModelApi, PracticeSessionApi } from "../../src/app/contracts";
 import { PracticePath } from "../../src/app/practicePath";
@@ -41,23 +55,23 @@ export class FakeModel extends EventTarget implements AppModelApi {
   }
 
   get practiceMode(): PracticeMode { return this.practicePath.mode; }
-  get levelPath(): LevelPath { return this.practicePath.path; }
-  get pathProgress(): PathProgress { return this.practicePath.progress; }
-  get suggestedLevel(): Level | undefined { return this.practicePath.suggestedLevel; }
-  get selectedLevel(): Level { return this.practicePath.selectedLevel; }
+  get curriculum(): Curriculum { return this.practicePath.curriculum; }
+  get curriculumProgress(): CurriculumProgress { return this.practicePath.progress; }
+  get suggestedCourse(): Course | undefined { return this.practicePath.suggestedCourse; }
+  get selectedCourse(): Course { return this.practicePath.selectedCourse; }
 
   setPracticeMode(mode: PracticeMode): void {
     this.practicePath.setMode(mode);
     this.dispatchEvent(new Event(changeEvent));
   }
 
-  selectLevel(id: string): void {
-    this.practicePath.selectLevel(id);
+  selectCourse(id: string): void {
+    this.practicePath.selectCourse(id);
     this.dispatchEvent(new Event(changeEvent));
   }
 
-  unlockProgress(level: Level): UnlockProgress {
-    return unlockProgress(level, this.sessionHistory, utcOffset);
+  masteryProgress(exercise: Exercise): MasteryProgress {
+    return masteryProgress(exercise, this.sessionHistory, utcOffset);
   }
 
   saveNoteSet(noteSet: NoteSet): void {
@@ -84,7 +98,7 @@ export class FakeModel extends EventTarget implements AppModelApi {
     this.dispatchEvent(new Event(changeEvent));
   }
 
-  recordSession(record: SessionRecord): Level[] {
+  recordSession(record: SessionRecord): Course[] {
     this.sessionHistory.add(record);
     const passed = this.practicePath.recordSession(record, this.sessionHistory, utcOffset);
     this.dispatchEvent(new Event(changeEvent));
@@ -113,8 +127,8 @@ export class FakeSession extends EventTarget implements PracticeSessionApi {
   questionCount: number | null = 20;
   questionNumber = 1;
   sessionRecord: SessionRecord | undefined;
-  level: Level | undefined;
-  passedLevels: Level[] = [];
+  course: Course | undefined;
+  passedCourses: Course[] = [];
   startCalls = 0;
   nextCalls = 0;
   endCalls = 0;

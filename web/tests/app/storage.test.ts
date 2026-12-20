@@ -1,20 +1,34 @@
 import { describe, expect, it } from "vitest";
-import { ScaleDegree as D, SessionHistory, Statistics, defaultPracticeSettings } from "../../src/core";
 import {
+  ScaleDegree as D,
+  SessionHistory,
+  Statistics,
+  classicLevels,
+  coreExercises,
+  defaultPracticeSettings,
+  exerciseIdentityOf,
+} from "../../src/core";
+import {
+  clearCurriculumProgress,
+  loadCurriculumID,
+  loadCurriculumProgress,
   loadPathProgress,
   loadPracticeMode,
+  loadSelectedCourseID,
   loadSelectedLevelID,
   loadSessionHistory,
   loadSettings,
   loadStatistics,
-  savePathProgress,
+  migrateToCurricula,
+  saveCurriculumID,
+  saveCurriculumProgress,
   savePracticeMode,
-  saveSelectedLevelID,
+  saveSelectedCourseID,
   saveSessionHistory,
   saveSettings,
   saveStatistics,
 } from "../../src/app/storage";
-import { FakeStorage, sampleSessionRecord, sampleSessionRecordVersion1 } from "./fakes";
+import { FakeStorage, courseSessionRecord, sampleSessionRecord, sampleSessionRecordVersion1 } from "./fakes";
 
 describe("storage", () => {
   it("round-trips settings under earTrainer.settings", () => {
@@ -151,14 +165,10 @@ describe("storage", () => {
       expect(loadPracticeMode(storage)).toBe("path");
     });
 
-    it("round-trips each path's progress under earTrainer.pathProgress", () => {
+    it("reads each path's progress saved before curricula under earTrainer.pathProgress", () => {
       const storage = new FakeStorage();
-      savePathProgress(storage, "majorKeys", { passedLevelIDs: ["majorKeys.1", "majorKeys.2"] });
-      savePathProgress(storage, "other", { passedLevelIDs: ["other.1"] });
-      expect(JSON.parse(storage.getItem("earTrainer.pathProgress")!)).toEqual({
-        majorKeys: { passedLevelIDs: ["majorKeys.1", "majorKeys.2"] },
-        other: { passedLevelIDs: ["other.1"] },
-      });
+      const saved = { majorKeys: { passedLevelIDs: ["majorKeys.1", "majorKeys.2"] }, other: { passedLevelIDs: ["other.1"] } };
+      storage.setItem("earTrainer.pathProgress", JSON.stringify(saved));
       expect(loadPathProgress(storage, "majorKeys")).toEqual({ passedLevelIDs: ["majorKeys.1", "majorKeys.2"] });
     });
 
@@ -168,33 +178,148 @@ describe("storage", () => {
       ["a list", "[]"],
       ["another path only", JSON.stringify({ other: { passedLevelIDs: ["other.1"] } })],
       ["ids that aren't strings", JSON.stringify({ majorKeys: { passedLevelIDs: [1] } })],
-    ])("has no progress for %s", (_, text) => {
+    ])("has no path progress for %s", (_, text) => {
       const storage = new FakeStorage();
       if (text !== undefined) storage.setItem("earTrainer.pathProgress", text);
       expect(loadPathProgress(storage, "majorKeys")).toEqual({ passedLevelIDs: [] });
     });
 
-    it("round-trips and removes the chosen level under earTrainer.selectedLevel", () => {
-      const storage = new FakeStorage();
-      saveSelectedLevelID(storage, "majorKeys.4");
-      expect(loadSelectedLevelID(storage)).toBe("majorKeys.4");
-      saveSelectedLevelID(storage, undefined);
-      expect(storage.items.has("earTrainer.selectedLevel")).toBe(false);
-      expect(loadSelectedLevelID(storage)).toBeUndefined();
-    });
-
-    it.each([["malformed JSON", "{not"], ["a number", "4"]])("has no chosen level for %s", (_, text) => {
-      const storage = new FakeStorage();
-      storage.setItem("earTrainer.selectedLevel", text);
-      expect(loadSelectedLevelID(storage)).toBeUndefined();
-    });
+    it.each([["a level id", '"majorKeys.4"', "majorKeys.4"], ["malformed JSON", "{not", undefined], ["a number", "4", undefined]])(
+      "reads the level chosen before curricula from %s",
+      (_, text, id) => {
+        const storage = new FakeStorage();
+        storage.setItem("earTrainer.selectedLevel", text);
+        expect(loadSelectedLevelID(storage)).toBe(id);
+      },
+    );
 
     it("ignores failed writes", () => {
       const storage = new FakeStorage();
       storage.failWrites = true;
       expect(() => savePracticeMode(storage, "free")).not.toThrow();
-      expect(() => savePathProgress(storage, "majorKeys", { passedLevelIDs: [] })).not.toThrow();
-      expect(() => saveSelectedLevelID(storage, "majorKeys.1")).not.toThrow();
+      expect(() => saveCurriculumProgress(storage, "classic", { passedCourseIDs: [], masteredExercises: {} })).not.toThrow();
+      expect(() => saveSelectedCourseID(storage, "majorKeys.1")).not.toThrow();
+      expect(() => migrateToCurricula(storage, new SessionHistory(), new Date())).not.toThrow();
+    });
+  });
+
+  describe("curricula", () => {
+    const empty = { passedCourseIDs: [], masteredExercises: {} };
+    const progress = {
+      passedCourseIDs: ["majorKeys.1"],
+      masteredExercises: { "0.0,7.0|cadence|every|oneOctave": "2026-12-19T09:00:00.000Z" },
+    };
+
+    it("round-trips each curriculum's progress under earTrainer.curriculumProgress", () => {
+      const storage = new FakeStorage();
+      saveCurriculumProgress(storage, "classic", progress);
+      saveCurriculumProgress(storage, "other", empty);
+      expect(JSON.parse(storage.getItem("earTrainer.curriculumProgress")!)).toEqual({ classic: progress, other: empty });
+      expect(loadCurriculumProgress(storage, "classic")).toEqual(progress);
+    });
+
+    it.each([
+      ["nothing stored", undefined],
+      ["malformed JSON", "{not"],
+      ["a list", "[]"],
+      ["another curriculum only", JSON.stringify({ other: progress })],
+      ["ids that aren't strings", JSON.stringify({ classic: { ...progress, passedCourseIDs: [1] } })],
+      ["no mastered exercises", JSON.stringify({ classic: { passedCourseIDs: [] } })],
+      ["a mastery time that isn't a string", JSON.stringify({ classic: { passedCourseIDs: [], masteredExercises: { a: 1 } } })],
+    ])("has no curriculum progress for %s", (_, text) => {
+      const storage = new FakeStorage();
+      if (text !== undefined) storage.setItem("earTrainer.curriculumProgress", text);
+      expect(loadCurriculumProgress(storage, "classic")).toEqual(empty);
+    });
+
+    it("clears every curriculum's progress", () => {
+      const storage = new FakeStorage();
+      saveCurriculumProgress(storage, "classic", progress);
+      clearCurriculumProgress(storage);
+      expect(storage.getItem("earTrainer.curriculumProgress")).toBe("{}");
+    });
+
+    it("round-trips the curriculum under earTrainer.curriculum", () => {
+      const storage = new FakeStorage();
+      expect(loadCurriculumID(storage)).toBeUndefined();
+      saveCurriculumID(storage, "classic");
+      expect(storage.getItem("earTrainer.curriculum")).toBe('"classic"');
+      expect(loadCurriculumID(storage)).toBe("classic");
+    });
+
+    it("round-trips and removes the chosen course under earTrainer.selectedCourse", () => {
+      const storage = new FakeStorage();
+      saveSelectedCourseID(storage, "majorKeys.4");
+      expect(loadSelectedCourseID(storage)).toBe("majorKeys.4");
+      saveSelectedCourseID(storage, undefined);
+      expect(storage.items.has("earTrainer.selectedCourse")).toBe(false);
+      expect(loadSelectedCourseID(storage)).toBeUndefined();
+    });
+
+    it.each([["malformed JSON", "{not"], ["a number", "4"]])("has no chosen course for %s", (_, text) => {
+      const storage = new FakeStorage();
+      storage.setItem("earTrainer.selectedCourse", text);
+      expect(loadSelectedCourseID(storage)).toBeUndefined();
+    });
+  });
+
+  describe("migrating to curricula", () => {
+    const now = new Date("2026-12-20T12:00:00.000Z");
+    const [doSol, doMiSol] = classicLevels.courses;
+    const identity = (index: number) => exerciseIdentityOf(coreExercises(classicLevels.courses[index])[0]);
+
+    function migrated(pathProgress: unknown, history = new SessionHistory()) {
+      const storage = new FakeStorage();
+      storage.setItem("earTrainer.pathProgress", JSON.stringify(pathProgress));
+      migrateToCurricula(storage, history, now);
+      return storage;
+    }
+
+    it("passes the Classic levels courses of the Major keys levels passed and masters their exercises", () => {
+      const storage = migrated({ majorKeys: { passedLevelIDs: ["majorKeys.2", "majorKeys.1", "majorKeys.99"] } });
+      expect(loadCurriculumProgress(storage, "classic")).toEqual({
+        passedCourseIDs: ["majorKeys.2", "majorKeys.1"],
+        masteredExercises: { [identity(0)]: now.toISOString(), [identity(1)]: now.toISOString() },
+      });
+    });
+
+    it("dates a mastered exercise by its newest session", () => {
+      const history = new SessionHistory([
+        courseSessionRecord("a", doSol, "2026-12-18T09:00:00.000Z"),
+        courseSessionRecord("b", doSol, "2026-12-19T09:00:00.000Z"),
+        courseSessionRecord("c", doMiSol, "2026-12-19T10:00:00.000Z"),
+      ]);
+      const storage = migrated({ majorKeys: { passedLevelIDs: ["majorKeys.1"] } }, history);
+      expect(loadCurriculumProgress(storage, "classic").masteredExercises).toEqual({ [identity(0)]: "2026-12-19T09:00:00.000Z" });
+    });
+
+    it("leaves the old keys in place", () => {
+      const storage = migrated({ majorKeys: { passedLevelIDs: ["majorKeys.1"] } });
+      expect(loadPathProgress(storage, "majorKeys")).toEqual({ passedLevelIDs: ["majorKeys.1"] });
+    });
+
+    it("moves the chosen level to the chosen course", () => {
+      const storage = new FakeStorage();
+      storage.setItem("earTrainer.selectedLevel", JSON.stringify("majorKeys.4"));
+      migrateToCurricula(storage, new SessionHistory(), now);
+      expect(loadSelectedCourseID(storage)).toBe("majorKeys.4");
+      expect(loadSelectedLevelID(storage)).toBe("majorKeys.4");
+    });
+
+    it("starts with no progress from malformed path progress", () => {
+      const storage = new FakeStorage();
+      storage.setItem("earTrainer.pathProgress", "{not");
+      migrateToCurricula(storage, new SessionHistory(), now);
+      expect(loadCurriculumProgress(storage, "classic")).toEqual({ passedCourseIDs: [], masteredExercises: {} });
+    });
+
+    it("runs only while no curriculum progress is saved", () => {
+      const storage = migrated({ majorKeys: { passedLevelIDs: ["majorKeys.1"] } });
+      clearCurriculumProgress(storage);
+      storage.setItem("earTrainer.selectedLevel", JSON.stringify("majorKeys.4"));
+      migrateToCurricula(storage, new SessionHistory(), now);
+      expect(loadCurriculumProgress(storage, "classic").passedCourseIDs).toEqual([]);
+      expect(loadSelectedCourseID(storage)).toBeUndefined();
     });
   });
 });

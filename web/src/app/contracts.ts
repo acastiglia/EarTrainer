@@ -1,13 +1,15 @@
 import type {
+  Course,
+  Curriculum,
+  CurriculumProgress,
   DegreeRecord,
+  Exercise,
   ExerciseTypeID,
   Item,
+  MasteryProgress,
   NoteResult,
-  Level,
-  LevelPath,
   NoteEvent,
   NoteSet,
-  PathProgress,
   Pitch,
   PracticeSettings,
   ScaleDegree,
@@ -15,7 +17,6 @@ import type {
   SessionRecord,
   SessionScore,
   Statistics,
-  UnlockProgress,
 } from "../core";
 import type { PracticeMode } from "./storage";
 
@@ -37,26 +38,26 @@ export interface AppModelApi extends EventTarget {
   /** The note set `settings.noteSetID` names, built-in or custom; Do, Mi, Sol if there is none. */
   readonly noteSet: NoteSet;
   readonly practiceMode: PracticeMode;
-  readonly levelPath: LevelPath;
-  readonly pathProgress: PathProgress;
-  /** The first level not yet passed; undefined once every level is passed. */
-  readonly suggestedLevel: Level | undefined;
-  /** The level a path session practises: the one chosen from the list, else the suggested one. */
-  readonly selectedLevel: Level;
+  readonly curriculum: Curriculum;
+  readonly curriculumProgress: CurriculumProgress;
+  /** The first course not yet passed; undefined once every course is passed. */
+  readonly suggestedCourse: Course | undefined;
+  /** The course a path session practises: the one chosen from the list, else the suggested one. */
+  readonly selectedCourse: Course;
   updateSettings(changes: Partial<PracticeSettings>): void;
   setPracticeMode(mode: PracticeMode): void;
-  /** Choosing the suggested level makes the selection follow the suggestion again. */
-  selectLevel(id: string): void;
-  /** How the level stands against its unlock rule, in the learner's time zone. */
-  unlockProgress(level: Level): UnlockProgress;
+  /** Choosing the suggested course makes the selection follow the suggestion again. */
+  selectCourse(id: string): void;
+  /** How the exercise stands against the mastery rule, in the learner's time zone. */
+  masteryProgress(exercise: Exercise): MasteryProgress;
   /** Adds a custom set, or replaces the one with the same id, and selects it. */
   saveNoteSet(noteSet: NoteSet): void;
   /** Removes a custom set; if it was selected, Do, Mi, Sol is selected instead. */
   deleteNoteSet(id: string): void;
   record(expected: ScaleDegree, answered: ScaleDegree): void;
-  /** Adds a finished session to the history and saves it; returns the path levels it newly passes. */
-  recordSession(record: SessionRecord): Level[];
-  /** Clears the lifetime statistics, the session history and the path progress. */
+  /** Adds a finished session to the history and saves it; returns the courses it newly passes. */
+  recordSession(record: SessionRecord): Course[];
+  /** Clears the lifetime statistics, the session history and the curriculum progress. */
   resetStatistics(): void;
 }
 
@@ -82,10 +83,10 @@ export interface PracticeSessionApi extends EventTarget {
   readonly questionNumber: number;
   /** The finished session's record; undefined until it finishes, or if nothing was answered. */
   readonly sessionRecord: SessionRecord | undefined;
-  /** The path level the session practises; undefined in free practice. */
-  readonly level: Level | undefined;
-  /** The path levels the session passed. */
-  readonly passedLevels: readonly Level[];
+  /** The course the session practises; undefined in free practice. */
+  readonly course: Course | undefined;
+  /** The courses the session passed. */
+  readonly passedCourses: readonly Course[];
   start(): Promise<void>;
   next(): void;
   end(): void;
