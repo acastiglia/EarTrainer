@@ -6,7 +6,7 @@
 
 Make the web app the only codebase, and reach phones, tablets and desktops from it instead of maintaining a second, SwiftUI app. First make the web app installable and usable offline, as a progressive web app (PWA). That alone gives an installed app on Windows, macOS, Linux, iPhone, iPad and Android. Wrap the same build in **Capacitor** only if an App Store or Play Store listing is wanted, and in **Tauri** only if desktop app stores or installers are. Freeze the SwiftUI app: keep it in the repository, unmaintained, and stop porting features to it.
 
-The cost is the native feel and Apple-only polish of SwiftUI. The gain is that every feature is built once, for every platform, and the rules and CI that keep two cores identical can go.
+Planned answers by singing or playing into a microphone, and by MIDI, fit this choice; [Answering by audio and MIDI](#answering-by-audio-and-midi) covers what each platform needs. The cost is the native feel and Apple-only polish of SwiftUI. The gain is that every feature is built once, for every platform, and the rules and CI that keep two cores identical can go.
 
 ## Where things stand
 
@@ -31,7 +31,34 @@ What the web app can't do as well as SwiftUI, and whether it matters here:
 - **Native controls and feel.** The web UI already follows iOS conventions (grouped settings, segmented switch, sheets). Some details, such as haptics and native pickers, are missing. Minor for this app.
 - **Audio.** Web Audio is enough for the cadence, drone, piano samples and synthesizer; the app already copes with iOS Safari's audio focus rules. Latency matters less here than in a performance app.
 - **Data.** The web app stores everything in the browser. Installed PWAs and wrapped apps keep it; a site visited in a browser tab may lose it after long disuse on Safari. Export and import, already planned for later, would cover backups.
-- **Future features.** MIDI input works in Chrome and Edge (Web MIDI), not Safari; a Capacitor or Tauri plugin could fill the gap. Singing needs microphone access, which all of them allow.
+- **Future input.** Answering by singing or playing into a microphone, and by MIDI controller, are planned (phase 4 of the main proposal). See [Answering by audio and MIDI](#answering-by-audio-and-midi) below; neither rules out the web, but audio input is where it needs most care.
+
+## Answering by audio and MIDI
+
+Added 20 Dec 2026. Answering by voice or an instrument into a microphone, and by a MIDI keyboard, may come later. The platform choice should leave room for them.
+
+**Audio input on the web.** The building blocks are standard and work in all current browsers:
+
+- `getUserMedia` for the microphone. It needs HTTPS, which GitHub Pages has, and the learner's permission each time the browser asks. It works in Safari on iPhone and iPad, including installed home-screen apps.
+- An `AudioWorklet` to run pitch detection off the main thread: an autocorrelation or YIN detector for one sung or played note is a few hundred lines of TypeScript, with no library needed, and fits the core's style of pure, tested functions.
+- Grading by degree in any octave, as now, which suits voices of any range.
+
+What needs care, on every platform:
+
+- **Hearing itself.** The app plays the cadence and the resolution while it listens. Listen only after the prompt ends and stop before feedback plays; rely on the browser's echo cancellation only as a fallback, since it can also suppress a sustained sung note. Recommend headphones.
+- **Latency and stability.** A note counts once the detected pitch is stable for a short time (around 150–250 ms). Browser input latency varies by device but is fine for this; it isn't a live performance.
+- **iOS audio session.** Turning the microphone on in Safari switches the audio session to play-and-record, which can lower playback volume or move it to the earpiece on some iPhones, and the app already works around Safari's audio focus rules. This needs testing on devices early, before building the exercise around it.
+- **Privacy.** Audio is analysed on the device and never stored or sent. Say so when asking for permission.
+
+**In the wrappers.**
+
+- **Capacitor:** the iOS web view supports `getUserMedia` (since iOS 14.3); the app needs a microphone usage description in `Info.plist`, and Android a `RECORD_AUDIO` permission. A native plugin with `AVAudioEngine` is a fallback if the web view's audio session proves unreliable.
+- **Tauri:** macOS needs the microphone entitlement and usage description; Windows' WebView2 supports it; Linux's WebKitGTK support varies by version and needs testing.
+- **SwiftUI** would have the most control (`AVAudioEngine`, the audio session), which is the one place a native app clearly does better. It isn't a reason to keep two codebases now, and Capacitor's plugin route recovers most of it if needed.
+
+**MIDI.** Web MIDI works in Chrome and Edge, including installed PWAs, but not in Safari. On Apple devices that means Capacitor or Tauri with a small MIDI plugin, or no MIDI. A USB or Bluetooth MIDI keyboard on a desktop with Chrome or Edge covers most uses.
+
+**What to do now.** Nothing in the PWA step blocks either. Keep audio playback in one place (the existing player), so a later input mode can pause and resume it around listening, and keep answer handling pitch-based, as `grade` already is, so a detected pitch is just another answer.
 
 ## Recommendation
 
@@ -69,3 +96,4 @@ Each step is a pull request.
 2. **Desktop.** Is installing the PWA from Chrome, Edge or Safari enough on desktop, or are downloadable installers wanted?
 3. **Offline samples.** Precache the piano samples (about 0.8 MB) on first load, or cache them as they are first used? More instruments would make this bigger; the instrument sounds proposal loads them on demand.
 4. **Name and icon.** An installed app needs an icon and a short name. Is "Ear Trainer" right, given the naming discussion, and who makes the icon?
+5. **Audio input on iPhone.** Before audio answers are designed, try microphone input in an installed PWA on a few iPhones, to see whether the play-and-record switch is acceptable or a Capacitor plugin is needed.
