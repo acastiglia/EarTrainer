@@ -56,7 +56,8 @@ export class PracticePath {
   }
 
   /**
-   * Passes the levels whose rule `history`, which already holds `record`, now meets, and returns them.
+   * Passes the levels whose rule `history`, which already holds `record`, now meets, with the earlier levels
+   * they include, and returns them.
    * Passing the chosen level makes the selection follow the suggestion again.
    */
   recordSession(record: SessionRecord, history: SessionHistory, utcOffset: UtcOffset): Level[] {

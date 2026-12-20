@@ -242,11 +242,30 @@ describe("path progress", () => {
     expect(suggestedLevel({ passedLevelIDs: levels.map(({ id }) => id) }, majorKeysPath)).toBeUndefined();
   });
 
-  it("passes the levels of the session's exercise whose rule is met, in any order", () => {
+  it("passes a level whose rule is met, in any order, with the earlier levels it includes", () => {
     const records = passing(levels[9]);
     const history = new SessionHistory(records);
-    expect(newlyPassedLevels(emptyPathProgress, records[2], majorKeysPath, history, utc)).toEqual([levels[9]]);
+    expect(newlyPassedLevels(emptyPathProgress, records[2], majorKeysPath, history, utc)).toEqual(levels.slice(0, 10));
     expect(newlyPassedLevels(emptyPathProgress, records[1], majorKeysPath, new SessionHistory(records.slice(0, 2)), utc)).toEqual([]);
+  });
+
+  it("doesn't pass earlier levels again", () => {
+    const records = passing(levels[5]);
+    const progress = { passedLevelIDs: ["majorKeys.1", "majorKeys.2"] };
+    const passed = newlyPassedLevels(progress, records[2], majorKeysPath, new SessionHistory(records), utc);
+    expect(passed.map(({ id }) => id)).toEqual(["majorKeys.3", "majorKeys.4", "majorKeys.5", "majorKeys.6"]);
+  });
+
+  it("passes only the earlier levels whose notes the passed level includes", () => {
+    const note = (degree: ScaleDegree) => ({ degree, octave: 0 });
+    const solLaTi = makeLevel("a", "Sol, La, Ti", [note(7), note(9), note(11)], [])!;
+    const doRe = makeLevel("b", "Do, Re", [note(0), note(2)], [])!;
+    const doReMi = makeLevel("c", "Do, Re, Mi", [note(0), note(2), note(4)], [note(4)])!;
+    const later = makeLevel("d", "Do, Mi", [note(0), note(4)], [])!;
+    const custom = { id: "custom", title: "Custom", levels: [solLaTi, doRe, doReMi, later], locksLevels: false };
+    const records = passing(doReMi);
+    const passed = newlyPassedLevels(emptyPathProgress, records[2], custom, new SessionHistory(records), utc);
+    expect(passed.map(({ id }) => id)).toEqual(["b", "c"]);
   });
 
   it("doesn't pass a level again", () => {

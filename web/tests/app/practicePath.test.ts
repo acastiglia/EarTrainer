@@ -74,8 +74,8 @@ describe("PracticePath", () => {
     const practicePath = new PracticePath(storage);
     practicePath.selectLevel(levels[3].id);
     pass(practicePath, levels[3]);
-    expect(practicePath.selectedLevel).toBe(levels[0]);
-    expect(new PracticePath(storage).selectedLevel).toBe(levels[0]);
+    expect(practicePath.selectedLevel).toBe(levels[4]);
+    expect(new PracticePath(storage).selectedLevel).toBe(levels[4]);
   });
 
   it("keeps a chosen level when another level is passed", () => {

@@ -27,16 +27,39 @@ final class PathProgressTests: XCTestCase {
         let sessions = passingSessions(of: level)
         let history = SessionHistory(records: sessions)
         let progress = PathProgress()
-        XCTAssertEqual(progress.newlyPassedLevels(after: sessions[2], on: path, history: history, timeZone: utc), [level])
+        XCTAssertEqual(progress.newlyPassedLevels(after: sessions[2], on: path, history: history, timeZone: utc),
+                       Array(path.levels.prefix(4)))
         XCTAssertEqual(progress.newlyPassedLevels(after: sessions[1], on: path, history: SessionHistory(records: Array(sessions.prefix(2))),
                                                   timeZone: utc), [])
     }
 
-    func testAnyLevelCanPassOutOfOrder() {
+    func testPassingALaterLevelPassesTheEarlierLevelsItIncludes() {
         let level = path.levels[9]
         let sessions = passingSessions(of: level)
         let passed = PathProgress().newlyPassedLevels(after: sessions[2], on: path, history: SessionHistory(records: sessions), timeZone: utc)
-        XCTAssertEqual(passed, [level])
+        XCTAssertEqual(passed, Array(path.levels.prefix(10)))
+    }
+
+    func testEarlierLevelsAlreadyPassedArentPassedAgain() {
+        let level = path.levels[5]
+        let sessions = passingSessions(of: level)
+        let progress = PathProgress(passedLevelIDs: ["majorKeys.1", "majorKeys.2"])
+        let passed = progress.newlyPassedLevels(after: sessions[2], on: path, history: SessionHistory(records: sessions), timeZone: utc)
+        XCTAssertEqual(passed.map(\.id), ["majorKeys.3", "majorKeys.4", "majorKeys.5", "majorKeys.6"])
+    }
+
+    func testOnlyEarlierLevelsWhoseNotesAreIncludedArePassed() {
+        let solLaTi = Level(id: "a", title: "Sol, La, Ti", notes: [PresetNote(.five), PresetNote(.six), PresetNote(.seven)],
+                            newNotes: [])!
+        let doRe = Level(id: "b", title: "Do, Re", notes: [PresetNote(.one), PresetNote(.two)], newNotes: [])!
+        let doReMi = Level(id: "c", title: "Do, Re, Mi", notes: [PresetNote(.one), PresetNote(.two), PresetNote(.three)],
+                           newNotes: [PresetNote(.three)])!
+        let later = Level(id: "d", title: "Do, Mi", notes: [PresetNote(.one), PresetNote(.three)], newNotes: [])!
+        let custom = LevelPath(id: "custom", title: "Custom", levels: [solLaTi, doRe, doReMi, later], locksLevels: false)
+        let sessions = passingSessions(of: doReMi)
+        let passed = PathProgress().newlyPassedLevels(after: sessions[2], on: custom, history: SessionHistory(records: sessions),
+                                                      timeZone: utc)
+        XCTAssertEqual(passed.map(\.id), ["b", "c"])
     }
 
     func testALevelAlreadyPassedIsntPassedAgain() {

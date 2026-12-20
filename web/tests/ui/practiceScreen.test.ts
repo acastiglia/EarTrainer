@@ -716,17 +716,27 @@ describe("practice-screen on the path", () => {
     }
 
     it("says the level passed and offers the next suggested level", async () => {
-      const { model, session, screen } = finish(levels[5], 10, [levels[5]], (model) => passLevel(model, 5));
+      const { model, session, screen } = finish(levels[5], 10, levels.slice(0, 6), (model) => passLevel(model, 5));
       expect(text(screen.querySelector(".level-result"))).toBe("✓ Level 6 · Fa passed");
-      expect(text(screen.querySelector(".next-level"))).toBe("Next: Level 1 · Do, Sol");
+      expect(text(screen.querySelector(".earlier-passed"))).toBe("Also marked passed: Levels 1–5");
+      expect(text(screen.querySelector(".next-level"))).toBe("Next: Level 7 · Ti");
       expect(screen.querySelector(".unlock-rows")).toBeNull();
       expect(screen.querySelector("[data-action=restart]")).toBeNull();
-      button(screen, "Start Level 1").click();
+      button(screen, "Start Level 7").click();
       await Promise.resolve();
       await Promise.resolve();
-      expect(model.selectedLevel).toBe(levels[0]);
+      expect(model.selectedLevel).toBe(levels[6]);
       expect(session.resetCalls).toBe(1);
       expect(session.startCalls).toBe(1);
+    });
+
+    it("lists earlier levels marked passed as ranges, and names a single one", () => {
+      const several = finish(levels[5], 10, [levels[0], levels[2], levels[3], levels[5]]).screen;
+      expect(text(several.querySelector(".earlier-passed"))).toBe("Also marked passed: Levels 1, 3–4");
+      const one = finish(levels[1], 10, [levels[0], levels[1]]).screen;
+      expect(text(one.querySelector(".earlier-passed"))).toBe("Also marked passed: Level 1");
+      const none = finish(levels[1], 10, [levels[1]]).screen;
+      expect(none.querySelector(".earlier-passed")).toBeNull();
     });
 
     it("says every level is passed after the last one", () => {

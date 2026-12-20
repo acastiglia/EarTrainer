@@ -703,8 +703,8 @@ describe("path levels", () => {
     await answerAll(session, 10);
     expect(session.level).toBeUndefined();
     expect(session.sessionRecord!.settings).not.toHaveProperty("level");
-    expect(session.passedLevels).toEqual([doMiSol]);
-    expect(model.pathProgress.passedLevelIDs).toEqual([doMiSol.id]);
+    expect(session.passedLevels).toEqual([levels[0], doMiSol]);
+    expect(model.pathProgress.passedLevelIDs).toEqual([levels[0].id, doMiSol.id]);
   });
 
   it("forgets the passed levels when the next session starts", async () => {
