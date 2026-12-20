@@ -141,6 +141,45 @@ As with the modes, a minor triad is shown as the **notes** the learner hears ove
 
 That is 6 packs and about 21 distinct sets, against 7 built-ins. Set titles in a pack are names, not note lists ("Arpeggio + blue notes"), and the notes are shown beside them in the browser and on the start card.
 
+## Cadences (added 20 Dec 2026)
+
+Every question today starts with the same I–IV–V–I cadence (or a drone). A note is heard against whatever key the cadence sets up, so for several packs the cadence matters as much as the notes: Mixolydian heard after a cadence with ♭VII sounds like a mode, and after I–IV–V–I it sounds like major with a wrong note. Packs can therefore come with **cadences** as well as note sets.
+
+### Cadence types
+
+A cadence type is a short chord sequence on the tonic, written as Roman numerals in the key. The voicings follow today's cadence: four voices, the bass on the root, the upper voices moving by the smallest steps, and the last chord the tonic in the same voicing as the first, so the ear settles on do.
+
+| Cadence | Chords | Sets it serves | Tonic heard |
+| --- | --- | --- | --- |
+| **Standard** (today's) | I–IV–V–I | Everything; the default | Major |
+| Dominant seventh | I–IV–V7–I | Bluegrass, the Major keys path if testing prefers it | Major |
+| Blues | I7–IV7–I7–V7–I7 | Blues sets, Dominant seventh arpeggio | Major with ♭7 |
+| Mixolydian | I–♭VII–IV–I | Mixolydian, Arpeggio + blue notes | Major with ♭7 |
+| Lydian | I–II–I | Lydian | Major with ♯4 |
+| Jazz ii–V–I | ii7–V7–Imaj7 | Jazz chord tones, guide tones | Major |
+| **Later:** Dorian | i–IV–i | Dorian | Minor |
+| **Later:** Aeolian | i–♭VI–♭VII–i | Aeolian, Minor pentatonic | Minor |
+| **Later:** Phrygian | i–♭II–i | Phrygian | Minor |
+| **Later:** Harmonic minor | i–iv–V–i | Minor keys (phase 2) | Minor |
+
+The first six keep a major tonic, so the labels, resolutions and answers work as today. The four marked Later set up a **minor** tonic. With do-based labels (Dorian as do, re, me, fa, sol, la, te), they would let the modal sets the catalogue marks Later ship before full minor keys, because the cadence, not a key signature, is what makes the ear hear the mode. Whether to do that, or wait for minor keys with their label choice (do-based or la-based), is an open question below.
+
+### How a set gets its cadence
+
+- A pack set may name a **cadence type**; most don't, and use Standard. Built-in and custom sets use Standard unless the learner picks another.
+- **Settings › Context** keeps Cadence or Drone, and gains **Cadence chords**: *Follow the note set* (the default) or one fixed type. *Follow* uses the set's cadence, or Standard for a set without one.
+- The note set editor gains an optional **Cadence** picker, so a learner's own set can name one too.
+- Path levels already have a `context`; a level can name a cadence type in the same way, which is how a later Blues or Bluegrass path would use them.
+- **Replay cadence** and the key arpeggio play the chosen cadence. The arpeggio stays the tonic triad (major, or minor for the Later types).
+
+### Exercise identity
+
+The cadence changes what the ear hears, so it is part of the **exercise identity**: the context part becomes the cadence type, for example `cadence.blues`. The Standard cadence keeps today's `cadence`, so every existing session, statistic and level stays the same exercise. Sessions after a different cadence are compared only with each other, as drone sessions already are.
+
+### In the cores and plan
+
+`CadenceType` (id, title, chords as offsets from the tonic per voice, and the tonic quality) in both cores, with the events checked across cores in a new fixture (every type in every key), as `events.json` checks today's cadence. Resolutions are unchanged for the major-tonic types. This adds two steps to the plan: cadence types in the cores (after step 1), and the setting, the editor picker and pack sets naming their cadence on the web (after step 3); the native app follows in step 4.
+
 ## UI
 
 The UI has two jobs: let a learner find and add a pack, and keep the Notes picker as short as it is now for those who never do.
@@ -287,14 +326,16 @@ Two future features are likely to get more out of packs than free practice does.
 
 ## Implementation plan
 
-Each step is its own pull request and leaves the app working. Steps 1 to 3 deliver packs on the web, 4 to the native app, 5 and 6 are follow-ups.
+Each step is its own pull request and leaves the app working. Steps 1 to 3 deliver packs on the web, 4 to the native app, 5 and 6 are follow-ups. Cadence types (see [Cadences](#cadences-added-20-dec-2026)) add steps 1b and 3b.
 
 | Step | What | Where |
 | --- | --- | --- |
 | 1 | **Packs in the cores.** `NotePack`, the six-pack catalogue, resolution with added packs, the id codec, `fixtures/note-packs.json`, tests including a check that every catalogue set is valid and that ids are unique and match their slugs | Both cores, fixtures |
+| 1b | **Cadence types in the cores.** `CadenceType` with the six major-tonic types, events for each, `fixtures/cadences.json`, and the context part of the exercise identity (Standard unchanged) | Both cores, fixtures |
 | 2 | **Added packs on the web.** `earTrainer.notePacks` storage, `AppModel` support, the picker's pack groups and a **More Note Sets…** entry that, until step 3, is hidden | Web |
 | 3 | **The pack browser on the web.** The sheet with summaries, expandable sets, Hear It, Add and Remove, the live region and the removal fallback, plus screenshots | Web |
-| 4 | **Packs natively.** `UserDefaults` storage, picker groups, the browser sheet with Hear It, Add and Remove | Native |
+| 3b | **Cadences on the web.** Settings › Cadence chords (Follow the note set or a fixed type), the editor's Cadence picker, pack sets naming their cadence, Replay cadence | Web |
+| 4 | **Packs natively.** `UserDefaults` storage, picker groups, the browser sheet with Hear It, Add and Remove, and the cadence types | Native |
 | 5 | **Duplicate to My Note Sets** from the picker, on both platforms | Web, native |
 | 6 | **Export and import** of packs as JSON (see above), with the `userpack-` ids and the Imported list. Left out until the owner wants sharing | Both cores, both apps |
 
@@ -306,6 +347,7 @@ Each step includes its tests; steps that change a UI get screenshots from the ex
 - **Upper do.** Pack sets are octave 0 except the major pentatonic, which includes upper do so it is exactly level 5. Should arpeggio and blues sets include upper do for a more melodic feel? It changes their identity from the same notes without upper do.
 - **Set titles.** Built-in sets are titled by their notes ("Do, Mi, Sol"); pack sets are titled by name, with the notes beside them in the browser. In the picker's closed state only the title shows. Should the start card show the notes under the picker?
 - **Modes need a minor cadence.** Dorian, Aeolian, Phrygian and Locrian wait for minor keys; whether the packs' later versions arrive with that work or earlier is open. When minor keys arrive a pack set will need a mode ([note sets proposal](note-sets-and-levels.md#open-questions)), so packs will get a `mode` field with a major default and fixtures for both.
+- **Cadences.** Is the list of cadence types right, and should the Dominant seventh cadence replace Standard for everyone? Should the minor-tonic cadences (Dorian, Aeolian, Phrygian) ship early with do-based labels, so the modal sets can leave Later, or wait for minor keys and their label choice? And should a set's own cadence be the default (*Follow the note set*), or should learners opt in?
 - **Paths in packs.** Whether a pack should be able to carry levels (a short Blues path, for example) and when, likely together with customised learning paths (see [Later uses](#later-uses)). This proposal leaves room but does not plan it.
 - **Default packs.** Whether any pack, such as Pentatonic, should be on by default for new learners. The proposal says none, to keep the picker as it is.
 - **Pack updates.** Ids are stable and a pack's sets can grow between releases. Whether learners should be told when a pack they added gains sets.
