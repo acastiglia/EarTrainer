@@ -27,7 +27,7 @@ All of this lives in both cores (Swift and TypeScript), with shared fixtures, as
 | `title` | Shown in pickers; custom sets default to their notes, for example "Mi, Fa, Ti" |
 | `notes` | The `PresetNote`s it asks for, kept sorted and without duplicates |
 
-- A set needs at least **two distinct degrees**, because the generator never asks the same degree twice in a row.
+- A set needs at least **two distinct degrees**, so there is something to tell apart. (The generator first never asked the same degree twice in a row; since 20 Dec 2026 a repeat is allowed at half the weight of each other degree.)
 - Notes may span **two octaves** (octave 0 or 1), as Do, Mi, Sol, Do already does. The one-octave keyboard runs from do to upper do in the current key, so it already fits any set whose only octave-1 note is upper do. For sets with other octave-1 notes, the keyboard shows the two octaves from do to the do two octaves up, **in the current key**. Today's two-octave range is fixed at C4–C6, which can't hold, say, upper re in the key of B, so step 1 makes it key-relative.
 - The six presets become built-in note sets with the same ids and titles, so saved settings and statistics keep working. `DegreePreset` is removed once nothing uses it.
 - Custom sets are saved on the device, on the web under `earTrainer.noteSets`. If the selected set is deleted, practice falls back to Do, Mi, Sol.
