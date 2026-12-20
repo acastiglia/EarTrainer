@@ -1,9 +1,15 @@
-import { SessionHistory, Statistics, defaultPracticeSettings, parsePracticeSettings, parseSessionRecord } from "../core";
-import type { PracticeSettings, SessionRecord } from "../core";
+import { SessionHistory, Statistics, defaultPracticeSettings, emptyPathProgress, parsePathProgress, parsePracticeSettings, parseSessionRecord } from "../core";
+import type { PathProgress, PracticeSettings, SessionRecord } from "../core";
 
 export const settingsKey = "earTrainer.settings";
 export const statisticsKey = "earTrainer.statistics";
 export const sessionsKey = "earTrainer.sessions";
+export const practiceModeKey = "earTrainer.practiceMode";
+export const pathProgressKey = "earTrainer.pathProgress";
+export const selectedLevelKey = "earTrainer.selectedLevel";
+
+/** Practising the levels of a path, or any note set with the learner's own settings. */
+export type PracticeMode = "path" | "free";
 
 function readJSON(storage: Storage, key: string): unknown {
   const text = storage.getItem(key);
@@ -58,4 +64,59 @@ export function loadSessionHistory(storage: Storage): SessionHistory {
 
 export function saveSessionHistory(storage: Storage, history: SessionHistory): void {
   writeJSON(storage, sessionsKey, history.records);
+}
+
+/** Path unless free practice was saved, so new learners start on the path. */
+export function loadPracticeMode(storage: Storage): PracticeMode {
+  try {
+    return readJSON(storage, practiceModeKey) === "free" ? "free" : "path";
+  } catch {
+    return "path";
+  }
+}
+
+export function savePracticeMode(storage: Storage, mode: PracticeMode): void {
+  writeJSON(storage, practiceModeKey, mode);
+}
+
+function readPathProgresses(storage: Storage): Record<string, unknown> {
+  try {
+    const json = readJSON(storage, pathProgressKey);
+    return typeof json === "object" && json !== null && !Array.isArray(json) ? (json as Record<string, unknown>) : {};
+  } catch {
+    return {};
+  }
+}
+
+/** The progress saved for a path; none if it is missing or malformed. */
+export function loadPathProgress(storage: Storage, pathID: string): PathProgress {
+  return parsePathProgress(readPathProgresses(storage)[pathID]) ?? emptyPathProgress;
+}
+
+/** Saves one path's progress, keeping the other paths'. */
+export function savePathProgress(storage: Storage, pathID: string, progress: PathProgress): void {
+  writeJSON(storage, pathProgressKey, { ...readPathProgresses(storage), [pathID]: progress });
+}
+
+/** The id of the level the learner chose, if any. */
+export function loadSelectedLevelID(storage: Storage): string | undefined {
+  try {
+    const json = readJSON(storage, selectedLevelKey);
+    return typeof json === "string" ? json : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Undefined removes the saved choice. */
+export function saveSelectedLevelID(storage: Storage, id: string | undefined): void {
+  if (id !== undefined) {
+    writeJSON(storage, selectedLevelKey, id);
+    return;
+  }
+  try {
+    storage.removeItem(selectedLevelKey);
+  } catch {
+    return;
+  }
 }

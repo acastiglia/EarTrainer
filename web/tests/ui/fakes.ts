@@ -1,7 +1,23 @@
-import { Question, ScaleDegree, SessionHistory, SessionScore, Statistics, defaultNoteSet, defaultPracticeSettings, resolveNoteSet } from "../../src/core";
-import type { NoteEvent, NoteSet, Pitch, PracticeSettings, SessionRecord } from "../../src/core";
+import {
+  Question,
+  ScaleDegree,
+  SessionHistory,
+  SessionScore,
+  Statistics,
+  defaultNoteSet,
+  defaultPracticeSettings,
+  fixedUtcOffset,
+  resolveNoteSet,
+  unlockProgress,
+} from "../../src/core";
+import type { Level, LevelPath, NoteEvent, NoteSet, PathProgress, Pitch, PracticeSettings, SessionRecord, UnlockProgress } from "../../src/core";
 import { changeEvent } from "../../src/app/contracts";
 import type { AppModelApi, PracticeSessionApi } from "../../src/app/contracts";
+import { PracticePath } from "../../src/app/practicePath";
+import type { PracticeMode } from "../../src/app/storage";
+import { FakeStorage } from "../app/fakes";
+
+const utcOffset = fixedUtcOffset(0);
 
 export class FakeModel extends EventTarget implements AppModelApi {
   settings: PracticeSettings = { ...defaultPracticeSettings };
@@ -13,6 +29,7 @@ export class FakeModel extends EventTarget implements AppModelApi {
   customNoteSets: NoteSet[] = [];
   played: (readonly NoteEvent[])[] = [];
   stopCalls = 0;
+  practicePath = new PracticePath(new FakeStorage());
   player = {
     unlock: async () => { this.unlockCalls += 1; },
     play: (events: readonly NoteEvent[]) => { this.played.push(events); },
@@ -21,6 +38,26 @@ export class FakeModel extends EventTarget implements AppModelApi {
 
   get noteSet(): NoteSet {
     return resolveNoteSet(this.settings.noteSetID, this.customNoteSets);
+  }
+
+  get practiceMode(): PracticeMode { return this.practicePath.mode; }
+  get levelPath(): LevelPath { return this.practicePath.path; }
+  get pathProgress(): PathProgress { return this.practicePath.progress; }
+  get suggestedLevel(): Level | undefined { return this.practicePath.suggestedLevel; }
+  get selectedLevel(): Level { return this.practicePath.selectedLevel; }
+
+  setPracticeMode(mode: PracticeMode): void {
+    this.practicePath.setMode(mode);
+    this.dispatchEvent(new Event(changeEvent));
+  }
+
+  selectLevel(id: string): void {
+    this.practicePath.selectLevel(id);
+    this.dispatchEvent(new Event(changeEvent));
+  }
+
+  unlockProgress(level: Level): UnlockProgress {
+    return unlockProgress(level, this.sessionHistory, utcOffset);
   }
 
   saveNoteSet(noteSet: NoteSet): void {
@@ -47,9 +84,11 @@ export class FakeModel extends EventTarget implements AppModelApi {
     this.dispatchEvent(new Event(changeEvent));
   }
 
-  recordSession(record: SessionRecord): void {
+  recordSession(record: SessionRecord): Level[] {
     this.sessionHistory.add(record);
+    const passed = this.practicePath.recordSession(record, this.sessionHistory, utcOffset);
     this.dispatchEvent(new Event(changeEvent));
+    return passed;
   }
 
   resetStatistics(): void {
@@ -69,6 +108,8 @@ export class FakeSession extends EventTarget implements PracticeSessionApi {
   questionCount: number | null = 20;
   questionNumber = 1;
   sessionRecord: SessionRecord | undefined;
+  level: Level | undefined;
+  passedLevels: Level[] = [];
   startCalls = 0;
   nextCalls = 0;
   endCalls = 0;

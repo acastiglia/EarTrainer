@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { ScaleDegree as D, defaultPracticeSettings, makeNoteSet } from "../../src/core";
+import { ScaleDegree as D, defaultPracticeSettings, fixedUtcOffset, majorKeysPath, makeNoteSet } from "../../src/core";
 import { AppModel } from "../../src/app/appModel";
 import { changeEvent } from "../../src/app/contracts";
-import { FakePlayer, FakeStorage, sampleSessionRecord } from "./fakes";
+import { FakePlayer, FakeStorage, levelSessionRecord, passingSessions, sampleSessionRecord } from "./fakes";
 
-function makeModel(storage = new FakeStorage()) {
-  const model = new AppModel(storage, new FakePlayer());
+function makeModel(storage = new FakeStorage(), utcOffset = fixedUtcOffset(0)) {
+  const model = new AppModel(storage, new FakePlayer(), utcOffset);
   let changes = 0;
   model.addEventListener(changeEvent, () => changes++);
   return { model, storage, changes: () => changes };
@@ -112,6 +112,67 @@ describe("AppModel", () => {
       const { model } = makeModel();
       model.updateSettings({ noteSetID: "custom-gone" });
       expect(model.noteSet.id).toBe("doMiSol");
+    });
+  });
+
+  describe("the path", () => {
+    const levels = majorKeysPath.levels;
+
+    it("starts on the Major keys path at the first level", () => {
+      const { model } = makeModel();
+      expect(model.practiceMode).toBe("path");
+      expect(model.levelPath).toBe(majorKeysPath);
+      expect(model.pathProgress.passedLevelIDs).toEqual([]);
+      expect(model.suggestedLevel).toBe(levels[0]);
+      expect(model.selectedLevel).toBe(levels[0]);
+    });
+
+    it("saves and announces the practice mode", () => {
+      const { model, storage, changes } = makeModel();
+      model.setPracticeMode("free");
+      expect(changes()).toBe(1);
+      expect(makeModel(storage).model.practiceMode).toBe("free");
+    });
+
+    it("saves and announces a chosen level", () => {
+      const { model, storage, changes } = makeModel();
+      model.selectLevel(levels[2].id);
+      expect(model.selectedLevel).toBe(levels[2]);
+      expect(changes()).toBe(1);
+      expect(makeModel(storage).model.selectedLevel).toBe(levels[2]);
+    });
+
+    it("returns and saves the levels a recorded session passes", () => {
+      const { model, storage } = makeModel();
+      const [first, second, third] = passingSessions(levels[0]);
+      expect(model.recordSession(first)).toEqual([]);
+      expect(model.recordSession(second)).toEqual([]);
+      expect(model.recordSession(third)).toEqual([levels[0]]);
+      expect(model.selectedLevel).toBe(levels[1]);
+      expect(makeModel(storage).model.pathProgress.passedLevelIDs).toEqual([levels[0].id]);
+    });
+
+    it("counts days in the learner's time zone", () => {
+      const lateEvening = levelSessionRecord("a", levels[0], "2026-12-18T23:30:00.000Z");
+      const nextMorning = levelSessionRecord("b", levels[0], "2026-12-19T00:30:00.000Z");
+      const inUTC = makeModel(new FakeStorage(), fixedUtcOffset(0)).model;
+      const inNewYork = makeModel(new FakeStorage(), fixedUtcOffset(-300)).model;
+      for (const model of [inUTC, inNewYork]) {
+        model.recordSession(lateEvening);
+        model.recordSession(nextMorning);
+      }
+      expect(inUTC.unlockProgress(levels[0]).days).toBe(2);
+      expect(inNewYork.unlockProgress(levels[0]).days).toBe(1);
+    });
+
+    it("clears the path progress and the chosen level when resetting", () => {
+      const { model, storage } = makeModel();
+      for (const session of passingSessions(levels[0])) model.recordSession(session);
+      model.selectLevel(levels[4].id);
+      model.resetStatistics();
+      expect(model.pathProgress.passedLevelIDs).toEqual([]);
+      expect(model.selectedLevel).toBe(levels[0]);
+      expect(makeModel(storage).model.pathProgress.passedLevelIDs).toEqual([]);
     });
   });
 });

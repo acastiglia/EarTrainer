@@ -1,13 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { arpeggioEvents, degreeOf, makeNoteSet, noteEvent, noteEventEnd, seededRandomSource } from "../../src/core";
+import { arpeggioEvents, degreeOf, fixedUtcOffset, levelExercise, majorKeysPath, makeNoteSet, noteEvent, noteEventEnd, seededRandomSource } from "../../src/core";
 import { AppModel } from "../../src/app/appModel";
 import { changeEvent } from "../../src/app/contracts";
 import { PracticeSession, autoAdvancePause, systemTimers } from "../../src/app/practiceSession";
-import { FakePlayer, FakeStorage } from "./fakes";
+import { FakePlayer, FakeStorage, passingSessions } from "./fakes";
 
 function makeSession() {
   const player = new FakePlayer();
   const model = new AppModel(new FakeStorage(), player);
+  model.setPracticeMode("free");
   const session = new PracticeSession(model, seededRandomSource(7n), systemTimers);
   let changes = 0;
   session.addEventListener(changeEvent, () => changes++);
@@ -428,6 +429,7 @@ describe("session recording", () => {
   function makeRecordedSession(storage = new FakeStorage()) {
     let now = startTime;
     const model = new AppModel(storage, new FakePlayer());
+    model.setPracticeMode("free");
     const session = new PracticeSession(model, seededRandomSource(7n), systemTimers, () => now);
     const promptLength = () => {
       const { context, noteDuration, playKeyArpeggio } = model.settings;
@@ -584,5 +586,138 @@ describe("session recording", () => {
     session.answer(session.question.target);
     session.end();
     expect(new AppModel(storage, new FakePlayer()).sessionHistory.records).toEqual([session.sessionRecord]);
+  });
+});
+
+describe("path levels", () => {
+  const levels = majorKeysPath.levels;
+  const fa = levels[5];
+  const drone = levels[12];
+
+  function makeLevelSession(level = fa) {
+    const model = new AppModel(new FakeStorage(), new FakePlayer(), fixedUtcOffset(0));
+    model.selectLevel(level.id);
+    const now = Date.parse("2026-12-19T12:00:00.000Z");
+    const session = new PracticeSession(model, seededRandomSource(7n), systemTimers, () => now);
+    return { model, session, player: model.player as FakePlayer };
+  }
+
+  async function answerAll(session: PracticeSession, count: number) {
+    for (let index = 0; index < count; index++) {
+      session.answer(session.question.target);
+      session.next();
+    }
+  }
+
+  it("asks only the selected level's notes", async () => {
+    const { model, session } = makeLevelSession();
+    model.updateSettings({ noteSetID: "doMiSol" });
+    await session.start();
+    const degrees = new Set<number>();
+    for (let index = 0; index < 60; index++) {
+      degrees.add(session.question.degree);
+      session.next();
+    }
+    expect(session.level).toBe(fa);
+    expect([...degrees].sort((a, b) => a - b)).toEqual([...fa.noteSet.degrees]);
+  });
+
+  it("keeps the level's notes when the learner's note set changes mid-session", async () => {
+    const { model, session } = makeLevelSession();
+    await session.start();
+    model.updateSettings({ noteSetID: "chromatic" });
+    const degrees = new Set<number>();
+    for (let index = 0; index < 60; index++) {
+      session.next();
+      degrees.add(session.question.degree);
+    }
+    expect([...degrees].sort((a, b) => a - b)).toEqual([...fa.noteSet.degrees]);
+  });
+
+  it("plays a drone for the drone level without changing the context setting", async () => {
+    const { model, session, player } = makeLevelSession(drone);
+    await session.start();
+    expect(player.played).toEqual([session.question.promptEvents("drone", model.settings.noteDuration)]);
+    session.replayContext();
+    expect(player.played.at(-1)).toEqual(session.question.contextEvents("drone", model.settings.noteDuration));
+    session.answer(session.question.target);
+    expect(player.played.at(-1)).toEqual(session.question.resolutionEvents("drone", model.settings.noteDuration));
+    expect(model.settings.context).toBe("cadence");
+  });
+
+  it("plays a cadence for a cadence level when the learner's setting is a drone", async () => {
+    const { model, session, player } = makeLevelSession();
+    model.updateSettings({ context: "drone" });
+    await session.start();
+    expect(player.played).toEqual([session.question.promptEvents("cadence", model.settings.noteDuration)]);
+  });
+
+  it("records the level, its notes and its exercise", async () => {
+    const { model, session } = makeLevelSession(drone);
+    await session.start();
+    await answerAll(session, 2);
+    session.end();
+    const record = session.sessionRecord!;
+    expect(record.exercise).toBe(levelExercise(drone));
+    expect(record.settings).toMatchObject({
+      level: drone.id,
+      noteSet: { id: drone.id, title: drone.title, notes: drone.noteSet.notes },
+      context: "drone",
+      cadenceFrequency: "every",
+    });
+    expect(model.sessionHistory.records).toEqual([record]);
+  });
+
+  it("passes the level at the end of the session that meets its rule", async () => {
+    const { model, session } = makeLevelSession(levels[0]);
+    const [first, second] = passingSessions(levels[0]);
+    model.recordSession(first);
+    model.recordSession(second);
+    model.updateSettings({ questionCount: 10 });
+    await session.start();
+    await answerAll(session, 10);
+    expect(session.isFinished).toBe(true);
+    expect(session.passedLevels).toEqual([levels[0]]);
+    expect(model.pathProgress.passedLevelIDs).toEqual([levels[0].id]);
+    expect(model.selectedLevel).toBe(levels[1]);
+  });
+
+  it("passes nothing for a session that doesn't meet the rule", async () => {
+    const { model, session } = makeLevelSession(levels[0]);
+    model.updateSettings({ questionCount: 10 });
+    await session.start();
+    await answerAll(session, 10);
+    expect(session.passedLevels).toEqual([]);
+    expect(model.pathProgress.passedLevelIDs).toEqual([]);
+  });
+
+  it("passes a level with the same notes in free practice", async () => {
+    const { model, session } = makeLevelSession();
+    const doMiSol = levels[1];
+    const [first, second] = passingSessions(doMiSol);
+    model.recordSession(first);
+    model.recordSession(second);
+    model.setPracticeMode("free");
+    model.updateSettings({ noteSetID: "doMiSol", questionCount: 10 });
+    await session.start();
+    await answerAll(session, 10);
+    expect(session.level).toBeUndefined();
+    expect(session.sessionRecord!.settings).not.toHaveProperty("level");
+    expect(session.passedLevels).toEqual([doMiSol]);
+    expect(model.pathProgress.passedLevelIDs).toEqual([doMiSol.id]);
+  });
+
+  it("forgets the passed levels when the next session starts", async () => {
+    const { model, session } = makeLevelSession(levels[0]);
+    const [first, second] = passingSessions(levels[0]);
+    model.recordSession(first);
+    model.recordSession(second);
+    model.updateSettings({ questionCount: 10 });
+    await session.start();
+    await answerAll(session, 10);
+    session.reset();
+    await session.start();
+    expect(session.passedLevels).toEqual([]);
+    expect(session.level).toBe(levels[1]);
   });
 });
