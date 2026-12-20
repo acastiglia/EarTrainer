@@ -7,9 +7,9 @@ import type { Pitch } from "../pitch";
 import type { RandomSource } from "../randomSource";
 import type { ScaleDegree } from "../scaleDegree";
 
-export type ExerciseTypeID = "identify";
+export type ExerciseTypeID = "identify" | "dictation";
 
-export const exerciseTypeIDs: readonly ExerciseTypeID[] = ["identify"];
+export const exerciseTypeIDs: readonly ExerciseTypeID[] = ["identify", "dictation"];
 
 export function isExerciseTypeID(value: unknown): value is ExerciseTypeID {
   return exerciseTypeIDs.includes(value as ExerciseTypeID);

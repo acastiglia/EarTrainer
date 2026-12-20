@@ -1,6 +1,8 @@
 import type {
   DegreeRecord,
+  ExerciseTypeID,
   Item,
+  NoteResult,
   Level,
   LevelPath,
   NoteEvent,
@@ -61,8 +63,16 @@ export interface AppModelApi extends EventTarget {
 export interface PracticeSessionApi extends EventTarget {
   /** The current item. */
   readonly item: Item;
+  readonly exerciseType: ExerciseTypeID;
+  /** What the learner is asked to do, such as "Write down the 3-note melody". */
+  readonly instruction: string;
   readonly score: SessionScore;
+  /** The pitch that answered a one-note item; undefined for longer items, whose answers are in `answerSlots`. */
   readonly answeredPitch: Pitch | undefined;
+  /** One per expected note: the degree of the pitch played into the slot, or undefined while empty. */
+  readonly answerSlots: readonly (ScaleDegree | undefined)[];
+  /** One per expected note once the item is answered; empty before. */
+  readonly noteResults: readonly NoteResult[];
   readonly litPitches: ReadonlySet<Pitch>;
   readonly isAnswered: boolean;
   readonly answeredCorrectly: boolean;
@@ -84,6 +94,8 @@ export interface PracticeSessionApi extends EventTarget {
   replayNote(): void;
   replayArpeggio(): void;
   answer(pitch: Pitch): void;
+  /** Clears the last filled slot; does nothing when none is filled or the item is answered. */
+  deleteLast(): void;
 }
 
 export type { DegreeRecord };
