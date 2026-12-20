@@ -114,9 +114,11 @@ practice-screen {
 .moved-degrees { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin: 0; padding: 0; list-style: none; font-size: 14px; color: var(--secondary); font-variant-numeric: tabular-nums; }
 .start-button { font-size: 20px; padding: 14px 40px; border-radius: 12px; }
 button.link-button { background: none; padding: 4px 8px; }
-.mode-switch { display: flex; width: 100%; padding: 2px; gap: 2px; border-radius: 9px; background: color-mix(in srgb, var(--secondary) 18%, transparent); }
-.mode-switch button { flex: 1; padding: 6px 8px; border-radius: 7px; background: none; color: var(--text); }
-.mode-switch button[aria-pressed="true"] { background: var(--surface); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
+.mode-switch { display: flex; width: 100%; padding: 2px; gap: 2px; border: 1.5px solid var(--accent); border-radius: 10px; background: none; }
+.mode-switch button { flex: 1; padding: 7px 8px; border-radius: 7px; background: none; color: var(--accent); }
+.mode-switch button:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.mode-switch button[aria-pressed="true"] { background: var(--accent); color: #fff; font-weight: 600; cursor: default; }
+@media (prefers-color-scheme: dark) { .mode-switch button[aria-pressed="true"] { color: #000; } }
 .level-card { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
 .level-card p, .level-card h3 { margin: 0; }
 .level-position { font-size: 14px; color: var(--secondary); }
