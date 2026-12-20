@@ -23,7 +23,7 @@ The Berklee and Kodály orders agree on the main points: the tonic triad first, 
 
 ## The path
 
-Every level asks for scale degrees after a cadence, in a new random key every five questions, as today. A level lists the degrees it asks for; all earlier degrees stay in play.
+Every level asks for scale degrees after a cadence, in a new random key every five questions, as today. A level lists the degrees it asks for; all earlier degrees stay in play. The first built-in path (19 Dec 2026) leaves out level 8, the same exercise as level 7 until weighting exists, and leaves 15 and 16 for later, so its levels are this table's 1 to 7 and 9 to 14, numbered 1 to 13; see the [custom note sets and levels proposal](note-sets-and-levels.md#implementation-plan).
 
 ### Stage 1: the tonic triad
 
