@@ -44,7 +44,7 @@ What the web app can't do as well as SwiftUI, and whether it matters here:
    - Stop porting features. Mark it frozen in the README, `status.md` and `decisions.md`.
    - Retire the "keep the two cores identical" rule in `CLAUDE.md` and its web-only exception. The web core becomes the only core.
    - Keep `fixtures/` as test data owned by the web tests, no longer regenerated from Swift. Drop the Swift core tests and the iOS and macOS builds from CI, and the iOS screenshot workflow. CI gets faster.
-   - Keep `App/`, `Packages/` and `project.yml` in the repository for reference, or delete them later; both are reversible through git history.
+   - Keep `App/`, `Packages/` and `project.yml` in the repository for reference (decided 20 Dec 2026).
 3. **Capacitor, if an App Store listing is wanted.** Add it once the PWA works offline: an `ios/` and `android/` project generated from the web build, a release checklist, and an App Store privacy note (no data collected). Test on a device first.
 4. **Tauri, if desktop installers or stores are wanted.** The PWA's install on desktop may make this unnecessary. If wanted later, start with macOS and Windows; test Linux audio before promising it.
 
@@ -59,10 +59,13 @@ Each step is a pull request.
 | 3 | Capacitor iOS and Android projects, build scripts, release notes | Step 1, and the decision to publish in the stores |
 | 4 | Tauri desktop builds | Step 1, and a reason the PWA isn't enough |
 
+## Decisions
+
+- **Freeze the SwiftUI app** (20 Dec 2026). `App/`, `Packages/` and `project.yml` stay in the repository, unmaintained; no features are ported to them.
+
 ## Open questions
 
-1. **Freeze or delete?** Keep the Swift code in the repository, unmaintained, or delete it now that git history keeps it?
-2. **Stores.** Is an App Store or Play Store listing wanted, and when? It needs developer accounts, a Mac for iOS releases, and review.
-3. **Desktop.** Is installing the PWA from Chrome, Edge or Safari enough on desktop, or are downloadable installers wanted?
-4. **Offline samples.** Precache the piano samples (about 0.8 MB) on first load, or cache them as they are first used? More instruments would make this bigger; the instrument sounds proposal loads them on demand.
-5. **Name and icon.** An installed app needs an icon and a short name. Is "Ear Trainer" right, given the naming discussion, and who makes the icon?
+1. **Stores.** Is an App Store or Play Store listing wanted, and when? It needs developer accounts, a Mac for iOS releases, and review.
+2. **Desktop.** Is installing the PWA from Chrome, Edge or Safari enough on desktop, or are downloadable installers wanted?
+3. **Offline samples.** Precache the piano samples (about 0.8 MB) on first load, or cache them as they are first used? More instruments would make this bigger; the instrument sounds proposal loads them on demand.
+4. **Name and icon.** An installed app needs an icon and a short name. Is "Ear Trainer" right, given the naming discussion, and who makes the icon?
