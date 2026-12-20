@@ -559,11 +559,13 @@ describe("practice-screen on the path", () => {
   });
 
   describe("the level card", () => {
-    it("shows the path, the level's place, its name and its notes with the new ones marked", () => {
+    it("shows the path, the level's place and its notes with the new ones marked, without repeating them as a name", () => {
       const { model, screen } = pathSetup();
       model.selectLevel(levels[2].id);
-      expect(text(screen.querySelector(".level-position"))).toBe("Major keys · Level 3 of 13");
-      expect(text(screen.querySelector(".level-name"))).toBe("Upper do");
+      expect(text(screen.querySelector(".level-path"))).toBe("Major keys");
+      expect(text(screen.querySelector(".level-position"))).toBe("Level 3 of 13");
+      expect(screen.querySelector(".level-card")!.textContent).not.toContain("Upper do Do");
+      expect(screen.querySelector(".level-context")).toBeNull();
       const chips = [...screen.querySelectorAll(".note-chip")];
       expect(chips.map(text)).toEqual(["Do", "Mi", "Sol", "Do′Upper do•, new"]);
       expect(chips.map((chip) => chip.classList.contains("new"))).toEqual([false, false, false, true]);
@@ -572,9 +574,15 @@ describe("practice-screen on the path", () => {
     it("leaves out the legend for a level without new notes", () => {
       const { model, screen } = pathSetup();
       model.selectLevel(levels[11].id);
-      expect(text(screen.querySelector(".level-name"))).toBe("All twelve");
+      expect(text(screen.querySelector(".level-position"))).toBe("Level 12 of 13");
       expect(screen.querySelector(".chip-legend")).toBeNull();
       expect(screen.querySelector(".note-chip.new")).toBeNull();
+    });
+
+    it("says when a level uses a drone", () => {
+      const { model, screen } = pathSetup();
+      model.selectLevel(levels[12].id);
+      expect(text(screen.querySelector(".level-context"))).toBe("Over a drone instead of a cadence");
     });
 
     it("shows the unlock rows with nothing practised yet", () => {
@@ -659,7 +667,7 @@ describe("practice-screen on the path", () => {
       const { model, screen } = openList();
       rows(screen)[8].click();
       expect(model.selectedLevel).toBe(levels[8]);
-      expect(text(screen.querySelector(".level-name"))).toBe("Me, Le");
+      expect(text(screen.querySelector(".level-position"))).toBe("Level 9 of 13");
       expect(document.activeElement).toBe(button(screen, "Start"));
     });
 

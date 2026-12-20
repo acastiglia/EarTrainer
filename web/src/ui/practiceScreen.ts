@@ -276,9 +276,9 @@ function noteSetRow(model: AppModelApi): string {
   );
 }
 
-function startRow(title: string, role: string, options: (readonly [string, string])[], selected: string): string {
+function startOption(title: string, role: string, options: (readonly [string, string])[], selected: string): string {
   return (
-    `<label class="row"><span>${escapeHtml(title)}</span>` +
+    `<label class="start-option"><span>${escapeHtml(title)}</span>` +
     `<select data-role="${role}">${optionsMarkup(options, selected)}</select></label>`
   );
 }
@@ -301,14 +301,15 @@ function startMarkup(model: AppModelApi): string {
   const countOptions = questionCountOptions.map(({ value, title }) => [String(value ?? "unlimited"), title] as const);
   const isOnPath = model.practiceMode === "path";
   return (
-    `<section class="card"><h2>Practice</h2>` +
+    `<section class="card"><h2 class="visually-hidden">Practice</h2>` +
     modeSwitchMarkup(model.practiceMode) +
     (isOnPath ? levelCardMarkup(model) : "") +
     `<div class="group">` +
-    startRow("Key", "practiceKey", keyOptions, String(practiceKey)) +
     (isOnPath ? "" : noteSetRow(model)) +
-    startRow("Questions", "questionCount", countOptions, String(questionCount ?? "unlimited")) +
-    `</div><button class="start-button" data-action="start">Start</button>` +
+    `<div class="row start-options">` +
+    startOption("Key", "practiceKey", keyOptions, String(practiceKey)) +
+    startOption("Questions", "questionCount", countOptions, String(questionCount ?? "unlimited")) +
+    `</div></div><button class="start-button" data-action="start">Start</button>` +
     (isOnPath ? `<button class="link-button" data-action="show-levels">All levels ›</button>` : "") +
     `</section>`
   );

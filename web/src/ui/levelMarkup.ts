@@ -26,10 +26,6 @@ export function levelNumber(path: LevelPath, level: Level): number {
 }
 
 /** The title without its "Level N · " prefix, for example "Fa". */
-export function levelName(level: Level): string {
-  return level.title.replace(/^Level \d+ · /, "");
-}
-
 function levelStatus(model: AppModelApi, level: Level): LevelStatus {
   if (isLevelPassed(model.pathProgress, level)) return "passed";
   return level === model.suggestedLevel ? "suggested" : "notPassed";
@@ -106,9 +102,10 @@ export function levelCardMarkup(model: AppModelApi): string {
   const path = model.levelPath;
   return (
     `<div class="level-card">` +
-    `<p class="level-position">${escapeHtml(path.title)} · Level ${levelNumber(path, level)} of ${path.levels.length}</p>` +
-    `<h3 class="level-name">${escapeHtml(levelName(level))}</h3>` +
+    `<p class="level-path">${escapeHtml(path.title)}</p>` +
+    `<h3 class="level-position">Level ${levelNumber(path, level)} of ${path.levels.length}</h3>` +
     noteChipsMarkup(level) +
+    (level.context === "drone" ? `<p class="level-context">Over a drone instead of a cadence</p>` : "") +
     unlockMarkup(model, level) +
     `</div>`
   );
