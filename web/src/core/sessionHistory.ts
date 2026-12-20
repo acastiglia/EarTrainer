@@ -1,6 +1,6 @@
 import { allScaleDegrees } from "./scaleDegree";
 import type { ScaleDegree } from "./scaleDegree";
-import { isCorrectAnswer, sessionAccuracy } from "./sessionRecord";
+import { isCorrectAnswer, noteAnswers, sessionAccuracy } from "./sessionRecord";
 import type { SessionRecord } from "./sessionRecord";
 
 /** How a session compares with earlier sessions of its exercise. */
@@ -72,7 +72,7 @@ export class SessionHistory {
     const earlier = this.earlierSessions(session).filter(isComparable);
     const previous = earlier.slice(-SessionHistory.comparedSessionCount).map((record) => sessionAccuracy(record)!);
     const rivals = earlier
-      .filter((record) => record.answers.length >= session.answers.length)
+      .filter((record) => noteAnswers(record).length >= noteAnswers(session).length)
       .map((record) => sessionAccuracy(record)!);
     return {
       accuracy,
@@ -87,7 +87,7 @@ export class SessionHistory {
    * `minimumDegreeChange` points, at most `movedDegreeLimit`: improvements first, then larger changes, then lower degrees.
    */
   movedDegrees(exercise: string): MovedDegree[] {
-    const answers = this.sessionsFor(exercise).flatMap((record) => record.answers);
+    const answers = this.sessionsFor(exercise).flatMap(noteAnswers);
     const window = SessionHistory.degreeWindow;
     const moved: { degree: MovedDegree; change: number }[] = [];
     for (const degree of allScaleDegrees) {
@@ -127,5 +127,5 @@ export class SessionHistory {
 }
 
 function isComparable(session: SessionRecord): boolean {
-  return session.answers.length >= SessionHistory.minimumAnswers;
+  return noteAnswers(session).length >= SessionHistory.minimumAnswers;
 }

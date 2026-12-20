@@ -3,7 +3,6 @@ import {
   NoteEvent,
   PianoRenderer,
   PianoSamples,
-  Question,
   RecordedNote,
   ScaleDegree,
   SeededRandomNumberGenerator,
@@ -17,6 +16,9 @@ import {
   decodeCustomNoteSets,
   defaultNoteSetTitle,
   exerciseIdentity,
+  expectedPitches,
+  contextEvents,
+  identify,
   fixedUtcOffset,
   frequency,
   keyName,
@@ -29,9 +31,11 @@ import {
   newlyPassedLevels,
   noteName,
   noteSetPreviewEventsInKey,
+  noteAnswers,
   parseSessionRecord,
   passLevels,
   practiceKeyboardRange,
+  resolutionPitches,
   resolveNoteSet,
   suggestedLevel,
   unlockProgress,
@@ -40,6 +44,7 @@ import {
 } from "../src/core";
 import type {
   CadenceFrequency,
+  Item,
   KeyContext,
   KeyboardRange,
   MovedDegree,
@@ -48,6 +53,7 @@ import type {
   PresetNote,
   SessionComparison,
   SessionRecord,
+  SessionRecordVersion1,
   TrendPoint,
   UnlockProgress,
   UnlockRule,
@@ -55,6 +61,14 @@ import type {
 import { fixtureExists, loadFixture } from "./fixtures";
 
 const tolerance = 1e-9;
+
+/** The record as the Swift core writes it, with one answer per note. */
+function asVersion1(record: SessionRecord): SessionRecordVersion1 {
+  const { version, attempts, ...fields } = record;
+  return { ...fields, answers: noteAnswers(record) };
+}
+
+const identifyItem = (key: number, degree: ScaleDegree, octave = 0): Item => ({ id: "item", key, given: [], expected: [{ degree, octave }] });
 
 interface EventFixture {
   pitches: number[];
@@ -94,9 +108,9 @@ describe.skipIf(!fixtureExists("questions.json"))("questions fixture", () => {
     >("questions.json");
     expect(fixture).toHaveLength(156);
     for (const entry of fixture) {
-      const question = new Question(entry.tonic, entry.degree, undefined, entry.octave);
-      expect(question.target).toBe(entry.target);
-      expect(question.resolution).toEqual(entry.resolution);
+      const [target] = expectedPitches(identifyItem(entry.tonic, entry.degree, entry.octave));
+      expect(target).toBe(entry.target);
+      expect(resolutionPitches(target, entry.tonic)).toEqual(entry.resolution);
     }
   });
 });
@@ -117,14 +131,15 @@ describe.skipIf(!fixtureExists("events.json"))("events fixture", () => {
     >("events.json");
     expect(fixture).toHaveLength(12);
     for (const entry of fixture) {
-      const question = new Question(entry.tonic, entry.degree);
-      const duration = entry.noteDuration;
+      const item = identifyItem(entry.tonic, entry.degree);
+      const noteDuration = entry.noteDuration;
       for (const context of ["cadence", "drone"] as const) {
-        expectEvents(question.contextEvents(context, duration), entry[context].context);
-        expectEvents(question.targetEvents(context, duration), entry[context].target);
-        expectEvents(question.promptEvents(context, duration), entry[context].prompt);
-        expectEvents(question.promptEvents(context, duration, true), entry[context].promptWithArpeggio);
-        expectEvents(question.resolutionEvents(context, duration), entry[context].resolution);
+        const params = { tones: builtInNoteSet("chromatic")!, context, cadenceFrequency: "every", range: "oneOctave" } as const;
+        expectEvents(contextEvents(entry.tonic, context, noteDuration), entry[context].context);
+        expectEvents(identify.replayEvents(item, params, noteDuration), entry[context].target);
+        expectEvents(identify.promptEvents(item, params, { noteDuration, withArpeggio: false }), entry[context].prompt);
+        expectEvents(identify.promptEvents(item, params, { noteDuration, withArpeggio: true }), entry[context].promptWithArpeggio);
+        expectEvents(identify.feedbackEvents(item, params, noteDuration), entry[context].resolution);
       }
     }
   });
@@ -275,7 +290,7 @@ describe.skipIf(!fixtureExists("session-history.json"))("session history fixture
 
   it("reads every record the Swift core wrote", () => {
     const { records } = fixture();
-    expect(history().records).toEqual(records);
+    expect(history().records.map(asVersion1)).toEqual(records);
   });
 
   it("matches the sessions of each exercise", () => {
@@ -376,7 +391,7 @@ describe.skipIf(!fixtureExists("levels.json"))("levels fixture", () => {
   });
 
   it("reads every record the Swift core wrote", () => {
-    for (const { name, records: json } of fixture().histories) expect(records(name)).toEqual(json);
+    for (const { name, records: json } of fixture().histories) expect(records(name).map(asVersion1)).toEqual(json);
   });
 
   it("matches the unlock evaluations", () => {

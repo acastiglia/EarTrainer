@@ -1,5 +1,5 @@
-import { levelExercise } from "../../src/core";
-import type { Level, NoteEvent, ScaleDegree, SessionRecord } from "../../src/core";
+import { levelExercise, upgradedSessionRecord } from "../../src/core";
+import type { Level, NoteEvent, ScaleDegree, SessionRecord, SessionRecordVersion1 } from "../../src/core";
 import type { Player } from "../../src/app/contracts";
 
 export class FakeStorage implements Storage {
@@ -47,7 +47,8 @@ export class FakePlayer implements Player {
   stop(): void {}
 }
 
-export function sampleSessionRecord(id: string, correct = 4, count = 5): SessionRecord {
+/** A Do, Mi, Sol session as stored before attempts. */
+export function sampleSessionRecordVersion1(id: string, correct = 4, count = 5): SessionRecordVersion1 {
   return {
     id,
     startedAt: "2026-12-19T10:00:00.000Z",
@@ -73,10 +74,14 @@ export function sampleSessionRecord(id: string, correct = 4, count = 5): Session
   };
 }
 
+export function sampleSessionRecord(id: string, correct = 4, count = 5): SessionRecord {
+  return upgradedSessionRecord(sampleSessionRecordVersion1(id, correct, count));
+}
+
 /** A session of the level's exercise whose first `wrong` answers are wrong, cycling through the level's notes. */
 export function levelSessionRecord(id: string, level: Level, startedAt: string, count = 20, wrong = 0): SessionRecord {
   const { title, notes } = level.noteSet;
-  return {
+  return upgradedSessionRecord({
     id,
     startedAt,
     endedAt: startedAt,
@@ -96,7 +101,7 @@ export function levelSessionRecord(id: string, level: Level, startedAt: string, 
       return { key: 0, degree, octave, answered, replays: 0, seconds: 1 };
     }),
     endedEarly: false,
-  };
+  });
 }
 
 /** Three sessions of the level, all correct, on two days: enough to pass it. */

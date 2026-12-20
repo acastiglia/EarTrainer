@@ -14,7 +14,7 @@ import {
   saveSettings,
   saveStatistics,
 } from "../../src/app/storage";
-import { FakeStorage, sampleSessionRecord } from "./fakes";
+import { FakeStorage, sampleSessionRecord, sampleSessionRecordVersion1 } from "./fakes";
 
 describe("storage", () => {
   it("round-trips settings under earTrainer.settings", () => {
@@ -97,6 +97,32 @@ describe("storage", () => {
       const storage = new FakeStorage();
       const valid = sampleSessionRecord("valid");
       storage.setItem("earTrainer.sessions", JSON.stringify([{ ...valid, id: 3 }, null, valid, "session"]));
+      expect(loadSessionHistory(storage).records).toEqual([valid]);
+    });
+
+    it("reads version 1 records and saves them back as version 2", () => {
+      const storage = new FakeStorage();
+      storage.setItem("earTrainer.sessions", JSON.stringify([sampleSessionRecordVersion1("old")]));
+      saveSessionHistory(storage, loadSessionHistory(storage));
+      const [saved] = JSON.parse(storage.getItem("earTrainer.sessions")!);
+      expect(saved).toEqual(sampleSessionRecord("old"));
+      expect(saved.version).toBe(2);
+      expect(saved).not.toHaveProperty("answers");
+    });
+
+    it("reads a mix of version 1 and version 2 records in order", () => {
+      const storage = new FakeStorage();
+      const stored = [sampleSessionRecordVersion1("a", 1), sampleSessionRecord("b", 2), sampleSessionRecordVersion1("c", 3)];
+      storage.setItem("earTrainer.sessions", JSON.stringify(stored));
+      expect(loadSessionHistory(storage).records).toEqual([sampleSessionRecord("a", 1), sampleSessionRecord("b", 2), sampleSessionRecord("c", 3)]);
+    });
+
+    it("skips malformed version 2 records", () => {
+      const storage = new FakeStorage();
+      const valid = sampleSessionRecord("valid");
+      const wrongCount = { ...valid, id: "wrong", attempts: [{ ...valid.attempts[0], answered: [] }] };
+      const unknownType = { ...valid, id: "unknown", attempts: [{ ...valid.attempts[0], type: "sing" }] };
+      storage.setItem("earTrainer.sessions", JSON.stringify([wrongCount, valid, unknownType]));
       expect(loadSessionHistory(storage).records).toEqual([valid]);
     });
 

@@ -1,6 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { RepeatedNotes } from "../../src/core";
-import { arpeggioEvents, degreeOf, fixedUtcOffset, levelExercise, majorKeysPath, makeNoteSet, noteEvent, noteEventEnd, seededRandomSource } from "../../src/core";
+import type { IdentifyParams, KeyContext, RepeatedNotes } from "../../src/core";
+import {
+  arpeggioEvents,
+  arpeggioPromptEvents,
+  contextEvents,
+  defaultNoteSet,
+  degreeOf,
+  expectedPitches,
+  fixedUtcOffset,
+  identify,
+  levelExercise,
+  majorKeysPath,
+  makeNoteSet,
+  noteAnswers,
+  noteEvent,
+  noteEventEnd,
+  seededRandomSource,
+} from "../../src/core";
 import { AppModel } from "../../src/app/appModel";
 import { changeEvent } from "../../src/app/contracts";
 import { PracticeSession, autoAdvancePause, systemTimers } from "../../src/app/practiceSession";
@@ -16,8 +32,18 @@ function makeSession() {
   return { session, model, player, changes: () => changes };
 }
 
+const targetOf = (session: PracticeSession) => expectedPitches(session.item)[0];
+
+const degreeAsked = (session: PracticeSession) => session.item.expected[0].degree;
+
+const paramsFor = (context: KeyContext): IdentifyParams => ({ tones: defaultNoteSet, context, cadenceFrequency: "every", range: "oneOctave" });
+
+function promptOf(session: PracticeSession, context: KeyContext, noteDuration: number, withArpeggio = false) {
+  return identify.promptEvents(session.item, paramsFor(context), { noteDuration, withArpeggio });
+}
+
 function wrongPitch(session: PracticeSession) {
-  return session.question.target + 1;
+  return targetOf(session) + 1;
 }
 
 beforeEach(() => vi.useFakeTimers());
@@ -30,7 +56,7 @@ describe("PracticeSession", () => {
     const { context, noteDuration } = model.settings;
     await session.start();
     await session.start();
-    expect(player.played).toEqual([session.question.promptEvents(context, noteDuration)]);
+    expect(player.played).toEqual([promptOf(session, context, noteDuration)]);
     expect(session.hasStarted).toBe(true);
   });
 
@@ -40,18 +66,18 @@ describe("PracticeSession", () => {
     session.replayContext();
     session.replayNote();
     expect(player.played).toEqual([
-      session.question.contextEvents(context, noteDuration),
-      session.question.targetEvents(context, noteDuration),
+      contextEvents(session.item.key, context, noteDuration),
+      identify.replayEvents(session.item, paramsFor(context), noteDuration),
     ]);
   });
 
   it("grades a correct answer, scores it and records statistics", () => {
     const { session, model } = makeSession();
-    session.answer(session.question.target);
+    session.answer(targetOf(session));
     expect(session.isAnswered).toBe(true);
     expect(session.answeredCorrectly).toBe(true);
     expect(session.score.correct).toBe(1);
-    expect(model.statistics.recordFor(session.question.degree).correct).toBe(1);
+    expect(model.statistics.recordFor(degreeAsked(session)).correct).toBe(1);
   });
 
   it("grades a wrong answer and records the confusion", () => {
@@ -60,18 +86,18 @@ describe("PracticeSession", () => {
     session.answer(pitch);
     expect(session.answeredCorrectly).toBe(false);
     expect(session.score.streak).toBe(0);
-    const confusions = model.statistics.recordFor(session.question.degree).confusions;
-    expect(confusions.get(degreeOf(session.question.key, pitch))).toBe(1);
+    const confusions = model.statistics.recordFor(degreeAsked(session)).confusions;
+    expect(confusions.get(degreeOf(session.item.key, pitch))).toBe(1);
   });
 
   it("plays and briefly lights a key pressed after answering, without grading it", () => {
     const { session, model, player } = makeSession();
-    session.answer(session.question.target);
+    session.answer(targetOf(session));
     const pitch = wrongPitch(session);
     session.answer(pitch);
     expect(session.score.answered).toBe(1);
-    expect(session.answeredPitch).toBe(session.question.target);
-    expect(model.statistics.recordFor(session.question.degree).attempts).toBe(1);
+    expect(session.answeredPitch).toBe(targetOf(session));
+    expect(model.statistics.recordFor(degreeAsked(session)).attempts).toBe(1);
     const duration = 1.5 * model.settings.noteDuration;
     expect(player.played.at(-1)).toEqual([noteEvent([pitch], 0, duration)]);
     expect([...session.litPitches]).toEqual([pitch]);
@@ -81,10 +107,10 @@ describe("PracticeSession", () => {
 
   it("stops lighting the resolution when a key is pressed", () => {
     const { session, model } = makeSession();
-    session.answer(session.question.target);
+    session.answer(targetOf(session));
     const pitch = wrongPitch(session);
     session.answer(pitch);
-    const events = session.question.resolutionEvents(model.settings.context, model.settings.noteDuration);
+    const events = identify.feedbackEvents(session.item, paramsFor(model.settings.context), model.settings.noteDuration);
     vi.advanceTimersByTime(1.5 * model.settings.noteDuration * 1000 + 1);
     expect(session.litPitches.size).toBe(0);
     vi.advanceTimersByTime(events.at(-1)!.start * 1000 + 1000);
@@ -93,8 +119,8 @@ describe("PracticeSession", () => {
 
   it("plays the resolution and lights each event at its start time", () => {
     const { session, model, player, changes } = makeSession();
-    session.answer(session.question.target);
-    const events = session.question.resolutionEvents(model.settings.context, model.settings.noteDuration);
+    session.answer(targetOf(session));
+    const events = identify.feedbackEvents(session.item, paramsFor(model.settings.context), model.settings.noteDuration);
     expect(player.played[0]).toEqual(events);
     expect(session.litPitches.size).toBe(0);
     const afterAnswer = changes();
@@ -112,13 +138,13 @@ describe("PracticeSession", () => {
 
   it("cancels pending lighting and resets state on next", () => {
     const { session, player } = makeSession();
-    session.answer(session.question.target);
-    const previous = session.question;
+    session.answer(targetOf(session));
+    const previous = session.item;
     session.next();
     vi.advanceTimersByTime(10_000);
     expect(session.litPitches.size).toBe(0);
     expect(session.isAnswered).toBe(false);
-    expect(session.question).not.toBe(previous);
+    expect(session.item).not.toBe(previous);
     expect(player.played).toHaveLength(2);
   });
 
@@ -127,10 +153,10 @@ describe("PracticeSession", () => {
       const { session, model } = makeSession();
       model.updateSettings({ repeatedNotes, questionCount: null });
       await session.start();
-      const degrees = [session.question.degree];
+      const degrees = [degreeAsked(session)];
       for (let index = 0; index < 3_000; index++) {
         session.next();
-        degrees.push(session.question.degree);
+        degrees.push(degreeAsked(session));
       }
       return degrees.slice(1).filter((degree, index) => degree === degrees[index]).length / (degrees.length - 1);
     };
@@ -147,17 +173,17 @@ describe("PracticeSession", () => {
       const { session, model } = makeSession();
       model.updateSettings({ repeatedNotes: "never", questionCount: null });
       await session.start();
-      let previous = session.question.degree;
+      let previous = degreeAsked(session);
       for (let index = 0; index < 100; index++) {
         session.next();
-        expect(session.question.degree).not.toBe(previous);
-        previous = session.question.degree;
+        expect(degreeAsked(session)).not.toBe(previous);
+        previous = degreeAsked(session);
       }
       model.updateSettings({ repeatedNotes: "anyTime" });
       const degrees = [previous];
       for (let index = 0; index < 300; index++) {
         session.next();
-        degrees.push(session.question.degree);
+        degrees.push(degreeAsked(session));
       }
       expect(degrees.slice(1).some((degree, index) => degree === degrees[index])).toBe(true);
     });
@@ -169,14 +195,14 @@ describe("PracticeSession", () => {
       model.updateSettings({ playKeyArpeggio: true });
       await session.start();
       const { context, noteDuration } = model.settings;
-      expect(player.played).toEqual([session.question.promptEvents(context, noteDuration, true)]);
+      expect(player.played).toEqual([promptOf(session, context, noteDuration, true)]);
     });
 
     it("lights each arpeggio key as it sounds and clears them when it ends", async () => {
       const { session, model } = makeSession();
       model.updateSettings({ playKeyArpeggio: true, practiceKey: 0 });
       await session.start();
-      const arpeggio = session.question.arpeggioPromptEvents(model.settings.context, model.settings.noteDuration);
+      const arpeggio = arpeggioPromptEvents(session.item.key, model.settings.context, model.settings.noteDuration);
       let elapsed = 0;
       const at = (seconds: number) => {
         vi.advanceTimersByTime(seconds * 1000 - elapsed);
@@ -199,14 +225,14 @@ describe("PracticeSession", () => {
       model.updateSettings({ playKeyArpeggio: true });
       await session.start();
       const { context, noteDuration } = model.settings;
-      const prompts = [session.question];
+      const prompts = [session.item];
       for (let index = 1; index < 12; index++) {
         session.next();
-        prompts.push(session.question);
+        prompts.push(session.item);
       }
-      prompts.forEach((question, index) => {
-        const isNewKey = index === 0 || question.key !== prompts[index - 1]!.key;
-        expect(player.played[index]).toEqual(question.promptEvents(context, noteDuration, isNewKey));
+      prompts.forEach((item, index) => {
+        const isNewKey = index === 0 || item.key !== prompts[index - 1]!.key;
+        expect(player.played[index]).toEqual(identify.promptEvents(item, paramsFor(context), { noteDuration, withArpeggio: isNewKey }));
       });
       expect(prompts.some((question, index) => index > 0 && question.key !== prompts[index - 1]!.key)).toBe(true);
     });
@@ -228,7 +254,7 @@ describe("PracticeSession", () => {
       const { session, model, player } = makeSession();
       await session.start();
       expect(player.played).toEqual([
-        session.question.promptEvents(model.settings.context, model.settings.noteDuration, true),
+        promptOf(session, model.settings.context, model.settings.noteDuration, true),
       ]);
     });
 
@@ -236,16 +262,16 @@ describe("PracticeSession", () => {
       const { session, model, player } = makeSession();
       model.updateSettings({ playKeyArpeggio: false });
       await session.start();
-      expect(player.played).toEqual([session.question.promptEvents(model.settings.context, model.settings.noteDuration)]);
+      expect(player.played).toEqual([promptOf(session, model.settings.context, model.settings.noteDuration)]);
     });
 
     it("stops lighting the arpeggio when the question is answered", async () => {
       const { session, model } = makeSession();
       model.updateSettings({ playKeyArpeggio: true, practiceKey: 0 });
       await session.start();
-      session.answer(session.question.target);
+      session.answer(targetOf(session));
       vi.advanceTimersByTime(60_000);
-      const resolution = session.question.resolutionEvents(model.settings.context, model.settings.noteDuration);
+      const resolution = identify.feedbackEvents(session.item, paramsFor(model.settings.context), model.settings.noteDuration);
       expect([...session.litPitches]).toEqual(resolution.at(-1)!.pitches);
     });
 
@@ -264,7 +290,7 @@ describe("PracticeSession", () => {
 
   describe("auto-advance", () => {
     function resolutionEnd(session: PracticeSession, model: AppModel): number {
-      const events = session.question.resolutionEvents(model.settings.context, model.settings.noteDuration);
+      const events = identify.feedbackEvents(session.item, paramsFor(model.settings.context), model.settings.noteDuration);
       return Math.max(...events.map((event) => event.start + event.duration));
     }
 
@@ -272,7 +298,7 @@ describe("PracticeSession", () => {
       const { session, model } = makeSession();
       model.updateSettings({ autoAdvance: true });
       await session.start();
-      session.answer(session.question.target);
+      session.answer(targetOf(session));
       const wait = (resolutionEnd(session, model) + autoAdvancePause) * 1000;
       vi.advanceTimersByTime(wait - 10);
       expect(session.questionNumber).toBe(1);
@@ -284,7 +310,7 @@ describe("PracticeSession", () => {
     it("stays on the answered question when off", async () => {
       const { session } = makeSession();
       await session.start();
-      session.answer(session.question.target);
+      session.answer(targetOf(session));
       vi.advanceTimersByTime(60_000);
       expect(session.questionNumber).toBe(1);
       expect(session.isAnswered).toBe(true);
@@ -294,9 +320,9 @@ describe("PracticeSession", () => {
       const { session, model } = makeSession();
       model.updateSettings({ autoAdvance: true });
       await session.start();
-      session.answer(session.question.target);
+      session.answer(targetOf(session));
       vi.advanceTimersByTime(resolutionEnd(session, model) * 1000);
-      session.answer(session.question.target + 2);
+      session.answer(targetOf(session) + 2);
       const noteWait = (1.5 * model.settings.noteDuration + autoAdvancePause) * 1000;
       vi.advanceTimersByTime(noteWait - 10);
       expect(session.questionNumber).toBe(1);
@@ -312,7 +338,7 @@ describe("PracticeSession", () => {
       model.updateSettings({ autoAdvance: true, questionCount: 10 });
       await session.start();
       for (let index = 0; index < 10; index++) {
-        session.answer(session.question.target);
+        session.answer(targetOf(session));
         vi.advanceTimersByTime(60_000);
       }
       expect(session.isFinished).toBe(true);
@@ -320,7 +346,7 @@ describe("PracticeSession", () => {
 
       session.reset();
       await session.start();
-      session.answer(session.question.target);
+      session.answer(targetOf(session));
       session.end();
       vi.advanceTimersByTime(60_000);
       expect(session.isFinished).toBe(true);
@@ -332,11 +358,11 @@ describe("PracticeSession", () => {
     const { session, model } = makeSession();
     model.updateSettings({ practiceKey: 7, questionCount: 10 });
     await session.start();
-    expect(session.question.key).toBe(7);
+    expect(session.item.key).toBe(7);
     expect(session.questionCount).toBe(10);
     expect(session.questionNumber).toBe(1);
     session.next();
-    expect(session.question.key).toBe(7);
+    expect(session.item.key).toBe(7);
     expect(session.questionNumber).toBe(2);
   });
 
@@ -347,10 +373,10 @@ describe("PracticeSession", () => {
       const session = new PracticeSession(model, seededRandomSource(seed), systemTimers);
       for (let round = 0; round < 2; round++) {
         await session.start();
-        const keys = [session.question.key];
+        const keys = [session.item.key];
         for (let index = 1; index < 20; index++) {
           session.next();
-          keys.push(session.question.key);
+          keys.push(session.item.key);
         }
         for (let block = 0; block < 20; block += 5) {
           expect(new Set(keys.slice(block, block + 5)).size, `seed ${seed}, block at ${block}`).toBe(1);
@@ -368,7 +394,7 @@ describe("PracticeSession", () => {
       const model = new AppModel(new FakeStorage(), new FakePlayer());
       const session = new PracticeSession(model, seededRandomSource(seed), systemTimers);
       await session.start();
-      keys.add(session.question.key);
+      keys.add(session.item.key);
     }
     expect(keys.size).toBeGreaterThan(1);
   });
@@ -378,11 +404,11 @@ describe("PracticeSession", () => {
     model.updateSettings({ questionCount: 10 });
     await session.start();
     for (let number = 1; number < 10; number++) {
-      session.answer(session.question.target);
+      session.answer(targetOf(session));
       session.next();
     }
     expect(session.questionNumber).toBe(10);
-    session.answer(session.question.target);
+    session.answer(targetOf(session));
     expect(session.isFinished).toBe(false);
     const played = player.played.length;
     session.next();
@@ -405,7 +431,7 @@ describe("PracticeSession", () => {
     const { session, player, changes } = makeSession();
     const stop = vi.spyOn(player, "stop");
     await session.start();
-    session.answer(session.question.target);
+    session.answer(targetOf(session));
     vi.advanceTimersByTime(0);
     const before = changes();
     session.end();
@@ -430,7 +456,7 @@ describe("PracticeSession", () => {
   it("resets to not started and scores afresh on the next start", async () => {
     const { session, model } = makeSession();
     await session.start();
-    session.answer(session.question.target);
+    session.answer(targetOf(session));
     session.end();
     session.reset();
     expect(session.hasStarted).toBe(false);
@@ -449,7 +475,7 @@ describe("PracticeSession", () => {
     const degrees = new Set<number>();
     for (let index = 0; index < 60; index++) {
       session.next();
-      degrees.add(session.question.degree);
+      degrees.add(degreeAsked(session));
     }
     expect(degrees.size).toBeGreaterThan(3);
   });
@@ -460,7 +486,7 @@ describe("PracticeSession", () => {
     await session.start();
     const degrees = new Set<number>();
     for (let index = 0; index < 30; index++) {
-      degrees.add(session.question.degree);
+      degrees.add(degreeAsked(session));
       session.next();
     }
     expect([...degrees].sort((a, b) => a - b)).toEqual([4, 5, 11]);
@@ -486,14 +512,14 @@ describe("session recording", () => {
     const promptLength = () => {
       const { context, noteDuration, playKeyArpeggio } = model.settings;
       const isFirst = session.questionNumber === 1;
-      return Math.max(...session.question.promptEvents(context, noteDuration, playKeyArpeggio && isFirst).map(noteEventEnd));
+      return Math.max(...promptOf(session, context, noteDuration, playKeyArpeggio && isFirst).map(noteEventEnd));
     };
     return { model, session, storage, promptLength, advance: (seconds: number) => (now += seconds * 1000) };
   }
 
   async function answerAll(session: PracticeSession, count: number) {
     for (let index = 0; index < count; index++) {
-      session.answer(session.question.target);
+      session.answer(targetOf(session));
       session.next();
     }
   }
@@ -502,7 +528,7 @@ describe("session recording", () => {
     const { model, session, advance } = makeRecordedSession();
     model.updateSettings({ questionCount: 10, practiceKey: 5, playKeyArpeggio: true });
     await session.start();
-    const first = session.question;
+    const first = session.item;
     advance(60);
     await answerAll(session, 10);
     const record = session.sessionRecord!;
@@ -521,8 +547,8 @@ describe("session recording", () => {
       questionCount: 10,
       playKeyArpeggio: true,
     });
-    expect(record.answers).toHaveLength(10);
-    expect(record.answers[0]).toMatchObject({ key: 5, degree: first.degree, octave: first.octave, answered: first.degree });
+    expect(noteAnswers(record)).toHaveLength(10);
+    expect(noteAnswers(record)[0]).toMatchObject({ key: 5, degree: first.expected[0].degree, octave: first.expected[0].octave, answered: first.expected[0].degree });
   });
 
   it("leaves out a random key and an unlimited length, and isn't ended early when unlimited", async () => {
@@ -537,23 +563,47 @@ describe("session recording", () => {
     expect(endedEarly).toBe(false);
   });
 
+  it("records each answer as an Identify attempt of the exercise", async () => {
+    const { model, session } = makeRecordedSession();
+    model.updateSettings({ context: "drone" });
+    await session.start();
+    const { key, expected } = session.item;
+    session.answer(targetOf(session) + 1);
+    session.end();
+    expect(session.sessionRecord!.version).toBe(2);
+    expect(session.sessionRecord!.attempts).toEqual([
+      {
+        exercise: "0.0,4.0,7.0|drone|every|oneOctave",
+        type: "identify",
+        difficulty: 2,
+        key,
+        given: [],
+        expected,
+        answered: [degreeOf(key, targetOf(session) + 1)],
+        replays: 0,
+        seconds: 0,
+      },
+    ]);
+  });
+
   it("records the answered degree of a wrong answer", async () => {
     const { session } = makeRecordedSession();
     await session.start();
-    const { key, target } = session.question;
+    const { key } = session.item;
+    const target = targetOf(session);
     session.answer(target + 1);
     session.end();
-    expect(session.sessionRecord!.answers[0].answered).toBe(degreeOf(key, target + 1));
+    expect(noteAnswers(session.sessionRecord!)[0].answered).toBe(degreeOf(key, target + 1));
   });
 
   it("records a session ended early with at least one answer", async () => {
     const { model, session } = makeRecordedSession();
     await session.start();
-    session.answer(session.question.target);
+    session.answer(targetOf(session));
     session.next();
     session.end();
     expect(session.sessionRecord).toMatchObject({ endedEarly: true });
-    expect(session.sessionRecord!.answers).toHaveLength(1);
+    expect(noteAnswers(session.sessionRecord!)).toHaveLength(1);
     expect(model.sessionHistory.records).toHaveLength(1);
   });
 
@@ -569,7 +619,7 @@ describe("session recording", () => {
   it("forgets the last record when the next session starts", async () => {
     const { session } = makeRecordedSession();
     await session.start();
-    session.answer(session.question.target);
+    session.answer(targetOf(session));
     session.end();
     session.reset();
     await session.start();
@@ -582,50 +632,50 @@ describe("session recording", () => {
     session.replayNote();
     session.replayContext();
     session.replayArpeggio();
-    session.answer(session.question.target);
+    session.answer(targetOf(session));
     session.replayNote();
     session.next();
-    session.answer(session.question.target);
+    session.answer(targetOf(session));
     session.end();
-    expect(session.sessionRecord!.answers.map(({ replays }) => replays)).toEqual([3, 0]);
+    expect(noteAnswers(session.sessionRecord!).map(({ replays }) => replays)).toEqual([3, 0]);
   });
 
   it("times each answer from the end of its prompt, to a tenth of a second", async () => {
     const { session, promptLength, advance } = makeRecordedSession();
     await session.start();
     advance(promptLength() + 1.26);
-    session.answer(session.question.target);
+    session.answer(targetOf(session));
     advance(5);
     session.next();
     advance(promptLength() + 0.04);
-    session.answer(session.question.target);
+    session.answer(targetOf(session));
     session.end();
-    expect(session.sessionRecord!.answers.map(({ seconds }) => seconds)).toEqual([1.3, 0]);
+    expect(noteAnswers(session.sessionRecord!).map(({ seconds }) => seconds)).toEqual([1.3, 0]);
   });
 
   it("times an answer given during the prompt as zero", async () => {
     const { session, promptLength, advance } = makeRecordedSession();
     await session.start();
     advance(promptLength() / 2);
-    session.answer(session.question.target);
+    session.answer(targetOf(session));
     session.end();
-    expect(session.sessionRecord!.answers[0].seconds).toBe(0);
+    expect(noteAnswers(session.sessionRecord!)[0].seconds).toBe(0);
   });
 
   it("splits the session when other notes are chosen mid-session", async () => {
     const { model, session, advance } = makeRecordedSession();
     model.updateSettings({ questionCount: 10 });
     await session.start();
-    session.answer(session.question.target);
+    session.answer(targetOf(session));
     model.updateSettings({ noteSetID: "doReMiFa" });
     session.next();
     advance(30);
-    session.answer(session.question.target);
+    session.answer(targetOf(session));
     session.end();
     const [before, after] = model.sessionHistory.records;
     expect(model.sessionHistory.records).toHaveLength(2);
     expect(before).toMatchObject({ exercise: "0.0,4.0,7.0|cadence|every|oneOctave", endedEarly: true });
-    expect(before.answers).toHaveLength(1);
+    expect(noteAnswers(before)).toHaveLength(1);
     expect(after).toMatchObject({ exercise: "0.0,2.0,4.0,5.0|cadence|every|oneOctave", startedAt: "2026-12-19T10:00:30.000Z" });
     expect(after.settings.noteSet.id).toBe("doReMiFa");
     expect(session.sessionRecord).toEqual(after);
@@ -635,7 +685,7 @@ describe("session recording", () => {
     const storage = new FakeStorage();
     const { session } = makeRecordedSession(storage);
     await session.start();
-    session.answer(session.question.target);
+    session.answer(targetOf(session));
     session.end();
     expect(new AppModel(storage, new FakePlayer()).sessionHistory.records).toEqual([session.sessionRecord]);
   });
@@ -656,7 +706,7 @@ describe("path levels", () => {
 
   async function answerAll(session: PracticeSession, count: number) {
     for (let index = 0; index < count; index++) {
-      session.answer(session.question.target);
+      session.answer(targetOf(session));
       session.next();
     }
   }
@@ -667,7 +717,7 @@ describe("path levels", () => {
     await session.start();
     const degrees = new Set<number>();
     for (let index = 0; index < 60; index++) {
-      degrees.add(session.question.degree);
+      degrees.add(degreeAsked(session));
       session.next();
     }
     expect(session.level).toBe(fa);
@@ -681,7 +731,7 @@ describe("path levels", () => {
     const degrees = new Set<number>();
     for (let index = 0; index < 60; index++) {
       session.next();
-      degrees.add(session.question.degree);
+      degrees.add(degreeAsked(session));
     }
     expect([...degrees].sort((a, b) => a - b)).toEqual([...fa.noteSet.degrees]);
   });
@@ -690,11 +740,11 @@ describe("path levels", () => {
     const { model, session, player } = makeLevelSession(drone);
     model.updateSettings({ playKeyArpeggio: false });
     await session.start();
-    expect(player.played).toEqual([session.question.promptEvents("drone", model.settings.noteDuration)]);
+    expect(player.played).toEqual([promptOf(session, "drone", model.settings.noteDuration)]);
     session.replayContext();
-    expect(player.played.at(-1)).toEqual(session.question.contextEvents("drone", model.settings.noteDuration));
-    session.answer(session.question.target);
-    expect(player.played.at(-1)).toEqual(session.question.resolutionEvents("drone", model.settings.noteDuration));
+    expect(player.played.at(-1)).toEqual(contextEvents(session.item.key, "drone", model.settings.noteDuration));
+    session.answer(targetOf(session));
+    expect(player.played.at(-1)).toEqual(identify.feedbackEvents(session.item, paramsFor("drone"), model.settings.noteDuration));
     expect(model.settings.context).toBe("cadence");
   });
 
@@ -702,18 +752,18 @@ describe("path levels", () => {
     const { model, session, player } = makeLevelSession();
     model.updateSettings({ context: "drone", playKeyArpeggio: false });
     await session.start();
-    expect(player.played).toEqual([session.question.promptEvents("cadence", model.settings.noteDuration)]);
+    expect(player.played).toEqual([promptOf(session, "cadence", model.settings.noteDuration)]);
   });
 
   it("passes the repeated notes setting to a level's questions", async () => {
     const { model, session } = makeLevelSession();
     model.updateSettings({ repeatedNotes: "never", questionCount: null });
     await session.start();
-    let previous = session.question.degree;
+    let previous = degreeAsked(session);
     for (let index = 0; index < 100; index++) {
       session.next();
-      expect(session.question.degree).not.toBe(previous);
-      previous = session.question.degree;
+      expect(degreeAsked(session)).not.toBe(previous);
+      previous = degreeAsked(session);
     }
   });
 

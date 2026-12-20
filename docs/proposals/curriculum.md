@@ -71,11 +71,19 @@ interface ExerciseType<Params> {
   /** A starting difficulty from the parameters; a course can override it. */
   defaultDifficulty(params: Params): number;
   /** The degrees an item of these parameters can ask for, for per-degree statistics and weighting. */
-  degrees(params: Params): ScaleDegree[];
+  degrees(params: Params): readonly ScaleDegree[];
   generate(params: Params, context: GenerationContext): Item;
   promptEvents(item: Item, params: Params, options: PromptOptions): NoteEvent[];
-  feedbackEvents(item: Item, params: Params): NoteEvent[];
+  /** The item's notes without the context, for the Replay Note button. */
+  replayEvents(item: Item, params: Params, noteDuration: number): NoteEvent[];
+  feedbackEvents(item: Item, params: Params, noteDuration: number): NoteEvent[];
   grade(item: Item, answers: readonly Pitch[]): ItemResult;
+}
+
+interface PromptOptions {
+  noteDuration: number;
+  /** The I arpeggio between the context and the item, on the first item in a new key. */
+  withArpeggio: boolean;
 }
 
 interface GenerationContext {
@@ -102,6 +110,8 @@ interface ItemResult {
 ```
 
 `Question` and `QuestionGenerator` become the Identify type and the planner. Today's prompt code (cadence, drone, arpeggio introduction, rests) moves unchanged into shared helpers, so every type plays the key the same way.
+
+As built in step 1 (20 Dec 2026): `replayEvents` was added and `feedbackEvents` takes the note duration. Replay Key and the arpeggio's place in the prompt depend only on the key and the context, so they are shared helpers in `exercises/prompt.ts` (`contextEvents`, `arpeggioPromptEvents`), not methods. `ExerciseTypeID` is only `"identify"` until the next type lands.
 
 ## Courses and curricula
 
@@ -209,7 +219,7 @@ Difficulty is an integer from 1 to 5, set per exercise by the curriculum's autho
 
 | Type | Starting difficulty |
 | --- | --- |
-| Identify after a cadence | 1, plus 1 at 6 or more tones, plus 1 at 10 or more |
+| Identify after a cadence | 1, plus 1 at 6 or more notes, plus 1 at 10 or more. Notes, not degrees, so upper do counts (20 Dec 2026) |
 | Identify over a drone | Identify's + 1 |
 | Resolve | Identify's + 1 |
 | Complete the arpeggio | 2, plus 1 for IV and V |
@@ -298,16 +308,16 @@ These are part of what makes a teaching method. For example, one method might us
 | 2 · Mi | Recognise the tonic triad: do, mi, sol | Identify ★ (1); Identify over a drone (2); Dictation, 3 notes, starting on do (2); Complete the I arpeggio (2) | 1 |
 | 3 · Upper do | Hear the octave | Identify ★ (1); Dictation, 3 notes (2); Dictation, 4 notes (3) | 1 |
 | 4 · Re | Hear re and its pull down to do | Identify ★ (1); Resolve (2); Dictation, 3 notes (2) | 1 |
-| 5 · La | The major pentatonic | Identify ★ (1); Dictation, 4 notes (3); Identify over a drone (2) | 1 |
-| 6 · Fa | Hear fa and resolve it down to do | Identify ★ (1); Resolve ★ (2); Dictation, 3 notes (2) | 3 |
-| 7 · Ti | Hear ti and resolve it up to do | Identify ★ (1); Resolve ★ (2); Dictation, 4 notes (3); Identify over a drone (2) | 3 |
+| 5 · La | The major pentatonic | Identify ★ (2); Dictation, 4 notes (3); Identify over a drone (3) | 2 |
+| 6 · Fa | Hear fa and resolve it down to do | Identify ★ (2); Resolve ★ (3); Dictation, 3 notes (2) | 5 |
+| 7 · Ti | Hear ti and resolve it up to do | Identify ★ (2); Resolve ★ (3); Dictation, 4 notes (3); Identify over a drone (3) | 5 |
 
 Later courses follow the same pattern through today's levels 8 to 13:
 - **Fa and Ti** make Resolve core, since resolving is their objective.
 - **The chromatic courses** add Identify over a drone and short dictation.
 - **Level 13 (Drone)** becomes an exercise in the chromatic courses, not a course of its own.
 
-Every course keeps Identify after a cadence as core. **Points vary by course** (decided 20 Dec 2026): courses 1 to 5 pass on Identify alone, and the other exercises reach the learner as stretch and review blocks. From Fa on, a course needs more: Resolve is core, and the points (3) need Identify and Resolve. Later courses need Identify plus at least one other exercise. Classic levels remains for learners who only want today's exercise.
+Every course keeps Identify after a cadence as core. **Points vary by course** (decided 20 Dec 2026): courses 1 to 5 pass on Identify alone, and the other exercises reach the learner as stretch and review blocks. From Fa on, a course needs more: Resolve is core, and the points (5) need Identify and Resolve. Later courses need Identify plus at least one other exercise. Classic levels remains for learners who only want today's exercise.
 
 ### A curriculum that changes nothing
 

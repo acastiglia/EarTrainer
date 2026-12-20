@@ -1,5 +1,8 @@
 import type { CadenceFrequency } from "./exercise";
 import { cadenceFrequencies } from "./exercise";
+import { isExerciseTypeID } from "./exercises/exerciseType";
+import type { ExerciseTypeID } from "./exercises/exerciseType";
+import { identifyDifficulty } from "./exercises/identify";
 import { allKeys } from "./key";
 import type { Key } from "./key";
 import { isKeyContext } from "./keyContext";
@@ -10,7 +13,7 @@ import type { PresetNote } from "./labels";
 import { isScaleDegree } from "./scaleDegree";
 import type { ScaleDegree } from "./scaleDegree";
 
-/** One answered question of a recorded session. */
+/** One answered note of a recorded session. */
 export interface AnswerRecord {
   key: Key;
   degree: ScaleDegree;
@@ -44,14 +47,44 @@ export interface SessionSettings {
   level?: string;
 }
 
-/** A finished practice session: its exercise, the settings it was practised with and every answer, in order. */
+/** One answered item of a recorded session. */
+export interface Attempt {
+  /** The exercise identity, see `ExerciseType.identity`. */
+  exercise: string;
+  type: ExerciseTypeID;
+  difficulty: number;
+  key: Key;
+  /** Notes played as part of the item that were not asked for. */
+  given: PresetNote[];
+  expected: PresetNote[];
+  /** One per expected note. */
+  answered: ScaleDegree[];
+  /** How often the notes, the context or the arpeggio were replayed before answering. */
+  replays: number;
+  /** From the end of the prompt to the answer, rounded to 0.1 s. */
+  seconds: number;
+}
+
+/** A finished practice session: its exercise, the settings it was practised with and every attempt, in order. */
 export interface SessionRecord {
+  version: 2;
   id: string;
   /** ISO 8601. */
   startedAt: string;
   /** ISO 8601. */
   endedAt: string;
   /** The exercise identity, see `exerciseIdentity`. */
+  exercise: string;
+  settings: SessionSettings;
+  attempts: Attempt[];
+  endedEarly: boolean;
+}
+
+/** A session record as stored before attempts, and as the native app still writes it: one answer per question. */
+export interface SessionRecordVersion1 {
+  id: string;
+  startedAt: string;
+  endedAt: string;
   exercise: string;
   settings: SessionSettings;
   answers: AnswerRecord[];
@@ -62,13 +95,45 @@ export function isCorrectAnswer({ degree, answered }: AnswerRecord): boolean {
   return degree === answered;
 }
 
+/** Whether every note of the attempt was answered right. */
+export function attemptCorrect({ expected, answered }: Attempt): boolean {
+  return expected.every(({ degree }, index) => answered[index] === degree);
+}
+
+/** Every answered note of the session, in order. */
+export function noteAnswers(record: SessionRecord): AnswerRecord[] {
+  return record.attempts.flatMap(({ key, expected, answered, replays, seconds }) =>
+    expected.map(({ degree, octave }, index) => ({ key, degree, octave, answered: answered[index], replays, seconds })),
+  );
+}
+
 export function correctCount(record: SessionRecord): number {
-  return record.answers.filter(isCorrectAnswer).length;
+  return noteAnswers(record).filter(isCorrectAnswer).length;
 }
 
 /** Undefined when nothing was answered. */
 export function sessionAccuracy(record: SessionRecord): number | undefined {
-  return record.answers.length === 0 ? undefined : correctCount(record) / record.answers.length;
+  const answers = noteAnswers(record);
+  return answers.length === 0 ? undefined : correctCount(record) / answers.length;
+}
+
+/** Each answer becomes an Identify attempt of the record's exercise. */
+export function upgradedSessionRecord({ answers, ...record }: SessionRecordVersion1): SessionRecord {
+  const { noteSet, context } = record.settings;
+  const noteCount = new Set(noteSet.notes.map(({ degree, octave }) => `${degree}.${octave}`)).size;
+  const difficulty = identifyDifficulty(noteCount, context);
+  const attempts = answers.map(({ key, degree, octave, answered, replays, seconds }): Attempt => ({
+    exercise: record.exercise,
+    type: "identify",
+    difficulty,
+    key,
+    given: [],
+    expected: [{ degree, octave }],
+    answered: [answered],
+    replays,
+    seconds,
+  }));
+  return { version: 2, ...record, attempts };
 }
 
 type Fields = Record<string, unknown>;
@@ -79,6 +144,8 @@ const fieldsOf = (value: unknown): Fields =>
 const isCount = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0;
 
 const isKey = (value: unknown): value is Key => allKeys.includes(value as Key);
+
+const isSeconds = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value) && value >= 0;
 
 const isOptional = <T>(value: unknown, check: (value: unknown) => value is T): boolean => value === undefined || check(value);
 
@@ -114,23 +181,54 @@ function isAnswerRecord(value: unknown): value is AnswerRecord {
     Number.isInteger(octave) &&
     isScaleDegree(answered) &&
     isCount(replays) &&
-    typeof seconds === "number" &&
-    Number.isFinite(seconds) &&
-    seconds >= 0
+    isSeconds(seconds)
   );
 }
 
-/** The record stored as `json`, or undefined if any field is missing or invalid. */
-export function parseSessionRecord(json: unknown): SessionRecord | undefined {
-  const { id, startedAt, endedAt, exercise, settings, answers, endedEarly } = fieldsOf(json);
-  const isValid =
+function isAttempt(value: unknown): value is Attempt {
+  const { exercise, type, difficulty, key, given, expected, answered, replays, seconds } = fieldsOf(value);
+  return (
+    typeof exercise === "string" &&
+    isExerciseTypeID(type) &&
+    Number.isInteger(difficulty) &&
+    (difficulty as number) >= 1 &&
+    isKey(key) &&
+    Array.isArray(given) &&
+    given.every(isPresetNote) &&
+    Array.isArray(expected) &&
+    expected.length > 0 &&
+    expected.every(isPresetNote) &&
+    Array.isArray(answered) &&
+    answered.length === expected.length &&
+    answered.every(isScaleDegree) &&
+    isCount(replays) &&
+    isSeconds(seconds)
+  );
+}
+
+function hasSessionFields(fields: Fields): boolean {
+  const { id, startedAt, endedAt, exercise, settings, endedEarly } = fields;
+  return (
     typeof id === "string" &&
     typeof startedAt === "string" &&
     typeof endedAt === "string" &&
     typeof exercise === "string" &&
     isSessionSettings(settings) &&
-    Array.isArray(answers) &&
-    answers.every(isAnswerRecord) &&
-    typeof endedEarly === "boolean";
-  return isValid ? (json as SessionRecord) : undefined;
+    typeof endedEarly === "boolean"
+  );
+}
+
+/**
+ * The record stored as `json`, or undefined if any field is missing or invalid. A version 1 record, without a
+ * `version` and with `answers`, is read as Identify attempts.
+ */
+export function parseSessionRecord(json: unknown): SessionRecord | undefined {
+  const fields = fieldsOf(json);
+  if (!hasSessionFields(fields)) return undefined;
+  const { version, answers, attempts } = fields;
+  if (version === undefined && Array.isArray(answers) && answers.every(isAnswerRecord)) {
+    return upgradedSessionRecord(json as SessionRecordVersion1);
+  }
+  if (version === 2 && Array.isArray(attempts) && attempts.every(isAttempt)) return json as SessionRecord;
+  return undefined;
 }

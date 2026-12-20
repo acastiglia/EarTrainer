@@ -1,5 +1,6 @@
 import type {
   DegreeRecord,
+  Item,
   Level,
   LevelPath,
   NoteEvent,
@@ -7,7 +8,6 @@ import type {
   PathProgress,
   Pitch,
   PracticeSettings,
-  Question,
   ScaleDegree,
   SessionHistory,
   SessionRecord,
@@ -59,7 +59,8 @@ export interface AppModelApi extends EventTarget {
 }
 
 export interface PracticeSessionApi extends EventTarget {
-  readonly question: Question;
+  /** The current item. */
+  readonly item: Item;
   readonly score: SessionScore;
   readonly answeredPitch: Pitch | undefined;
   readonly litPitches: ReadonlySet<Pitch>;

@@ -2,7 +2,7 @@ import { exerciseIdentity } from "./exercise";
 import type { Level } from "./level";
 import type { ScaleDegree } from "./scaleDegree";
 import type { SessionHistory } from "./sessionHistory";
-import { correctCount, isCorrectAnswer } from "./sessionRecord";
+import { correctCount, isCorrectAnswer, noteAnswers } from "./sessionRecord";
 import type { AnswerRecord, SessionRecord } from "./sessionRecord";
 
 /** When a level counts as passed, judged over a window of the learner's most recent sessions of its exercise. */
@@ -83,11 +83,11 @@ export interface UnlockProgress {
 }
 
 function countedSessions(history: SessionHistory, exercise: string): SessionRecord[] {
-  return history.sessionsFor(exercise).filter(({ answers }) => answers.length >= unlockWindowLimits.minimumSessionAnswers);
+  return history.sessionsFor(exercise).filter((session) => noteAnswers(session).length >= unlockWindowLimits.minimumSessionAnswers);
 }
 
 const answerCount = (sessions: readonly SessionRecord[]): number =>
-  sessions.reduce((sum, { answers }) => sum + answers.length, 0);
+  sessions.reduce((sum, session) => sum + noteAnswers(session).length, 0);
 
 /**
  * The sessions a level's rule is judged on, oldest first: the latest `rule.sessions` of the exercise with at least
@@ -155,11 +155,11 @@ export function unlockProgress(level: Level, history: SessionHistory, utcOffset:
   const rule = level.unlock;
   const exercise = exerciseIdentity(level.noteSet, level.context, level.cadenceFrequency, level.targetRange);
   const window = unlockWindow(history, exercise, rule);
-  const windowAnswers = window.flatMap(({ answers }) => answers);
-  const countedAnswers = countedSessions(history, exercise).flatMap(({ answers }) => answers);
+  const windowAnswers = window.flatMap(noteAnswers);
+  const countedAnswers = countedSessions(history, exercise).flatMap(noteAnswers);
   const sessions = window.map((session) => {
     const correct = correctCount(session);
-    const answers = session.answers.length;
+    const answers = noteAnswers(session).length;
     return { id: session.id, correct, answers, accuracy: correct / answers, isMet: meets(rule.sessionPercent, correct, answers) };
   });
   const degrees = level.noteSet.degrees.map((degree) => degreeResult(degree, windowAnswers, countedAnswers, rule));
