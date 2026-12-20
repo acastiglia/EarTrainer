@@ -6,7 +6,7 @@
 
 Add a few recorded instruments next to the piano (acoustic guitar, organ, voice, electric guitar and perhaps banjo), chosen under Settings › Sound. Learners differ in what they hear best: a sustained organ or voice makes pitch easier to judge than a decaying piano, and a guitar is the instrument many players actually practise on.
 
-The finding that shapes the plan is licensing. Sources that are CC0 (public domain) exist for nylon guitar, clean electric guitar, pipe organ, drawbar organ, recorder and harp, so those need no credit and nothing to worry about on the App Store. There is **no CC0 sung voice**: the one usable source is CC BY 4.0, which is fine but needs credit. There is **no clean source for steel-string guitar or a five-string banjo**: both are GPL, which should not be bundled in an app (see [Licensing](#licensing-concerns)). A CC0 six-string "guitar banjo" is the closest banjo.
+The finding that shapes the plan is licensing. Sources that are CC0 (public domain) exist for nylon guitar, clean electric guitar, pipe organ, drawbar organ, recorder and harp, so those need no credit and nothing to worry about on the App Store. There is **no CC0 sung voice**: the one usable source is CC BY 4.0, which is fine but needs credit. There is **no clean source for steel-string guitar or a five-string banjo**: both are GPL, which should not be bundled in an app (see [Licensing](#licensing-concerns)). A CC0 six-string "guitar banjo" is the closest banjo. The app is meant to stay free, with no ads, so non-commercial (CC BY-NC) sources are usable too, with the conditions under [Licensing](#licensing-concerns).
 
 Recommended first release: **Guitar (nylon), Organ (pipe), Organ (drawbar), Voice ("ah")**, adding **Electric guitar** and **Banjo** if the owner wants them. About 1.2 MB more on top of the piano's 0.8 MB, loaded on demand on the web.
 
@@ -24,16 +24,24 @@ From the code today:
 
 ## Licensing concerns
 
-The repository is public on GitHub and the web app is served from GitHub Pages, so samples are redistributed verbatim; an App Store build bundles them too. That means the license must allow redistribution of derived audio inside a free or paid app, and must not make the app, or the repository, share-alike.
+The repository is public on GitHub and the web app is served from GitHub Pages, so samples are redistributed verbatim; an App Store build bundles them too. The app is meant to stay free to use, with no paid release and no ads (owner, 20 Dec 2026). So the licence must allow redistribution of derived audio inside a free app, and must not make the app, or the repository, share-alike.
 
 | Licence | What it asks of us | Verdict |
 | --- | --- | --- |
 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Nothing. We would still credit the source as a courtesy. | Preferred |
 | [CC BY 3.0 / 4.0](https://creativecommons.org/licenses/by/4.0/) | Credit, a link to the licence, and a note that we changed the audio. No share-alike. Same as the piano today. | Fine; credits must be reachable in the app as well as in the README |
 | CC BY-SA | Adaptations must be shared under the same licence. Unclear for a bundle of audio inside an app. | Avoid |
-| CC BY-NC (and -SA) | No commercial use, which rules out a paid or ad-supported App Store release. | Excluded |
-| GPL 3, with or without FreePats' exception | The [exception](https://freepats.zenvoid.org/licenses.html) covers "a composition which uses these sounds", not software that bundles them, and FreePats marks GPL deprecated. GPL 3 is widely read as incompatible with App Store terms. | Avoid |
+| [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) | Credit, as CC BY, and no use "primarily intended for or directed towards commercial advantage or monetary compensation". A free app with no ads, no in-app purchases and no paid tier meets that. | Usable, with the conditions below |
+| CC BY-NC-SA | As BY-NC, plus share-alike, with the same uncertainty as BY-SA. | Avoid |
+| GPL 3, with or without FreePats' exception | The [exception](https://freepats.zenvoid.org/licenses.html) covers "a composition which uses these sounds", not software that bundles them, and FreePats marks GPL deprecated. GPL 3 is widely read as incompatible with App Store terms, which has nothing to do with price, so a free app doesn't change this. | Avoid |
 | Custom "free to use" | Depends on the wording. | Only with a written answer from the owner of the samples |
+
+**Conditions for non-commercial samples.** The code is MIT, which lets anyone reuse it commercially; BY-NC samples would not pass that on. So:
+
+- Keep each BY-NC instrument in its own folder with a `LICENSE` file naming its licence, and say in the README that the MIT licence covers the code and not the samples.
+- Credit it like CC BY, in the README and in the app's credits.
+- Record in `decisions.md` that using BY-NC samples commits the project to staying free, with no ads, purchases or paid tier. Changing that later means replacing those instruments first.
+- Prefer a CC0 or CC BY source when it sounds as good, so the commitment stays small.
 
 Two smaller points. The FreePats organs were rendered from free-software synthesizers (Aeolus, setBfree); FreePats publishes the output as CC0 and I'd take it at its word, but the chain is one level less direct than a recording. And FreePats states each bank's licence on its page and in the archive (`cc0.txt` in the nylon guitar's); I confirmed that for the guitar from the download, and the rest from the pages.
 
@@ -81,7 +89,7 @@ Licences below were read from the source pages on 20 Dec 2026 unless marked "not
 | Xylophone | [FreePats Xylophone](https://freepats.zenvoid.org/ChromaticPercussion/xylophone.html) (Versilian) | CC0 1.0 | 2.3 MiB; small but very short and high |
 | Marimba / vibraphone | [Iowa MIS marimba](https://theremin.music.uiowa.edu/MIS.html), [MSLP Vibes](https://sfzinstruments.github.io/melodic-percussion) | Iowa: informal "without restrictions"; MSLP: CC BY 3.0 | Marimba would suit low voices; neither checked |
 | Strings | [Karoryfer cello and basses](https://sfzinstruments.github.io/strings), VSCO 2 CE | CC0 | Sustained, so they need the same treatment as the organ. Not inspected |
-| Electric piano | [jRhodes3](https://sfzinstruments.github.io/pianos/jrhodes3d) | CC BY-NC 4.0 (c: BY-NC-SA 4.0) | Excluded: non-commercial |
+| Electric piano | [jRhodes3](https://sfzinstruments.github.io/pianos/jrhodes3d) | CC BY-NC 4.0 (c: BY-NC-SA 4.0) | Usable now that the app stays free (the BY-NC version, not the -SA one). Not in the recommendation; add it only if an electric piano is wanted |
 | Sonatina Symphonic Orchestra | [peastman/sso](https://github.com/peastman/sso) | CC Sampling Plus 1.0 | Obsolete licence with a promotion clause; the CC0 sources above make it unnecessary |
 
 Not verified: the licences of the ganjo repository's LICENSE text, VSCO's organ ranges, the recorder's and electric guitar's pitch coverage, and whether the Polyphone vocal font holds a sung "ah". I did not listen to any of the files.
@@ -152,7 +160,8 @@ Each step is a pull request.
 
 1. **Which instruments ship?** The guitar and organs are low risk; the voice is the weakest source; the banjo is a stand-in.
 2. **High notes.** The nylon guitar tops out at C6 (84) and the choir at G♯5 (80), but a two-octave keyboard in some keys goes up to B6. Options: fold a too-high pitch down an octave (grading is by degree, so it still works, but the keyboard sounds an octave lower than pressed), repitch the top sample up (thin and unnatural past a few semitones), or fall back to the piano for those notes. Which?
-3. **Steel guitar and a five-string banjo.** Both only exist under GPL. Is a CC0 nylon guitar and a six-string guitar banjo acceptable for the bluegrass use, or should the owner approach the FlameStudios author about a different licence? I'd not ship the GPL files in the app.
+3. **Steel guitar and a five-string banjo.** The sources found are GPL, which stays out whatever the price. Since non-commercial sources are now usable, should a second search look for CC BY-NC steel-string guitar, five-string banjo and solo voice before settling? Otherwise: is a CC0 nylon guitar and a six-string guitar banjo acceptable for the bluegrass use, or should the owner approach the FlameStudios author about a different licence?
+9. **Non-commercial samples.** Is the owner happy to record that the app stays free (no ads, purchases or paid tier) so BY-NC samples can be used, or should the app stay with CC0 and CC BY so that choice stays open?
 4. **Philharmonia and Iowa.** Both have good guitars and banjo-like instruments under informal terms. Should the owner write to them for explicit permission, or stay with CC0 and CC BY only?
 5. **Voice.** A licensed choir ("ah" from epic-choir, CC BY 4.0, about 165 MB per part to process), or a formant synthesizer with no licence and a more synthetic sound? Is a choir acceptable where a solo voice would be expected?
 6. **Drone.** Keep the synthesizer for every instrument, or play the drone from sustained instruments (organ, voice) once they exist?
