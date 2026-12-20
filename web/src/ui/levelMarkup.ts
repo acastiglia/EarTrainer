@@ -25,7 +25,6 @@ export function levelNumber(path: LevelPath, level: Level): number {
   return path.levels.indexOf(level) + 1;
 }
 
-/** The title without its "Level N · " prefix, for example "Fa". */
 function levelStatus(model: AppModelApi, level: Level): LevelStatus {
   if (isLevelPassed(model.pathProgress, level)) return "passed";
   return level === model.suggestedLevel ? "suggested" : "notPassed";
@@ -143,11 +142,37 @@ export function levelListMarkup(model: AppModelApi): string {
 const passedMarkup = (level: Level): string => `<p class="level-result">${shown("✓ ")}${escapeHtml(level.title)} passed</p>`;
 
 /**
+ * The levels a session passed: the highest one by name, and the earlier ones that passing it marked passed as a
+ * short list, for example "Also marked passed: Levels 1–5".
+ */
+function passedSummaryMarkup(path: LevelPath, passedLevels: readonly Level[]): string {
+  const highest = passedLevels.at(-1);
+  if (!highest) return "";
+  const earlier = passedLevels.slice(0, -1).map((level) => levelNumber(path, level));
+  if (earlier.length === 0) return passedMarkup(highest);
+  const label = earlier.length === 1 ? `Level ${earlier[0]}` : `Levels ${numberRanges(earlier)}`;
+  return passedMarkup(highest) + `<p class="earlier-passed">Also marked passed: ${label}</p>`;
+}
+
+/** Ascending numbers as ranges: [1, 2, 3, 5] → "1–3, 5". */
+function numberRanges(numbers: readonly number[]): string {
+  const ranges: string[] = [];
+  let start = numbers[0];
+  for (let index = 1; index <= numbers.length; index++) {
+    const previous = numbers[index - 1];
+    if (numbers[index] === previous + 1) continue;
+    ranges.push(start === previous ? `${start}` : `${start}–${previous}`);
+    start = numbers[index];
+  }
+  return ranges.join(", ");
+}
+
+/**
  * At the end of a session: the levels it passed and, on the path, the next suggested level, or what
  * passing the level practised still takes.
  */
 export function levelSummaryMarkup(model: AppModelApi, level: Level | undefined, passedLevels: readonly Level[], answered: number): string {
-  const passed = passedLevels.map(passedMarkup).join("");
+  const passed = passedSummaryMarkup(model.levelPath, passedLevels);
   if (!level) return passed;
   if (passedLevels.includes(level)) {
     const next = model.suggestedLevel;
