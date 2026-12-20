@@ -2,11 +2,8 @@ import { allKeys, Key } from "./key";
 import { NoteSet } from "./noteSet";
 import { ScaleDegree } from "./scaleDegree";
 import { Question } from "./question";
+import { RepeatedNotes, defaultRepeatedNotes, repeatedNotesWeights } from "./repeatedNotes";
 import { RandomSource, randomElement, systemRandomSource } from "./randomSource";
-
-/** Relative weights of the degree just asked and of each other degree. */
-const repeatWeight = 1;
-const otherWeight = 2;
 
 export class QuestionGenerator {
   fixedKey: Key | undefined;
@@ -18,6 +15,7 @@ export class QuestionGenerator {
     public noteSet: NoteSet,
     private readonly questionsPerKey = 5,
     private readonly random: RandomSource = systemRandomSource,
+    public repeatedNotes: RepeatedNotes = defaultRepeatedNotes,
   ) {}
 
   next(): Question {
@@ -45,13 +43,15 @@ export class QuestionGenerator {
   }
 
   /**
-   * The degree just asked is half as likely as each other degree to come next: less likely, so a
-   * repeat doesn't feel stuck, but possible, so the next degree can't be predicted from the last
-   * (with two degrees, never repeating would make the questions strictly alternate).
+   * The degree just asked is weighted by `repeatedNotes` against each other degree. By default it
+   * is half as likely: less likely, so a repeat doesn't feel stuck, but possible, so the next degree
+   * can't be predicted from the last (with two degrees, never repeating makes the questions
+   * strictly alternate).
    */
   private nextDegree(): ScaleDegree {
     const degrees = this.noteSet.degrees;
-    const weights = degrees.map((degree) => (degree === this.previousDegree ? repeatWeight : otherWeight));
+    const { repeat, other } = repeatedNotesWeights(this.repeatedNotes);
+    const weights = degrees.map((degree) => (degree === this.previousDegree ? repeat : other));
     let pick = Math.floor(this.random() * weights.reduce((sum, weight) => sum + weight, 0));
     for (const [index, degree] of degrees.entries()) {
       if (pick < weights[index]) return degree;

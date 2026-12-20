@@ -336,6 +336,7 @@ describe("practice-screen", () => {
 
   it("offers Replay Arpeggio only when the arpeggio option is on", () => {
     const { model, session, screen } = setup();
+    model.updateSettings({ playKeyArpeggio: false });
     expect(screen.querySelector('[data-action="replay-arpeggio"]')).toBeNull();
     model.updateSettings({ playKeyArpeggio: true });
     button(screen, "Replay Arpeggio").click();

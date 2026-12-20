@@ -1,14 +1,16 @@
 /// Produces questions, changing to a new random key every `questionsPerKey` questions.
 public struct QuestionGenerator<RNG: RandomNumberGenerator> {
     public var noteSet: NoteSet
+    public var repeatedNotes: RepeatedNotes
     private let questionsPerKey: Int
     private var rng: RNG
     private var key: Key?
     private var questionsInKey = 0
     private var previousDegree: ScaleDegree?
 
-    public init(noteSet: NoteSet, questionsPerKey: Int = 5, rng: RNG) {
+    public init(noteSet: NoteSet, questionsPerKey: Int = 5, repeatedNotes: RepeatedNotes = .default, rng: RNG) {
         self.noteSet = noteSet
+        self.repeatedNotes = repeatedNotes
         self.questionsPerKey = questionsPerKey
         self.rng = rng
     }
@@ -32,12 +34,13 @@ public struct QuestionGenerator<RNG: RandomNumberGenerator> {
         previousDegree = nil
     }
 
-    /// The degree just asked is half as likely as each other degree to come next: less likely, so a
-    /// repeat doesn't feel stuck, but possible, so the next degree can't be predicted from the last
-    /// (with two degrees, never repeating would make the questions strictly alternate).
+    /// The degree just asked is weighted by `repeatedNotes` against each other degree. By default it
+    /// is half as likely: less likely, so a repeat doesn't feel stuck, but possible, so the next
+    /// degree can't be predicted from the last (with two degrees, never repeating makes the
+    /// questions strictly alternate).
     private mutating func nextDegree() -> ScaleDegree {
         let degrees = noteSet.degrees
-        let weights = degrees.map { $0 == previousDegree ? QuestionGenerator.repeatWeight : QuestionGenerator.otherWeight }
+        let weights = degrees.map { $0 == previousDegree ? repeatedNotes.repeatWeight : repeatedNotes.otherWeight }
         var pick = Int.random(in: 0..<weights.reduce(0, +), using: &rng)
         for (degree, weight) in zip(degrees, weights) {
             if pick < weight { return degree }
@@ -45,10 +48,6 @@ public struct QuestionGenerator<RNG: RandomNumberGenerator> {
         }
         return degrees[degrees.count - 1]
     }
-
-    /// Relative weights of the degree just asked and of each other degree.
-    static var repeatWeight: Int { 1 }
-    static var otherWeight: Int { 2 }
 
     private mutating func currentKey() -> Key {
         if let key, questionsInKey < questionsPerKey { return key }
@@ -62,7 +61,7 @@ public struct QuestionGenerator<RNG: RandomNumberGenerator> {
 public typealias RandomQuestionGenerator = QuestionGenerator<SystemRandomNumberGenerator>
 
 extension QuestionGenerator where RNG == SystemRandomNumberGenerator {
-    public init(noteSet: NoteSet, questionsPerKey: Int = 5) {
-        self.init(noteSet: noteSet, questionsPerKey: questionsPerKey, rng: SystemRandomNumberGenerator())
+    public init(noteSet: NoteSet, questionsPerKey: Int = 5, repeatedNotes: RepeatedNotes = .default) {
+        self.init(noteSet: noteSet, questionsPerKey: questionsPerKey, repeatedNotes: repeatedNotes, rng: SystemRandomNumberGenerator())
     }
 }

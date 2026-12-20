@@ -3,9 +3,9 @@ import XCTest
 
 final class QuestionGeneratorTests: XCTestCase {
     private func makeGenerator(
-        noteSet: NoteSet = .diatonic, questionsPerKey: Int = 5, seed: UInt64 = 1
+        noteSet: NoteSet = .diatonic, questionsPerKey: Int = 5, repeatedNotes: RepeatedNotes = .default, seed: UInt64 = 1
     ) -> QuestionGenerator<SeededRandomNumberGenerator> {
-        QuestionGenerator(noteSet: noteSet, questionsPerKey: questionsPerKey, rng: SeededRandomNumberGenerator(seed: seed))
+        QuestionGenerator(noteSet: noteSet, questionsPerKey: questionsPerKey, repeatedNotes: repeatedNotes, rng: SeededRandomNumberGenerator(seed: seed))
     }
 
     func testKeyChangesEveryQuestionsPerKey() {
@@ -37,23 +37,43 @@ final class QuestionGeneratorTests: XCTestCase {
         }
     }
 
-    func testDegreeRepeatsAtHalfTheWeightOfEachOtherDegree() {
-        // With n degrees, a repeat has weight 1 against 2 for each of the n - 1 others.
-        for (noteSet, count) in [(NoteSet.doMiSol, 3), (.diatonic, 7), (.chromatic, 12)] {
-            var generator = makeGenerator(noteSet: noteSet, seed: 3)
-            let degrees = (0..<20_000).map { _ in generator.next().degree }
-            let repeats = zip(degrees, degrees.dropFirst()).filter { $0 == $1 }.count
-            let expected = 1.0 / Double(1 + 2 * (count - 1))
-            XCTAssertEqual(Double(repeats) / Double(degrees.count - 1), expected, accuracy: 0.01, noteSet.id)
+    func testDegreeRepeatsAtTheWeightOfTheRepeatedNotesSetting() {
+        let cases: [(RepeatedNotes, Int, Int)] = [(.never, 0, 1), (.rarely, 1, 4), (.sometimes, 1, 2), (.anyTime, 1, 1)]
+        for (repeatedNotes, repeatWeight, otherWeight) in cases {
+            for (noteSet, count) in [(NoteSet.doMiSol, 3), (.diatonic, 7), (.chromatic, 12)] {
+                var generator = makeGenerator(noteSet: noteSet, repeatedNotes: repeatedNotes, seed: 3)
+                let degrees = (0..<20_000).map { _ in generator.next().degree }
+                let repeats = zip(degrees, degrees.dropFirst()).filter { $0 == $1 }.count
+                let expected = Double(repeatWeight) / Double(repeatWeight + otherWeight * (count - 1))
+                XCTAssertEqual(Double(repeats) / Double(degrees.count - 1), expected, accuracy: 0.01, "\(repeatedNotes) \(noteSet.id)")
+            }
         }
     }
 
-    func testEveryDegreeIsAskedEquallyOftenWithRepeatsAllowed() {
-        var generator = makeGenerator(noteSet: .diatonic, seed: 17)
-        let degrees = (0..<14_000).map { _ in generator.next().degree }
-        for degree in NoteSet.diatonic.degrees {
-            let share = Double(degrees.filter { $0 == degree }.count) / Double(degrees.count)
-            XCTAssertEqual(share, 1.0 / 7, accuracy: 0.015, "\(degree)")
+    func testRepeatedNotesDefaultsToSometimes() {
+        XCTAssertEqual(makeGenerator().repeatedNotes, .sometimes)
+        XCTAssertEqual(RepeatedNotes.allCases.map(\.title), ["Never", "Rarely", "Sometimes", "Any time"])
+    }
+
+    func testEveryDegreeIsAskedEquallyOftenWhateverTheRepeatedNotesSetting() {
+        for repeatedNotes in RepeatedNotes.allCases {
+            var generator = makeGenerator(noteSet: .diatonic, repeatedNotes: repeatedNotes, seed: 21)
+            let degrees = (0..<14_000).map { _ in generator.next().degree }
+            for degree in NoteSet.diatonic.degrees {
+                let share = Double(degrees.filter { $0 == degree }.count) / Double(degrees.count)
+                XCTAssertEqual(share, 1.0 / 7, accuracy: 0.015, "\(repeatedNotes) \(degree)")
+            }
+        }
+    }
+
+    func testChangingRepeatedNotesAppliesToNextQuestion() {
+        var generator = makeGenerator(noteSet: .doMiSol)
+        generator.repeatedNotes = .never
+        var previous = generator.next().degree
+        for _ in 0..<100 {
+            let degree = generator.next().degree
+            XCTAssertNotEqual(degree, previous)
+            previous = degree
         }
     }
 
