@@ -10,7 +10,7 @@ New here? Read the [user manual](docs/manual/README.md). Want to help? See [Cont
 
 Each question:
 
-1. Plays an I–IV–V–I cadence to establish a major key. (Or, at the hardest level and as a setting, a drone on the tonic.)
+1. Establishes the key, either by playing an I–IV–V–I cadence or a drone on the tonic.
 2. Plays one note in that key.
 3. You press the key on the on-screen piano keyboard where you think the note sits. Any octave counts.
 4. The note resolves stepwise to the nearest tonic, lighting each key as it sounds, whether you were right or wrong.
@@ -24,7 +24,7 @@ The key changes every five questions, so no fixed pitch becomes a crutch. On the
 - A guided **Path** of 13 levels through major keys, from do and sol to all twelve degrees over a drone. Each level adds a note or two. A level card shows its notes and a checklist of what passing takes, and the app suggests the next level once one is passed. Nothing is locked, so you can practise any level. See the [manual](docs/manual/README.md#path-and-free-practice).
 - **Free practice** with any note set and setting: seven built-in sets from do–mi–sol to all twelve degrees, and your own sets, made by toggling keys over two octaves.
 - Practice options: a fixed or random key, 10, 20, 30, 50 or unlimited questions, a cadence or drone, a one- or two-octave keyboard, auto-advance, the I arpeggio on a new key, how often a note may repeat, dimming keys outside the exercise, and replay buttons for the note, the key and the arpeggio.
-- Keys labelled with solfège, scale-degree numbers or note names, alone or together.
+- Keys can be labelled with any combination of solfège syllables, scale degree numbers or note names.
 - At the end of a session, a summary that compares it with your recent sessions of the same notes, marks a personal best and lists the degrees that recently got better or worse. A Progress screen shows lifetime accuracy per degree and your most common mix-ups.
 - A recorded grand piano (see [Credits](#credits)), with a small built-in synthesizer as the fallback while the samples load, and as a choice under Settings.
 - Computer keyboard shortcuts: the A–K row plays piano notes, Space replays the note, Return moves to the next question and Escape ends the session.
@@ -32,7 +32,7 @@ The key changes every five questions, so no fixed pitch becomes a crutch. On the
 
 ### Native app (iPhone, iPad, Mac)
 
-The native app has fewer features than the web app. It has the Practice, Progress and Settings screens, the on-screen keyboard (and the A–K row on Mac and with an iPad hardware keyboard), Replay Note and Replay Key, solfège, number or note-name labels, a cadence or drone, the recorded piano, your own note sets, accuracy per degree, and iPad layouts in both orientations. It does not yet have the Path, session history, practice options or the key arpeggio. It builds in CI but has not yet been run on a device. See [`docs/memory/status.md`](docs/memory/status.md).
+The native app currently has fewer features than the web app. It has the Practice, Progress and Settings screens, the on-screen keyboard (and the A–K row on Mac and with an iPad hardware keyboard), Replay Note and Replay Key, solfège, number or note-name labels, a cadence or drone, the recorded piano, your own note sets, accuracy per degree, and iPad layouts in both orientations. It does not yet have the Path, session history, practice options or the key arpeggio. It builds in CI but has not yet been run on a device. See [`docs/memory/status.md`](docs/memory/status.md).
 
 ## Project layout
 
