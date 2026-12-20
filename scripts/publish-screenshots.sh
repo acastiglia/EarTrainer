@@ -11,7 +11,7 @@ set_name=${4:-ios}
 branch=screenshots
 folder="pr-$pr/$set_name/$short_sha"
 image_url="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$branch/$folder"
-scenes=(practice answered progress settings note-set-editor path levels path-summary)
+scenes=(practice answered summary progress settings note-set-editor path levels path-summary)
 case $set_name in
     ios)
         marker="<!-- screenshots -->"
