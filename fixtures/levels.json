@@ -10891,13 +10891,17 @@
         },
         {
           "newlyPassed" : [
+            "majorKeys.1",
+            "majorKeys.2",
             "majorKeys.3"
           ],
           "passed" : [
+            "majorKeys.1",
+            "majorKeys.2",
             "majorKeys.3"
           ],
           "session" : "free-3",
-          "suggested" : "majorKeys.1"
+          "suggested" : "majorKeys.4"
         }
       ],
       "utcOffsetMinutes" : 0
