@@ -151,6 +151,28 @@ describe("settings-screen", () => {
     expect(select.value).toBe("piano");
   });
 
+  it("offers Repeated notes in an Advanced section at the end, with an explanation", () => {
+    const screen = settings(new FakeModel());
+    const select = screen.querySelector<HTMLSelectElement>("[name=repeatedNotes]")!;
+    expect([...select.options].map((option) => option.textContent)).toEqual(["Never", "Rarely", "Sometimes", "Any time"]);
+    expect(select.querySelector<HTMLOptionElement>("option[selected]")!.value).toBe("sometimes");
+    const sections = [...screen.querySelectorAll("section")];
+    const advanced = sections.at(-1)!;
+    expect(advanced.querySelector(".section-title")!.textContent).toBe("Advanced");
+    expect(advanced.contains(select)).toBe(true);
+    expect(advanced.querySelector(".section-footer")!.textContent).toContain("note just asked");
+  });
+
+  it("updates repeated notes through the model and follows changes to it", () => {
+    const model = new FakeModel();
+    const screen = settings(model);
+    const select = screen.querySelector<HTMLSelectElement>("[name=repeatedNotes]")!;
+    change(select, "anyTime");
+    expect(model.updates).toEqual([{ repeatedNotes: "anyTime" }]);
+    model.updateSettings({ repeatedNotes: "never" });
+    expect(select.value).toBe("never");
+  });
+
   it("credits the piano samples with links to their source and licence", () => {
     const credit = settings(new FakeModel()).querySelector(".credit")!;
     expect(credit.textContent).toBe("Piano samples: Salamander Grand Piano by Alexander Holm, CC BY 3.0");

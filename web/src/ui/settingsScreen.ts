@@ -1,10 +1,12 @@
-import { degreeLabelStyles, instrumentTitle, instruments, isInstrument, isKeyContext, isKeyboardRange, keyContextTitle, keyContexts, keyboardRangeTitle, keyboardRanges, labelStyleTitle } from "../core";
+import { degreeLabelStyles, instrumentTitle, instruments, isInstrument, isKeyContext, isKeyboardRange, isRepeatedNotes, keyContextTitle, keyContexts, keyboardRangeTitle, keyboardRanges, labelStyleTitle, repeatedNotesOptions, repeatedNotesTitle } from "../core";
 import { changeEvent } from "../app/contracts";
 import type { DegreeLabelStyle } from "../core";
 import type { AppModelApi } from "../app/contracts";
 import { escapeHtml } from "./html";
 
 const noteDurationRange = { min: 0.3, max: 1.0, step: 0.05 };
+
+const repeatedNotesFooter = "How often the note just asked can come up again. Sometimes keeps the next note unpredictable.";
 
 const pianoCredit =
   `<p class="credit">Piano samples: ` +
@@ -36,7 +38,7 @@ export class SettingsScreen extends HTMLElement {
 
   private render(): void {
     if (!this.isConnected || !this._model) return;
-    const { labelStyles, context, noteDuration, keyboardRange, dimUnusedKeys, autoAdvance, playKeyArpeggio, instrument } = this._model.settings;
+    const { labelStyles, context, noteDuration, keyboardRange, dimUnusedKeys, autoAdvance, playKeyArpeggio, instrument, repeatedNotes } = this._model.settings;
     this.innerHTML =
       `<div class="readable">` +
       section("Labels", degreeLabelStyles.map((style) => labelStyleRow(style, labelStyles)).join("")) +
@@ -52,13 +54,18 @@ export class SettingsScreen extends HTMLElement {
         toggleRow("Play the I arpeggio on each new key", "playKeyArpeggio", playKeyArpeggio) +
           toggleRow("Go to the next question automatically", "autoAdvance", autoAdvance),
       ) +
+      section(
+        "Advanced",
+        selectRow("Repeated notes", "repeatedNotes", repeatedNotesOptions.map((value) => [value, repeatedNotesTitle(value)]), repeatedNotes),
+        repeatedNotesFooter,
+      ) +
       pianoCredit +
       `</div>`;
   }
 
   private syncValues = (): void => {
     if (!this.isConnected || !this._model) return;
-    const { labelStyles, context, noteDuration, keyboardRange, instrument } = this._model.settings;
+    const { labelStyles, context, noteDuration, keyboardRange, instrument, repeatedNotes } = this._model.settings;
     for (const checkbox of this.querySelectorAll<HTMLInputElement>("[name=labelStyles]")) {
       checkbox.checked = labelStyles.includes(checkbox.value as DegreeLabelStyle);
     }
@@ -71,6 +78,7 @@ export class SettingsScreen extends HTMLElement {
     if (arpeggio) arpeggio.checked = this._model.settings.playKeyArpeggio;
     this.setValue("context", context);
     this.setValue("instrument", instrument);
+    this.setValue("repeatedNotes", repeatedNotes);
     this.setValue("noteDuration", String(noteDuration));
     const output = this.querySelector("output");
     if (output) output.textContent = noteDuration.toFixed(2);
@@ -95,6 +103,8 @@ export class SettingsScreen extends HTMLElement {
       this._model?.updateSettings({ keyboardRange: target.value });
     } else if (target.name === "instrument" && isInstrument(target.value)) {
       this._model?.updateSettings({ instrument: target.value });
+    } else if (target.name === "repeatedNotes" && isRepeatedNotes(target.value)) {
+      this._model?.updateSettings({ repeatedNotes: target.value });
     } else if (target.name === "context" && isKeyContext(target.value)) {
       this._model?.updateSettings({ context: target.value });
     } else if (target.name === "noteDuration") {
@@ -110,9 +120,10 @@ export class SettingsScreen extends HTMLElement {
   }
 }
 
-function section(title: string, rows: string): string {
+function section(title: string, rows: string, footer = ""): string {
   const heading = title ? `<h2 class="section-title">${escapeHtml(title)}</h2>` : "";
-  return `<section>${heading}<div class="group">${rows}</div></section>`;
+  const footerMarkup = footer ? `<p class="section-footer">${escapeHtml(footer)}</p>` : "";
+  return `<section>${heading}<div class="group">${rows}</div>${footerMarkup}</section>`;
 }
 
 function selectRow(title: string, name: string, options: (readonly [string, string])[], selected: string): string {
