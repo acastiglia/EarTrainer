@@ -6,7 +6,9 @@ import { escapeHtml } from "./html";
 
 const noteDurationRange = { min: 0.3, max: 1.0, step: 0.05 };
 
-const repeatedNotesFooter = "How often the note just asked can come up again. Sometimes keeps the next note unpredictable.";
+const advancedFooter =
+  "Repeated notes sets how often the note just asked can come up again; Sometimes keeps the next note unpredictable. " +
+  "Weight weak notes asks the notes you miss more often in free practice, as the path always does.";
 
 /** Where the code lives, so learners who want to help know where to go. */
 export const sourceCodeURL = "https://github.com/acastiglia/EarTrainer";
@@ -47,7 +49,7 @@ export class SettingsScreen extends HTMLElement {
 
   private render(): void {
     if (!this.isConnected || !this._model) return;
-    const { labelStyles, context, noteDuration, keyboardRange, dimUnusedKeys, autoAdvance, playKeyArpeggio, instrument, repeatedNotes } = this._model.settings;
+    const { labelStyles, context, noteDuration, keyboardRange, dimUnusedKeys, autoAdvance, playKeyArpeggio, instrument, repeatedNotes, weightWeakNotes } = this._model.settings;
     this.innerHTML =
       `<div class="readable">` +
       section("Labels", degreeLabelStyles.map((style) => labelStyleRow(style, labelStyles)).join("")) +
@@ -65,8 +67,9 @@ export class SettingsScreen extends HTMLElement {
       ) +
       section(
         "Advanced",
-        selectRow("Repeated notes", "repeatedNotes", repeatedNotesOptions.map((value) => [value, repeatedNotesTitle(value)]), repeatedNotes),
-        repeatedNotesFooter,
+        selectRow("Repeated notes", "repeatedNotes", repeatedNotesOptions.map((value) => [value, repeatedNotesTitle(value)]), repeatedNotes) +
+          toggleRow("Weight weak notes", "weightWeakNotes", weightWeakNotes),
+        advancedFooter,
       ) +
       aboutSection +
       pianoCredit +
@@ -86,6 +89,8 @@ export class SettingsScreen extends HTMLElement {
     if (advance) advance.checked = this._model.settings.autoAdvance;
     const arpeggio = this.querySelector<HTMLInputElement>("[name=playKeyArpeggio]");
     if (arpeggio) arpeggio.checked = this._model.settings.playKeyArpeggio;
+    const weightWeak = this.querySelector<HTMLInputElement>("[name=weightWeakNotes]");
+    if (weightWeak) weightWeak.checked = this._model.settings.weightWeakNotes;
     this.setValue("context", context);
     this.setValue("instrument", instrument);
     this.setValue("repeatedNotes", repeatedNotes);
@@ -107,6 +112,8 @@ export class SettingsScreen extends HTMLElement {
       this._model?.updateSettings({ dimUnusedKeys: (target as HTMLInputElement).checked });
     } else if (target.name === "playKeyArpeggio" && event.type === "change") {
       this._model?.updateSettings({ playKeyArpeggio: (target as HTMLInputElement).checked });
+    } else if (target.name === "weightWeakNotes" && event.type === "change") {
+      this._model?.updateSettings({ weightWeakNotes: (target as HTMLInputElement).checked });
     } else if (target.name === "autoAdvance" && event.type === "change") {
       this._model?.updateSettings({ autoAdvance: (target as HTMLInputElement).checked });
     } else if (target.name === "keyboardRange" && isKeyboardRange(target.value)) {

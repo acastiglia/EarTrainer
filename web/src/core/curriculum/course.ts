@@ -73,7 +73,7 @@ export interface CurriculumUnit {
 }
 
 /** How the planner weighs an exercise of a course by the learner's standing on it. */
-export type ExerciseStatus = "frontier" | "stretch" | "tooHard" | "needsReview" | "mastered" | "masteredRecently";
+export type ExerciseStatus = "frontier" | "stretch" | "tooHard" | "needsReview" | "masteredStale" | "masteredRecent";
 
 /** A teaching method's planner defaults. */
 export interface PlannerSettings {
@@ -88,7 +88,7 @@ export interface PlannerSettings {
 /** The curriculum proposal's starting values, to evaluate in testing. */
 export const defaultPlannerSettings: PlannerSettings = {
   blockLength: 5,
-  statusWeights: { frontier: 4, stretch: 1, tooHard: 0, needsReview: 2, mastered: 1, masteredRecently: 0.5 },
+  statusWeights: { frontier: 4, stretch: 1, tooHard: 0, needsReview: 2, masteredStale: 1, masteredRecent: 0.5 },
   weakDegreeWeight: 1.5,
   newToneWeight: 2,
   maxDegreeWeightRatio: 3,

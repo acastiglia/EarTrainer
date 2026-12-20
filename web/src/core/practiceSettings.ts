@@ -34,6 +34,8 @@ export interface PracticeSettings {
   /** Notes in a melody, from `minDictationLength` to `maxDictationLength`. */
   dictationLength: number;
   dictationStartOnDo: boolean;
+  /** Whether free practice asks weak degrees more often; the path always does. */
+  weightWeakNotes: boolean;
 }
 
 export const questionCountOptions: readonly { value: number | null; title: string }[] = [
@@ -60,6 +62,7 @@ export const defaultPracticeSettings: Readonly<PracticeSettings> = {
   exerciseType: "identify",
   dictationLength: 3,
   dictationStartOnDo: true,
+  weightWeakNotes: false,
 };
 
 function isPracticeKey(value: unknown): value is Key | "random" {
@@ -84,11 +87,11 @@ export function noteSetOf(settings: Readonly<PracticeSettings>): NoteSet {
 }
 
 /**
- * Settings saved before note sets name theirs under `preset`. Settings saved before `context`, `keyboardRange`, `dimUnusedKeys`, `practiceKey`, `questionCount`, `autoAdvance`, `playKeyArpeggio`, `instrument`, `repeatedNotes`, `exerciseType`, `dictationLength` or `dictationStartOnDo` existed fall back to their defaults,
+ * Settings saved before note sets name theirs under `preset`. Settings saved before `context`, `keyboardRange`, `dimUnusedKeys`, `practiceKey`, `questionCount`, `autoAdvance`, `playKeyArpeggio`, `instrument`, `repeatedNotes`, `exerciseType`, `dictationLength`, `dictationStartOnDo` or `weightWeakNotes` existed fall back to their defaults,
  * and a legacy single `labelStyle` becomes a one-element `labelStyles`.
  */
 export function parsePracticeSettings(json: unknown): PracticeSettings {
-  const { noteDuration, context, keyboardRange, dimUnusedKeys, practiceKey, questionCount, autoAdvance, playKeyArpeggio, instrument, repeatedNotes, exerciseType, dictationLength, dictationStartOnDo } = (json ?? {}) as Record<string, unknown>;
+  const { noteDuration, context, keyboardRange, dimUnusedKeys, practiceKey, questionCount, autoAdvance, playKeyArpeggio, instrument, repeatedNotes, exerciseType, dictationLength, dictationStartOnDo, weightWeakNotes } = (json ?? {}) as Record<string, unknown>;
   const noteSetID = parseNoteSetID(json);
   const labelStyles = parseLabelStyles(json);
   if (typeof noteDuration !== "number" || !Number.isFinite(noteDuration)) {
@@ -117,6 +120,9 @@ export function parsePracticeSettings(json: unknown): PracticeSettings {
   if (dictationStartOnDo !== undefined && typeof dictationStartOnDo !== "boolean") {
     throw new Error(`Invalid dictationStartOnDo: ${dictationStartOnDo}`);
   }
+  if (weightWeakNotes !== undefined && typeof weightWeakNotes !== "boolean") {
+    throw new Error(`Invalid weightWeakNotes: ${weightWeakNotes}`);
+  }
   return {
     noteSetID,
     labelStyles,
@@ -133,6 +139,7 @@ export function parsePracticeSettings(json: unknown): PracticeSettings {
     exerciseType: exerciseType ?? defaultPracticeSettings.exerciseType,
     dictationLength: dictationLength ?? defaultPracticeSettings.dictationLength,
     dictationStartOnDo: dictationStartOnDo ?? defaultPracticeSettings.dictationStartOnDo,
+    weightWeakNotes: weightWeakNotes ?? defaultPracticeSettings.weightWeakNotes,
   };
 }
 

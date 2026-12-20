@@ -85,6 +85,10 @@ export interface PracticeSessionApi extends EventTarget {
   readonly sessionRecord: SessionRecord | undefined;
   /** The course the session practises; undefined in free practice. */
   readonly course: Course | undefined;
+  /** The course exercise the current item comes from; undefined in free practice. */
+  readonly courseExercise: Exercise | undefined;
+  /** Whether the current item comes from a stretch exercise, one step harder than the learner's frontier. */
+  readonly isStretch: boolean;
   /** The courses the session passed. */
   readonly passedCourses: readonly Course[];
   start(): Promise<void>;

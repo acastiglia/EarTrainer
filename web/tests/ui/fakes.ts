@@ -128,6 +128,8 @@ export class FakeSession extends EventTarget implements PracticeSessionApi {
   questionNumber = 1;
   sessionRecord: SessionRecord | undefined;
   course: Course | undefined;
+  courseExercise: Exercise | undefined;
+  isStretch = false;
   passedCourses: Course[] = [];
   startCalls = 0;
   nextCalls = 0;

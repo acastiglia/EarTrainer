@@ -1,6 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { Planner, ScaleDegree, builtInNoteSet, builtInNoteSets, expectedPitches, identify, makeNoteSet, pitchOf, seededRandomSource } from "../src/core";
-import type { Item, NoteSet, RandomSource, RepeatedNotes } from "../src/core";
+import {
+  Planner,
+  ScaleDegree,
+  builtInNoteSet,
+  builtInNoteSets,
+  classicLevels,
+  defaultPlannerSettings,
+  emptyCurriculumProgress,
+  exerciseChoices,
+  expectedPitches,
+  identify,
+  makeNoteSet,
+  pitchOf,
+  seededRandomSource,
+  SessionHistory,
+} from "../src/core";
+import type { Exercise, ExerciseChoice, IdentifyParams, Item, NoteSet, RandomSource, RepeatedNotes } from "../src/core";
 
 const noteSet = (id: string): NoteSet => builtInNoteSet(id)!;
 
@@ -234,5 +249,131 @@ describe("Planner", () => {
   it("produces questions with the system random source", () => {
     const generator = new IdentifyPlanner(noteSet("doMiSol"));
     expect(noteSet("doMiSol").degrees).toContain(generator.next().degree);
+  });
+});
+
+describe("Planner blocks", () => {
+  const params = (noteSetID: string): IdentifyParams => ({ tones: noteSet(noteSetID), context: "cadence", cadenceFrequency: "every", range: "oneOctave" });
+  const exercise = (id: string, noteSetID: string): Exercise => ({ id, type: "identify", params: params(noteSetID), difficulty: 1, core: true });
+  const choice = (target: Exercise, weight = 4): ExerciseChoice => ({ exercise: target, status: "frontier", weight });
+  const doMiSol = exercise("a", "doMiSol");
+  const diatonic = exercise("b", "diatonic");
+
+  /** The exercise and key of each of `count` items, choosing among `choices` at each block. */
+  function plan(planner: Planner, choices: readonly ExerciseChoice[], count: number) {
+    return Array.from({ length: count }, () => {
+      const { exercise: chosen } = planner.exerciseFor(() => choices);
+      const { key } = planner.next(identify, chosen.params);
+      return { id: chosen.id, key };
+    });
+  }
+
+  it("changes key at the start of every block of the given length", () => {
+    const planner = new Planner(3, seededRandomSource(4n));
+    const keys = Array.from({ length: 12 }, () => planner.next(identify, params("diatonic")).key);
+    for (let start = 0; start < 12; start += 3) {
+      expect(new Set(keys.slice(start, start + 3)).size, `block at ${start}`).toBe(1);
+      if (start > 0) expect(keys[start]).not.toBe(keys[start - 1]);
+    }
+  });
+
+  it("keeps one exercise and one key through each block", () => {
+    const planner = new Planner(4, seededRandomSource(2n));
+    const items = plan(planner, [choice(doMiSol), choice(diatonic)], 16);
+    for (let start = 0; start < 16; start += 4) {
+      const block = items.slice(start, start + 4);
+      expect(new Set(block.map(({ id }) => id)).size).toBe(1);
+      expect(new Set(block.map(({ key }) => key)).size).toBe(1);
+    }
+  });
+
+  it("weighs the choices only at the start of a block", () => {
+    const planner = new Planner(5, seededRandomSource(2n));
+    let calls = 0;
+    for (let index = 0; index < 15; index++) {
+      const { exercise: chosen } = planner.exerciseFor(() => {
+        calls += 1;
+        return [choice(doMiSol)];
+      });
+      planner.next(identify, chosen.params);
+    }
+    expect(calls).toBe(3);
+  });
+
+  it("doesn't give the same exercise two blocks in a row while another has weight", () => {
+    const planner = new Planner(2, seededRandomSource(3n));
+    const blocks = plan(planner, [choice(doMiSol, 4), choice(diatonic, 1)], 20).filter((_, index) => index % 2 === 0);
+    for (let index = 1; index < blocks.length; index++) expect(blocks[index].id).not.toBe(blocks[index - 1].id);
+  });
+
+  it("gives the same exercise every block when it is the only one with weight", () => {
+    const planner = new Planner(2, seededRandomSource(3n));
+    const items = plan(planner, [choice(doMiSol, 4), choice(diatonic, 0)], 10);
+    expect(items.every(({ id }) => id === "a")).toBe(true);
+  });
+
+  it("forgets the previous block's exercise after restart", () => {
+    const planner = new Planner(1, seededRandomSource(3n));
+    const choices = [choice(doMiSol), choice(diatonic)];
+    let repeats = 0;
+    for (let index = 0; index < 100; index++) {
+      const [first] = plan(planner, choices, 1);
+      planner.restart();
+      const [second] = plan(planner, choices, 1);
+      if (second.id === first.id) repeats += 1;
+      planner.restart();
+    }
+    expect(repeats).toBeGreaterThan(0);
+  });
+
+  it("asks a one-exercise course the same seeded sequence as before blocks", () => {
+    const course = classicLevels.courses[2];
+    const choices = exerciseChoices(course, emptyCurriculumProgress, new SessionHistory(), new Date(), defaultPlannerSettings);
+    const planner = new Planner(5, seededRandomSource(42n));
+    const questions = Array.from({ length: 12 }, () => {
+      const { exercise: chosen } = planner.exerciseFor(() => choices);
+      return questionOf(planner.next(identify, chosen.params));
+    }).map(({ key, degree, octave }) => [key, degree, octave]);
+    expect(questions).toEqual([
+      [8, 0, 0], [8, 4, 0], [8, 7, 0], [8, 7, 0], [8, 4, 0], [5, 4, 0],
+      [5, 7, 0], [5, 0, 0], [5, 0, 1], [5, 7, 0], [7, 4, 0], [7, 0, 1],
+    ]);
+  });
+});
+
+describe("Planner degree weights", () => {
+  const doMiSol: IdentifyParams = { tones: noteSet("doMiSol"), context: "cadence", cadenceFrequency: "every", range: "oneOctave" };
+
+  function shares(planner: Planner, baseWeights: ReadonlyMap<ScaleDegree, number>, count = 12_000) {
+    const degrees = Array.from({ length: count }, () => planner.next(identify, doMiSol, baseWeights).expected[0].degree);
+    const shareOf = (degree: ScaleDegree) => degrees.filter((candidate) => candidate === degree).length / count;
+    return { degrees, shareOf };
+  }
+
+  it("asks degrees in proportion to their base weights", () => {
+    const planner = new Planner(5, seededRandomSource(12n), "anyTime");
+    const { shareOf } = shares(planner, new Map([[ScaleDegree.three, 2]]));
+    expect(Math.abs(shareOf(ScaleDegree.three) - 0.5)).toBeLessThan(0.015);
+    expect(Math.abs(shareOf(ScaleDegree.one) - 0.25)).toBeLessThan(0.015);
+  });
+
+  it("accepts fractional weights", () => {
+    const planner = new Planner(5, seededRandomSource(13n), "anyTime");
+    const { shareOf } = shares(planner, new Map([[ScaleDegree.five, 1.5]]));
+    expect(Math.abs(shareOf(ScaleDegree.five) - 1.5 / 3.5)).toBeLessThan(0.015);
+  });
+
+  it("multiplies the repeat weight into the base weights", () => {
+    const planner = new Planner(5, seededRandomSource(14n), "sometimes");
+    const { degrees } = shares(planner, new Map([[ScaleDegree.three, 2]]));
+    const afterMi = degrees.slice(0, -1).flatMap((degree, index) => (degree === ScaleDegree.three ? [degrees[index + 1]] : []));
+    const repeats = afterMi.filter((degree) => degree === ScaleDegree.three).length / afterMi.length;
+    expect(Math.abs(repeats - 2 / (2 + 2 + 2))).toBeLessThan(0.02);
+  });
+
+  it("never repeats with Never, whatever the base weights", () => {
+    const planner = new Planner(5, seededRandomSource(15n), "never");
+    const { degrees } = shares(planner, new Map([[ScaleDegree.three, 3]]), 2_000);
+    for (let index = 1; index < degrees.length; index++) expect(degrees[index]).not.toBe(degrees[index - 1]);
   });
 });

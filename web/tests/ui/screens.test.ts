@@ -174,6 +174,28 @@ describe("settings-screen", () => {
     expect(select.value).toBe("never");
   });
 
+  it("offers Weight weak notes, off by default, in the Advanced section with its explanation", () => {
+    const screen = settings(new FakeModel());
+    const box = screen.querySelector<HTMLInputElement>("[name=weightWeakNotes]")!;
+    expect(box.checked).toBe(false);
+    expect(box.closest(".row")!.textContent).toBe("Weight weak notes");
+    const advanced = [...screen.querySelectorAll("section")].at(-2)!;
+    expect(advanced.contains(box)).toBe(true);
+    expect(advanced.querySelector(".section-footer")!.textContent).toContain("Weight weak notes asks the notes you miss more often");
+  });
+
+  it("toggles Weight weak notes through the model and follows changes to it", () => {
+    const model = new FakeModel();
+    const screen = settings(model);
+    const box = screen.querySelector<HTMLInputElement>("[name=weightWeakNotes]")!;
+    box.checked = true;
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+    box.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(model.updates).toEqual([{ weightWeakNotes: true }]);
+    model.updateSettings({ weightWeakNotes: false });
+    expect(box.checked).toBe(false);
+  });
+
   it("links to the source code in a new tab", () => {
     const link = settings(new FakeModel()).querySelector<HTMLAnchorElement>("a.link-row")!;
     expect(link.getAttribute("href")).toBe("https://github.com/acastiglia/EarTrainer");
