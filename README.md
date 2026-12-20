@@ -21,7 +21,7 @@ The key changes every five questions, so no fixed pitch becomes a crutch. On the
 
 ### Web app
 
-- A guided **Path** of 13 levels through major keys, from do and sol to all twelve degrees over a drone. Each level adds a note or two. A level card shows its notes and what passing takes (three sessions of at least 80% and 90% overall, no degree below 80%, over two days), and the app suggests the next level once one is passed. Nothing is locked, so you can practise any level. See the [manual](docs/manual/README.md#path-and-free-practice).
+- A guided **Path** of 13 levels through major keys, from do and sol to all twelve degrees over a drone. Each level adds a note or two. A level card shows its notes and a checklist of what passing takes, and the app suggests the next level once one is passed. Nothing is locked, so you can practise any level. See the [manual](docs/manual/README.md#path-and-free-practice).
 - **Free practice** with any note set and setting: seven built-in sets from do–mi–sol to all twelve degrees, and your own sets, made by toggling keys over two octaves.
 - Practice options: a fixed or random key, 10, 20, 30, 50 or unlimited questions, a cadence or drone, a one- or two-octave keyboard, auto-advance, the I arpeggio on a new key, how often a note may repeat, dimming keys outside the exercise, and replay buttons for the note, the key and the arpeggio.
 - Keys labelled with solfège, scale-degree numbers or note names, alone or together.
