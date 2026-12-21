@@ -311,6 +311,7 @@ input[type="range"] { accent-color: var(--accent); }
 .slider { display: flex; align-items: center; gap: 8px; }
 .slider output { width: 40px; text-align: right; font-variant-numeric: tabular-nums; }
 .section-footer { font-size: 13px; color: var(--secondary); margin: 6px 16px 0; }
+.audio-status { font-size: 13px; margin: 0; padding: 0 16px 10px; overflow-wrap: anywhere; }
 .credit { font-size: 13px; color: var(--secondary); margin: 20px 16px 0; }
 .credit a { color: inherit; }
 .link-row { color: inherit; text-decoration: none; }

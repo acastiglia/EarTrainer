@@ -22,7 +22,8 @@ const aboutSection =
 /** For when the browser stops the sound, as iOS Safari sometimes does after the page loses focus; keeps the session. */
 const restartAudioRow =
   `<div class="row"><span>No sound?</span>` +
-  `<button type="button" class="secondary-button" data-action="restart-audio">Restart audio</button></div>`;
+  `<button type="button" class="secondary-button" data-action="restart-audio">Restart audio</button></div>` +
+  `<p class="audio-status secondary" data-audio-status hidden></p>`;
 
 /** A short C after restarting, so the learner hears that sound is back. */
 const testNote = [noteEvent([72], 0, 0.4)];
@@ -61,8 +62,14 @@ export class SettingsScreen extends HTMLElement {
     const button = (event.target as Element).closest?.("[data-action=restart-audio]");
     const player = this._model?.player;
     if (!button || !player) return;
-    // Restart synchronously inside the tap, then play the test note once the new output runs.
-    void player.restart().then(() => player.play(testNote));
+    // Restart synchronously inside the tap, then play the test note once the new output runs, and say how it stands.
+    void player.restart().then(() => {
+      player.play(testNote);
+      const status = this.querySelector<HTMLElement>("[data-audio-status]");
+      if (!status) return;
+      status.textContent = `Audio: ${player.status}`;
+      status.hidden = false;
+    });
   };
 
   private render(): void {

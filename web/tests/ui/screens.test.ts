@@ -162,6 +162,9 @@ describe("settings-screen", () => {
     await Promise.resolve();
     expect(model.played).toHaveLength(1);
     expect(model.updates).toEqual([]);
+    const status = screen.querySelector<HTMLElement>("[data-audio-status]")!;
+    expect(status.hidden).toBe(false);
+    expect(status.textContent).toBe("Audio: running · 48 kHz · 2 made");
   });
 
   it("offers Repeated notes in an Advanced section after the other settings, with an explanation", () => {

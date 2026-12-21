@@ -21,6 +21,7 @@ class FakeContext {
   /** Whether resume makes the context run; false models a context iOS leaves stuck. */
   resumes = true;
   destination = {};
+  sampleRate = 48_000;
   sources: FakeSource[] = [];
   bufferLengths: number[] = [];
   bufferRates: number[] = [];
@@ -75,7 +76,15 @@ function makePlayer() {
     return created as unknown as AudioContext;
   });
   const page = new FakePage();
-  return { context: pending[0]!, contexts, factory, page, player: new AudioPlayer(factory, undefined, page) };
+  const session = { type: "auto", state: "active", types: [] as string[] };
+  const trackedSession = {
+    get type() { return session.type; },
+    set type(value: string) { session.type = value; session.types.push(value); },
+    get state() { return session.state; },
+  };
+  const kicks = { count: 0 };
+  const player = new AudioPlayer(factory, undefined, page, trackedSession, () => { kicks.count += 1; });
+  return { context: pending[0]!, contexts, factory, page, player, session, kicks };
 }
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -94,16 +103,19 @@ describe("AudioPlayer", () => {
     expect(context.resume).toHaveBeenCalledTimes(1);
   });
 
-  it("sets the playback audio session type when available", async () => {
-    const audioSession = { type: "auto" };
-    vi.stubGlobal("navigator", { audioSession });
-    await makePlayer().player.unlock();
-    expect(audioSession.type).toBe("playback");
+  it("sets the playback audio session type", async () => {
+    const { player, session } = makePlayer();
+    await player.unlock();
+    expect(session.type).toBe("playback");
   });
 
-  it("unlocks when the audio session API is missing", async () => {
+  it("uses navigator.audioSession when there is one, and unlocks without it", async () => {
+    const audioSession = { type: "auto" };
+    vi.stubGlobal("navigator", { audioSession });
+    await new AudioPlayer(() => new FakeContext() as unknown as AudioContext, undefined, new FakePage()).unlock();
+    expect(audioSession.type).toBe("playback");
     vi.stubGlobal("navigator", {});
-    await expect(makePlayer().player.unlock()).resolves.toBeUndefined();
+    await expect(new AudioPlayer(() => new FakeContext() as unknown as AudioContext, undefined, new FakePage()).unlock()).resolves.toBeUndefined();
   });
 
   it("renders events into a buffer at the renderer sample rate and plays it", async () => {
@@ -283,6 +295,31 @@ describe("AudioPlayer", () => {
       await player.restart();
       expect(contexts).toHaveLength(1);
       expect(contexts[0]!.state).toBe("running");
+    });
+
+    it("reactivates the audio session whenever it replaces the context", async () => {
+      const { page, player, session, kicks } = makePlayer();
+      await player.unlock();
+      expect(kicks.count).toBe(0);
+      session.types.length = 0;
+      page.visibilityState = "hidden";
+      page.dispatch("visibilitychange");
+      page.visibilityState = "visible";
+      page.dispatch("touchend");
+      expect(session.types).toEqual(["auto", "playback"]);
+      expect(kicks.count).toBe(1);
+      await player.restart();
+      expect(session.types).toEqual(["auto", "playback", "auto", "playback"]);
+      expect(kicks.count).toBe(2);
+    });
+
+    it("describes the output's state", async () => {
+      const { player } = makePlayer();
+      expect(player.status).toBe("not started");
+      await player.unlock();
+      expect(player.status).toMatch(/^running · \d+ kHz · 1 made · session playback, active$/);
+      await player.restart();
+      expect(player.status).toContain("2 made");
     });
 
     it("replaces a closed context when playing", async () => {
