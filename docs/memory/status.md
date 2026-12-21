@@ -26,7 +26,7 @@ Last updated 21 Dec 2026.
 ## Next steps
 
 - UI simplification, steps 2 and 3 of the [plan](../proposals/ui-simplification.md#implementation-plan): the Path's start card and course list (mastery rings, a To pass bar, a compact curriculum switch, an explain-this popover), then Progress and Settings.
-- Curriculum, steps 6 and 7 of the [plan](../proposals/curriculum.md#implementation-plan): the Resolve type (courses 4–7) and Complete the arpeggio (courses 2 onward), then step 8, Scale degrees courses 6–12, replacing the interim Identify-only courses 6–13 (course 13's drone becomes an exercise of course 12). Steps 1 to 5 are done.
+- Curriculum, step 6 of the [plan](../proposals/curriculum.md#implementation-plan): one exercise type, with Identify as the one-note melody (revised 21 Dec 2026; step 7, Resolve and Complete the arpeggio, is on hold). Then step 8, Scale degrees courses 6–12, replacing the interim Identify-only courses 6–13 (course 13's drone becomes an exercise of course 12). Steps 1 to 5 are done.
 - After the progression MVP (steps 6 and 7 of the [implementation plan](../proposals/note-sets-and-levels.md#implementation-plan) cut down, done; see `decisions.md`): the weighted generator (step 5, now replaced on the web by steps 1–3 of the [curriculum proposal](../proposals/curriculum.md#implementation-plan)), path editing, rule presets, test-out checks, levels 15 and 16, the unlock demonstration, "Set by Level N" in Settings and the native path. Steps 1 to 3 are done and step 4 (session history) has recording and the end-of-session summary on the web.
 - Web step 4: PWA manifest and service worker for offline use, and Playwright end-to-end tests.
 - Native parity for the practice options.
