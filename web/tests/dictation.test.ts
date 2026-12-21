@@ -242,6 +242,14 @@ describe("dictation exercise", () => {
     expect(dictation.identity(params(doMiSol, { shapes: [...melodyShapes].reverse() }))).toBe(dictation.identity(params(doMiSol)));
   });
 
+  it("ends the identity with noResolve, after the shapes, only without the resolution", () => {
+    expect(dictation.identity(params(doMiSol, { resolve: true }))).toBe(dictation.identity(params(doMiSol)));
+    expect(dictation.identity(params(doMiSol, { resolve: false, shapes: ["run"] }))).toBe(
+      "dictation|0.0,4.0,7.0|len3|cadence|every|oneOctave|run|noResolve",
+    );
+    expect(dictation.identity(params(doMiSol, { length: 1, resolve: false }))).toBe("dictation|0.0,4.0,7.0|len1|cadence|every|oneOctave|noResolve");
+  });
+
   it("gives the same identity to sets with the same notes", () => {
     const copy = makeNoteSet("copy", "Copy", doMiSol.notes)!;
     expect(dictation.identity(params(copy))).toBe(dictation.identity(params(doMiSol)));
@@ -271,6 +279,12 @@ describe("dictation exercise", () => {
     expect(dictation.defaultDifficulty(params(pentatonic, { length: 3 }))).toBe(3);
     expect(dictation.defaultDifficulty(params(doMiSol, { length: 2, context: "drone" }))).toBe(3);
     expect(dictation.defaultDifficulty(params(doMiSol, { length: 2 }))).toBe(2);
+  });
+
+  it("is one harder without the resolution to do, up to five", () => {
+    expect(dictationDifficulty(1, 3, "cadence", false)).toBe(2);
+    expect(dictation.defaultDifficulty(params(doMiSol, { length: 2, resolve: false }))).toBe(3);
+    expect(dictation.defaultDifficulty(params(diatonic, { length: 4, resolve: false }))).toBe(5);
   });
 
   it("asks for the degrees of the set", () => {
@@ -354,11 +368,41 @@ describe("dictation playback", () => {
     expect(events.slice(-4)[0].start).toBeCloseTo(5, 9);
   });
 
-  it("plays the correct melody back as feedback, over a drone until it ends", () => {
-    expect(dictation.feedbackEvents(melodyItem, params(doMiSolDo), 0.5)).toEqual(melodyEvents(0.5));
-    expect(dictation.feedbackEvents(melodyItem, params(doMiSolDo, { context: "drone" }), 0.5)).toEqual([
+  const steps = (pitches: readonly number[], noteDuration: number, lastHold = 2) =>
+    pitches.map((pitch, index) => noteEvent([pitch], index * noteDuration, (index === pitches.length - 1 ? lastHold : 1) * noteDuration));
+
+  it("without the resolution, plays the correct melody back after a wrong answer, over a drone until it ends", () => {
+    const noResolve = { resolve: false };
+    expect(dictation.feedbackEvents(melodyItem, params(doMiSolDo, noResolve), 0.5)).toEqual(melodyEvents(0.5));
+    expect(dictation.feedbackEvents(melodyItem, params(doMiSolDo, { ...noResolve, context: "drone" }), 0.5)).toEqual([
       ...melodyEvents(0.5),
       ...droneEvents(0, 0, 3 * 0.5 + 0.75),
     ]);
+  });
+
+  it("plays nothing after a right answer without the resolution", () => {
+    expect(dictation.feedbackEvents(melodyItem, params(doMiSolDo, { resolve: false }), 0.5, 72)).toEqual([]);
+  });
+
+  it("after a wrong answer, plays the correct melody and goes on from its last note to do", () => {
+    const toSol = itemOf(note(one), note(three), note(five));
+    expect(dictation.feedbackEvents(toSol, params(doMiSol), 0.5)).toEqual(steps([60, 64, 67, 69, 71, 72], 0.5));
+    expect(dictation.feedbackEvents(melodyItem, params(doMiSolDo), 0.5)).toEqual(steps([60, 64, 67, 72], 0.5));
+    expect(dictation.feedbackEvents(toSol, params(doMiSol, { context: "drone" }), 0.5)).toEqual([
+      ...steps([60, 64, 67, 69, 71, 72], 0.5),
+      ...droneEvents(0, 0, 5 * 0.5 + 1),
+    ]);
+  });
+
+  it("after a right answer, plays only the steps from the note played to do, in its octave", () => {
+    const toMi = itemOf(note(five), note(three));
+    expect(dictation.feedbackEvents(toMi, params(doMiSol), 0.5, 64)).toEqual(steps([62, 60], 0.5));
+    expect(dictation.feedbackEvents(toMi, params(doMiSol), 0.5, 76)).toEqual(steps([74, 72], 0.5));
+    expect(dictation.feedbackEvents(itemOf(note(five)), params(doMiSol, { length: 1 }), 0.5, 67)).toEqual(steps([69, 71, 72], 0.5));
+  });
+
+  it("plays nothing after a right answer that ends on do, even over a drone", () => {
+    expect(dictation.feedbackEvents(melodyItem, params(doMiSolDo), 0.5, 72)).toEqual([]);
+    expect(dictation.feedbackEvents(melodyItem, params(doMiSolDo, { context: "drone" }), 0.5, 72)).toEqual([]);
   });
 });

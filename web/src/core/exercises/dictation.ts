@@ -7,6 +7,7 @@ import type { PresetNote } from "../labels";
 import { noteEvent } from "../noteEvent";
 import type { NoteEvent } from "../noteEvent";
 import type { NoteSet } from "../noteSet";
+import type { Pitch } from "../pitch";
 import { randomElement, weightedElement } from "../randomSource";
 import { resolutionPitches } from "../resolution";
 import { ScaleDegree } from "../scaleDegree";
@@ -29,6 +30,11 @@ export interface DictationParams {
   length: number;
   /** From 2 notes, the shapes a melody may take; an empty list allows only runs. Every shape if unset. */
   shapes?: readonly MelodyShape[];
+  /**
+   * Whether the feedback walks from the melody's last note to do, which teaches where a note leads. On if unset;
+   * off makes the exercise one harder.
+   */
+  resolve?: boolean;
   context: KeyContext;
   cadenceFrequency: CadenceFrequency;
   range: KeyboardRange;
@@ -40,12 +46,18 @@ const chordDegrees: readonly ScaleDegree[] = [ScaleDegree.one, ScaleDegree.three
 type Moves = readonly number[];
 
 /**
- * 1 per note of the melody, plus 1 at 6 or more notes in the set, 1 more at 10 or more, and 1 over a drone, capped
- * at 5. Notes, not degrees, are counted, so upper do makes a set harder: it is one more place to hear. At one note
- * this is the difficulty naming a note always had.
+ * 1 per note of the melody, plus 1 at 6 or more notes in the set, 1 more at 10 or more, 1 over a drone and 1 without
+ * the resolution to do, capped at 5. Notes, not degrees, are counted, so upper do makes a set harder: it is one more
+ * place to hear. At one note, resolving, this is the difficulty naming a note always had.
  */
-export function dictationDifficulty(length: number, noteCount: number, context: KeyContext): number {
-  return Math.min(5, length + Number(noteCount >= 6) + Number(noteCount >= 10) + Number(context === "drone"));
+export function dictationDifficulty(length: number, noteCount: number, context: KeyContext, resolve = true): number {
+  const extra = Number(noteCount >= 6) + Number(noteCount >= 10) + Number(context === "drone") + Number(!resolve);
+  return Math.min(5, length + extra);
+}
+
+/** Whether the feedback resolves to do; on unless turned off. */
+export function resolves(params: DictationParams): boolean {
+  return params.resolve ?? true;
 }
 
 function repeated(move: number, count: number): number[] {
@@ -149,23 +161,29 @@ function melodyNotes(item: Item, noteDuration: number): NoteEvent[] {
   );
 }
 
-/** Each step from a one-note melody's note to do, one `noteDuration` apart, with the last held for two. */
-function resolutionNotes(item: Item, noteDuration: number): NoteEvent[] {
-  const pitches = item.expected.flatMap((note) => resolutionPitches(notePitch(item.key, note), item.key));
-  return pitches.map((pitch, index) => {
-    const isLast = index === pitches.length - 1;
-    return noteEvent([pitch], index * noteDuration, isLast ? 2 * noteDuration : noteDuration);
-  });
-}
-
-/** A one-note melody resolves stepwise to do, as naming a note always has; a longer one plays back. */
-function feedbackNotes(item: Item, noteDuration: number): NoteEvent[] {
-  return item.expected.length === 1 ? resolutionNotes(item, noteDuration) : melodyNotes(item, noteDuration);
+/** The steps from `pitch` to do, without `pitch` itself; none from do. */
+function stepsToDo(pitch: Pitch, key: Item["key"]): Pitch[] {
+  return resolutionPitches(pitch, key).slice(1);
 }
 
 /**
- * `dictation|<notes>|len3|cadence|every|oneOctave`, with the allowed shapes last when they aren't all five (from 2
- * notes; shapes don't apply to one).
+ * After a wrong answer, the right melody; then, when resolving, the steps from the last note heard to do: the right
+ * melody's after a wrong answer, `rightLastPitch` after a right one. One note per `noteDuration`, the last held for
+ * 2 when resolving, else 1.5. Nothing after a right answer that doesn't resolve or that ends on do.
+ */
+function feedbackNotes(item: Item, params: DictationParams, noteDuration: number, rightLastPitch?: Pitch): NoteEvent[] {
+  const melody = rightLastPitch === undefined ? item.expected.map((note) => notePitch(item.key, note)) : [];
+  const last = rightLastPitch ?? melody.at(-1)!;
+  const pitches = [...melody, ...(resolves(params) ? stepsToDo(last, item.key) : [])];
+  const lastHold = resolves(params) ? 2 : 1.5;
+  return pitches.map((pitch, index) =>
+    noteEvent([pitch], index * noteDuration, (index === pitches.length - 1 ? lastHold : 1) * noteDuration),
+  );
+}
+
+/**
+ * `dictation|<notes>|len3|cadence|every|oneOctave`, with the allowed shapes when they aren't all five (from 2 notes;
+ * shapes don't apply to one), then `noResolve` without the resolution to do.
  */
 function identity(params: DictationParams): string {
   const { tones, length, context, cadenceFrequency, range } = params;
@@ -179,6 +197,7 @@ function identity(params: DictationParams): string {
     cadenceFrequency,
     range,
     ...shapeParts,
+    ...(resolves(params) ? [] : ["noResolve"]),
   ].join("|");
 }
 
@@ -190,11 +209,14 @@ export const dictation: ExerciseType<DictationParams> = {
   id: "dictation",
   instruction: ({ length }) => (length === 1 ? "Play the note" : `Play the ${length} notes`),
   identity,
-  defaultDifficulty: ({ length, tones, context }) => dictationDifficulty(length, tones.notes.length, context),
+  defaultDifficulty: (params) => dictationDifficulty(params.length, params.tones.notes.length, params.context, resolves(params)),
   degrees: ({ tones }) => tones.degrees,
   generate,
   promptEvents: (item, { context }, options) => promptEvents(item.key, context, melodyNotes(item, options.noteDuration), options),
   replayEvents: (item, { context }, noteDuration) => withDrone(item.key, context, melodyNotes(item, noteDuration), droneHold),
-  feedbackEvents: (item, { context }, noteDuration) => withDrone(item.key, context, feedbackNotes(item, noteDuration), 0),
+  feedbackEvents: (item, params, noteDuration, rightLastPitch) => {
+    const notes = feedbackNotes(item, params, noteDuration, rightLastPitch);
+    return notes.length === 0 ? [] : withDrone(item.key, params.context, notes, 0);
+  },
   grade: gradeByDegree,
 };

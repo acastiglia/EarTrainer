@@ -44,8 +44,8 @@ export function courseTitle(curriculum: Curriculum, course: Course): string {
 export function exerciseName(exercise: Exercise): string {
   switch (exercise.type) {
     case "dictation": {
-      const { length, context } = exercise.params;
-      return `${length} ${length === 1 ? "note" : "notes"}${context === "drone" ? " · drone" : ""}`;
+      const { length, context, resolve = true } = exercise.params;
+      return `${length} ${length === 1 ? "note" : "notes"}${context === "drone" ? " · drone" : ""}${resolve ? "" : " · no resolution"}`;
     }
   }
 }

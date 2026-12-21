@@ -70,17 +70,28 @@ export interface MelodyExerciseOptions {
   context?: DictationParams["context"];
   cadenceFrequency?: DictationParams["cadenceFrequency"];
   range?: DictationParams["range"];
+  /** Whether the feedback resolves to do; on by default. */
+  resolve?: boolean;
   core?: boolean;
 }
 
 /**
  * A melody of `length` of `tones`, every shape allowed, at its starting difficulty. Its id says what it asks:
- * "dictation1", "dictation1Drone", "dictation3". By default after a cadence every question, from one octave, not core.
+ * "dictation1", "dictation1Drone", "dictation3", "dictation3NoResolve". By default after a cadence every question,
+ * from one octave, resolving to do, not core.
  */
 export function melodyExercise(tones: NoteSet, length: number, options: MelodyExerciseOptions = {}): Exercise {
-  const { context = "cadence", cadenceFrequency = "every", range = "oneOctave", core = false } = options;
-  const params: DictationParams = { tones, length, context, cadenceFrequency, range, ...(length === 1 ? {} : { shapes: melodyShapes }) };
-  const id = `dictation${length}${context === "drone" ? "Drone" : ""}`;
+  const { context = "cadence", cadenceFrequency = "every", range = "oneOctave", resolve = true, core = false } = options;
+  const params: DictationParams = {
+    tones,
+    length,
+    context,
+    cadenceFrequency,
+    range,
+    ...(length === 1 ? {} : { shapes: melodyShapes }),
+    ...(resolve ? {} : { resolve }),
+  };
+  const id = `dictation${length}${context === "drone" ? "Drone" : ""}${resolve ? "" : "NoResolve"}`;
   return { id, type: "dictation", params, difficulty: dictation.defaultDifficulty(params), core };
 }
 

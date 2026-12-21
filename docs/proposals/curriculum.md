@@ -124,7 +124,7 @@ Revised 21 Dec 2026. Naming a note and writing down a melody are the same task a
 - **Simpler screens.** One Replay button, no type names in course cards, and exercises named by what they ask for: "1 note", "3 notes", "2 notes · drone".
 - **The drone for melodies.** Melodies were cadence-only; now any length works over a drone.
 
-**The type.** One type, `dictation`, with these parameters: `tones`, `length` (1–6), `context` (cadence or drone), `cadenceFrequency`, `range`, and, from 2 notes, `shapes`.
+**The type.** One type, `dictation`, with these parameters: `tones`, `length` (1–6), `context` (cadence or drone), `cadenceFrequency`, `range`, and, from 2 notes, `shapes`. Since 21 Dec 2026 also `resolve` (see *Resolution at every length* below).
 
 **Length 1 behaves exactly as Identify does today:**
 - **Generation:** the degree is picked by weight, then one of its octaves, so do in two octaves is asked no more often than other degrees. The same random seed gives the same questions.
@@ -135,7 +135,7 @@ Revised 21 Dec 2026. Naming a note and writing down a melody are the same task a
 
 **Difficulty**, one formula for every length:
 
-`min(5, length + (1 at 6 or more notes) + (1 at 10 or more notes) + (1 over a drone))`
+`min(5, length + (1 at 6 or more notes) + (1 at 10 or more notes) + (1 over a drone) + (1 without the resolution))`
 
 At length 1 this is exactly today's Identify difficulty, so Classic levels and the Scale degrees core exercises keep their points. Melodies change slightly: the extra point now comes at 6 notes, not 5, and melodies gain the drone and 10-note steps.
 
@@ -144,6 +144,8 @@ At length 1 this is exactly today's Identify difficulty, so Classic levels and t
 **Free practice** shows "Notes per question" (1–6) in place of the Exercise menu. The Exercise menu returns when a second type exists. Saved settings carry over: Identify becomes 1 note, and Dictation keeps its length.
 
 **Course cards** list exercises as "1 note ★", "1 note · drone", "3 notes" and so on. There is one first-time introduction: "You'll hear the key, then a note or a short melody. Play what you heard."
+
+**Resolution at every length** (21 Dec 2026). The walk to do, once Identify's feedback alone, ends every answer, so one note is the shortest melody rather than a special case. After a wrong answer the right melody plays, then the steps from its last note to do; after a right one, only the steps from the note just played (it isn't repeated), and nothing when it ends on do. A course exercise can turn this off with `resolve: false` (`melodyExercise(…, { resolve: false })`, id `dictation3NoResolve`, named "3 notes · no resolution"); that adds 1 to its difficulty and `|noResolve` to its identity. Every built-in exercise and free practice resolve.
 
 As built in step 6 (21 Dec 2026): saved data from before step 6 is not carried over, since there were no learners yet (decided 21 Dec 2026). So the identity is `dictation|<notes>|len1|cadence|every|oneOctave` at one note, the same form as longer melodies without the start and shapes, not today's Identify string; attempts saved with type `identify` aren't read; the old free-practice settings and introduction flags are ignored. Generation, feedback, answering and difficulty at one note are as above, and Classic levels keeps its points. The question line reads "Play the note" or "Play the 3 notes". Free practice shows Notes per question (default 1) on its own row. Course 4's 3-note melody is difficulty 3 (it was 4); no other Scale degrees difficulty changed.
 
@@ -467,6 +469,7 @@ Settled on 21 Dec 2026:
 
 10. **One exercise type.** Identify is the one-note melody, and every exercise is a melody after a cadence or over a drone. The code keeps supporting several types for the future.
 11. **Resolve and Complete the arpeggio are on hold.** Whether they become types of their own or melody shapes (for example, a resolution shape such as fa, mi, re, do) is decided later.
+12. **Every length resolves to do,** as an exercise option that is on by default; turning it off makes the exercise one harder.
 
 ## To evaluate in testing
 

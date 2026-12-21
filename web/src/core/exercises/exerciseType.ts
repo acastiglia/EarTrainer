@@ -72,8 +72,11 @@ export interface ExerciseType<Params> {
   promptEvents(item: Item, params: Params, options: PromptOptions): NoteEvent[];
   /** The item's notes without the context before them, as the Replay button plays them. */
   replayEvents(item: Item, params: Params, noteDuration: number): NoteEvent[];
-  /** Played after the answer. */
-  feedbackEvents(item: Item, params: Params, noteDuration: number): NoteEvent[];
+  /**
+   * Played after the answer. `rightLastPitch` is the last pitch played when the answer was right, so the feedback can
+   * go on from it; unset after a wrong answer.
+   */
+  feedbackEvents(item: Item, params: Params, noteDuration: number, rightLastPitch?: Pitch): NoteEvent[];
   /** `answers` are the pitches played, one per expected note, in order. */
   grade(item: Item, answers: readonly Pitch[]): ItemResult;
 }

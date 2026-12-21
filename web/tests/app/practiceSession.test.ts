@@ -302,18 +302,14 @@ describe("PracticeSession", () => {
   });
 
   describe("auto-advance", () => {
-    function resolutionEnd(session: PracticeSession, model: AppModel): number {
-      const events = dictation.feedbackEvents(session.item, paramsFor(model.settings.context), model.settings.noteDuration);
-      return Math.max(...events.map((event) => event.start + event.duration));
-    }
+    const playedEnd = (player: { played: readonly (readonly NoteEvent[])[] }) => Math.max(...player.played.at(-1)!.map((event) => event.start + event.duration));
 
     it("goes to the next question a pause after the resolution ends", async () => {
-      const { session, model } = makeSession();
+      const { session, model, player } = makeSession();
       model.updateSettings({ autoAdvance: true });
       await session.start();
       session.answer(targetOf(session));
-      const pressedNote = 1.5 * model.settings.noteDuration + lastNotePause;
-      const wait = (pressedNote + resolutionEnd(session, model) + autoAdvancePause) * 1000;
+      const wait = (playedEnd(player) + autoAdvancePause) * 1000;
       vi.advanceTimersByTime(wait - 10);
       expect(session.questionNumber).toBe(1);
       vi.advanceTimersByTime(20);
@@ -331,11 +327,11 @@ describe("PracticeSession", () => {
     });
 
     it("waits for a key pressed or a replay after answering", async () => {
-      const { session, model } = makeSession();
+      const { session, model, player } = makeSession();
       model.updateSettings({ autoAdvance: true });
       await session.start();
       session.answer(targetOf(session));
-      vi.advanceTimersByTime(resolutionEnd(session, model) * 1000);
+      vi.advanceTimersByTime(playedEnd(player) * 1000 - 10);
       session.answer(targetOf(session) + 2);
       const noteWait = (1.5 * model.settings.noteDuration + autoAdvancePause) * 1000;
       vi.advanceTimersByTime(noteWait - 10);
@@ -753,11 +749,14 @@ describe("dictation in free practice", () => {
     expect(attempts.reduce((sum, count) => sum + count, 0)).toBe(3);
   });
 
-  it("plays only the pressed last note when a melody is answered correctly", async () => {
+  it("plays the pressed last note, then only the steps on to do, when a melody is answered correctly", async () => {
     const { session, model, player, melody } = await startDictation();
     for (const pitch of melody) session.answer(pitch);
     expect(session.answeredCorrectly).toBe(true);
-    expect(player.played.at(-1)).toEqual([noteEvent([melody.at(-1)!], 0, 1.5 * noteDuration(model))]);
+    const params: DictationParams = { tones: model.noteSet, length: 3, context: "cadence", cadenceFrequency: "every", range: "oneOctave" };
+    const resolution = dictation.feedbackEvents(session.item, params, noteDuration(model), melody.at(-1)!);
+    expect(player.played.at(-1)).toEqual(lastNoteThenFeedback(melody.at(-1)!, resolution, noteDuration(model)));
+    expect(resolution[0]?.pitches).not.toEqual([melody.at(-1)]);
   });
 
   it("plays the pressed last note, then the right melody, when a melody is answered wrongly", async () => {
@@ -871,7 +870,7 @@ describe("dictation in free practice", () => {
     expect(session.answeredCorrectly).toBe(true);
     const params: DictationParams = { tones: model.noteSet, length: 1, context: "cadence", cadenceFrequency: "every", range: "oneOctave" };
     const pressed = expectedPitches(session.item)[0]!;
-    expect(player.played.at(-1)).toEqual(lastNoteThenFeedback(pressed, dictation.feedbackEvents(session.item, params, noteDuration(model)), noteDuration(model)));
+    expect(player.played.at(-1)).toEqual(lastNoteThenFeedback(pressed, dictation.feedbackEvents(session.item, params, noteDuration(model), pressed), noteDuration(model)));
   });
 
   it("plays melodies over a drone: the prompt, the replay and the feedback on a wrong answer", async () => {
@@ -947,7 +946,7 @@ describe("path courses", () => {
     session.replayContext();
     expect(player.played.at(-1)).toEqual(contextEvents(session.item.key, "drone", model.settings.noteDuration));
     session.answer(targetOf(session));
-    const feedback = dictation.feedbackEvents(session.item, paramsFor("drone"), model.settings.noteDuration);
+    const feedback = dictation.feedbackEvents(session.item, paramsFor("drone"), model.settings.noteDuration, targetOf(session));
     expect(player.played.at(-1)).toEqual(lastNoteThenFeedback(targetOf(session), feedback, model.settings.noteDuration));
     expect(model.settings.context).toBe("cadence");
   });
