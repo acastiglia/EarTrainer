@@ -1248,39 +1248,50 @@ describe("planned blocks and degree weights", () => {
 describe("Scale degrees courses", () => {
   const now = Date.parse("2026-12-20T12:00:00.000Z");
 
-  async function courseOneSession(questionCount: number | null) {
+  async function courseSession(questionCount: number | null, course = scaleDegrees.courses[0]) {
     const model = new AppModel(new FakeStorage(), new FakePlayer(), fixedUtcOffset(0));
     model.updateSettings({ questionCount });
+    model.selectCourse(course.id);
     const session = new PracticeSession(model, seededRandomSource(11n), systemTimers, () => now);
     await session.start();
     return { model, session };
   }
 
-  it("asks melodies from course 1 as stretch blocks, never the 3-note melody", async () => {
-    const { model, session } = await courseOneSession(null);
+  it("asks only one note in course 1", async () => {
+    const { model, session } = await courseSession(null);
     expect(model.curriculum).toBe(scaleDegrees);
-    const seen = new Map<string, { type: string; length: number; isStretch: boolean }>();
-    for (let index = 0; index < 200; index++) {
+    const seen = new Set<string>();
+    for (let index = 0; index < 100; index++) {
       if (index > 0) session.next();
-      seen.set(session.courseExercise!.id, { type: session.exerciseType, length: session.item.expected.length, isStretch: session.isStretch });
+      seen.add(session.courseExercise!.id);
+      expect(session.item.expected).toHaveLength(1);
     }
-    expect(seen.get("dictation1")).toEqual({ type: "dictation", length: 1, isStretch: false });
-    expect(seen.get("dictation2")).toEqual({ type: "dictation", length: 2, isStretch: true });
-    expect(seen.has("dictation3")).toBe(false);
-    expect(session.instruction).toBe(session.item.expected.length === 2 ? "Play the 2 notes" : "Play the note");
+    expect([...seen]).toEqual(["dictation1"]);
+    expect(session.instruction).toBe("Play the note");
   });
 
-  it("records melodies and single notes in one session, with the course and the curriculum", async () => {
-    const { model, session } = await courseOneSession(30);
+  it("asks course 2's drone exercise as stretch blocks, never the 3-note melody", async () => {
+    const { session } = await courseSession(null, scaleDegrees.courses[1]);
+    const seen = new Map<string, boolean>();
+    for (let index = 0; index < 200; index++) {
+      if (index > 0) session.next();
+      seen.set(session.courseExercise!.id, session.isStretch);
+    }
+    expect(seen).toEqual(new Map([["dictation1", false], ["dictation1Drone", true]]));
+  });
+
+  it("records a course's exercises in one session, with the course and the curriculum", async () => {
+    const { model, session } = await courseSession(30, scaleDegrees.courses[1]);
     for (let index = 0; index < 30; index++) {
       for (const pitch of expectedPitches(session.item)) session.answer(pitch);
       session.next();
     }
     const record = session.sessionRecord!;
-    expect(new Set(record.attempts.map(({ expected }) => expected.length))).toEqual(new Set([1, 2]));
+    const course = scaleDegrees.courses[1];
+    expect(new Set(record.attempts.map(({ exercise }) => exercise))).toEqual(new Set(course.exercises.slice(0, 2).map(exerciseIdentityOf)));
     expect(new Set(record.attempts.map(({ type }) => type))).toEqual(new Set(["dictation"]));
-    expect(record.exercise).toBe(exerciseIdentityOf(scaleDegrees.courses[0].exercises[0]));
-    expect(record.settings).toMatchObject({ course: "scaleDegrees.1", curriculum: "scaleDegrees" });
+    expect(record.exercise).toBe(exerciseIdentityOf(course.exercises[0]));
+    expect(record.settings).toMatchObject({ course: "scaleDegrees.2", curriculum: "scaleDegrees" });
     expect(model.sessionHistory.records).toEqual([record]);
     expect(session.masteredExercises).toEqual([]);
   });
