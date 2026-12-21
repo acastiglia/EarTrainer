@@ -743,7 +743,7 @@ describe("dictation in free practice", () => {
   });
 
   it("grades the melody when the last slot fills, scoring one item and recording each note", async () => {
-    const { session, model, player, melody } = await startDictation();
+    const { session, model, melody } = await startDictation();
     for (const pitch of melody) session.answer(pitch);
     expect(session.isAnswered).toBe(true);
     expect(session.answeredCorrectly).toBe(true);
@@ -751,8 +751,22 @@ describe("dictation in free practice", () => {
     expect(session.score).toMatchObject({ answered: 1, correct: 1 });
     const attempts = [...new Set(session.item.expected.map(({ degree }) => degree))].map((degree) => model.statistics.recordFor(degree).attempts);
     expect(attempts.reduce((sum, count) => sum + count, 0)).toBe(3);
-    const feedback = dictation.feedbackEvents(session.item, { tones: model.noteSet, length: 3, shapes: [], startOn: "do", context: "cadence", cadenceFrequency: "every", range: "oneOctave" }, noteDuration(model));
-    expect(player.played.at(-1)).toEqual(lastNoteThenFeedback(melody.at(-1)!, feedback, noteDuration(model)));
+  });
+
+  it("plays only the pressed last note when a melody is answered correctly", async () => {
+    const { session, model, player, melody } = await startDictation();
+    for (const pitch of melody) session.answer(pitch);
+    expect(session.answeredCorrectly).toBe(true);
+    expect(player.played.at(-1)).toEqual([noteEvent([melody.at(-1)!], 0, 1.5 * noteDuration(model))]);
+  });
+
+  it("plays the pressed last note, then the right melody, when a melody is answered wrongly", async () => {
+    const { session, model, player, melody } = await startDictation();
+    const wrong = melody.map((pitch, index) => (index === 0 ? pitch : pitch + 1));
+    for (const pitch of wrong) session.answer(pitch);
+    expect(session.answeredCorrectly).toBe(false);
+    const feedback = dictation.feedbackEvents(session.item, { tones: model.noteSet, length: 3, shapes: [], context: "cadence", cadenceFrequency: "every", range: "oneOctave" }, noteDuration(model));
+    expect(player.played.at(-1)).toEqual(lastNoteThenFeedback(wrong.at(-1)!, feedback, noteDuration(model)));
   });
 
   it("sounds the key that fills the last slot, not the melody's first note, before the feedback", async () => {
@@ -818,7 +832,7 @@ describe("dictation in free practice", () => {
   it("replays the melody alone, counting the replay", async () => {
     const { session, model, player } = await startDictation();
     session.replayNote();
-    const params = { tones: model.noteSet, length: 3, shapes: [], startOn: "do" as const, context: model.settings.context, cadenceFrequency: "every" as const, range: "oneOctave" as const };
+    const params = { tones: model.noteSet, length: 3, shapes: [], context: model.settings.context, cadenceFrequency: "every" as const, range: "oneOctave" as const };
     expect(player.played.at(-1)).toEqual(dictation.replayEvents(session.item, params, noteDuration(model)));
     session.answer(expectedPitches(session.item)[0]);
     expect(player.played.at(-1)).not.toEqual(dictation.replayEvents(session.item, params, noteDuration(model)));
@@ -841,7 +855,7 @@ describe("dictation in free practice", () => {
     session.answer(melody[2]);
     session.end();
     const record = parseSessionRecord(JSON.parse(JSON.stringify(session.sessionRecord)))!;
-    expect(record.exercise).toMatch(/^dictation\|0\.0,4\.0,7\.0,0\.1\|len3\|startDo\|cadence\|every\|oneOctave$/);
+    expect(record.exercise).toMatch(/^dictation\|0\.0,4\.0,7\.0,0\.1\|len3\\|cadence\|every\|oneOctave$/);
     expect(record.attempts).toHaveLength(1);
     expect(record.attempts[0]).toMatchObject({
       type: "dictation",
@@ -883,20 +897,21 @@ describe("dictation in free practice", () => {
     expect(player.played.at(-1)).toEqual(lastNoteThenFeedback(pressed, dictation.feedbackEvents(session.item, params, noteDuration(model)), noteDuration(model)));
   });
 
-  it("plays melodies over a drone: the prompt, the replay and the feedback", async () => {
+  it("plays melodies over a drone: the prompt, the replay and the feedback on a wrong answer", async () => {
     const { session, model, player } = await startDictation(3);
     model.updateSettings({ context: "drone" });
     session.next();
     const melody = expectedPitches(session.item);
-    const params: DictationParams = { tones: model.noteSet, length: 3, shapes: melodyShapes, startOn: "do", context: "drone", cadenceFrequency: "every", range: "oneOctave" };
+    const params: DictationParams = { tones: model.noteSet, length: 3, shapes: melodyShapes, context: "drone", cadenceFrequency: "every", range: "oneOctave" };
     const options = { noteDuration: noteDuration(model), withArpeggio: false };
     expect(player.played.at(-1)).toEqual(dictation.promptEvents(session.item, params, options));
     expect(player.played.at(-1)!.some(({ isSustained }) => isSustained)).toBe(true);
     session.replayNote();
     expect(player.played.at(-1)).toEqual(dictation.replayEvents(session.item, params, noteDuration(model)));
     expect(player.played.at(-1)!.some(({ isSustained }) => isSustained)).toBe(true);
-    for (const pitch of melody) session.answer(pitch);
-    expect(player.played.at(-1)).toEqual(lastNoteThenFeedback(melody.at(-1)!, dictation.feedbackEvents(session.item, params, noteDuration(model)), noteDuration(model)));
+    const wrong = melody.map((pitch, index) => (index === 0 ? pitch : pitch + 1));
+    for (const pitch of wrong) session.answer(pitch);
+    expect(player.played.at(-1)).toEqual(lastNoteThenFeedback(wrong.at(-1)!, dictation.feedbackEvents(session.item, params, noteDuration(model)), noteDuration(model)));
     expect(player.played.at(-1)!.some(({ isSustained }) => isSustained)).toBe(true);
     expect(session.sessionRecord).toBeUndefined();
   });

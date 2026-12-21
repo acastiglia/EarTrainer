@@ -241,7 +241,11 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     for (const { expected, answered } of result.notes) this.model.record(expected, answered);
     this.recordAttempt(result);
 
-    const events = this.afterLastNote(this.exercise.feedbackEvents(this.item, this.model.settings.noteDuration));
+    // A melody answered right has been heard twice already, the question and the answer, so it isn't played again.
+    // One note always resolves to do, which teaches where it leads, not only what it was.
+    const isRightMelody = result.correct && this.item.expected.length > 1;
+    const feedback = isRightMelody ? [] : this.exercise.feedbackEvents(this.item, this.model.settings.noteDuration);
+    const events = this.afterLastNote(feedback);
     this.cancelLighting();
     this.litPitches = new Set();
     this.playAndDelayAdvance(events);
@@ -350,10 +354,10 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
    */
   private makeExercise(): ActiveExercise {
     if (this.courseExercise !== undefined) return courseActiveExercise(this.courseExercise);
-    const { notesPerQuestion: length, startOnDo } = this.model.settings;
+    const { notesPerQuestion: length } = this.model.settings;
     const params = { tones: this.tones, context: this.context, cadenceFrequency: this.cadenceFrequency, range: this.targetRange, length };
     if (length === 1) return activeExercise(dictation, params);
-    return activeExercise(dictation, { ...params, shapes: melodyShapes, startOn: startOnDo ? "do" : "any" });
+    return activeExercise(dictation, { ...params, shapes: melodyShapes });
   }
 
   private nextItem(): void {

@@ -22,8 +22,6 @@ export interface PracticeSettings {
   repeatedNotes: RepeatedNotes;
   /** Free practice's notes per question, from `minDictationLength` (1) to `maxDictationLength`. */
   notesPerQuestion: number;
-  /** From 2 notes per question, whether free practice's melodies start on do. */
-  startOnDo: boolean;
   /** Whether free practice asks weak degrees more often; the path always does. */
   weightWeakNotes: boolean;
 }
@@ -50,7 +48,6 @@ export const defaultPracticeSettings: Readonly<PracticeSettings> = {
   instrument: "piano",
   repeatedNotes: defaultRepeatedNotes,
   notesPerQuestion: 1,
-  startOnDo: true,
   weightWeakNotes: false,
 };
 
@@ -72,11 +69,11 @@ export function noteSetOf(settings: Readonly<PracticeSettings>): NoteSet {
 }
 
 /**
- * Settings saved before note sets name theirs under `preset`. Settings saved before `context`, `keyboardRange`, `dimUnusedKeys`, `practiceKey`, `questionCount`, `autoAdvance`, `playKeyArpeggio`, `instrument`, `repeatedNotes`, `notesPerQuestion`, `startOnDo` or `weightWeakNotes` existed fall back to their defaults,
+ * Settings saved before note sets name theirs under `preset`. Settings saved before `context`, `keyboardRange`, `dimUnusedKeys`, `practiceKey`, `questionCount`, `autoAdvance`, `playKeyArpeggio`, `instrument`, `repeatedNotes`, `notesPerQuestion` or `weightWeakNotes` existed fall back to their defaults,
  * and a legacy single `labelStyle` becomes a one-element `labelStyles`.
  */
 export function parsePracticeSettings(json: unknown): PracticeSettings {
-  const { noteDuration, context, keyboardRange, dimUnusedKeys, practiceKey, questionCount, autoAdvance, playKeyArpeggio, instrument, repeatedNotes, notesPerQuestion, startOnDo, weightWeakNotes } = (json ?? {}) as Record<string, unknown>;
+  const { noteDuration, context, keyboardRange, dimUnusedKeys, practiceKey, questionCount, autoAdvance, playKeyArpeggio, instrument, repeatedNotes, notesPerQuestion, weightWeakNotes } = (json ?? {}) as Record<string, unknown>;
   const noteSetID = parseNoteSetID(json);
   const labelStyles = parseLabelStyles(json);
   if (typeof noteDuration !== "number" || !Number.isFinite(noteDuration)) {
@@ -103,7 +100,6 @@ export function parsePracticeSettings(json: unknown): PracticeSettings {
   if (notesPerQuestion !== undefined && !isNotesPerQuestion(notesPerQuestion)) {
     throw new Error(`Invalid notes per question: ${notesPerQuestion}`);
   }
-  if (startOnDo !== undefined && typeof startOnDo !== "boolean") throw new Error(`Invalid startOnDo: ${startOnDo}`);
   if (weightWeakNotes !== undefined && typeof weightWeakNotes !== "boolean") {
     throw new Error(`Invalid weightWeakNotes: ${weightWeakNotes}`);
   }
@@ -121,7 +117,6 @@ export function parsePracticeSettings(json: unknown): PracticeSettings {
     instrument: instrument ?? defaultPracticeSettings.instrument,
     repeatedNotes: isRepeatedNotes(repeatedNotes) ? repeatedNotes : defaultPracticeSettings.repeatedNotes,
     notesPerQuestion: notesPerQuestion ?? defaultPracticeSettings.notesPerQuestion,
-    startOnDo: startOnDo ?? defaultPracticeSettings.startOnDo,
     weightWeakNotes: weightWeakNotes ?? defaultPracticeSettings.weightWeakNotes,
   };
 }

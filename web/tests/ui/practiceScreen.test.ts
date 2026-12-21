@@ -892,7 +892,7 @@ describe("practice-screen on the path", () => {
 
     const slots = (screen: HTMLElement) => [...screen.querySelectorAll(".slot")];
 
-    it("offers Notes per question on the free practice start card, and Start on do from 2 notes, with no Exercise menu", () => {
+    it("offers Notes per question on the free practice start card, with no Start on do row or Exercise menu", () => {
       const { model, screen } = setup(false);
       const count = () => screen.querySelector<HTMLSelectElement>("[data-role=notesPerQuestion]")!;
       // The selected option's attribute: happy-dom's select value can lag behind re-rendered markup.
@@ -905,7 +905,8 @@ describe("practice-screen on the path", () => {
       model.settings = { ...model.settings, notesPerQuestion: 3 };
       model.updateSettings({});
       expect(selected()).toBe("3");
-      expect(screen.querySelector<HTMLInputElement>("[data-role=startOnDo]")!.checked).toBe(true);
+      expect(screen.querySelector("[data-role=startOnDo]")).toBeNull();
+      expect(text(screen)).not.toContain("Start on do");
     });
 
     it("keeps Notes per question off the path", () => {
@@ -913,17 +914,14 @@ describe("practice-screen on the path", () => {
       expect(screen.querySelector("[data-role=notesPerQuestion]")).toBeNull();
     });
 
-    it("updates the notes per question and the start from the start card", () => {
+    it("updates the notes per question from the start card", () => {
       const { model, screen } = setup(false);
       const count = screen.querySelector<HTMLSelectElement>("[data-role=notesPerQuestion]")!;
       count.value = "5";
       count.dispatchEvent(new Event("change", { bubbles: true }));
       model.settings = { ...model.settings, notesPerQuestion: 5 };
       model.updateSettings({});
-      const startOnDo = screen.querySelector<HTMLInputElement>("[data-role=startOnDo]")!;
-      startOnDo.checked = false;
-      startOnDo.dispatchEvent(new Event("change", { bubbles: true }));
-      expect(model.updates).toEqual([{ notesPerQuestion: 5 }, {}, { startOnDo: false }]);
+      expect(model.updates).toEqual([{ notesPerQuestion: 5 }, {}]);
     });
 
     it("shows the prompt, empty slots and a disabled Delete button", () => {
@@ -1029,13 +1027,13 @@ describe("practice-screen on Scale degrees", () => {
     expect(exerciseRows(screen)[1].querySelector(".mastery-line")).toBeNull();
   });
 
-  it("names exercises by length, from do and over a drone", () => {
+  it("names exercises by length and over a drone", () => {
     const { model, screen } = setup(false, "path");
     model.selectCourse(courses[1].id);
     expect(exerciseRows(screen).map((row) => text(row.querySelector(".exercise-name")))).toEqual([
       "1 note ★, required",
       "1 note · drone",
-      "3 notes from do",
+      "3 notes",
     ]);
   });
 

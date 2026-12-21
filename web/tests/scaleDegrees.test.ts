@@ -26,9 +26,8 @@ const courses = scaleDegrees.courses;
 /** Each exercise of the course as a short description of its parameters, difficulty and whether it is core. */
 function summary(course: Course): string[] {
   return course.exercises.map((exercise) => {
-    const { length, startOn, context } = exercise.params;
-    const start = length === 1 ? "" : ` from ${startOn}`;
-    return `${length}${start}, ${context}: ${exercise.difficulty}${exercise.core ? " core" : ""}`;
+    const { length, context } = exercise.params;
+    return `${length}, ${context}: ${exercise.difficulty}${exercise.core ? " core" : ""}`;
   });
 }
 
@@ -62,11 +61,11 @@ describe("Scale degrees: major keys", () => {
 
   it("gives courses 1 to 5 the proposal's exercises that exist yet, at the types' starting difficulties", () => {
     expect(courses.slice(0, 5).map(summary)).toEqual([
-      ["1, cadence: 1 core", "2 from any, cadence: 2", "3 from any, cadence: 3"],
-      ["1, cadence: 1 core", "1, drone: 2", "3 from do, cadence: 3"],
-      ["1, cadence: 1 core", "3 from any, cadence: 3", "4 from any, cadence: 4"],
-      ["1, cadence: 1 core", "3 from any, cadence: 3"],
-      ["1, cadence: 2 core", "4 from any, cadence: 5", "1, drone: 3"],
+      ["1, cadence: 1 core", "2, cadence: 2", "3, cadence: 3"],
+      ["1, cadence: 1 core", "1, drone: 2", "3, cadence: 3"],
+      ["1, cadence: 1 core", "3, cadence: 3", "4, cadence: 4"],
+      ["1, cadence: 1 core", "3, cadence: 3"],
+      ["1, cadence: 2 core", "4, cadence: 5", "1, drone: 3"],
     ]);
     expect(courses.slice(0, 5).map(({ pass }) => pass.points)).toEqual([1, 1, 1, 1, 2]);
   });
@@ -122,9 +121,9 @@ describe("Scale degrees: major keys", () => {
     expect(courses[12].exercises[0].params.context).toBe("drone");
   });
 
-  it("gives Dictation identities with its length and start, and its instruction", () => {
+  it("gives Dictation identities with its length, and its instruction", () => {
     const dictation = courses[1].exercises[2];
-    expect(exerciseIdentityOf(dictation)).toBe("dictation|0.0,4.0,7.0|len3|startDo|cadence|every|oneOctave");
+    expect(exerciseIdentityOf(dictation)).toBe("dictation|0.0,4.0,7.0|len3|cadence|every|oneOctave");
     expect(exerciseInstruction(dictation)).toBe("Play the 3 notes");
     expect(exerciseInstruction(courses[0].exercises[0])).toBe("Play the note");
     expect(exerciseIdentityOf(courses[1].exercises[1])).toBe("dictation|0.0,4.0,7.0|len1|drone|every|oneOctave");
@@ -180,7 +179,7 @@ describe("Scale degrees mastery", () => {
     );
     expect(masteredExercises).toEqual([course3Dictation]);
     expect(Object.keys(progress.masteredExercises).sort()).toEqual(
-      [exerciseIdentityOf(courses[0].exercises[2]), exerciseIdentityOf(course3Dictation)].sort(),
+      [courses[0].exercises[2], courses[1].exercises[2], course3Dictation].map(exerciseIdentityOf).sort(),
     );
     expect(passedCourses).toEqual([]);
   });

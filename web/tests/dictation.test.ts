@@ -31,7 +31,6 @@ const params = (tones: NoteSet, changes: Partial<DictationParams> = {}): Dictati
   tones,
   length: 3,
   shapes: melodyShapes,
-  startOn: "any",
   context: "cadence",
   cadenceFrequency: "every",
   range: "oneOctave",
@@ -43,8 +42,23 @@ const generate = (parameters: DictationParams, seed = 1n, degreeWeights: Readonl
 
 const melody = (item: Item): [number, number][] => item.expected.map(({ degree, octave }) => [degree, octave]);
 
-const only = (shape: MelodyShape, tones: NoteSet, length: number, changes: Partial<DictationParams> = {}) =>
-  melody(generate(params(tones, { shapes: [shape], length, startOn: "do", ...changes })));
+const names = (item: Item): string => melody(item).map(([degree, octave]) => `${degree}.${octave}`).join(" ");
+
+const melodiesOf = (shape: MelodyShape, tones: NoteSet, length: number, seedCount = 300n): Set<string> => {
+  const melodies = new Set<string>();
+  for (let seed = 0n; seed < seedCount; seed++) melodies.add(names(generate(params(tones, { shapes: [shape], length }), seed)));
+  return melodies;
+};
+
+const positionsOf = (tones: NoteSet, melodyNames: string): number[] =>
+  melodyNames.split(" ").map((name) => tones.notes.findIndex(({ degree, octave }) => `${degree}.${octave}` === name));
+
+const stepsOf = (tones: NoteSet, melodyNames: string): number[] => {
+  const positions = positionsOf(tones, melodyNames);
+  return positions.slice(1).map((position, index) => position - positions[index]);
+};
+
+const share = (draws: string[], includes: (melodyNames: string) => boolean): number => draws.filter(includes).length / draws.length;
 
 const itemOf = (...notes: PresetNote[]): Item => ({ id: "item", key: 0, given: [], expected: notes });
 const sampleMelody = itemOf(note(one), note(three), note(five));
@@ -54,12 +68,10 @@ describe("dictation melodies", () => {
     for (const tones of sets) {
       const allowed = new Set(tones.notes.map(({ degree, octave }) => `${degree}.${octave}`));
       for (const length of [2, 3, 4, 5, 6]) {
-        for (const startOn of ["do", "any"] as const) {
-          for (let seed = 0n; seed < 25n; seed++) {
-            const item = generate(params(tones, { length, startOn }), seed);
-            expect(item.expected).toHaveLength(length);
-            for (const { degree, octave } of item.expected) expect(allowed.has(`${degree}.${octave}`)).toBe(true);
-          }
+        for (let seed = 0n; seed < 25n; seed++) {
+          const item = generate(params(tones, { length }), seed);
+          expect(item.expected).toHaveLength(length);
+          for (const { degree, octave } of item.expected) expect(allowed.has(`${degree}.${octave}`)).toBe(true);
         }
       }
     }
@@ -81,28 +93,25 @@ describe("dictation melodies", () => {
   });
 
   it("makes a run when no shape is allowed", () => {
-    expect(only("run", doMiSol, 3)).toEqual(melody(generate(params(doMiSol, { shapes: [], length: 3, startOn: "do" }))));
+    expect(melodiesOf("run", doMiSol, 3)).toEqual(
+      new Set(Array.from({ length: 300 }, (_, seed) => names(generate(params(doMiSol, { shapes: [], length: 3 }), BigInt(seed))))),
+    );
   });
 
-  it("starts on the lowest do when asked to", () => {
-    for (const tones of sets) {
-      for (let seed = 0n; seed < 25n; seed++) {
-        expect(generate(params(tones, { startOn: "do", length: 4 }), seed).expected[0]).toEqual(note(one));
-      }
-    }
-  });
-
-  it("starts anywhere in a set without do, and elsewhere than do when allowed", () => {
+  it("starts on any note of the set", () => {
     const starts = new Set<number>();
     for (let seed = 0n; seed < 40n; seed++) {
-      starts.add(generate(params(miSol, { startOn: "do" }), seed).expected[0].degree);
-      starts.add(generate(params(doMiSol, { startOn: "any" }), seed).expected[0].degree);
+      starts.add(generate(params(miSol), seed).expected[0].degree);
+      starts.add(generate(params(doMiSol), seed).expected[0].degree);
     }
     expect([...starts].sort()).toEqual([one, three, five]);
   });
 
-  it("makes a run in steps of the set's tones, up from the lowest do", () => {
-    expect(only("run", doMiSolDo, 4)).toEqual([[one, 0], [three, 0], [five, 0], [one, 1]]);
+  it("makes a run in steps of the set's tones, up and down", () => {
+    const runs = melodiesOf("run", doMiSolDo, 4);
+    for (const run of runs) expect(stepsOf(doMiSolDo, run).every((step) => Math.abs(step) === 1)).toBe(true);
+    expect(runs).toContain("0.0 4.0 7.0 0.1");
+    expect(runs).toContain("0.1 7.0 4.0 0.0");
   });
 
   it("runs down from the top of the set", () => {
@@ -111,31 +120,51 @@ describe("dictation melodies", () => {
   });
 
   it("turns back at the edge of the set", () => {
-    expect(only("run", doSol, 4)).toEqual([[one, 0], [five, 0], [one, 0], [five, 0]]);
+    expect(melodiesOf("run", doSol, 4)).toEqual(new Set(["0.0 7.0 0.0 7.0", "7.0 0.0 7.0 0.0"]));
   });
 
   it("makes an arch up and back down", () => {
-    expect(only("arch", doMiSolDo, 4)).toEqual([[one, 0], [three, 0], [five, 0], [three, 0]]);
-    expect(only("arch", pentatonic, 5, { startOn: "any" }).length).toBe(5);
+    const arches = melodiesOf("arch", doMiSolDo, 4);
+    expect(arches).toContain("0.0 4.0 7.0 4.0");
+    for (const arch of arches) {
+      const steps = stepsOf(doMiSolDo, arch);
+      expect(steps.every((step) => Math.abs(step) === 1)).toBe(true);
+      expect(steps[0]).toBe(1);
+    }
+    for (const arch of melodiesOf("arch", pentatonic, 5)) expect(arch.split(" ")).toHaveLength(5);
   });
 
   it("makes a neighbour tone and back", () => {
-    expect(only("neighbour", pentatonic, 3)).toEqual([[one, 0], [two, 0], [one, 0]]);
+    const neighbours = melodiesOf("neighbour", pentatonic, 3);
+    expect(neighbours).toContain("0.0 2.0 0.0");
+    for (const neighbour of neighbours) {
+      const [first, second, third] = positionsOf(pentatonic, neighbour);
+      expect(Math.abs(second - first)).toBe(1);
+      expect(third).toBe(first);
+    }
   });
 
   it("leaps over a tone, then steps back", () => {
-    expect(only("leapAndReturn", doMiSol, 3)).toEqual([[one, 0], [five, 0], [three, 0]]);
-    expect(only("leapAndReturn", pentatonic, 2).length).toBe(2);
+    expect(melodiesOf("leapAndReturn", doMiSol, 3)).toEqual(new Set(["0.0 7.0 4.0", "7.0 0.0 4.0"]));
+    for (const melodyNames of melodiesOf("leapAndReturn", pentatonic, 4)) {
+      const [leap, ...returning] = stepsOf(pentatonic, melodyNames);
+      expect(Math.abs(leap)).toBeGreaterThanOrEqual(2);
+      expect(returning).toEqual([-Math.sign(leap), -Math.sign(leap)]);
+    }
   });
 
   it("outlines the I chord from the tones of the set", () => {
-    expect(only("chordOutline", pentatonic, 3)).toEqual([[one, 0], [three, 0], [five, 0]]);
-    expect(only("chordOutline", diatonic, 4)).toEqual([[one, 0], [three, 0], [five, 0], [three, 0]]);
-    const outlines = new Set<number>();
-    for (let seed = 0n; seed < 30n; seed++) {
-      for (const { degree } of generate(params(diatonic, { shapes: ["chordOutline"], length: 3 }), seed).expected) outlines.add(degree);
+    const chordNames = new Set(["0.0", "4.0", "7.0"]);
+    for (const tones of [pentatonic, diatonic]) {
+      const outlines = melodiesOf("chordOutline", tones, 4);
+      expect(outlines).toContain("0.0 4.0 7.0 4.0");
+      for (const outline of outlines) {
+        const names = outline.split(" ");
+        expect(names.every((name) => chordNames.has(name))).toBe(true);
+        const chordPositions = names.map((name) => ["0.0", "4.0", "7.0"].indexOf(name));
+        expect(chordPositions.slice(1).every((position, index) => Math.abs(position - chordPositions[index]) === 1)).toBe(true);
+      }
     }
-    expect([...outlines].sort((a, b) => a - b)).toEqual([one, three, five]);
   });
 
   it("skips the chord outline when the set has fewer than two chord tones", () => {
@@ -150,14 +179,33 @@ describe("dictation melodies", () => {
   });
 
   it("falls back to a run when the one shape allowed doesn't fit", () => {
-    expect(only("leapAndReturn", doSol, 3)).toEqual([[one, 0], [five, 0], [one, 0]]);
+    expect(melodiesOf("leapAndReturn", doSol, 3)).toEqual(new Set(["0.0 7.0 0.0", "7.0 0.0 7.0"]));
   });
 
-  it("weights the first note by the degree weights", () => {
-    const degreeWeights = new Map<ScaleDegree, number>([[one, 0]]);
-    for (let seed = 0n; seed < 20n; seed++) {
-      expect(generate(params(doMiSol, { startOn: "any" }), seed, degreeWeights).expected[0].degree).not.toBe(one);
+  it("makes every ordered pair of different notes from do, mi and sol equally likely, never repeating a note", () => {
+    const draws = Array.from({ length: 3000 }, (_, seed) => names(generate(params(doMiSol, { length: 2 }), BigInt(seed))));
+    const counts = new Map<string, number>();
+    for (const draw of draws) counts.set(draw, (counts.get(draw) ?? 0) + 1);
+    expect(counts.size).toBe(6);
+    for (const [draw, count] of counts) {
+      const [first, second] = draw.split(" ");
+      expect(first).not.toBe(second);
+      expect(count / draws.length).toBeGreaterThan(0.1);
+      expect(count / draws.length).toBeLessThan(0.23);
     }
+  });
+
+  it("chooses melodies containing a weighted degree more often", () => {
+    const draws = (degreeWeights: ReadonlyMap<ScaleDegree, number>) =>
+      Array.from({ length: 600 }, (_, seed) => names(generate(params(doMiSol, { length: 2 }), BigInt(seed), degreeWeights)));
+    const hasSol = (melodyNames: string) => melodyNames.includes("7.0");
+    expect(share(draws(new Map()), hasSol)).toBeLessThan(0.75);
+    expect(share(draws(new Map([[five, 4]])), hasSol)).toBeGreaterThan(0.75);
+  });
+
+  it("chooses melodies containing a degree weighted zero less often", () => {
+    const draws = Array.from({ length: 200 }, (_, seed) => names(generate(params(doMiSol, { length: 2 }), BigInt(seed), new Map([[one, 0]]))));
+    expect(share(draws, (melodyNames) => melodyNames.includes("0.0"))).toBeLessThan(0.6);
   });
 
   it("is the same for the same random source and different between items", () => {
@@ -180,16 +228,16 @@ describe("dictation exercise", () => {
     expect(dictation.instruction(params(doMiSol, { length: 1 }))).toBe("Play the note");
   });
 
-  it("identifies the notes, length, start, context, cadence and range", () => {
-    expect(dictation.identity(params(doMiSol, { length: 3, startOn: "do" }))).toBe("dictation|0.0,4.0,7.0|len3|startDo|cadence|every|oneOctave");
+  it("identifies the notes, length, context, cadence and range", () => {
+    expect(dictation.identity(params(doMiSol, { length: 3 }))).toBe("dictation|0.0,4.0,7.0|len3|cadence|every|oneOctave");
     expect(dictation.identity(params(doMiSolDo, { length: 5, context: "drone" as KeyContext }))).toBe(
-      "dictation|0.0,4.0,7.0,0.1|len5|startAny|drone|every|oneOctave",
+      "dictation|0.0,4.0,7.0,0.1|len5|drone|every|oneOctave",
     );
   });
 
   it("names the shapes in the identity only when they aren't all allowed", () => {
     expect(dictation.identity(params(doMiSol, { shapes: ["chordOutline", "run"] }))).toBe(
-      "dictation|0.0,4.0,7.0|len3|startAny|cadence|every|oneOctave|run+chordOutline",
+      "dictation|0.0,4.0,7.0|len3|cadence|every|oneOctave|run+chordOutline",
     );
     expect(dictation.identity(params(doMiSol, { shapes: [...melodyShapes].reverse() }))).toBe(dictation.identity(params(doMiSol)));
   });
