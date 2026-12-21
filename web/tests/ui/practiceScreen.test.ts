@@ -24,6 +24,11 @@ function button(screen: HTMLElement, text: string): HTMLButtonElement {
   return [...screen.querySelectorAll("button")].find((candidate) => candidate.textContent === text)!;
 }
 
+/** A button by its accessible name, for buttons whose visible title is shorter. */
+function named(screen: HTMLElement, name: string): HTMLButtonElement | null {
+  return screen.querySelector<HTMLButtonElement>(`button[aria-label="${name}"]`);
+}
+
 describe("practice-screen", () => {
   beforeEach(() => { document.body.innerHTML = ""; });
 
@@ -53,7 +58,7 @@ describe("practice-screen", () => {
     expect(model.unlockCalls).toBe(1);
     expect(session.startCalls).toBe(1);
     expect(screen.querySelector(".question-panel")).not.toBeNull();
-    expect(button(screen, "Replay Note")).toBeDefined();
+    expect(named(screen, "Replay the note")).not.toBeNull();
   });
 
   it("updates the settings from the start screen", () => {
@@ -157,7 +162,9 @@ describe("practice-screen", () => {
     session.questionCount = null;
     session.questionNumber = 3;
     session.answer(64);
-    expect(screen.querySelector(".score span")!.textContent).toBe("Question 3");
+    expect(screen.querySelector("[role=progressbar]")).toBeNull();
+    expect(screen.querySelector(".progress-count")!.textContent).toBe("Question 3");
+    expect(screen.querySelector(".progress-count")!.getAttribute("aria-label")).toBe("Question 3, 1 correct");
   });
 
   it("ends the session with the End button", () => {
@@ -245,10 +252,16 @@ describe("practice-screen", () => {
     });
   });
 
-  it("shows the key, score and prompt before answering", () => {
+  it("shows the key, progress and prompt before answering", () => {
     const { screen } = setup();
     expect(screen.querySelector("h2")!.textContent).toBe("C major");
-    expect(screen.querySelector(".score")!.textContent).toBe("Question 1 of 200/0 correctStreak 0");
+    const bar = screen.querySelector("[role=progressbar]")!;
+    expect(bar.getAttribute("aria-label")).toBe("Session progress");
+    expect(bar.getAttribute("aria-valuemin")).toBe("0");
+    expect(bar.getAttribute("aria-valuemax")).toBe("20");
+    expect(bar.getAttribute("aria-valuenow")).toBe("0");
+    expect(bar.getAttribute("aria-valuetext")).toBe("Question 1 of 20, 0 correct");
+    expect(screen.querySelector(".session-progress")!.textContent).toBe("");
     expect(screen.querySelector(".feedback")!.textContent).toBe("Which note was it?");
     expect(screen.querySelector("[data-action=next]")).toBeNull();
   });
@@ -260,7 +273,11 @@ describe("practice-screen", () => {
     expect(feedback.textContent).toContain("Correct");
     expect(feedback.textContent).toContain("The note was mi");
     expect(feedback.textContent).toContain("✓");
-    expect(screen.querySelector(".score")!.textContent).toBe("Question 1 of 201/1 correctStreak 1");
+    const bar = screen.querySelector("[role=progressbar]")!;
+    expect(bar.getAttribute("aria-valuenow")).toBe("1");
+    expect(bar.getAttribute("aria-valuetext")).toBe("Question 1 of 20, 1 correct");
+    expect(bar.querySelector<HTMLElement>(".progress-correct")!.style.width).toBe("5%");
+    expect(bar.querySelector<HTMLElement>(".progress-missed")!.style.width).toBe("0%");
   });
 
   it("shows wrong feedback after a wrong answer and Next advances", () => {
@@ -326,21 +343,65 @@ describe("practice-screen", () => {
     expect(screen.querySelector('[data-pitch="62"]')!.classList.contains("wrong")).toBe(true);
   });
 
-  it("replays through the buttons", () => {
+  it("shows a streak only from three right in a row", () => {
     const { session, screen } = setup();
-    button(screen, "Replay Note").click();
-    button(screen, "Replay Key").click();
+    const streak = () => screen.querySelector(".streak")?.textContent ?? null;
+    session.answer(64);
+    session.next();
+    session.answer(64);
+    expect(streak()).toBeNull();
+    session.next();
+    session.answer(64);
+    expect(streak()).toBe("3 in a row");
+    session.next();
+    session.answer(62);
+    expect(streak()).toBeNull();
+  });
+
+  it("marks missed answers in the progress bar", () => {
+    const { session, screen } = setup();
+    session.answer(62);
+    session.next();
+    session.answer(64);
+    const bar = screen.querySelector("[role=progressbar]")!;
+    expect(bar.querySelector<HTMLElement>(".progress-correct")!.style.width).toBe("5%");
+    expect(bar.querySelector<HTMLElement>(".progress-missed")!.style.width).toBe("5%");
+  });
+
+  it("replays through one row of short buttons with full accessible names", () => {
+    const { session, screen } = setup();
+    const row = screen.querySelector(".replay-row")!;
+    expect([...row.querySelectorAll("button")].map((each) => each.textContent)).toEqual(["Note", "Key", "Chord"]);
+    expect([...row.querySelectorAll("button")].map((each) => each.getAttribute("aria-label"))).toEqual([
+      "Replay the note", "Replay the key", "Replay the chord",
+    ]);
+    named(screen, "Replay the note")!.click();
+    named(screen, "Replay the key")!.click();
     expect(session.replayNoteCalls).toBe(1);
     expect(session.replayContextCalls).toBe(1);
   });
 
-  it("offers Replay Arpeggio only when the arpeggio option is on", () => {
+  it("offers the chord replay only when the arpeggio option is on", () => {
     const { model, session, screen } = setup();
     model.updateSettings({ playKeyArpeggio: false });
     expect(screen.querySelector('[data-action="replay-arpeggio"]')).toBeNull();
     model.updateSettings({ playKeyArpeggio: true });
-    button(screen, "Replay Arpeggio").click();
+    named(screen, "Replay the chord")!.click();
     expect(session.replayArpeggioCalls).toBe(1);
+  });
+
+  it("labels only the exercise's keys while dimming is on, and every key when it is off", () => {
+    const { model, screen } = setup();
+    const labelled = () =>
+      [...screen.querySelectorAll<HTMLElement>(".piano-key")].filter((key) => key.querySelector("text")).map((key) => Number(key.dataset.pitch));
+    expect(labelled()).toEqual([60, 64, 67, 72]);
+    expect(screen.querySelector('[data-pitch="62"]')!.getAttribute("aria-label")).toBe("re, D4");
+    model.updateSettings({ dimUnusedKeys: false });
+    expect(labelled()).toHaveLength(13);
+  });
+
+  it("offers the Notes picker during a question only in free practice", () => {
+    expect(setup(true, "free").screen.querySelector(".question-header [data-role=noteSet]")).not.toBeNull();
   });
 
   it("changes the note set through the model", () => {
@@ -868,7 +929,8 @@ describe("practice-screen on the path", () => {
       expect(slots(screen)).toHaveLength(3);
       expect(slots(screen).every((slot) => slot.classList.contains("empty"))).toBe(true);
       expect(screen.querySelector<HTMLButtonElement>("[aria-label='Delete last note']")!.disabled).toBe(true);
-      expect(button(screen, "Replay Melody")).toBeDefined();
+      expect(named(screen, "Replay the melody")!.textContent).toBe("Melody");
+      expect(screen.querySelector("[role=progressbar]")).not.toBeNull();
       expect(screen.querySelector("[data-action=next]")).toBeNull();
     });
 
@@ -919,16 +981,16 @@ describe("practice-screen on the path", () => {
       expect(screen.querySelector(".verdict")!.textContent).toContain("Correct");
     });
 
-    it("replays the melody with the Replay Melody button", () => {
+    it("replays the melody with the Melody button", () => {
       const { session, screen } = melodySetup();
-      button(screen, "Replay Melody").click();
+      named(screen, "Replay the melody")!.click();
       expect(session.replayNoteCalls).toBe(1);
     });
 
     it("has no answer slots for a one-note question", () => {
       const { screen } = setup();
       expect(screen.querySelector(".answer-slots")).toBeNull();
-      expect(button(screen, "Replay Note")).toBeDefined();
+      expect(named(screen, "Replay the note")).not.toBeNull();
     });
   });
 });

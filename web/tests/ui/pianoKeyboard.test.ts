@@ -105,6 +105,21 @@ describe("piano-keyboard", () => {
     expect(element.querySelectorAll(".dimmed")).toHaveLength(0);
   });
 
+  it("labels dimmed keys only in their accessible names, and shows the label once lit or answered", () => {
+    const element = keyboard();
+    element.key = 2;
+    element.activeDegrees = new Set([0, 4, 7]);
+    expect(keyAt(element, 62).querySelector("text")!.textContent).toBe("do");
+    expect(keyAt(element, 64).querySelector("text")).toBeNull();
+    expect(keyAt(element, 64).getAttribute("aria-label")).toBe("re, E4");
+    element.litPitches = new Set([64]);
+    element.answeredPitch = 63;
+    expect(keyAt(element, 64).querySelector("text")!.textContent).toBe("re");
+    expect(keyAt(element, 63).querySelector("text")!.textContent).toBe("ra");
+    element.activeDegrees = undefined;
+    expect(keyAt(element, 65).querySelector("text")!.textContent).toBe("me");
+  });
+
   it("lights pitches", () => {
     const element = keyboard();
     element.litPitches = new Set([64, 66]);

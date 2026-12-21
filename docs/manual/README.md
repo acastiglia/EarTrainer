@@ -34,10 +34,11 @@ In **Notes**, choose **New Note Set…**. Tap keys to turn notes on or off, or s
 
 Each question sets the key (a cadence, or a drone), then asks you to identify what you hear. The instructions above the keyboard say what to do; on the Path, the line under the key names the exercise. The first time you meet a kind of exercise, a one-line explanation appears; tap **Got it** to dismiss it. The key changes every five questions; the first question in a new key also plays the key's I arpeggio.
 
-- **Answer** by pressing a key on the on-screen piano. The keyboard starts on do. Any octave counts. Keys not in the exercise are dimmed.
+- **Answer** by pressing a key on the on-screen piano. The keyboard starts on do. Any octave counts. Keys not in the exercise are dimmed and unlabelled.
 - **After answering**, the result is shown and the right note plays its way to do. You can then play any key to compare. Tap **Next**, or turn on auto-advance in Settings.
 - **Melodies** have a row of slots above the keyboard. Each key you press fills the next slot; the delete button (or Backspace) clears the last one. When the last slot fills, the melody is marked: it counts as right only if every note is.
-- **Replay Note** (or **Replay Melody**), **Replay Key** and **Replay Arpeggio** play those parts again. Replays don't count against you.
+- **Note** (or **Melody**), **Key** and **Chord**, the replay buttons, play those parts again; Chord is the key's I arpeggio. Replays don't count against you.
+- **The bar** under them fills as you answer: green for right answers, red for missed ones. After three right in a row, a streak appears beside it.
 - **End** stops the session early. It is still saved.
 
 On a computer keyboard, the A–K row plays the white keys from C, and W, E, T, Y and U the black keys. These are fixed pitches, so they line up with the screen only in C major. **Space** replays the note or melody, **Backspace** deletes the last note of a melody, **Return** goes to the next question and **Escape** ends the session.
@@ -54,7 +55,7 @@ The **Progress** tab shows your accuracy for each note and the pairs of notes yo
 | --- | --- | --- |
 | Labels | Solfège | Solfège, numbers, note names, or several at once |
 | Keyboard range | One octave | One or two octaves from do. Sets that need two octaves get them anyway |
-| Dim notes outside the exercise | On | Greys out keys you aren't asked about |
+| Dim notes outside the exercise | On | Greys out keys you aren't asked about and hides their labels |
 | Key context | Cadence | Cadence or drone, in Free practice. Path courses choose their own |
 | Sound | Piano | A recorded piano, or a simple synthesizer |
 | Note length | 0.60 s | Shorter is faster and harder |
@@ -66,7 +67,7 @@ The **Progress** tab shows your accuracy for each note and the pairs of notes yo
 
 ## Troubleshooting
 
-- **No sound:** turn the volume up and check that the phone isn't on silent, then tap **Replay Note**. If sound stops after switching apps, reload the page. Try Settings › Sound › Synthesizer to rule out the piano recording.
+- **No sound:** turn the volume up and check that the phone isn't on silent, then tap **Note** to replay it. If sound stops after switching apps, reload the page. Try Settings › Sound › Synthesizer to rule out the piano recording.
 - **Your data** is kept in this browser only: settings, progress, history and your note sets. Clearing the site's data, or using a private window, removes it, and it doesn't move between devices or browsers.
 
 ## Native app
