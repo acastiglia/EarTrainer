@@ -176,7 +176,8 @@ describe("dictation melodies", () => {
 
 describe("dictation exercise", () => {
   it("names the length in its instruction", () => {
-    expect(dictation.instruction(params(doMiSol, { length: 4 }))).toBe("Write down the 4-note melody");
+    expect(dictation.instruction(params(doMiSol, { length: 4 }))).toBe("Play the 4 notes");
+    expect(dictation.instruction(params(doMiSol, { length: 1 }))).toBe("Play the note");
   });
 
   it("identifies the notes, length, start, context, cadence and range", () => {
@@ -198,13 +199,29 @@ describe("dictation exercise", () => {
     expect(dictation.identity(params(copy))).toBe(dictation.identity(params(doMiSol)));
   });
 
-  it("starts at the length in difficulty, plus one for five or more notes, up to five", () => {
-    expect(dictationDifficulty(2, 3)).toBe(2);
-    expect(dictationDifficulty(3, 4)).toBe(3);
-    expect(dictationDifficulty(3, 5)).toBe(4);
-    expect(dictationDifficulty(6, 3)).toBe(5);
-    expect(dictationDifficulty(6, 12)).toBe(5);
+  it.each([
+    [1, 2, "cadence", 1],
+    [1, 5, "cadence", 1],
+    [1, 6, "cadence", 2],
+    [1, 10, "cadence", 3],
+    [1, 3, "drone", 2],
+    [1, 12, "drone", 4],
+    [2, 3, "cadence", 2],
+    [3, 4, "cadence", 3],
+    [3, 5, "cadence", 3],
+    [3, 6, "cadence", 4],
+    [2, 3, "drone", 3],
+    [4, 6, "cadence", 5],
+    [3, 12, "drone", 5],
+    [6, 3, "cadence", 5],
+  ] as const)("starts %i notes from a set of %i with a %s at difficulty %i", (length, noteCount, context, difficulty) => {
+    expect(dictationDifficulty(length, noteCount, context)).toBe(difficulty);
+  });
+
+  it("starts at the length in difficulty, plus one at 6 and at 10 notes in the set and one over a drone, up to five", () => {
     expect(dictation.defaultDifficulty(params(diatonic, { length: 4 }))).toBe(5);
+    expect(dictation.defaultDifficulty(params(pentatonic, { length: 3 }))).toBe(3);
+    expect(dictation.defaultDifficulty(params(doMiSol, { length: 2, context: "drone" }))).toBe(3);
     expect(dictation.defaultDifficulty(params(doMiSol, { length: 2 }))).toBe(2);
   });
 
@@ -274,6 +291,19 @@ describe("dictation playback", () => {
       ...melodyEvents(0.5),
       ...droneEvents(0, 0, 3 * 0.5 + 0.75 + droneHold),
     ]);
+  });
+
+  it("prompts with a drone, then the melody after two note durations, holding the drone after it", () => {
+    const events = dictation.promptEvents(melodyItem, params(doMiSolDo, { context: "drone" }), { noteDuration: 0.5, withArpeggio: false });
+    const shifted = melodyEvents(0.5).map((event) => ({ ...event, start: event.start + 1 }));
+    expect(events).toEqual([...droneEvents(0, 0, 1 + 3 * 0.5 + 0.75 + droneHold), ...shifted]);
+  });
+
+  it("keeps the drone under the arpeggio before a melody on a new key", () => {
+    const events = dictation.promptEvents(melodyItem, params(doMiSolDo, { context: "drone" }), { noteDuration: 0.5, withArpeggio: true });
+    expect(events[0].isSustained).toBe(true);
+    expect(events.slice(-4).map(({ pitches }) => pitches)).toEqual([[60], [64], [67], [72]]);
+    expect(events.slice(-4)[0].start).toBeCloseTo(5, 9);
   });
 
   it("plays the correct melody back as feedback, over a drone until it ends", () => {

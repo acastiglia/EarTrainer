@@ -8,17 +8,16 @@ import type { ExerciseTypeID } from "../core";
 
 /** The first time the learner meets an exercise type, what it asks, until they dismiss it. */
 export const exerciseTypeIntroductions: Record<ExerciseTypeID, string> = {
-  identify: "You'll hear the key, then one note. Play the note you heard.",
-  dictation: "You'll hear the key, then a short melody. Play its notes in order; ⌫ clears the last one.",
+  dictation: "You'll hear the key, then a note or a short melody. Play what you heard.",
 };
 
 /** What a Stretch tag on a question means. */
 export const stretchExplanation = "Harder than your current exercise";
 
-/** The replay buttons' short visible titles and their accessible names. */
+/** The replay buttons' short visible titles and their accessible names; the question's notes are one note or a melody. */
 export const replayButtons = {
-  note: { title: "Note", name: "Replay the note" },
-  melody: { title: "Melody", name: "Replay the melody" },
+  note: { title: "Replay", name: "Replay the note" },
+  melody: { title: "Replay", name: "Replay the melody" },
   key: { title: "Key", name: "Replay the key" },
   chord: { title: "Chord", name: "Replay the chord" },
 } as const;

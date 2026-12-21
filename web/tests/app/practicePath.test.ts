@@ -141,63 +141,19 @@ describe("PracticePath", () => {
     expect(new PracticePath(storage).curriculum).toBe(scaleDegrees);
   });
 
-  it("carries over the levels passed and the level chosen before curricula, once", () => {
-    const storage = new FakeStorage();
-    storage.setItem("earTrainer.pathProgress", JSON.stringify({ majorKeys: { passedLevelIDs: ["majorKeys.1"] } }));
-    storage.setItem("earTrainer.selectedLevel", JSON.stringify("majorKeys.5"));
-    const practicePath = new PracticePath(storage);
-    expect(practicePath.progress.passedCourseIDs).toEqual(["majorKeys.1"]);
-    expect(practicePath.selectedCourse).toBe(levels[4]);
-    practicePath.reset();
-    const reloaded = new PracticePath(storage);
-    expect(reloaded.progress.passedCourseIDs).toEqual([]);
-    expect(reloaded.selectedCourse).toBe(levels[0]);
-  });
-
   describe("choosing a curriculum", () => {
     const degreesCourses = scaleDegrees.courses;
     const savedCurriculum = (storage: FakeStorage) => JSON.parse(storage.getItem("earTrainer.curriculum")!);
     const savedProgress = (storage: FakeStorage) => JSON.parse(storage.getItem("earTrainer.curriculumProgress")!);
 
-    it("starts new learners on Scale degrees at its first course, and saves the choice", () => {
-      const storage = new FakeStorage();
-      const practicePath = new PracticePath(storage);
+    it("starts new learners on Scale degrees at its first course", () => {
+      const practicePath = new PracticePath(new FakeStorage());
       expect(practicePath.curriculum).toBe(scaleDegrees);
       expect(practicePath.selectedCourse).toBe(degreesCourses[0]);
-      expect(savedCurriculum(storage)).toBe("scaleDegrees");
     });
 
     it("lists Scale degrees first, then Classic levels", () => {
       expect(new PracticePath(new FakeStorage()).curricula).toEqual([scaleDegrees, classicLevels]);
-    });
-
-    it("keeps learners with Classic levels progress on Classic levels, and saves it", () => {
-      const storage = new FakeStorage();
-      const progress = { passedCourseIDs: ["majorKeys.1"], masteredExercises: {} };
-      storage.setItem("earTrainer.curriculumProgress", JSON.stringify({ classic: progress }));
-      expect(new PracticePath(storage).curriculum).toBe(classicLevels);
-      expect(savedCurriculum(storage)).toBe("classic");
-    });
-
-    it("keeps learners on Classic levels who passed levels before curricula", () => {
-      const storage = new FakeStorage();
-      storage.setItem("earTrainer.pathProgress", JSON.stringify({ majorKeys: { passedLevelIDs: ["majorKeys.1"] } }));
-      expect(new PracticePath(storage).curriculum).toBe(classicLevels);
-    });
-
-    it("keeps learners on Classic levels who chose a course or practised on the path", () => {
-      const chose = new FakeStorage();
-      chose.setItem("earTrainer.selectedCourse", JSON.stringify("majorKeys.3"));
-      expect(new PracticePath(chose).curriculum).toBe(classicLevels);
-      const session = courseSessionRecord("a", levels[0], "2026-12-19T09:00:00.000Z");
-      expect(new PracticePath(new FakeStorage(), new SessionHistory([session])).curriculum).toBe(classicLevels);
-    });
-
-    it("starts learners with only free practice on Scale degrees", () => {
-      const { settings, ...rest } = courseSessionRecord("a", levels[0], "2026-12-19T09:00:00.000Z");
-      const { level: _level, ...freeSettings } = settings;
-      const free = { ...rest, settings: freeSettings };
-      expect(new PracticePath(new FakeStorage(), new SessionHistory([free])).curriculum).toBe(scaleDegrees);
     });
 
     it("keeps a saved choice of Scale degrees whatever Classic levels progress there is", () => {
@@ -239,35 +195,5 @@ describe("PracticePath", () => {
       expect(Object.keys(savedProgress(storage)).sort()).toEqual(["classic", "scaleDegrees"]);
     });
 
-    it("carries Classic levels progress over the first time Scale degrees is opened, and only then", () => {
-      const storage = classicStorage();
-      const practicePath = new PracticePath(storage);
-      const history = new SessionHistory();
-      pass(practicePath, levels[0], history);
-      pass(practicePath, levels[1], history);
-      practicePath.selectCurriculum("scaleDegrees");
-      expect(practicePath.progress.passedCourseIDs).toEqual(["scaleDegrees.1", "scaleDegrees.2"]);
-      expect(Object.keys(practicePath.progress.masteredExercises)).toEqual(Object.keys(savedProgress(storage).classic.masteredExercises));
-      expect(practicePath.suggestedCourse).toBe(degreesCourses[2]);
-      practicePath.selectCurriculum("classic");
-      pass(practicePath, levels[2], history);
-      practicePath.selectCurriculum("scaleDegrees");
-      expect(practicePath.progress.passedCourseIDs).toEqual(["scaleDegrees.1", "scaleDegrees.2"]);
-      expect(new PracticePath(storage).progress.passedCourseIDs).toEqual(["scaleDegrees.1", "scaleDegrees.2"]);
-    });
-
-    it("carries progress over to Scale degrees for a learner whose saved choice is already Scale degrees", () => {
-      const storage = new FakeStorage();
-      storage.setItem("earTrainer.curriculum", JSON.stringify("scaleDegrees"));
-      storage.setItem("earTrainer.pathProgress", JSON.stringify({ majorKeys: { passedLevelIDs: ["majorKeys.1", "majorKeys.13"] } }));
-      expect(new PracticePath(storage).progress.passedCourseIDs).toEqual(["scaleDegrees.1", "scaleDegrees.13"]);
-    });
-
-    it("keeps the curriculum after Reset Progress", () => {
-      const storage = new FakeStorage();
-      storage.setItem("earTrainer.curriculumProgress", JSON.stringify({ classic: { passedCourseIDs: ["majorKeys.1"], masteredExercises: {} } }));
-      new PracticePath(storage).reset();
-      expect(new PracticePath(storage).curriculum).toBe(classicLevels);
-    });
   });
 });

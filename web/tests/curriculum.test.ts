@@ -9,7 +9,7 @@ import {
   emptyPathProgress,
   exerciseIdentityOf,
   fixedUtcOffset,
-  identify,
+  dictation,
   isPassRuleMet,
   levelExercise,
   majorKeysPath,
@@ -44,7 +44,7 @@ const mastery = (records: SessionRecord[], course: Course = doSol, offset = utc)
 const note = (degree: ScaleDegree, octave = 0): PresetNote => ({ degree, octave });
 
 function attempt(exercise: string, expected: PresetNote[], answered: ScaleDegree[]): Attempt {
-  return { exercise, type: "identify", difficulty: 1, key: 0, given: [], expected, answered, replays: 0, seconds: 1 };
+  return { exercise, type: "dictation", difficulty: 1, key: 0, given: [], expected, answered, replays: 0, seconds: 1 };
 }
 
 function sessionOf(id: string, day: number, attempts: Attempt[]): SessionRecord {
@@ -69,14 +69,15 @@ describe("Classic levels", () => {
     }
   });
 
-  it("gives each course one core Identify exercise, the level's exercise, worth its default difficulty", () => {
+  it("gives each course one core one-note exercise, the level's exercise, worth its default difficulty", () => {
     for (const [index, course] of courses.entries()) {
       const level = majorKeysPath.levels[index];
       const [exercise] = course.exercises;
       expect(course.exercises).toHaveLength(1);
-      expect(exercise).toMatchObject({ type: "identify", core: true });
-      expect(exerciseIdentityOf(exercise)).toBe(levelExercise(level));
-      expect(exercise.difficulty).toBe(identify.defaultDifficulty(exercise.params));
+      expect(exercise).toMatchObject({ type: "dictation", core: true });
+      expect(exercise.params.length).toBe(1);
+      expect(exerciseIdentityOf(exercise)).toBe(levelExercise(level).replace(/^([^|]*)/, "dictation|$1|len1"));
+      expect(exercise.difficulty).toBe(dictation.defaultDifficulty(exercise.params));
       expect(course.pass.points).toBe(exercise.difficulty);
     }
     expect(courses.map((course) => exerciseOf(course).difficulty)).toEqual([1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4]);
@@ -233,8 +234,8 @@ describe("passing a course", () => {
   const tones = makeNoteSet("doMiSol", "Do, Mi, Sol", [note(D.one), note(D.three), note(D.five)])!;
   const exercise = (id: string, context: "cadence" | "drone", difficulty: number, core: boolean): Exercise => ({
     id,
-    type: "identify",
-    params: { tones, context, cadenceFrequency: "every", range: "oneOctave" },
+    type: "dictation",
+    params: { tones, context, length: 1, cadenceFrequency: "every", range: "oneOctave" },
     difficulty,
     core,
   });
@@ -285,9 +286,9 @@ describe("recording a session's progress", () => {
 
   it("doesn't master an included exercise of higher difficulty", () => {
     const tones = makeNoteSet("t", "T", [note(D.one), note(D.five)])!;
-    const params = { tones, context: "cadence", cadenceFrequency: "every", range: "oneOctave" } as const;
+    const params = { tones, context: "cadence", length: 1, cadenceFrequency: "every", range: "oneOctave" } as const;
     const easy: Course = { ...doSol, id: "easy", exercises: [{ ...exerciseOf(doSol), difficulty: 1 }] };
-    const hard: Course = { ...doSol, id: "hard", tones, exercises: [{ id: "x", type: "identify", params, difficulty: 2, core: true }] };
+    const hard: Course = { ...doSol, id: "hard", tones, exercises: [{ id: "x", type: "dictation", params, difficulty: 2, core: true }] };
     const curriculum = { ...classicLevels, courses: [hard, courses[1]], units: [] };
     expect(record(emptyCurriculumProgress, passing(courses[1]), curriculum).passedCourses).toEqual([courses[1]]);
     expect(record(emptyCurriculumProgress, passing(courses[1]), { ...curriculum, courses: [easy, courses[1]] }).passedCourses).toEqual([
@@ -335,8 +336,15 @@ describe("recording a session's progress", () => {
  * The new one: the last 30 attempts, 85% overall, 80% each degree, 2 days.
  */
 describe("Classic levels against the old unlock rule", () => {
-  const passedByOldRule = (records: SessionRecord[]): string[] =>
-    newlyPassedLevels(emptyPathProgress, records.at(-1)!, majorKeysPath, new SessionHistory(records), utc).map(({ id }) => id);
+  /** The old rule compares sessions by the level's identity, which a one-note melody's no longer equals. */
+  const levelIdentities = new Map(courses.map((course, index) => [identityOf(course), levelExercise(majorKeysPath.levels[index])]));
+  const asLevelSession = (record: SessionRecord): SessionRecord => ({ ...record, exercise: levelIdentities.get(record.exercise)! });
+  const passedByOldRule = (records: SessionRecord[]): string[] => {
+    const levelRecords = records.map(asLevelSession);
+    return newlyPassedLevels(emptyPathProgress, levelRecords.at(-1)!, majorKeysPath, new SessionHistory(levelRecords), utc).map(
+      ({ id }) => id,
+    );
+  };
   const passedByMastery = (records: SessionRecord[]): string[] =>
     recordSessionProgress(emptyCurriculumProgress, classicLevels, records.at(-1)!, new SessionHistory(records), utc).passedCourses.map(
       ({ id }) => id,

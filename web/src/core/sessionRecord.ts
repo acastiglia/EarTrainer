@@ -2,7 +2,7 @@ import type { CadenceFrequency } from "./exercise";
 import { cadenceFrequencies } from "./exercise";
 import { isExerciseTypeID } from "./exercises/exerciseType";
 import type { ExerciseTypeID } from "./exercises/exerciseType";
-import { identifyDifficulty } from "./exercises/identify";
+import { dictationDifficulty } from "./exercises/dictation";
 import { allKeys } from "./key";
 import type { Key } from "./key";
 import { isKeyContext } from "./keyContext";
@@ -120,14 +120,14 @@ export function sessionAccuracy(record: SessionRecord): number | undefined {
   return answers.length === 0 ? undefined : correctCount(record) / answers.length;
 }
 
-/** Each answer becomes an Identify attempt of the record's exercise. */
+/** Each answer becomes a one-note melody attempt of the record's exercise. */
 export function upgradedSessionRecord({ answers, ...record }: SessionRecordVersion1): SessionRecord {
   const { noteSet, context } = record.settings;
   const noteCount = new Set(noteSet.notes.map(({ degree, octave }) => `${degree}.${octave}`)).size;
-  const difficulty = identifyDifficulty(noteCount, context);
+  const difficulty = dictationDifficulty(1, noteCount, context);
   const attempts = answers.map(({ key, degree, octave, answered, replays, seconds }): Attempt => ({
     exercise: record.exercise,
-    type: "identify",
+    type: "dictation",
     difficulty,
     key,
     given: [],
@@ -227,7 +227,7 @@ function hasSessionFields(fields: Fields): boolean {
 
 /**
  * The record stored as `json`, or undefined if any field is missing or invalid. A version 1 record, without a
- * `version` and with `answers`, is read as Identify attempts.
+ * `version` and with `answers`, is read as one-note melody attempts.
  */
 export function parseSessionRecord(json: unknown): SessionRecord | undefined {
   const fields = fieldsOf(json);

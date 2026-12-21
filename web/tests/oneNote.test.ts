@@ -7,20 +7,24 @@ import {
   contextEvents,
   droneEvents,
   droneHold,
+  dictation,
   expectedPitches,
-  identify,
   makeNoteSet,
   noteEvent,
   noteEventEnd,
   seededRandomSource,
   shiftedEvent,
 } from "../src/core";
-import type { IdentifyParams, Item, KeyContext, NoteSet, PresetNote } from "../src/core";
+import type { DictationParams, Item, KeyContext, NoteSet, PresetNote } from "../src/core";
+
+/** A one-note melody behaves as naming a note did before one exercise type (21 Dec 2026). */
+const identify = dictation;
 
 const item = (key: number, degree: ScaleDegree, octave = 0): Item => ({ id: "item", key, given: [], expected: [{ degree, octave }] });
 const fifth = item(0, ScaleDegree.five);
-const params = (context: KeyContext, tones: NoteSet = builtInNoteSet("diatonic")!): IdentifyParams => ({
+const params = (context: KeyContext, tones: NoteSet = builtInNoteSet("diatonic")!): DictationParams => ({
   tones,
+  length: 1,
   context,
   cadenceFrequency: "every",
   range: "oneOctave",
@@ -31,7 +35,7 @@ const feedback = (context: KeyContext, noteDuration: number, asked = fifth) => i
 const pitches = (count: number): readonly PresetNote[] =>
   Array.from({ length: count }, (_, index) => ({ degree: index as ScaleDegree, octave: 0 }));
 
-describe("identify", () => {
+describe("a one-note melody", () => {
   it("has a target and resolution", () => {
     expect(expectedPitches(fifth)).toEqual([67]);
     expect(feedback("cadence", 0.5).flatMap((event) => event.pitches)).toEqual([67, 69, 71, 72]);
@@ -144,11 +148,17 @@ describe("identify", () => {
     expect(noteEventEnd(events[0]!)).toBeCloseTo(noteEventEnd(target) + droneHold, 9);
   });
 
-  it("has today's exercise identity", () => {
-    expect(identify.identity(params("cadence", builtInNoteSet("doMiSol")!))).toBe("0.0,4.0,7.0|cadence|every|oneOctave");
+  it("has an identity without shapes or a start note", () => {
+    expect(identify.identity(params("cadence", builtInNoteSet("doMiSol")!))).toBe("dictation|0.0,4.0,7.0|len1|cadence|every|oneOctave");
     expect(identify.identity({ ...params("drone", builtInNoteSet("doMiSolDo")!), range: "twoOctaves" })).toBe(
-      "0.0,4.0,7.0,0.1|drone|every|twoOctaves",
+      "dictation|0.0,4.0,7.0,0.1|len1|drone|every|twoOctaves",
     );
+    const withMelodyParams = { ...params("cadence", builtInNoteSet("doMiSol")!), shapes: ["run"] as const, startOn: "do" as const };
+    expect(identify.identity(withMelodyParams)).toBe(identify.identity(params("cadence", builtInNoteSet("doMiSol")!)));
+  });
+
+  it("is asked with one instruction", () => {
+    expect(identify.instruction(params("cadence"))).toBe("Play the note");
   });
 
   it("asks for the tones' degrees", () => {

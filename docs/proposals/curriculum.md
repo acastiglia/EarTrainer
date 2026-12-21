@@ -145,6 +145,8 @@ At length 1 this is exactly today's Identify difficulty, so Classic levels and t
 
 **Course cards** list exercises as "1 note ★", "1 note · drone", "3 notes from do" and so on. There is one first-time introduction: "You'll hear the key, then a note or a short melody. Play what you heard."
 
+As built in step 6 (21 Dec 2026): saved data from before step 6 is not carried over, since there were no learners yet (decided 21 Dec 2026). So the identity is `dictation|<notes>|len1|cadence|every|oneOctave` at one note, the same form as longer melodies without the start and shapes, not today's Identify string; attempts saved with type `identify` aren't read; the old free-practice settings and introduction flags are ignored. Generation, feedback, answering and difficulty at one note are as above, and Classic levels keeps its points. The question line reads "Play the note" or "Play the 3 notes". Free practice shows Notes per question (default 1) on its own row, with Start on do on a row below it from 2 notes. Course 4's 3-note melody is difficulty 3 (it was 4); no other Scale degrees difficulty changed.
+
 ## Courses and curricula
 
 ```ts
@@ -397,6 +399,8 @@ Revised 21 Dec 2026: with one exercise type, free practice offers **Notes per qu
 - **Old keys are left in place** for one release. Then they're removed.
 
 As built in step 2 (20 Dec 2026): the migration runs once, while `earTrainer.curriculumProgress` is absent, and dates each mastered exercise by the newest session with an attempt of it, else the time of migration.
+
+Revised 21 Dec 2026: with no learners yet, the migration from `earTrainer.pathProgress` and the seeding below were removed. The default is the saved curriculum, else Scale degrees, and each curriculum keeps its own progress.
 
 As built in step 5 (20 Dec 2026): the default is Scale degrees for new learners only; with no saved curriculum, a learner who was on the path (Classic levels progress, a chosen course or a path session) keeps Classic levels, and the choice is then saved. Scale degrees progress is seeded once, the first time it is opened, from Classic levels progress: course N passed for N up to 12, and 13 while course 13 is the interim drone course; mastered exercises are copied by identity. After that each curriculum keeps its own progress. A course session's settings have `course` and `curriculum` in place of `level`, which is still read.
 

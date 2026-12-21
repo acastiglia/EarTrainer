@@ -7,9 +7,13 @@ import type { Pitch } from "../pitch";
 import type { RandomSource } from "../randomSource";
 import type { ScaleDegree } from "../scaleDegree";
 
-export type ExerciseTypeID = "identify" | "dictation";
+/**
+ * Every exercise is a melody of 1 to 6 notes for now (decided 21 Dec 2026), so there is one type. A new kind of task,
+ * such as singing a note back, joins this union, `exerciseTypeIDs`, the `Exercise` union and the switches over it.
+ */
+export type ExerciseTypeID = "dictation";
 
-export const exerciseTypeIDs: readonly ExerciseTypeID[] = ["identify", "dictation"];
+export const exerciseTypeIDs: readonly ExerciseTypeID[] = ["dictation"];
 
 export function isExerciseTypeID(value: unknown): value is ExerciseTypeID {
   return exerciseTypeIDs.includes(value as ExerciseTypeID);
@@ -55,7 +59,7 @@ export interface PromptOptions {
 /** A kind of task: how its items are generated, played, answered and graded. */
 export interface ExerciseType<Params> {
   id: ExerciseTypeID;
-  /** Shown above the keyboard, such as "Name the note". */
+  /** Shown above the keyboard, such as "Play the 3 notes". */
   instruction(params: Params): string;
   /** The parameters that change what is heard, in a fixed order, so practice of the same exercise is compared wherever it happens. */
   identity(params: Params): string;
@@ -66,7 +70,7 @@ export interface ExerciseType<Params> {
   generate(params: Params, context: GenerationContext): Item;
   /** The key's context, then the item. */
   promptEvents(item: Item, params: Params, options: PromptOptions): NoteEvent[];
-  /** The item's notes without the context before them, as the Replay Note button plays them. */
+  /** The item's notes without the context before them, as the Replay button plays them. */
   replayEvents(item: Item, params: Params, noteDuration: number): NoteEvent[];
   /** Played after the answer. */
   feedbackEvents(item: Item, params: Params, noteDuration: number): NoteEvent[];

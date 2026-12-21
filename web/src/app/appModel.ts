@@ -41,14 +41,13 @@ export class AppModel extends EventTarget implements AppModelApi {
     private readonly storage: Storage,
     readonly player: Player,
     private readonly utcOffset: UtcOffset = localUtcOffset,
-    now: Date = new Date(),
   ) {
     super();
     this.settings = loadSettings(storage);
     this.statistics = loadStatistics(storage);
     this.sessionHistory = loadSessionHistory(storage);
     this.customNoteSets = loadCustomNoteSets(storage);
-    this.practicePath = new PracticePath(storage, this.sessionHistory, now);
+    this.practicePath = new PracticePath(storage);
     this.introducedTypes = loadIntroducedExerciseTypes(storage);
   }
 

@@ -13,7 +13,7 @@ Each question:
 1. Establishes the key, either by playing an I–IV–V–I cadence or a drone on the tonic.
 2. Plays one note in that key.
 3. You press the key on the on-screen piano keyboard where you think the note sits. Any octave counts.
-4. The note resolves stepwise to the nearest tonic, lighting each key as it sounds, whether you were right or wrong.
+4. The key you pressed sounds its own note, right or wrong. Then the right note resolves stepwise to the nearest tonic, lighting each key as it sounds.
 
 The key changes every five questions, so no fixed pitch becomes a crutch. On the web, a new key is introduced by playing its I arpeggio first.
 
@@ -23,10 +23,10 @@ The approach follows the one popularised by Functional Ear Trainer: a cadence se
 
 ### Web app
 
-- A guided **Path** of 13 courses through major keys, from do and sol to all twelve degrees over a drone, each adding a note or two. Two curricula to choose from: **Scale degrees: major keys** (the default), whose first courses mix naming the note with short melodies to write down and notes over a drone, and **Classic levels**, naming the note only. A course card shows the objective, the notes, each exercise with its difficulty and status, and the points toward passing; the app suggests the next course once one is passed. Nothing is locked, so you can practise any course. See the [manual](docs/manual/README.md#path-and-free-practice).
+- A guided **Path** of 13 courses through major keys, from do and sol to all twelve degrees over a drone, each adding a note or two. Every exercise is a melody of 1 to 6 notes after a cadence or over a drone: naming a note is the one-note melody. Two curricula to choose from: **Scale degrees: major keys** (the default), whose first courses mix single notes with short melodies and notes over a drone, and **Classic levels**, single notes only. A course card shows the objective, the notes, each exercise with its difficulty and status, and the points toward passing; the app suggests the next course once one is passed. Nothing is locked, so you can practise any course. See the [manual](docs/manual/README.md#path-and-free-practice).
 - **Free practice** with any note set and setting: seven built-in sets from do–mi–sol to all twelve degrees, and your own sets, made by toggling keys over two octaves.
-- **Melody** (melodic dictation) in Free practice: a short melody of 2 to 6 notes from the chosen set, entered note by note.
-- Practice options: a fixed or random key, 10, 20, 30, 50 or unlimited questions, a cadence or drone, a one- or two-octave keyboard, auto-advance, the I arpeggio on a new key, how often a note may repeat, dimming keys outside the exercise, and replay buttons for the note, the key and the arpeggio.
+- **Notes per question** in Free practice: 1 (name the note) to 6, from the chosen set, a melody entered note by note, after a cadence or over a drone.
+- Practice options: a fixed or random key, 10, 20, 30, 50 or unlimited questions, a cadence or drone, a one- or two-octave keyboard, auto-advance, the I arpeggio on a new key, how often a note may repeat, dimming keys outside the exercise, and replay buttons for the notes, the key and the arpeggio.
 - Keys can be labelled with any combination of solfège syllables, scale degree numbers or note names.
 - At the end of a session, a summary that compares it with your recent sessions of the same notes, marks a personal best and lists the degrees that recently got better or worse. A Progress screen shows lifetime accuracy per degree and your most common mix-ups.
 - A recorded grand piano (see [Credits](#credits)), with a small built-in synthesizer as the fallback while the samples load, and as a choice under Settings.
@@ -133,7 +133,7 @@ Issues and pull requests are welcome at <https://github.com/acastiglia/EarTraine
 
 ## Roadmap
 
-Planned, and not yet available in the app: the rest of the curriculum work: one kind of exercise, a melody of 1 to 6 notes after a cadence or over a drone (naming a note is the one-note melody), Scale degrees courses 6 onward, and a Progress screen by course ([proposal](docs/proposals/curriculum.md)); more instrument sounds ([proposal](docs/proposals/instrument-sounds.md)); packs of ready-made note sets ([proposal](docs/proposals/note-set-packs.md)); and one codebase for every platform: an installable, offline web app, with app store and desktop builds from the same code if wanted, and the SwiftUI app frozen ([proposal](docs/proposals/platforms.md)). A simpler, less wordy UI, with visuals instead of counts and explanations shown in place when first needed, is under way: the practice screen is done, the Path's start card, the course list, Progress and Settings are next ([proposal](docs/proposals/ui-simplification.md)). Later phases add minor keys, melodies, chord functions and progressions, and answering by MIDI controller or by singing. The [status](docs/memory/status.md) lists what is next.
+Planned, and not yet available in the app: the rest of the curriculum work: Scale degrees courses 6 onward, and a Progress screen by course ([proposal](docs/proposals/curriculum.md)); more instrument sounds ([proposal](docs/proposals/instrument-sounds.md)); packs of ready-made note sets ([proposal](docs/proposals/note-set-packs.md)); and one codebase for every platform: an installable, offline web app, with app store and desktop builds from the same code if wanted, and the SwiftUI app frozen ([proposal](docs/proposals/platforms.md)). A simpler, less wordy UI, with visuals instead of counts and explanations shown in place when first needed, is under way: the practice screen is done, the Path's start card, the course list, Progress and Settings are next ([proposal](docs/proposals/ui-simplification.md)). Later phases add minor keys, melodies, chord functions and progressions, and answering by MIDI controller or by singing. The [status](docs/memory/status.md) lists what is next.
 
 ## License
 

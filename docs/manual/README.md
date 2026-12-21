@@ -14,11 +14,11 @@ On the **Practice** tab, choose **Path** or **Free practice**, then tap **Start*
 
 In a course, the app mixes its exercises in blocks of five questions, mostly the one you are learning, with an occasional block of a harder one, marked **Stretch**, so that missing it is expected. It counts toward that exercise only.
 
-**All courses ›** also lets you choose the **curriculum**. **Scale degrees: major keys** is the default: from the first course it adds short melodies to write down and naming notes over a drone. **Classic levels** asks only Name the note, one course per level as before. Each curriculum keeps its own progress; the first time you open Scale degrees, the courses you passed in Classic levels are passed there too. If you were on the Path before Scale degrees existed, you stay on Classic levels until you switch.
+**All courses ›** also lets you choose the **curriculum**. **Scale degrees: major keys** is the default: from the first course it adds short melodies and single notes over a drone. **Classic levels** asks only single notes, one course per level as before. Each curriculum keeps its own progress; the first time you open Scale degrees, the courses you passed in Classic levels are passed there too. If you were on the Path before Scale degrees existed, you stay on Classic levels until you switch.
 
 **Free practice** lets you choose the notes yourself from **Notes**: seven built-in sets, from Do, Mi, Sol to Chromatic, and your own sets under My Note Sets. Free practice of exactly a course's notes, with the same key context and exercise, counts toward that exercise.
 
-In Free practice, **Exercise** chooses what you are asked: **Name the note** (one note at a time) or **Melody**, a short melody to write down note by note. For a melody, **Length** sets the number of notes (2 to 6) and **Start on do** makes every melody begin on do.
+In Free practice, **Notes per question** sets how many notes each question plays: 1 to name a single note, or 2 to 6 for a short melody. From 2 notes, **Start on do** makes every melody begin on do. Settings › Key context chooses a cadence or a drone for any length.
 
 On both, choose a **Key** (Random, or one fixed key) and the number of **Questions** (10 to 50, or Unlimited).
 
@@ -32,12 +32,12 @@ In **Notes**, choose **New Note Set…**. Tap keys to turn notes on or off, or s
 
 ![A question just answered: the answer marked red, the right note lit](images/answered.jpg)
 
-Each question sets the key (a cadence, or a drone), then asks you to identify what you hear. The instructions above the keyboard say what to do; on the Path, the line under the key names the exercise. The first time you meet a kind of exercise, a one-line explanation appears; tap **Got it** to dismiss it. The key changes every five questions; the first question in a new key also plays the key's I arpeggio.
+Each question sets the key (a cadence, or a drone), then plays a note or a short melody: play back what you heard. On the Path, the line under the key says how many notes ("Play the 3 notes"), and the course card names each exercise the same way: **1 note**, **1 note · drone**, **3 notes from do**. The first time, a one-line explanation appears; tap **Got it** to dismiss it. The key changes every five questions; the first question in a new key also plays the key's I arpeggio.
 
 - **Answer** by pressing a key on the on-screen piano. The keyboard starts on do. Any octave counts. Keys not in the exercise are dimmed and unlabelled.
-- **After answering**, the result is shown and the right note plays its way to do. You can then play any key to compare. Tap **Next**, or turn on auto-advance in Settings.
-- **Melodies** have a row of slots above the keyboard. Each key you press fills the next slot; the delete button (or Backspace) clears the last one. When the last slot fills, the melody is marked: it counts as right only if every note is.
-- **Note** (or **Melody**), **Key** and **Chord**, the replay buttons, play those parts again; Chord is the key's I arpeggio. Replays don't count against you.
+- **After answering** a single note, the key you pressed sounds, then the result is shown and the right note plays its way to do. You can then play any key to compare. Tap **Next**, or turn on auto-advance in Settings.
+- **Melodies** have a row of slots above the keyboard. Each key you press fills the next slot; the delete button (or Backspace) clears the last one. Every key sounds its own note, right or wrong. When the last slot fills, the melody is marked and the right one plays back: it counts as right only if every note is.
+- **Replay**, **Key** and **Chord**, the replay buttons, play the note or melody, the key and the chord again; Chord is the key's I arpeggio. Replays don't count against you.
 - **The bar** under them fills as you answer: green for right answers, red for missed ones. After three right in a row, a streak appears beside it.
 - **End** stops the session early. It is still saved.
 
@@ -68,7 +68,7 @@ The **Progress** tab shows your accuracy for each note and the pairs of notes yo
 
 ## Troubleshooting
 
-- **No sound:** turn the volume up and check that the phone isn't on silent, then tap **Note** to replay it. If sound stops after switching apps, tap anywhere; if it is still silent, go to Settings › Playback and tap **Restart audio**, which keeps your session. Try Settings › Sound › Synthesizer to rule out the piano recording.
+- **No sound:** turn the volume up and check that the phone isn't on silent, then tap **Replay** to hear it again. If sound stops after switching apps, tap anywhere; if it is still silent, go to Settings › Playback and tap **Restart audio**, which keeps your session. Try Settings › Sound › Synthesizer to rule out the piano recording.
 - **Your data** is kept in this browser only: settings, progress, history and your note sets. Clearing the site's data, or using a private window, removes it, and it doesn't move between devices or browsers.
 
 ## Native app

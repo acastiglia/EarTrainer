@@ -12,11 +12,11 @@ import {
   dictation,
   exerciseChoices,
   exerciseIdentityOf,
-  identify,
   melodyShapes,
   noteEvent,
   noteEventEnd,
   practiceKeyboardRange,
+  shiftedEvent,
   systemRandomSource,
 } from "../core";
 import type {
@@ -59,6 +59,9 @@ export const systemTimers: Timers = {
 
 /** With auto-advance on, the pause after the last sound before the next question. */
 export const autoAdvancePause = 1;
+
+/** The pause between the key that completes an answer and the feedback. */
+export const lastNotePause = 0.3;
 
 /** Questions ask a note set's own notes; a wider target range comes with the levels' later stages. */
 const freePracticeTargetRange: KeyboardRange = "oneOctave";
@@ -238,12 +241,23 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     for (const { expected, answered } of result.notes) this.model.record(expected, answered);
     this.recordAttempt(result);
 
-    const events = this.exercise.feedbackEvents(this.item, this.model.settings.noteDuration);
+    const events = this.afterLastNote(this.exercise.feedbackEvents(this.item, this.model.settings.noteDuration));
     this.cancelLighting();
     this.litPitches = new Set();
     this.playAndDelayAdvance(events);
     this.notify();
     this.light(events, 0, 0);
+  }
+
+  /**
+   * The key that completes the answer sounds its own note, right or wrong, like every other key; the feedback, which
+   * starts with the right note, follows a pause later.
+   */
+  private afterLastNote(feedback: readonly NoteEvent[]): NoteEvent[] {
+    const last = this.answeredPitches.at(-1);
+    if (last === undefined) return [...feedback];
+    const duration = 1.5 * this.model.settings.noteDuration;
+    return [noteEvent([last], 0, duration), ...feedback.map((event) => shiftedEvent(event, duration + lastNotePause))];
   }
 
   /** Clears the last filled slot; nothing happens once the item is answered. */
@@ -330,13 +344,16 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     return exerciseIdentityOf(coreExercises(this.course)[0] ?? this.course.exercises[0]);
   }
 
-  /** The path asks the block's course exercise; free practice asks what the learner chose, with the learner's notes and context. */
+  /**
+   * The path asks the block's course exercise; free practice asks melodies of the learner's length, with the learner's
+   * notes and context. With a second exercise type, free practice would ask the type the learner chose.
+   */
   private makeExercise(): ActiveExercise {
     if (this.courseExercise !== undefined) return courseActiveExercise(this.courseExercise);
-    const { exerciseType, dictationLength, dictationStartOnDo } = this.model.settings;
-    const params = { tones: this.tones, context: this.context, cadenceFrequency: this.cadenceFrequency, range: this.targetRange };
-    if (exerciseType === "identify") return activeExercise(identify, params);
-    return activeExercise(dictation, { ...params, length: dictationLength, shapes: melodyShapes, startOn: dictationStartOnDo ? "do" : "any" });
+    const { notesPerQuestion: length, startOnDo } = this.model.settings;
+    const params = { tones: this.tones, context: this.context, cadenceFrequency: this.cadenceFrequency, range: this.targetRange, length };
+    if (length === 1) return activeExercise(dictation, params);
+    return activeExercise(dictation, { ...params, shapes: melodyShapes, startOn: startOnDo ? "do" : "any" });
   }
 
   private nextItem(): void {

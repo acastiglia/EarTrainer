@@ -26,9 +26,8 @@ describe("PracticeSettings", () => {
       playKeyArpeggio: true,
       instrument: "piano",
       repeatedNotes: "sometimes",
-      exerciseType: "identify",
-      dictationLength: 3,
-      dictationStartOnDo: true,
+      notesPerQuestion: 1,
+      startOnDo: true,
       weightWeakNotes: false,
     });
   });
@@ -47,9 +46,8 @@ describe("PracticeSettings", () => {
       playKeyArpeggio: true,
       instrument: "synth",
       repeatedNotes: "anyTime",
-      exerciseType: "dictation",
-      dictationLength: 5,
-      dictationStartOnDo: false,
+      notesPerQuestion: 5,
+      startOnDo: false,
       weightWeakNotes: true,
     };
     expect(parsePracticeSettings(JSON.parse(JSON.stringify(settings)))).toEqual(settings);
@@ -70,9 +68,8 @@ describe("PracticeSettings", () => {
       playKeyArpeggio: true,
       instrument: "piano",
       repeatedNotes: "sometimes",
-      exerciseType: "identify",
-      dictationLength: 3,
-      dictationStartOnDo: true,
+      notesPerQuestion: 1,
+      startOnDo: true,
       weightWeakNotes: false,
     });
   });
@@ -141,11 +138,23 @@ describe("PracticeSettings", () => {
     expect(parsed.instrument).toBe("piano");
   });
 
-  it("falls back to the defaults for settings saved without the dictation settings", () => {
+  it("asks one note per question, starting melodies on do, for settings saved without them", () => {
     const parsed = parsePracticeSettings({ noteSetID: "diatonic", labelStyles: ["number"], noteDuration: 0.5 });
-    expect(parsed.exerciseType).toBe("identify");
-    expect(parsed.dictationLength).toBe(3);
-    expect(parsed.dictationStartOnDo).toBe(true);
+    expect(parsed.notesPerQuestion).toBe(1);
+    expect(parsed.startOnDo).toBe(true);
+  });
+
+  it("ignores the Exercise menu's settings from before one exercise type", () => {
+    const old = { noteSetID: "diatonic", labelStyles: ["number"], noteDuration: 0.5, exerciseType: "dictation", dictationLength: 4 };
+    const parsed = parsePracticeSettings(old);
+    expect(parsed.notesPerQuestion).toBe(1);
+    expect(parsed).not.toHaveProperty("exerciseType");
+    expect(parsed).not.toHaveProperty("dictationLength");
+  });
+
+  it("accepts 1 to 6 notes per question", () => {
+    const valid = { noteSetID: "diatonic", labelStyles: ["number"], noteDuration: 0.5 };
+    for (const count of [1, 2, 3, 4, 5, 6]) expect(parsePracticeSettings({ ...valid, notesPerQuestion: count }).notesPerQuestion).toBe(count);
   });
 
   it("loads settings saved without Weight weak notes with it off", () => {
@@ -182,11 +191,10 @@ describe("PracticeSettings", () => {
     expect(() => parsePracticeSettings({ ...valid, autoAdvance: 1 })).toThrow();
     expect(() => parsePracticeSettings({ ...valid, playKeyArpeggio: "on" })).toThrow();
     expect(() => parsePracticeSettings({ ...valid, instrument: "organ" })).toThrow();
-    expect(() => parsePracticeSettings({ ...valid, exerciseType: "resolve" })).toThrow();
-    expect(() => parsePracticeSettings({ ...valid, dictationLength: 1 })).toThrow();
-    expect(() => parsePracticeSettings({ ...valid, dictationLength: 7 })).toThrow();
-    expect(() => parsePracticeSettings({ ...valid, dictationLength: 2.5 })).toThrow();
-    expect(() => parsePracticeSettings({ ...valid, dictationStartOnDo: "yes" })).toThrow();
+    expect(() => parsePracticeSettings({ ...valid, notesPerQuestion: 0 })).toThrow();
+    expect(() => parsePracticeSettings({ ...valid, notesPerQuestion: 7 })).toThrow();
+    expect(() => parsePracticeSettings({ ...valid, notesPerQuestion: 2.5 })).toThrow();
+    expect(() => parsePracticeSettings({ ...valid, startOnDo: "yes" })).toThrow();
     expect(() => parsePracticeSettings({ ...valid, weightWeakNotes: "on" })).toThrow();
   });
 });

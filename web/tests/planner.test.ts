@@ -9,13 +9,13 @@ import {
   emptyCurriculumProgress,
   exerciseChoices,
   expectedPitches,
-  identify,
+  dictation,
   makeNoteSet,
   pitchOf,
   seededRandomSource,
   SessionHistory,
 } from "../src/core";
-import type { Exercise, ExerciseChoice, IdentifyParams, Item, NoteSet, RandomSource, RepeatedNotes } from "../src/core";
+import type { Exercise, ExerciseChoice, DictationParams, Item, NoteSet, RandomSource, RepeatedNotes } from "../src/core";
 
 const noteSet = (id: string): NoteSet => builtInNoteSet(id)!;
 
@@ -56,7 +56,7 @@ class IdentifyPlanner {
   }
 
   next(): Question {
-    return questionOf(this.planner.next(identify, { tones: this.noteSet, context: "cadence", cadenceFrequency: "every", range: "oneOctave" }));
+    return questionOf(this.planner.next(dictation, { tones: this.noteSet, context: "cadence", length: 1, cadenceFrequency: "every", range: "oneOctave" }));
   }
 
   restart(): void {
@@ -253,8 +253,8 @@ describe("Planner", () => {
 });
 
 describe("Planner blocks", () => {
-  const params = (noteSetID: string): IdentifyParams => ({ tones: noteSet(noteSetID), context: "cadence", cadenceFrequency: "every", range: "oneOctave" });
-  const exercise = (id: string, noteSetID: string): Exercise => ({ id, type: "identify", params: params(noteSetID), difficulty: 1, core: true });
+  const params = (noteSetID: string): DictationParams => ({ tones: noteSet(noteSetID), context: "cadence", length: 1, cadenceFrequency: "every", range: "oneOctave" });
+  const exercise = (id: string, noteSetID: string): Exercise => ({ id, type: "dictation", params: params(noteSetID), difficulty: 1, core: true });
   const choice = (target: Exercise, weight = 4): ExerciseChoice => ({ exercise: target, status: "frontier", weight });
   const doMiSol = exercise("a", "doMiSol");
   const diatonic = exercise("b", "diatonic");
@@ -263,14 +263,14 @@ describe("Planner blocks", () => {
   function plan(planner: Planner, choices: readonly ExerciseChoice[], count: number) {
     return Array.from({ length: count }, () => {
       const { exercise: chosen } = planner.exerciseFor(() => choices);
-      const { key } = planner.next(identify, chosen.params);
+      const { key } = planner.next(dictation, chosen.params);
       return { id: chosen.id, key };
     });
   }
 
   it("changes key at the start of every block of the given length", () => {
     const planner = new Planner(3, seededRandomSource(4n));
-    const keys = Array.from({ length: 12 }, () => planner.next(identify, params("diatonic")).key);
+    const keys = Array.from({ length: 12 }, () => planner.next(dictation, params("diatonic")).key);
     for (let start = 0; start < 12; start += 3) {
       expect(new Set(keys.slice(start, start + 3)).size, `block at ${start}`).toBe(1);
       if (start > 0) expect(keys[start]).not.toBe(keys[start - 1]);
@@ -295,7 +295,7 @@ describe("Planner blocks", () => {
         calls += 1;
         return [choice(doMiSol)];
       });
-      planner.next(identify, chosen.params);
+      planner.next(dictation, chosen.params);
     }
     expect(calls).toBe(3);
   });
@@ -332,7 +332,7 @@ describe("Planner blocks", () => {
     const planner = new Planner(5, seededRandomSource(42n));
     const questions = Array.from({ length: 12 }, () => {
       const { exercise: chosen } = planner.exerciseFor(() => choices);
-      return questionOf(planner.next(identify, chosen.params));
+      return questionOf(planner.next(dictation, chosen.params));
     }).map(({ key, degree, octave }) => [key, degree, octave]);
     expect(questions).toEqual([
       [8, 0, 0], [8, 4, 0], [8, 7, 0], [8, 7, 0], [8, 4, 0], [5, 4, 0],
@@ -342,10 +342,10 @@ describe("Planner blocks", () => {
 });
 
 describe("Planner degree weights", () => {
-  const doMiSol: IdentifyParams = { tones: noteSet("doMiSol"), context: "cadence", cadenceFrequency: "every", range: "oneOctave" };
+  const doMiSol: DictationParams = { tones: noteSet("doMiSol"), context: "cadence", length: 1, cadenceFrequency: "every", range: "oneOctave" };
 
   function shares(planner: Planner, baseWeights: ReadonlyMap<ScaleDegree, number>, count = 12_000) {
-    const degrees = Array.from({ length: count }, () => planner.next(identify, doMiSol, baseWeights).expected[0].degree);
+    const degrees = Array.from({ length: count }, () => planner.next(dictation, doMiSol, baseWeights).expected[0].degree);
     const shareOf = (degree: ScaleDegree) => degrees.filter((candidate) => candidate === degree).length / count;
     return { degrees, shareOf };
   }

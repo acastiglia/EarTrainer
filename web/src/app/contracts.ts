@@ -76,7 +76,7 @@ export interface PracticeSessionApi extends EventTarget {
   /** The current item. */
   readonly item: Item;
   readonly exerciseType: ExerciseTypeID;
-  /** What the learner is asked to do, such as "Write down the 3-note melody". */
+  /** What the learner is asked to do, such as "Play the 3 notes". */
   readonly instruction: string;
   readonly score: SessionScore;
   /** The pitch that answered a one-note item; undefined for longer items, whose answers are in `answerSlots`. */

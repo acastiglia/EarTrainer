@@ -13,7 +13,7 @@ import type { Attempt, Course, CurriculumProgress, Exercise, ExerciseChoice, Key
 
 function identifyExercise(id: string, difficulty: number, noteSetID: string, context: KeyContext = "cadence"): Exercise {
   const tones = builtInNoteSet(noteSetID)!;
-  return { id, type: "identify", params: { tones, context, cadenceFrequency: "every", range: "oneOctave" }, difficulty, core: id === "easy" };
+  return { id, type: "dictation", params: { tones, context, length: 1, cadenceFrequency: "every", range: "oneOctave" }, difficulty, core: id === "easy" };
 }
 
 const easy = identifyExercise("easy", 1, "doMiSol");
@@ -41,7 +41,7 @@ const daysAgo = (days: number): string => new Date(now.getTime() - days * 24 * 6
 function attempts(exercise: Exercise, results: readonly boolean[]): Attempt[] {
   return results.map((correct) => ({
     exercise: exerciseIdentityOf(exercise),
-    type: "identify",
+    type: "dictation",
     difficulty: exercise.difficulty,
     key: 0,
     given: [],
