@@ -10,6 +10,8 @@ The main motivation is to bring harder and more useful skills in early. Melodic 
 
 **Web only for now.** The new types live in `web/src/core` and are not in the shared fixtures. The native app keeps today's levels until the design settles, then gets a port. This is a deliberate exception to "keep the two cores identical", recorded in `decisions.md` when the first step lands.
 
+**Revised 21 Dec 2026: one exercise type.** Naming a note is the simplest melodic dictation, a melody of one note. So Identify and Dictation become one type: every exercise is a melody of 1 to 6 notes, after a cadence or over a drone. See [One exercise type](#one-exercise-type). The code keeps the `ExerciseType` interface, so other types can be added later.
+
 Today's 13 levels map onto the new model with no change in behaviour: each level becomes a course with one exercise. So the restructure can ship first, and new exercise types are added afterwards one at a time.
 
 ## Where the code is today
@@ -112,6 +114,36 @@ interface ItemResult {
 `Question` and `QuestionGenerator` become the Identify type and the planner. Today's prompt code (cadence, drone, arpeggio introduction, rests) moves unchanged into shared helpers, so every type plays the key the same way.
 
 As built in step 1 (20 Dec 2026): `replayEvents` was added and `feedbackEvents` takes the note duration. Replay Key and the arpeggio's place in the prompt depend only on the key and the context, so they are shared helpers in `exercises/prompt.ts` (`contextEvents`, `arpeggioPromptEvents`), not methods. `ExerciseTypeID` was only `"identify"` until step 4.
+
+## One exercise type
+
+Revised 21 Dec 2026. Naming a note and writing down a melody are the same task at different lengths. A one-note melody is today's Identify exercise. Every exercise is now a melody after a cadence or over a drone.
+
+**Why.**
+- **One thing to learn.** Learners meet one idea ("play what you heard") with one introduction, not a new type to explain each time.
+- **Simpler screens.** One Replay button, no type names in course cards, and exercises named by what they ask for: "1 note", "3 notes", "2 notes · drone".
+- **The drone for melodies.** Melodies were cadence-only; now any length works over a drone.
+
+**The type.** One type, `dictation`, with these parameters: `tones`, `length` (1–6), `context` (cadence or drone), `cadenceFrequency`, `range`, and, from 2 notes, `shapes` and `startOn`.
+
+**Length 1 behaves exactly as Identify does today:**
+- **Generation:** the degree is picked by weight, then one of its octaves, so do in two octaves is asked no more often than other degrees. The same random seed gives the same questions.
+- **Feedback:** the note resolves stepwise to do, as now. From 2 notes, the melody plays back.
+- **Answering:** one key press answers, with no slots and no Delete key. From 2 notes, slots and Delete appear.
+- **Identity:** today's Identify string, `0.0,4.0,7.0|cadence|every|oneOctave`. Shapes and start note don't apply, so they aren't part of it. Past answers and mastered exercises keep counting with no migration.
+- **Records:** attempts saved with type `identify` are read as one-note melodies. New attempts are saved as `dictation`.
+
+**Difficulty**, one formula for every length:
+
+`min(5, length + (1 at 6 or more notes) + (1 at 10 or more notes) + (1 over a drone))`
+
+At length 1 this is exactly today's Identify difficulty, so Classic levels and the Scale degrees core exercises keep their points. Melodies change slightly: the extra point now comes at 6 notes, not 5, and melodies gain the drone and 10-note steps.
+
+**What stays general.** `ExerciseType`, `ExerciseTypeID`, the `type` field on exercises and attempts, and the planner's choice of exercise all stay. A future type that isn't a melody, such as Sing it back or Which way does it lead?, plugs in as before.
+
+**Free practice** shows "Notes per question" (1–6) in place of the Exercise menu. The Exercise menu returns when a second type exists. Saved settings carry over: Identify becomes 1 note, and Dictation keeps its length.
+
+**Course cards** list exercises as "1 note ★", "1 note · drone", "3 notes from do" and so on. There is one first-time introduction: "You'll hear the key, then a note or a short melody. Play what you heard."
 
 ## Courses and curricula
 
@@ -232,6 +264,8 @@ Difficulty does three things:
 - **Order within a course:** the planner introduces exercises from easy to hard.
 - **The Progress screen:** "highest difficulty mastered" per course, a simple measure of how far a learner has gone beyond the minimum.
 
+Revised 21 Dec 2026: with [one exercise type](#one-exercise-type), the Identify and Dictation rows become one formula, `min(5, length + (1 at 6 or more notes) + (1 at 10 or more) + (1 over a drone))`. The Resolve and Complete the arpeggio rows are on hold with their types.
+
 An adaptive difficulty from results, such as an Elo-style rating per exercise from how often learners get it right, is later work. It would need data from more than one learner, which the app doesn't collect.
 
 ## The planner: what comes next
@@ -348,6 +382,8 @@ Free practice becomes "choose an exercise":
 
 It records attempts with the same identity as a course exercise, so it counts toward mastery, as today.
 
+Revised 21 Dec 2026: with one exercise type, free practice offers **Notes per question** (1–6) and cadence or drone, in place of the Exercise menu.
+
 ## Storage and migration
 
 | Key | Holds | Migration |
@@ -394,8 +430,8 @@ Each step is a pull request, web only.
 | 3 | The planner: blocks, exercise weights, degree weights. Still one exercise per course, so only the note weighting shows | Weak and new tones come up more |
 | 4 | Dictation type with melody shapes, slots and the Delete key, feedback | Free practice offers Dictation |
 | 5 | The Scale degrees curriculum, courses 1–5 with Dictation and the drone. Course card with exercises, difficulty and points. Curriculum picker | Dictation from course 1 |
-| 6 | Resolve type; courses 4–7 gain it | |
-| 7 | Complete the arpeggio type; courses 2 onward gain it | |
+| 6 | **One exercise type** (revised 21 Dec 2026): Identify becomes the one-note melody; melodies over a drone; one introduction and one Replay button; Notes per question in free practice; course cards name exercises by length | One kind of exercise, of 1 to 6 notes |
+| 7 | **On hold** (21 Dec 2026): Resolve and Complete the arpeggio, to be revisited with the one-type model | |
 | 8 | Scale degrees courses 6–12 | |
 | 9 | Progress screen by course and type | |
 | 10 | Docs: `decisions.md` and `status.md`, with the results of the testing notes below | |
@@ -423,9 +459,15 @@ Settled with the owner on 20 Dec 2026:
 8. **Classic levels stays** as an option in the curriculum picker.
 9. **Native** waits until the web version is tested and the design and implementation are reasonably stable.
 
+Settled on 21 Dec 2026:
+
+10. **One exercise type.** Identify is the one-note melody, and every exercise is a melody after a cadence or over a drone. The code keeps supporting several types for the future.
+11. **Resolve and Complete the arpeggio are on hold.** Whether they become types of their own or melody shapes (for example, a resolution shape such as fa, mi, re, do) is decided later.
+
 ## To evaluate in testing
 
 - The mastery numbers (decision 6), especially for dictation of 4 or more notes, where all-or-nothing grading at 85% may be too strict.
 - The stretch weight and the struggling rule (decision 7): whether harder exercises feel introduced or intrusive.
 - Block length (decision 5) once a course has three or four exercises.
+- Melodies over a drone: whether they need a difficulty point of their own beyond the formula's.
 - Whether passing courses 1–5 on Identify alone leaves dictation too optional, now that stretch blocks are the only way it reaches learners there.
