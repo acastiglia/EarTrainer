@@ -208,6 +208,76 @@ describe("dictation melodies", () => {
     expect(share(draws, (melodyNames) => melodyNames.includes("0.0"))).toBeLessThan(0.6);
   });
 
+  /** Each degree's share of the notes of `count` melodies, from seeds 0 on. */
+  function degreeShares(parameters: DictationParams, count: number, repeat?: { previous: ScaleDegree | undefined; weight: number }) {
+    const counts = new Map<number, number>();
+    let notes = 0;
+    for (let seed = 0; seed < count; seed++) {
+      const item = dictation.generate(parameters, { key: 0, random: seededRandomSource(BigInt(seed)), degreeWeights: new Map(), ...(repeat ? { repeat } : {}) });
+      for (const { degree } of item.expected) counts.set(degree, (counts.get(degree) ?? 0) + 1);
+      notes += item.expected.length;
+    }
+    return new Map([...counts].map(([degree, total]) => [degree, total / notes]));
+  }
+
+  it("asks each degree as often as the others, though do is in two octaves", () => {
+    for (const length of [2, 3]) {
+      for (const share of degreeShares(params(doMiSolDo, { length }), 3000).values()) {
+        expect(share).toBeGreaterThan(0.3);
+        expect(share).toBeLessThan(0.37);
+      }
+    }
+  });
+
+  it("asks the ends of the scale as often as the middle, though shapes pass through the middle more", () => {
+    const shares = degreeShares(params(diatonic, { length: 3 }), 3000);
+    expect(shares.size).toBe(7);
+    for (const share of shares.values()) {
+      expect(share).toBeGreaterThan(0.12);
+      expect(share).toBeLessThan(0.165);
+    }
+  });
+
+  it("still varies long melodies", () => {
+    const counts = new Map<string, number>();
+    for (let seed = 0n; seed < 1000n; seed++) {
+      const key = names(generate(params(diatonic, { length: 5 }), seed));
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    expect(counts.size).toBeGreaterThan(40);
+    expect(Math.max(...counts.values()) / 1000).toBeLessThan(0.1);
+  });
+
+  it("starts on the degree just asked by the repeat weight, as one note would", () => {
+    const startsOn = (repeat?: { previous: ScaleDegree | undefined; weight: number }) => {
+      let count = 0;
+      for (let seed = 0; seed < 3000; seed++) {
+        const item = dictation.generate(params(doMiSol, { length: 2 }), { key: 0, random: seededRandomSource(BigInt(seed)), degreeWeights: new Map(), ...(repeat ? { repeat } : {}) });
+        if (item.expected[0].degree === five) count++;
+      }
+      return count / 3000;
+    };
+    // A third of melodies start on sol; at half weight that is 0.5 / (0.5 + 2) of them, as for one note of three.
+    expect(startsOn()).toBeGreaterThan(0.29);
+    expect(startsOn({ previous: five, weight: 0.5 })).toBeGreaterThan(0.16);
+    expect(startsOn({ previous: five, weight: 0.5 })).toBeLessThan(0.24);
+    expect(startsOn({ previous: five, weight: 0 })).toBe(0);
+  });
+
+  it("steps between two octaves of one degree by the repeat weight, never with Never", () => {
+    const octaveSteps = (weight: number) => {
+      let count = 0;
+      for (let seed = 0; seed < 2000; seed++) {
+        const item = dictation.generate(params(doMiSolDo, { length: 2 }), { key: 0, random: seededRandomSource(BigInt(seed)), degreeWeights: new Map(), repeat: { previous: undefined, weight } });
+        if (item.expected[0].degree === item.expected[1].degree) count++;
+      }
+      return count / 2000;
+    };
+    expect(octaveSteps(1)).toBeGreaterThan(0.03);
+    expect(octaveSteps(0.5)).toBeLessThan(octaveSteps(1) * 0.75);
+    expect(octaveSteps(0)).toBe(0);
+  });
+
   it("is the same for the same random source and different between items", () => {
     expect(melody(generate(params(diatonic, { length: 5 }), 9n))).toEqual(melody(generate(params(diatonic, { length: 5 }), 9n)));
     expect(generate(params(diatonic), 9n).id).not.toBe(generate(params(diatonic), 9n).id);

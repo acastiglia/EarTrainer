@@ -133,6 +133,22 @@ describe("Planner", () => {
     }
   });
 
+  it("starts a melody on the last degree asked at the repeat weight, as for one note", () => {
+    for (const [repeatedNotes, repeatWeight, otherWeight] of repeatCases) {
+      const planner = new Planner(5, seededRandomSource(4n), repeatedNotes);
+      const params: DictationParams = { tones: noteSet("doMiSol"), length: 2, context: "cadence", cadenceFrequency: "every", range: "oneOctave" };
+      let starts = 0;
+      let previous = planner.next(dictation, params);
+      for (let index = 0; index < 6000; index++) {
+        const item = planner.next(dictation, params);
+        if (item.expected[0].degree === previous.expected.at(-1)!.degree) starts++;
+        previous = item;
+      }
+      const expected = repeatWeight / (repeatWeight + otherWeight * 2);
+      expect(Math.abs(starts / 6000 - expected), repeatedNotes).toBeLessThan(0.02);
+    }
+  });
+
   it("repeats Sometimes by default", () => {
     const generator = makeGenerator(noteSet("doMiSol"));
     expect(generator.repeatedNotes).toBe("sometimes");

@@ -44,7 +44,9 @@ export class Planner {
   next<Params>(type: ExerciseType<Params>, params: Params, baseWeights: ReadonlyMap<ScaleDegree, number> = new Map()): Item {
     const key = this.nextItemKey();
     const degreeWeights = this.withRepeatWeight(type.degrees(params), baseWeights);
-    const item = type.generate(params, { key, random: this.random, degreeWeights });
+    const { repeat: repeatWeight, other } = repeatedNotesWeights(this.repeatedNotes);
+    const repeat = { previous: this.previousDegree, weight: repeatWeight / other };
+    const item = type.generate(params, { key, random: this.random, degreeWeights, repeat, baseDegreeWeights: baseWeights });
     this.previousDegree = item.expected.at(-1)?.degree;
     this.itemsInBlock = (this.itemsInBlock ?? 0) + 1;
     return item;
