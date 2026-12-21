@@ -113,6 +113,20 @@ describe("Planner", () => {
     }
   });
 
+  /** How often the degree after a run of `run` of one degree repeats it, over runs of exactly that length so far. */
+  const repeatRate = (degrees: readonly ScaleDegree[], run: number) => {
+    let runs = 0;
+    let repeats = 0;
+    let length = 0;
+    for (let index = 0; index < degrees.length - 1; index++) {
+      length = index > 0 && degrees[index] === degrees[index - 1] ? length + 1 : 1;
+      if (length !== run) continue;
+      runs++;
+      if (degrees[index + 1] === degrees[index]) repeats++;
+    }
+    return repeats / runs;
+  };
+
   const repeatCases = [
     ["never", 0, 1],
     ["rarely", 1, 4],
@@ -120,15 +134,19 @@ describe("Planner", () => {
     ["anyTime", 1, 1],
   ] as const;
 
-  it("repeats the last degree at its weight against each other degree", () => {
+  it("repeats the last degree at its weight against each other degree, and again at the square of it", () => {
     for (const [repeatedNotes, repeatWeight, otherWeight] of repeatCases) {
       for (const [id, count] of [["doMiSol", 3], ["diatonic", 7], ["chromatic", 12]] as const) {
         const generator = makeGenerator(noteSet(id), 5, 3n);
         generator.repeatedNotes = repeatedNotes;
-        const degrees = Array.from({ length: 20_000 }, () => generator.next().degree);
-        const repeats = degrees.slice(1).filter((degree, index) => degree === degrees[index]).length;
-        const expected = repeatWeight / (repeatWeight + otherWeight * (count - 1));
-        expect(Math.abs(repeats / (degrees.length - 1) - expected), `${repeatedNotes} ${id}`).toBeLessThan(0.01);
+        const degrees = Array.from({ length: 40_000 }, () => generator.next().degree);
+        const ratio = repeatWeight / otherWeight;
+        const first = ratio / (ratio + count - 1);
+        expect(Math.abs(repeatRate(degrees, 1) - first), `${repeatedNotes} ${id}`).toBeLessThan(0.01);
+        if (repeatWeight > 0 && count < 12) {
+          const second = ratio ** 2 / (ratio ** 2 + count - 1);
+          expect(Math.abs(repeatRate(degrees, 2) - second), `${repeatedNotes} ${id} twice`).toBeLessThan(0.03);
+        }
       }
     }
   });
@@ -231,8 +249,8 @@ describe("Planner", () => {
     const generator = makeGenerator(set, 5, 7n);
     const degrees = Array.from({ length: 6_000 }, () => generator.next().degree);
     expect(new Set(degrees)).toEqual(new Set([ScaleDegree.seven, ScaleDegree.two]));
-    const repeats = degrees.slice(1).filter((degree, index) => degree === degrees[index]).length;
-    expect(Math.abs(repeats / (degrees.length - 1) - 1 / 3)).toBeLessThan(0.02);
+    expect(Math.abs(repeatRate(degrees, 1) - 1 / 3)).toBeLessThan(0.02);
+    expect(Math.abs(repeatRate(degrees, 2) - 1 / 5)).toBeLessThan(0.03);
   });
 
   it("applies a changed note set to the next question", () => {
@@ -382,8 +400,10 @@ describe("Planner degree weights", () => {
   it("multiplies the repeat weight into the base weights", () => {
     const planner = new Planner(5, seededRandomSource(14n), "sometimes");
     const { degrees } = shares(planner, new Map([[ScaleDegree.three, 2]]));
-    const afterMi = degrees.slice(0, -1).flatMap((degree, index) => (degree === ScaleDegree.three ? [degrees[index + 1]] : []));
-    const repeats = afterMi.filter((degree) => degree === ScaleDegree.three).length / afterMi.length;
+    const afterOneMi = degrees.slice(0, -1).flatMap((degree, index) =>
+      degree === ScaleDegree.three && degrees[index - 1] !== ScaleDegree.three ? [degrees[index + 1]] : [],
+    );
+    const repeats = afterOneMi.filter((degree) => degree === ScaleDegree.three).length / afterOneMi.length;
     expect(Math.abs(repeats - 2 / (2 + 2 + 2))).toBeLessThan(0.02);
   });
 

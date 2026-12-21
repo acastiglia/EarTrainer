@@ -163,7 +163,7 @@ function melodyWeights(
  * as likely as steps: with do, mi and sol, every ordered pair of two different notes is equally likely, where choosing
  * a shape first gave "do mi" four times as often as "do sol". The melodies are weighted so each degree comes up in
  * proportion to its weight (see `melodyWeights`), and a melody starting on the degree just asked, or stepping between
- * two octaves of one degree, by the repeat weight, as a repeated note is.
+ * two octaves of one degree, by the repeat weight, as a repeated note is (the start by its power for the run so far).
  */
 function melodyOf(params: DictationParams, { random, degreeWeights, baseDegreeWeights, repeat }: GenerationContext): PresetNote[] {
   const byKey = new Map<string, PresetNote[]>();
@@ -175,7 +175,8 @@ function melodyOf(params: DictationParams, { random, degreeWeights, baseDegreeWe
   const repeatWeight = repeat?.weight ?? 1;
   const weights = melodyWeights(melodies, targets, repeatWeight);
   const startsOnRepeat = (melody: readonly PresetNote[]) => repeat?.previous !== undefined && melody[0].degree === repeat.previous;
-  const final = melodies.map((melody, index) => weights[index] * (startsOnRepeat(melody) ? repeatWeight : 1));
+  const startWeight = Math.pow(repeatWeight, repeat?.run ?? 1);
+  const final = melodies.map((melody, index) => weights[index] * (startsOnRepeat(melody) ? startWeight : 1));
   const total = final.reduce((sum, weight) => sum + weight, 0);
   const choices = total > 0 ? final : weights;
   const index = weightedElement(melodies.map((_, i) => i), (i) => choices[i], random);

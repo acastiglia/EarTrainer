@@ -18,6 +18,7 @@ import {
   keyContexts,
   randomElement,
   melodyShapes,
+  newDegrees,
   noteEvent,
   noteEventEnd,
   practiceKeyboardRange,
@@ -435,7 +436,7 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     const course = this.course;
     if (course !== undefined) {
       return {
-        newTones: [...new Set(course.newTones.map(({ degree }) => degree))],
+        newTones: newDegrees(course),
         courseExercises: course.exercises.map(exerciseIdentityOf),
         weakDegrees: true,
         settings: this.model.curriculum.planner,
