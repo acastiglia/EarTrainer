@@ -124,21 +124,27 @@ describe("PracticeSession", () => {
     expect(session.litPitches.size).toBe(0);
   });
 
-  it("plays the resolution and lights each event at its start time", () => {
+  it("sounds the key pressed, then plays the resolution, lighting each event at its start time", () => {
     const { session, model, player, changes } = makeSession();
-    session.answer(targetOf(session));
-    const events = dictation.feedbackEvents(session.item, paramsFor(model.settings.context), model.settings.noteDuration);
+    // A wrong key, so each event lights different keys from the one before.
+    const pressed = targetOf(session) + 1;
+    session.answer(pressed);
+    const feedback = dictation.feedbackEvents(session.item, paramsFor(model.settings.context), model.settings.noteDuration);
+    const events = lastNoteThenFeedback(pressed, feedback, model.settings.noteDuration);
     expect(player.played[0]).toEqual(events);
+    expect(events[0]!.pitches).toEqual([pressed]);
     expect(session.litPitches.size).toBe(0);
     const afterAnswer = changes();
 
     vi.advanceTimersByTime(0);
     expect(session.litPitches).toEqual(new Set(events[0].pitches));
+    let elapsed = 0;
     for (const event of events.slice(1)) {
-      vi.advanceTimersByTime(event.start * 1000 - 1);
+      vi.advanceTimersByTime(event.start * 1000 - elapsed - 1);
       expect(session.litPitches).not.toEqual(new Set(event.pitches));
       vi.advanceTimersByTime(1);
       expect(session.litPitches).toEqual(new Set(event.pitches));
+      elapsed = event.start * 1000;
     }
     expect(changes()).toBe(afterAnswer + events.length);
   });
@@ -306,7 +312,8 @@ describe("PracticeSession", () => {
       model.updateSettings({ autoAdvance: true });
       await session.start();
       session.answer(targetOf(session));
-      const wait = (resolutionEnd(session, model) + autoAdvancePause) * 1000;
+      const pressedNote = 1.5 * model.settings.noteDuration + lastNotePause;
+      const wait = (pressedNote + resolutionEnd(session, model) + autoAdvancePause) * 1000;
       vi.advanceTimersByTime(wait - 10);
       expect(session.questionNumber).toBe(1);
       vi.advanceTimersByTime(20);
@@ -872,7 +879,8 @@ describe("dictation in free practice", () => {
     expect(session.isAnswered).toBe(true);
     expect(session.answeredCorrectly).toBe(true);
     const params: DictationParams = { tones: model.noteSet, length: 1, context: "cadence", cadenceFrequency: "every", range: "oneOctave" };
-    expect(player.played.at(-1)).toEqual(dictation.feedbackEvents(session.item, params, noteDuration(model)));
+    const pressed = expectedPitches(session.item)[0]!;
+    expect(player.played.at(-1)).toEqual(lastNoteThenFeedback(pressed, dictation.feedbackEvents(session.item, params, noteDuration(model)), noteDuration(model)));
   });
 
   it("plays melodies over a drone: the prompt, the replay and the feedback", async () => {
@@ -947,7 +955,8 @@ describe("path courses", () => {
     session.replayContext();
     expect(player.played.at(-1)).toEqual(contextEvents(session.item.key, "drone", model.settings.noteDuration));
     session.answer(targetOf(session));
-    expect(player.played.at(-1)).toEqual(dictation.feedbackEvents(session.item, paramsFor("drone"), model.settings.noteDuration));
+    const feedback = dictation.feedbackEvents(session.item, paramsFor("drone"), model.settings.noteDuration);
+    expect(player.played.at(-1)).toEqual(lastNoteThenFeedback(targetOf(session), feedback, model.settings.noteDuration));
     expect(model.settings.context).toBe("cadence");
   });
 

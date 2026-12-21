@@ -13,7 +13,7 @@ Each question:
 1. Establishes the key, either by playing an I–IV–V–I cadence or a drone on the tonic.
 2. Plays one note in that key.
 3. You press the key on the on-screen piano keyboard where you think the note sits. Any octave counts.
-4. The note resolves stepwise to the nearest tonic, lighting each key as it sounds, whether you were right or wrong.
+4. The key you pressed sounds its own note, right or wrong. Then the right note resolves stepwise to the nearest tonic, lighting each key as it sounds.
 
 The key changes every five questions, so no fixed pitch becomes a crutch. On the web, a new key is introduced by playing its I arpeggio first.
 

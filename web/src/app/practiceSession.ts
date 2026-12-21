@@ -60,7 +60,7 @@ export const systemTimers: Timers = {
 /** With auto-advance on, the pause after the last sound before the next question. */
 export const autoAdvancePause = 1;
 
-/** In a melody, the pause between the last note played and the feedback. */
+/** The pause between the key that completes an answer and the feedback. */
 export const lastNotePause = 0.3;
 
 /** Questions ask a note set's own notes; a wider target range comes with the levels' later stages. */
@@ -250,12 +250,12 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   }
 
   /**
-   * In a melody, the key that fills the last slot sounds like the others, then the feedback follows a pause later.
-   * With one note the feedback starts at once, as it always has: it begins with the right note.
+   * The key that completes the answer sounds its own note, right or wrong, like every other key; the feedback, which
+   * starts with the right note, follows a pause later.
    */
   private afterLastNote(feedback: readonly NoteEvent[]): NoteEvent[] {
     const last = this.answeredPitches.at(-1);
-    if (this.item.expected.length < 2 || last === undefined) return [...feedback];
+    if (last === undefined) return [...feedback];
     const duration = 1.5 * this.model.settings.noteDuration;
     return [noteEvent([last], 0, duration), ...feedback.map((event) => shiftedEvent(event, duration + lastNotePause))];
   }

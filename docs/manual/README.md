@@ -35,8 +35,8 @@ In **Notes**, choose **New Note Set…**. Tap keys to turn notes on or off, or s
 Each question sets the key (a cadence, or a drone), then plays a note or a short melody: play back what you heard. On the Path, the line under the key says how many notes ("Play the 3 notes"), and the course card names each exercise the same way: **1 note**, **1 note · drone**, **3 notes from do**. The first time, a one-line explanation appears; tap **Got it** to dismiss it. The key changes every five questions; the first question in a new key also plays the key's I arpeggio.
 
 - **Answer** by pressing a key on the on-screen piano. The keyboard starts on do. Any octave counts. Keys not in the exercise are dimmed and unlabelled.
-- **After answering** a single note, the result is shown and the right note plays its way to do. You can then play any key to compare. Tap **Next**, or turn on auto-advance in Settings.
-- **Melodies** have a row of slots above the keyboard. Each key you press fills the next slot; the delete button (or Backspace) clears the last one. When the last slot fills, the melody is marked and plays back: it counts as right only if every note is.
+- **After answering** a single note, the key you pressed sounds, then the result is shown and the right note plays its way to do. You can then play any key to compare. Tap **Next**, or turn on auto-advance in Settings.
+- **Melodies** have a row of slots above the keyboard. Each key you press fills the next slot; the delete button (or Backspace) clears the last one. Every key sounds its own note, right or wrong. When the last slot fills, the melody is marked and the right one plays back: it counts as right only if every note is.
 - **Replay**, **Key** and **Chord**, the replay buttons, play the note or melody, the key and the chord again; Chord is the key's I arpeggio. Replays don't count against you.
 - **The bar** under them fills as you answer: green for right answers, red for missed ones. After three right in a row, a streak appears beside it.
 - **End** stops the session early. It is still saved.

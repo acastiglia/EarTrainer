@@ -72,3 +72,4 @@ Settled decisions and the reason for each, newest last. Change one only after di
 
 - **Screenshots per UI.** Pull requests that change a UI get a comment with screenshots of only that UI (`ios-screenshots.yml`, `web-screenshots.yml`); images live on the `screenshots` branch.
 - **Parallel work in worktrees**, one per task, with shared interfaces defined in the briefs.
+- **A key always sounds its own note** (21 Dec 2026, web). Pressing a key plays that key's note, right or wrong, including the key that completes an answer. Before, the completing key was silent and the feedback, which starts with the right note, began at once, so a wrong answer sounded like the right note and a melody's last note was never heard. The feedback (the resolution to do for one note, the melody for several) now follows 0.3 s after the pressed note (`lastNotePause`).
