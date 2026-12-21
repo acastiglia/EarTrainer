@@ -241,10 +241,10 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     for (const { expected, answered } of result.notes) this.model.record(expected, answered);
     this.recordAttempt(result);
 
-    // A melody answered right has been heard twice already, the question and the answer, so it isn't played again.
-    // One note always resolves to do, which teaches where it leads, not only what it was.
-    const isRightMelody = result.correct && this.item.expected.length > 1;
-    const feedback = isRightMelody ? [] : this.exercise.feedbackEvents(this.item, this.model.settings.noteDuration);
+    // A right answer has been heard twice already, the question and the answer, so it isn't played again; the
+    // resolution to do, if the exercise has one, goes on from its last note.
+    const rightLastPitch = result.correct ? this.answeredPitches.at(-1) : undefined;
+    const feedback = this.exercise.feedbackEvents(this.item, this.model.settings.noteDuration, rightLastPitch);
     const events = this.afterLastNote(feedback);
     this.cancelLighting();
     this.litPitches = new Set();

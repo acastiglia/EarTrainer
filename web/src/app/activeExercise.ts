@@ -12,7 +12,7 @@ export interface ActiveExercise {
   next(planner: Planner, baseWeights: ReadonlyMap<ScaleDegree, number>): Item;
   promptEvents(item: Item, options: PromptOptions): NoteEvent[];
   replayEvents(item: Item, noteDuration: number): NoteEvent[];
-  feedbackEvents(item: Item, noteDuration: number): NoteEvent[];
+  feedbackEvents(item: Item, noteDuration: number, rightLastPitch?: Pitch): NoteEvent[];
   grade(item: Item, answers: readonly Pitch[]): ItemResult;
 }
 
@@ -26,7 +26,7 @@ export function activeExercise<Params>(type: ExerciseType<Params>, params: Param
     next: (planner, baseWeights) => planner.next(type, params, baseWeights),
     promptEvents: (item, options) => type.promptEvents(item, params, options),
     replayEvents: (item, noteDuration) => type.replayEvents(item, params, noteDuration),
-    feedbackEvents: (item, noteDuration) => type.feedbackEvents(item, params, noteDuration),
+    feedbackEvents: (item, noteDuration, rightLastPitch) => type.feedbackEvents(item, params, noteDuration, rightLastPitch),
     grade: (item, answers) => type.grade(item, answers),
   };
 }

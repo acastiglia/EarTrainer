@@ -3,6 +3,7 @@ import {
   Planner,
   ScaleDegree,
   builtInCurricula,
+  builtInNoteSet,
   exerciseIdentityOf,
   exerciseTypeIDs,
   isExerciseTypeID,
@@ -11,6 +12,8 @@ import {
 } from "../src/core";
 import type { ExerciseType, ExerciseTypeID, Item } from "../src/core";
 import { activeExercise } from "../src/app/activeExercise";
+import { melodyExercise } from "../src/core/curriculum/course";
+import { exerciseName } from "../src/ui/levelMarkup";
 import { courseSessionRecord } from "./app/fakes";
 
 /**
@@ -62,6 +65,21 @@ describe("exercise identities", () => {
       courses.flatMap((course) => course.exercises.map((exercise) => `${course.id}/${exercise.id} ${exercise.difficulty} ${exerciseIdentityOf(exercise)}`)),
     );
     expect(exercises).toEqual(builtInExercises);
+  });
+});
+
+describe("course melody exercises", () => {
+  const doMiSol = builtInNoteSet("doMiSol")!;
+
+  it("resolve to do by default, and can be set not to, one harder, with its own id, identity and name", () => {
+    const resolving = melodyExercise(doMiSol, 3);
+    const plain = melodyExercise(doMiSol, 3, { resolve: false });
+    expect(resolving.params).not.toHaveProperty("resolve");
+    expect(plain).toMatchObject({ id: "dictation3NoResolve", difficulty: resolving.difficulty + 1 });
+    expect(exerciseIdentityOf(plain)).toBe(`${exerciseIdentityOf(resolving)}|noResolve`);
+    expect(exerciseName(resolving)).toBe("3 notes");
+    expect(exerciseName(plain)).toBe("3 notes · no resolution");
+    expect(exerciseName(melodyExercise(doMiSol, 1, { context: "drone", resolve: false }))).toBe("1 note · drone · no resolution");
   });
 });
 
