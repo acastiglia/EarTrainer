@@ -23,8 +23,6 @@ import { courseSessionRecord } from "./app/fakes";
  */
 const builtInExercises = [
   "scaleDegrees.1/dictation1 1 dictation|0.0,7.0|len1|cadence|every|oneOctave",
-  "scaleDegrees.1/dictation2 2 dictation|0.0,7.0|len2|cadence|every|oneOctave",
-  "scaleDegrees.1/dictation3 3 dictation|0.0,7.0|len3|cadence|every|oneOctave",
   "scaleDegrees.2/dictation1 1 dictation|0.0,4.0,7.0|len1|cadence|every|oneOctave",
   "scaleDegrees.2/dictation1Drone 2 dictation|0.0,4.0,7.0|len1|drone|every|oneOctave",
   "scaleDegrees.2/dictation3 3 dictation|0.0,4.0,7.0|len3|cadence|every|oneOctave",

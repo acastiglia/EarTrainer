@@ -14,7 +14,7 @@ On the **Practice** tab, choose **Path** or **Free practice**, then tap **Start*
 
 In a course, the app mixes its exercises in blocks of five questions, mostly the one you are learning, with an occasional block of a harder one, marked **Stretch**, so that missing it is expected. It counts toward that exercise only.
 
-**All courses ›** also lets you choose the **curriculum**. **Scale degrees: major keys** is the default: from the first course it adds short melodies and single notes over a drone. **Classic levels** asks only single notes, one course per level as before. Each curriculum keeps its own progress; the first time you open Scale degrees, the courses you passed in Classic levels are passed there too. If you were on the Path before Scale degrees existed, you stay on Classic levels until you switch.
+**All courses ›** also lets you choose the **curriculum**. **Scale degrees: major keys** is the default: course 1 asks single notes, and from course 2 it adds single notes over a drone and short melodies. **Classic levels** asks only single notes, one course per level as before. Each curriculum keeps its own progress.
 
 **Free practice** lets you choose the notes yourself from **Notes**: seven built-in sets, from Do, Mi, Sol to Chromatic, and your own sets under My Note Sets. Free practice of exactly a course's notes, with the same key context and exercise, counts toward that exercise.
 
