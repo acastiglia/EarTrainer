@@ -400,6 +400,8 @@ Revised 21 Dec 2026: with one exercise type, free practice offers **Notes per qu
 
 As built in step 2 (20 Dec 2026): the migration runs once, while `earTrainer.curriculumProgress` is absent, and dates each mastered exercise by the newest session with an attempt of it, else the time of migration.
 
+Revised 21 Dec 2026: with no learners yet, the migration from `earTrainer.pathProgress` and the seeding below were removed. The default is the saved curriculum, else Scale degrees, and each curriculum keeps its own progress.
+
 As built in step 5 (20 Dec 2026): the default is Scale degrees for new learners only; with no saved curriculum, a learner who was on the path (Classic levels progress, a chosen course or a path session) keeps Classic levels, and the choice is then saved. Scale degrees progress is seeded once, the first time it is opened, from Classic levels progress: course N passed for N up to 12, and 13 while course 13 is the interim drone course; mastered exercises are copied by identity. After that each curriculum keeps its own progress. A course session's settings have `course` and `curriculum` in place of `level`, which is still read.
 
 ## UI (web)

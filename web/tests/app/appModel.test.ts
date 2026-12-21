@@ -134,14 +134,6 @@ describe("AppModel", () => {
       expect(model.selectedCourse).toBe(levels[0]);
     });
 
-    it("carries over the levels passed before curricula", () => {
-      const storage = new FakeStorage();
-      storage.setItem("earTrainer.pathProgress", JSON.stringify({ majorKeys: { passedLevelIDs: ["majorKeys.1"] } }));
-      const { model } = makeModel(storage);
-      expect(model.curriculumProgress.passedCourseIDs).toEqual(["majorKeys.1"]);
-      expect(model.selectedCourse).toBe(levels[1]);
-    });
-
     it("saves and announces the practice mode", () => {
       const { model, storage, changes } = makeModel();
       model.setPracticeMode("free");
@@ -155,7 +147,7 @@ describe("AppModel", () => {
       model.selectCurriculum("scaleDegrees");
       expect(changes()).toBe(4);
       expect(model.curriculum).toBe(scaleDegrees);
-      expect(model.curriculumProgress.passedCourseIDs).toEqual(["scaleDegrees.1"]);
+      expect(model.curriculumProgress.passedCourseIDs).toEqual([]);
       expect(makeModel(storage).model.curriculum).toBe(scaleDegrees);
       model.selectCurriculum("classic");
       expect(model.curriculumProgress.passedCourseIDs).toEqual([levels[0].id]);

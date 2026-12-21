@@ -17,8 +17,6 @@ import {
   melodyShapes,
   recordSessionProgress,
   scaleDegrees,
-  scaleDegreesCourseForClassic,
-  scaleDegreesProgressFromClassic,
 } from "../src/core";
 import type { Attempt, Course, Exercise, SessionRecord } from "../src/core";
 import { courseSessionRecord } from "./app/fakes";
@@ -139,31 +137,6 @@ describe("Scale degrees: major keys", () => {
       ["dictation2", "stretch", 1],
       ["dictation3", "tooHard", 0],
     ]);
-  });
-});
-
-describe("Scale degrees progress from Classic levels", () => {
-  it("maps Classic course N to Scale degrees course N", () => {
-    expect(scaleDegreesCourseForClassic("majorKeys.1")).toBe("scaleDegrees.1");
-    expect(scaleDegreesCourseForClassic("majorKeys.12")).toBe("scaleDegrees.12");
-    expect(scaleDegreesCourseForClassic("majorKeys.13")).toBe("scaleDegrees.13");
-    for (const id of ["majorKeys.0", "majorKeys.14", "majorKeys.x", "scaleDegrees.1", ""]) {
-      expect(scaleDegreesCourseForClassic(id)).toBeUndefined();
-    }
-  });
-
-  it("carries over the passed courses in order and the mastered exercises Scale degrees has", () => {
-    const [one, two] = classicLevels.courses.map((course) => exerciseIdentityOf(course.exercises[0]));
-    const classic = {
-      passedCourseIDs: ["majorKeys.2", "majorKeys.1", "unknown"],
-      masteredExercises: { [one]: "2026-12-18T09:00:00.000Z", [two]: "2026-12-19T09:00:00.000Z", other: "2026-12-19T09:00:00.000Z" },
-    };
-    const seeded = scaleDegreesProgressFromClassic(classic);
-    expect(seeded).toEqual({
-      passedCourseIDs: ["scaleDegrees.2", "scaleDegrees.1"],
-      masteredExercises: { [one]: "2026-12-18T09:00:00.000Z", [two]: "2026-12-19T09:00:00.000Z" },
-    });
-    expect(scaleDegreesProgressFromClassic(emptyCurriculumProgress)).toEqual(emptyCurriculumProgress);
   });
 });
 

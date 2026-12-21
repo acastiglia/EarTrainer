@@ -73,7 +73,6 @@ async function openPath(page, sessions, curriculum = "classic", passedCount = 5)
       );
       localStorage.removeItem("earTrainer.selectedCourse");
       localStorage.setItem("earTrainer.sessions", JSON.stringify(sessions));
-      localStorage.removeItem("earTrainer.selectedLevel");
       location.hash = "#practice";
     },
     { passed, sessions, curriculum },

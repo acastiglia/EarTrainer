@@ -2,9 +2,8 @@ import { majorKeysPath } from "../level";
 import type { Level } from "../level";
 import type { NoteSet } from "../noteSet";
 import { classicObjectives, courseTones, levelShortTitle } from "./classicLevels";
-import { defaultPlannerSettings, exerciseIdentityOf, melodyExercise } from "./course";
+import { defaultPlannerSettings, melodyExercise } from "./course";
 import type { Course, Curriculum, CurriculumUnit, Exercise } from "./course";
-import type { CurriculumProgress } from "./curriculumProgress";
 
 interface CourseDesign {
   objective: string;
@@ -91,30 +90,3 @@ export const scaleDegrees: Curriculum = {
   courses: majorKeysPath.levels.map(scaleDegreesCourse),
   planner: defaultPlannerSettings,
 };
-
-/**
- * The Scale degrees course that Classic levels course `classicID` maps to: `majorKeys.N` to `scaleDegrees.N`. The
- * proposal maps N up to 12 and makes level 13 the drone exercise of course 12; while course 13 is the interim copy of
- * Classic level 13, level 13 maps to course 13. Step 8 changes that.
- */
-export function scaleDegreesCourseForClassic(classicID: string): string | undefined {
-  const match = /^majorKeys\.(\d+)$/.exec(classicID);
-  const number = Number(match?.[1]);
-  return number >= 1 && number <= scaleDegrees.courses.length ? courseID(number) : undefined;
-}
-
-/**
- * Scale degrees progress carried over from Classic levels: each passed Classic course mapped by
- * `scaleDegreesCourseForClassic`, in the order passed, and the mastered exercises that Scale degrees also has, with
- * their times. Exercises are the same by identity, so nothing else needs mapping. Applying it twice gives the same.
- */
-export function scaleDegreesProgressFromClassic(classic: CurriculumProgress): CurriculumProgress {
-  const passedCourseIDs = [
-    ...new Set(classic.passedCourseIDs.map(scaleDegreesCourseForClassic).filter((id): id is string => id !== undefined)),
-  ];
-  const identities = new Set(scaleDegrees.courses.flatMap(({ exercises }) => exercises.map(exerciseIdentityOf)));
-  const masteredExercises = Object.fromEntries(
-    Object.entries(classic.masteredExercises).filter(([identity]) => identities.has(identity)),
-  );
-  return { passedCourseIDs, masteredExercises };
-}

@@ -748,7 +748,7 @@ describe("practice-screen on the path", () => {
       expect(screen.querySelector("[data-curriculum=scaleDegrees]")!.getAttribute("aria-checked")).toBe("true");
       expect(document.activeElement).toBe(screen.querySelector("[data-curriculum=scaleDegrees]"));
       expect(text(rows(screen)[0].querySelector(".level-row-title"))).toBe("Course 1 · Do, Sol");
-      expect(text(rows(screen)[0].querySelector(".level-status"))).toBe("Passed");
+      expect(text(rows(screen)[0].querySelector(".level-status"))).toBe("SuggestedSelected");
       expect(screen.querySelector(".level-list")).not.toBeNull();
       screen.querySelector<HTMLButtonElement>("[data-curriculum=classic]")!.click();
       expect(model.curriculum).toBe(classicLevels);
@@ -841,10 +841,11 @@ describe("practice-screen on the path", () => {
     });
 
     it("says every level is passed after the last one", () => {
-      const everyLevel = { majorKeys: { passedLevelIDs: levels.map(({ id }) => id) } };
+      const everyLevel = { classic: { passedCourseIDs: levels.map(({ id }) => id), masteredExercises: {} } };
       const { screen } = finish(levels[12], 10, [levels[12]], (model) => {
         const storage = new FakeStorage();
-        storage.setItem("earTrainer.pathProgress", JSON.stringify(everyLevel));
+        storage.setItem("earTrainer.curriculum", JSON.stringify("classic"));
+        storage.setItem("earTrainer.curriculumProgress", JSON.stringify(everyLevel));
         model.practicePath = new PracticePath(storage);
       });
       expect(text(screen.querySelector(".next-level"))).toBe("Every course passed");

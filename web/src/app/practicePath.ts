@@ -14,13 +14,11 @@ import {
   loadCurriculumProgress,
   loadPracticeMode,
   loadSelectedCourseID,
-  migrateToCurricula,
   resolveCurriculumID,
   saveCurriculumID,
   saveCurriculumProgress,
   savePracticeMode,
   saveSelectedCourseID,
-  seedCurriculumProgress,
 } from "./storage";
 import type { PracticeMode } from "./storage";
 
@@ -43,18 +41,8 @@ export class PracticePath {
   private _progress: CurriculumProgress;
   private chosenCourseID: string | undefined;
 
-  /**
-   * Migrates the levels' progress first; `history` and `now` date the exercises it marks mastered, and `history` tells
-   * whether the learner was on the path before there was a choice of curriculum.
-   */
-  constructor(
-    private readonly storage: Storage,
-    history: SessionHistory = new SessionHistory(),
-    now: Date = new Date(),
-  ) {
-    migrateToCurricula(storage, history, now);
-    this._curriculum = builtInCurriculum(resolveCurriculumID(storage, history)) ?? defaultCurriculum;
-    seedCurriculumProgress(storage, this._curriculum.id);
+  constructor(private readonly storage: Storage) {
+    this._curriculum = builtInCurriculum(resolveCurriculumID(storage)) ?? defaultCurriculum;
     this._mode = loadPracticeMode(storage);
     this._progress = loadCurriculumProgress(storage, this._curriculum.id);
     this.chosenCourseID = loadSelectedCourseID(storage);
@@ -92,15 +80,14 @@ export class PracticePath {
   }
 
   /**
-   * Switches to a built-in curriculum and saves the choice; an unknown id is ignored. Opening Scale degrees for the
-   * first time carries over Classic levels progress. The selection follows the new curriculum's suggestion.
+   * Switches to a built-in curriculum and saves the choice; an unknown id is ignored. The selection follows the new
+   * curriculum's suggestion.
    */
   selectCurriculum(id: string): void {
     const curriculum = builtInCurriculum(id);
     if (!curriculum || curriculum === this._curriculum) return;
     this._curriculum = curriculum;
     saveCurriculumID(this.storage, id);
-    seedCurriculumProgress(this.storage, id);
     this._progress = loadCurriculumProgress(this.storage, id);
     this.setChosenCourseID(undefined);
   }
