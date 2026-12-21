@@ -95,6 +95,16 @@ export function melodyExercise(tones: NoteSet, length: number, options: MelodyEx
   return { id, type: "dictation", params, difficulty: dictation.defaultDifficulty(params), core };
 }
 
+/**
+ * The degrees first met in `course`: those of its new tones that it has in no other octave. Upper do is a new tone of
+ * a course that already has do, but not a new degree, so it doesn't make do weigh more.
+ */
+export function newDegrees(course: Course): ScaleDegree[] {
+  const isNew = (note: PresetNote) => course.newTones.some(({ degree, octave }) => degree === note.degree && octave === note.octave);
+  const degrees = course.newTones.map(({ degree }) => degree);
+  return [...new Set(degrees)].filter((degree) => course.tones.notes.filter((note) => note.degree === degree).every(isNew));
+}
+
 export interface PassRule {
   /** The sum of the difficulties of mastered exercises needed. */
   readonly points: number;

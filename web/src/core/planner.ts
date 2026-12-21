@@ -18,6 +18,8 @@ export class Planner {
   private itemsInBlock: number | undefined;
   private block: ExerciseChoice | undefined;
   private previousDegree: ScaleDegree | undefined;
+  /** How many notes in a row, to the last one asked, were `previousDegree`. */
+  private previousRun = 0;
 
   constructor(
     public blockLength = 5,
@@ -45,9 +47,12 @@ export class Planner {
     const key = this.nextItemKey();
     const degreeWeights = this.withRepeatWeight(type.degrees(params), baseWeights);
     const { repeat: repeatWeight, other } = repeatedNotesWeights(this.repeatedNotes);
-    const repeat = { previous: this.previousDegree, weight: repeatWeight / other };
+    const repeat = { previous: this.previousDegree, run: Math.max(1, this.previousRun), weight: repeatWeight / other };
     const item = type.generate(params, { key, random: this.random, degreeWeights, repeat, baseDegreeWeights: baseWeights });
-    this.previousDegree = item.expected.at(-1)?.degree;
+    for (const { degree } of item.expected) {
+      this.previousRun = degree === this.previousDegree ? this.previousRun + 1 : 1;
+      this.previousDegree = degree;
+    }
     this.itemsInBlock = (this.itemsInBlock ?? 0) + 1;
     return item;
   }
@@ -61,18 +66,21 @@ export class Planner {
     this.itemsInBlock = undefined;
     this.block = undefined;
     this.previousDegree = undefined;
+    this.previousRun = 0;
   }
 
   /**
-   * The degree just asked is weighted by `repeatedNotes` against each other degree. By default it
-   * is half as likely: less likely, so a repeat doesn't feel stuck, but possible, so the next degree
-   * can't be predicted from the last (with two degrees, never repeating makes the questions
-   * strictly alternate). It multiplies the base weights, so a repeat weight of 0 still rules the degree out.
+   * The degree just asked is weighted by `repeatedNotes` against each other degree, once for each time in a row it was
+   * asked. By default a first repeat is half as likely, a second a quarter, a third an eighth: less likely, so a
+   * repeat doesn't feel stuck, and less with each, so runs die out fast, but possible, so the next degree can't be
+   * predicted from the last (with two degrees, never repeating makes the questions strictly alternate). It multiplies
+   * the base weights, so a repeat weight of 0 still rules the degree out.
    */
   private withRepeatWeight(degrees: readonly ScaleDegree[], baseWeights: ReadonlyMap<ScaleDegree, number>): Map<ScaleDegree, number> {
     const { repeat, other } = repeatedNotesWeights(this.repeatedNotes);
+    const run = Math.max(1, this.previousRun);
     return new Map(
-      degrees.map((degree) => [degree, (baseWeights.get(degree) ?? 1) * (degree === this.previousDegree ? repeat : other)]),
+      degrees.map((degree) => [degree, (baseWeights.get(degree) ?? 1) * (degree === this.previousDegree ? repeat ** run : other ** run)]),
     );
   }
 

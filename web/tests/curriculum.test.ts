@@ -17,6 +17,7 @@ import {
   masteryProgress,
   masteryRule,
   needsReview,
+  newDegrees,
   newlyPassedLevels,
   parseCurriculumProgress,
   recordSessionProgress,
@@ -97,6 +98,16 @@ describe("Classic levels", () => {
   it("uses the default planner settings", () => {
     expect(classicLevels.planner.blockLength).toBe(5);
     expect(classicLevels.planner.statusWeights).toMatchObject({ frontier: 4, stretch: 1 });
+  });
+});
+
+describe("new degrees", () => {
+  it("weights a degree as new only when all of its notes are new", () => {
+    expect(newDegrees(courses[0])).toEqual([D.one, D.five]);
+    expect(newDegrees(courses[1])).toEqual([D.three]);
+    // Upper do is new in course 3, but do is not.
+    expect(courses[2].newTones.map(({ degree }) => degree)).toEqual([D.one]);
+    expect(newDegrees(courses[2])).toEqual([]);
   });
 });
 

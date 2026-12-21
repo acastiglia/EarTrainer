@@ -26,11 +26,12 @@ export interface GenerationContext {
   /** Relative weight per degree, the repeat weight included; a degree without one weighs 1. */
   degreeWeights: ReadonlyMap<ScaleDegree, number>;
   /**
-   * How a repeated degree is weighed: `previous`, the last degree asked, if any, and `weight`, a repeat's weight
-   * against another degree's (0 to 1). For melodies, which apply it to their own notes rather than through
-   * `degreeWeights`; unset, repeats weigh as much as other degrees.
+   * How a repeated degree is weighed: `previous`, the last degree asked, if any; `run`, how many times in a row it (1 if unset)
+   * was just asked; and `weight`, one repeat's weight against another degree's (0 to 1). Starting on `previous`
+   * weighs `weight` to the power `run`, so each further repeat is less likely. For melodies, which apply it to their
+   * own notes rather than through `degreeWeights`; unset, repeats weigh as much as other degrees.
    */
-  repeat?: { previous: ScaleDegree | undefined; weight: number };
+  repeat?: { previous: ScaleDegree | undefined; run?: number; weight: number };
   /** `degreeWeights` without the repeat weight; `degreeWeights` if unset. */
   baseDegreeWeights?: ReadonlyMap<ScaleDegree, number>;
 }
