@@ -182,6 +182,7 @@ describe("PracticeSettings", () => {
     expect(() => parsePracticeSettings({ ...valid, labelStyles: undefined, labelStyle: "nope" })).toThrow();
     expect(() => parsePracticeSettings({ ...valid, noteDuration: "0.5" })).toThrow();
     expect(() => parsePracticeSettings({ ...valid, context: "piano" })).toThrow();
+    expect(parsePracticeSettings({ ...valid, context: "random" }).context).toBe("random");
     expect(() => parsePracticeSettings({ ...valid, keyboardRange: "three" })).toThrow();
     expect(() => parsePracticeSettings({ ...valid, dimUnusedKeys: "yes" })).toThrow();
     expect(() => parsePracticeSettings({ ...valid, practiceKey: 12 })).toThrow();

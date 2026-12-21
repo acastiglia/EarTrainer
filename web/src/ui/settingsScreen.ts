@@ -1,4 +1,4 @@
-import { degreeLabelStyles, instrumentTitle, instruments, isInstrument, isKeyContext, isKeyboardRange, isRepeatedNotes, keyContextTitle, keyContexts, keyboardRangeTitle, keyboardRanges, labelStyleTitle, noteEvent, repeatedNotesOptions, repeatedNotesTitle } from "../core";
+import { degreeLabelStyles, instrumentTitle, instruments, isInstrument, isKeyboardRange, isRepeatedNotes, keyboardRangeTitle, keyboardRanges, labelStyleTitle, noteEvent, repeatedNotesOptions, repeatedNotesTitle } from "../core";
 import { changeEvent } from "../app/contracts";
 import type { DegreeLabelStyle } from "../core";
 import type { AppModelApi } from "../app/contracts";
@@ -74,12 +74,11 @@ export class SettingsScreen extends HTMLElement {
 
   private render(): void {
     if (!this.isConnected || !this._model) return;
-    const { labelStyles, context, noteDuration, keyboardRange, dimUnusedKeys, autoAdvance, playKeyArpeggio, instrument, repeatedNotes, weightWeakNotes } = this._model.settings;
+    const { labelStyles, noteDuration, keyboardRange, dimUnusedKeys, autoAdvance, playKeyArpeggio, instrument, repeatedNotes, weightWeakNotes } = this._model.settings;
     this.innerHTML =
       `<div class="readable">` +
       section("Labels", degreeLabelStyles.map((style) => labelStyleRow(style, labelStyles)).join("")) +
       section("Keyboard", selectRow("Keyboard range", "keyboardRange", keyboardRanges.map((value) => [value, keyboardRangeTitle(value)]), keyboardRange) + toggleRow("Dim notes outside the exercise", "dimUnusedKeys", dimUnusedKeys)) +
-      section("Key", selectRow("Key context", "context", keyContexts.map((value) => [value, keyContextTitle(value)]), context)) +
       section(
         "Playback",
         selectRow("Sound", "instrument", instruments.map((value) => [value, instrumentTitle(value)]), instrument) +
@@ -104,7 +103,7 @@ export class SettingsScreen extends HTMLElement {
 
   private syncValues = (): void => {
     if (!this.isConnected || !this._model) return;
-    const { labelStyles, context, noteDuration, keyboardRange, instrument, repeatedNotes } = this._model.settings;
+    const { labelStyles, noteDuration, keyboardRange, instrument, repeatedNotes } = this._model.settings;
     for (const checkbox of this.querySelectorAll<HTMLInputElement>("[name=labelStyles]")) {
       checkbox.checked = labelStyles.includes(checkbox.value as DegreeLabelStyle);
     }
@@ -117,7 +116,6 @@ export class SettingsScreen extends HTMLElement {
     if (arpeggio) arpeggio.checked = this._model.settings.playKeyArpeggio;
     const weightWeak = this.querySelector<HTMLInputElement>("[name=weightWeakNotes]");
     if (weightWeak) weightWeak.checked = this._model.settings.weightWeakNotes;
-    this.setValue("context", context);
     this.setValue("instrument", instrument);
     this.setValue("repeatedNotes", repeatedNotes);
     this.setValue("noteDuration", String(noteDuration));
@@ -148,8 +146,6 @@ export class SettingsScreen extends HTMLElement {
       this._model?.updateSettings({ instrument: target.value });
     } else if (target.name === "repeatedNotes" && isRepeatedNotes(target.value)) {
       this._model?.updateSettings({ repeatedNotes: target.value });
-    } else if (target.name === "context" && isKeyContext(target.value)) {
-      this._model?.updateSettings({ context: target.value });
     } else if (target.name === "noteDuration") {
       this._model?.updateSettings({ noteDuration: Number(target.value) });
     }

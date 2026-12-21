@@ -18,7 +18,7 @@ In a course, the app mixes its exercises in blocks of five questions, mostly the
 
 **Free practice** lets you choose the notes yourself from **Notes**: seven built-in sets, from Do, Mi, Sol to Chromatic, and your own sets under My Note Sets. Free practice of exactly a course's notes, with the same key context and exercise, counts toward that exercise.
 
-In Free practice, **Notes per question** sets how many notes each question plays: 1 to name a single note, or 2 to 6 for a short melody. Melodies start on any note of the set. Settings › Key context chooses a cadence or a drone for any length.
+In Free practice, **Notes per question** sets how many notes each question plays: 1 to name a single note, or 2 to 6 for a short melody. Melodies start on any note of the set. **Key context** sets the key with a cadence, a drone, or **Random**: a cadence or a drone drawn for each block of five questions, changing with the key.
 
 On both, choose a **Key** (Random, or one fixed key) and the number of **Questions** (10 to 50, or Unlimited).
 
@@ -56,7 +56,6 @@ The **Progress** tab shows your accuracy for each note and the pairs of notes yo
 | Labels | Solfège | Solfège, numbers, note names, or several at once |
 | Keyboard range | One octave | One or two octaves from do. Sets that need two octaves get them anyway |
 | Dim notes outside the exercise | On | Greys out keys you aren't asked about and hides their labels |
-| Key context | Cadence | Cadence or drone, in Free practice. Path courses choose their own |
 | Sound | Piano | A recorded piano, or a simple synthesizer |
 | Note length | 0.60 s | Shorter is faster and harder |
 | Restart audio | | Brings the sound back if it stops, without ending your session |

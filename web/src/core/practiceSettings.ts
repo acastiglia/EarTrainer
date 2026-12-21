@@ -1,7 +1,7 @@
 import { DegreeLabelStyle, degreeLabelStyles, isDegreeLabelStyle } from "./labels";
 import { NoteSet, builtInNoteSet, defaultNoteSet } from "./noteSet";
 import { Key, allKeys } from "./key";
-import { KeyContext, isKeyContext } from "./keyContext";
+import { ContextChoice, isContextChoice } from "./keyContext";
 import { Instrument, isInstrument } from "./instrument";
 import { KeyboardRange, isKeyboardRange } from "./keyboard";
 import { maxDictationLength, minDictationLength } from "./exercises/dictation";
@@ -11,7 +11,8 @@ export interface PracticeSettings {
   noteSetID: string;
   labelStyles: DegreeLabelStyle[];
   noteDuration: number;
-  context: KeyContext;
+  /** Free practice's context; courses choose their own. */
+  context: ContextChoice;
   keyboardRange: KeyboardRange;
   dimUnusedKeys: boolean;
   practiceKey: Key | "random";
@@ -79,7 +80,7 @@ export function parsePracticeSettings(json: unknown): PracticeSettings {
   if (typeof noteDuration !== "number" || !Number.isFinite(noteDuration)) {
     throw new Error(`Invalid note duration: ${noteDuration}`);
   }
-  if (context !== undefined && !isKeyContext(context)) throw new Error(`Invalid context: ${context}`);
+  if (context !== undefined && !isContextChoice(context)) throw new Error(`Invalid context: ${context}`);
   if (keyboardRange !== undefined && !isKeyboardRange(keyboardRange)) {
     throw new Error(`Invalid keyboard range: ${keyboardRange}`);
   }
