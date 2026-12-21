@@ -188,6 +188,16 @@ export class ToneRenderer implements ToneRendererOptions {
     }
   }
 
+  /**
+   * A sustained note's partial strengths as harmonic amplitudes, index n for harmonic n (0 is unused), at level 1 and
+   * the renderer's fixed gain without reverb: the wave of an oscillator playing the note. The tiny inharmonicity is
+   * left out, since an oscillator's partials are exact harmonics.
+   */
+  sustainedHarmonics(pitch: Pitch, concertA = 440): number[] {
+    const gain = this.peak / (1 + (this.hasReverb ? this.reverbLevel : 0));
+    return [0, ...this.partials(frequency(pitch, concertA), true).map(({ amplitude }) => amplitude * gain)];
+  }
+
   /** The shared attack and release ramps of a note held for `held` samples. */
   private envelope(count: number, held: number): Float64Array {
     const envelope = new Float64Array(count).fill(1);

@@ -5,6 +5,8 @@ import {
   arpeggioEvents,
   arpeggioPromptEvents,
   contextEvents,
+  droneLevel,
+  dronePitches,
   defaultNoteSet,
   degreeOf,
   dictation,
@@ -54,6 +56,8 @@ function fixedContext(context: ContextChoice): KeyContext {
   if (context === "random") throw new Error("a fixed context was expected");
   return context;
 }
+/** The events without the drone, which the player sounds on its own. */
+const notesOnly = (events: readonly NoteEvent[]) => events.filter(({ isSustained }) => !isSustained);
 
 function wrongPitch(session: PracticeSession) {
   return targetOf(session) + 1;
@@ -669,6 +673,17 @@ describe("session recording", () => {
     expect(noteAnswers(session.sessionRecord!).map(({ seconds }) => seconds)).toEqual([1.3, 0]);
   });
 
+  it("times an answer over a drone from the end of the prompt's notes, not of the drone", async () => {
+    const { model, session, advance } = makeRecordedSession();
+    model.updateSettings({ context: "drone", playKeyArpeggio: false });
+    await session.start();
+    const { noteDuration } = model.settings;
+    advance(Math.max(...notesOnly(promptOf(session, "drone", noteDuration)).map(noteEventEnd)) + 1.3);
+    session.answer(targetOf(session));
+    session.end();
+    expect(noteAnswers(session.sessionRecord!)[0].seconds).toBe(1.3);
+  });
+
   it("times an answer given during the prompt as zero", async () => {
     const { session, promptLength, advance } = makeRecordedSession();
     await session.start();
@@ -886,15 +901,16 @@ describe("dictation in free practice", () => {
     const melody = expectedPitches(session.item);
     const params: DictationParams = { tones: model.noteSet, length: 3, shapes: melodyShapes, context: "drone", cadenceFrequency: "every", range: "oneOctave" };
     const options = { noteDuration: noteDuration(model), withArpeggio: false };
-    expect(player.played.at(-1)).toEqual(dictation.promptEvents(session.item, params, options));
-    expect(player.played.at(-1)!.some(({ isSustained }) => isSustained)).toBe(true);
+    expect(player.played.at(-1)).toEqual(notesOnly(dictation.promptEvents(session.item, params, options)));
+    expect(player.drone).toEqual({ pitches: dronePitches(session.item.key), level: droneLevel });
     session.replayNote();
-    expect(player.played.at(-1)).toEqual(dictation.replayEvents(session.item, params, noteDuration(model)));
-    expect(player.played.at(-1)!.some(({ isSustained }) => isSustained)).toBe(true);
+    expect(player.played.at(-1)).toEqual(notesOnly(dictation.replayEvents(session.item, params, noteDuration(model))));
     const wrong = melody.map((pitch, index) => (index === 0 ? pitch : pitch + 1));
     for (const pitch of wrong) session.answer(pitch);
-    expect(player.played.at(-1)).toEqual(lastNoteThenFeedback(wrong.at(-1)!, dictation.feedbackEvents(session.item, params, noteDuration(model)), noteDuration(model)));
-    expect(player.played.at(-1)!.some(({ isSustained }) => isSustained)).toBe(true);
+    const feedback = notesOnly(dictation.feedbackEvents(session.item, params, noteDuration(model)));
+    expect(player.played.at(-1)).toEqual(lastNoteThenFeedback(wrong.at(-1)!, feedback, noteDuration(model)));
+    expect(player.played.flat().some(({ isSustained }) => isSustained)).toBe(false);
+    expect(player.drone).toBeDefined();
     expect(session.sessionRecord).toBeUndefined();
   });
 });
@@ -948,12 +964,12 @@ describe("path courses", () => {
     const { model, session, player } = makeLevelSession(drone);
     model.updateSettings({ playKeyArpeggio: false });
     await session.start();
-    expect(player.played).toEqual([promptOf(session, "drone", model.settings.noteDuration)]);
-    session.replayContext();
-    expect(player.played.at(-1)).toEqual(contextEvents(session.item.key, "drone", model.settings.noteDuration));
+    expect(player.played).toEqual([notesOnly(promptOf(session, "drone", model.settings.noteDuration))]);
+    expect(player.drone?.pitches).toEqual(dronePitches(session.item.key));
     session.answer(targetOf(session));
     const feedback = dictation.feedbackEvents(session.item, paramsFor("drone"), model.settings.noteDuration, targetOf(session));
-    expect(player.played.at(-1)).toEqual(lastNoteThenFeedback(targetOf(session), feedback, model.settings.noteDuration));
+    expect(player.played.at(-1)).toEqual(lastNoteThenFeedback(targetOf(session), notesOnly(feedback), model.settings.noteDuration));
+    expect(player.dronesStarted).toHaveLength(1);
     expect(model.settings.context).toBe("cadence");
   });
 
@@ -1237,41 +1253,127 @@ describe("planned blocks and degree weights", () => {
 describe("Scale degrees courses", () => {
   const now = Date.parse("2026-12-20T12:00:00.000Z");
 
-  async function courseOneSession(questionCount: number | null) {
+  async function courseSession(questionCount: number | null, course = scaleDegrees.courses[0]) {
     const model = new AppModel(new FakeStorage(), new FakePlayer(), fixedUtcOffset(0));
     model.updateSettings({ questionCount });
+    model.selectCourse(course.id);
     const session = new PracticeSession(model, seededRandomSource(11n), systemTimers, () => now);
     await session.start();
     return { model, session };
   }
 
-  it("asks melodies from course 1 as stretch blocks, never the 3-note melody", async () => {
-    const { model, session } = await courseOneSession(null);
+  it("asks only one note in course 1", async () => {
+    const { model, session } = await courseSession(null);
     expect(model.curriculum).toBe(scaleDegrees);
-    const seen = new Map<string, { type: string; length: number; isStretch: boolean }>();
-    for (let index = 0; index < 200; index++) {
+    const seen = new Set<string>();
+    for (let index = 0; index < 100; index++) {
       if (index > 0) session.next();
-      seen.set(session.courseExercise!.id, { type: session.exerciseType, length: session.item.expected.length, isStretch: session.isStretch });
+      seen.add(session.courseExercise!.id);
+      expect(session.item.expected).toHaveLength(1);
     }
-    expect(seen.get("dictation1")).toEqual({ type: "dictation", length: 1, isStretch: false });
-    expect(seen.get("dictation2")).toEqual({ type: "dictation", length: 2, isStretch: true });
-    expect(seen.has("dictation3")).toBe(false);
-    expect(session.instruction).toBe(session.item.expected.length === 2 ? "Play the 2 notes" : "Play the note");
+    expect([...seen]).toEqual(["dictation1"]);
+    expect(session.instruction).toBe("Play the note");
   });
 
-  it("records melodies and single notes in one session, with the course and the curriculum", async () => {
-    const { model, session } = await courseOneSession(30);
+  it("asks course 2's drone exercise as stretch blocks, never the 3-note melody", async () => {
+    const { session } = await courseSession(null, scaleDegrees.courses[1]);
+    const seen = new Map<string, boolean>();
+    for (let index = 0; index < 200; index++) {
+      if (index > 0) session.next();
+      seen.set(session.courseExercise!.id, session.isStretch);
+    }
+    expect(seen).toEqual(new Map([["dictation1", false], ["dictation1Drone", true]]));
+  });
+
+  it("records a course's exercises in one session, with the course and the curriculum", async () => {
+    const { model, session } = await courseSession(30, scaleDegrees.courses[1]);
     for (let index = 0; index < 30; index++) {
       for (const pitch of expectedPitches(session.item)) session.answer(pitch);
       session.next();
     }
     const record = session.sessionRecord!;
-    expect(new Set(record.attempts.map(({ expected }) => expected.length))).toEqual(new Set([1, 2]));
+    const course = scaleDegrees.courses[1];
+    expect(new Set(record.attempts.map(({ exercise }) => exercise))).toEqual(new Set(course.exercises.slice(0, 2).map(exerciseIdentityOf)));
     expect(new Set(record.attempts.map(({ type }) => type))).toEqual(new Set(["dictation"]));
-    expect(record.exercise).toBe(exerciseIdentityOf(scaleDegrees.courses[0].exercises[0]));
-    expect(record.settings).toMatchObject({ course: "scaleDegrees.1", curriculum: "scaleDegrees" });
+    expect(record.exercise).toBe(exerciseIdentityOf(course.exercises[0]));
+    expect(record.settings).toMatchObject({ course: "scaleDegrees.2", curriculum: "scaleDegrees" });
     expect(model.sessionHistory.records).toEqual([record]);
     expect(session.masteredExercises).toEqual([]);
+  });
+});
+
+describe("the drone", () => {
+  async function droneSession() {
+    const made = makeSession();
+    made.model.updateSettings({ context: "drone", playKeyArpeggio: false, practiceKey: 0 });
+    await made.session.start();
+    return made;
+  }
+
+  it("sounds on its own from the prompt, and carries on under answers, feedback and replays", async () => {
+    const { session, player } = await droneSession();
+    expect(player.drone).toEqual({ pitches: dronePitches(0), level: droneLevel });
+    session.answer(wrongPitch(session));
+    session.replayNote();
+    session.answer(targetOf(session));
+    expect(player.dronesStarted).toHaveLength(1);
+    expect(player.drone).toBeDefined();
+    expect(player.played.flat().some(({ isSustained }) => isSustained)).toBe(false);
+  });
+
+  it("carries on into the next question in the same key, and changes with the key", async () => {
+    const { session, player, model } = makeSession();
+    model.updateSettings({ context: "drone", playKeyArpeggio: false, questionCount: null });
+    await session.start();
+    const firstKey = session.item.key;
+    session.next();
+    expect(session.item.key).toBe(firstKey);
+    expect(player.dronesStarted).toHaveLength(1);
+    while (session.item.key === firstKey) session.next();
+    expect(player.dronesStarted).toHaveLength(2);
+    expect(player.drone?.pitches).toEqual(dronePitches(session.item.key));
+  });
+
+  it("stops at a cadence question", async () => {
+    const { session, player, model } = await droneSession();
+    model.updateSettings({ context: "cadence" });
+    session.next();
+    expect(player.drone).toBeUndefined();
+  });
+
+  it("starts again with the Key button", async () => {
+    const { session, player } = await droneSession();
+    session.replayContext();
+    expect(player.dronesStarted).toHaveLength(2);
+    expect(player.drone?.pitches).toEqual(dronePitches(0));
+  });
+
+  it("stops while the Practice tab is hidden, and sounds again on coming back", async () => {
+    const { session, player } = await droneSession();
+    session.setShown(false);
+    expect(player.drone).toBeUndefined();
+    session.setShown(true);
+    expect(player.drone?.pitches).toEqual(dronePitches(0));
+    session.setShown(true);
+    expect(player.dronesStarted).toHaveLength(2);
+  });
+
+  it("doesn't sound on coming back to a cadence question or a finished session", async () => {
+    const { session, player, model } = makeSession();
+    await session.start();
+    session.setShown(false);
+    model.updateSettings({ context: "drone" });
+    session.setShown(true);
+    expect(player.drone).toBeUndefined();
+    session.end();
+    session.setShown(true);
+    expect(player.drone).toBeUndefined();
+  });
+
+  it("stops when the session ends", async () => {
+    const { session, player } = await droneSession();
+    session.end();
+    expect(player.drone).toBeUndefined();
   });
 });
 
@@ -1283,14 +1385,19 @@ describe("a random key context in free practice", () => {
     return made;
   }
 
-  /** The context of each question asked, from its prompt: a drone prompt holds a sustained note. */
-  const contextsAsked = (player: FakePlayer) =>
-    player.played.map((events) => (events.some(({ isSustained }) => isSustained) ? "drone" : "cadence"));
+  /** The context of each question asked: a drone question sounds the drone, a cadence question doesn't. */
+  function contextsAsked(session: PracticeSession, player: FakePlayer, count: number): string[] {
+    const contexts: string[] = [];
+    for (let index = 0; index < count; index++) {
+      if (index > 0) session.next();
+      contexts.push(player.drone === undefined ? "cadence" : "drone");
+    }
+    return contexts;
+  }
 
   it("draws a cadence or a drone for each block of five, both coming up", async () => {
     const { session, player } = await randomSession();
-    for (let index = 1; index < 60; index++) session.next();
-    const contexts = contextsAsked(player);
+    const contexts = contextsAsked(session, player, 60);
     expect(contexts).toHaveLength(60);
     for (let block = 0; block < 12; block++) {
       expect(new Set(contexts.slice(block * 5, block * 5 + 5)).size).toBe(1);
@@ -1316,8 +1423,7 @@ describe("a random key context in free practice", () => {
     const { session, model, player } = makeSession();
     model.updateSettings({ context: "drone", playKeyArpeggio: false });
     await session.start();
-    for (let index = 1; index < 20; index++) session.next();
-    expect(new Set(contextsAsked(player))).toEqual(new Set(["drone"]));
+    expect(new Set(contextsAsked(session, player, 20))).toEqual(new Set(["drone"]));
     expect(session.sessionRecord).toBeUndefined();
   });
 });

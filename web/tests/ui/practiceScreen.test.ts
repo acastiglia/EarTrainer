@@ -1019,18 +1019,17 @@ describe("practice-screen on Scale degrees", () => {
     expect(text(screen.querySelector(".level-path"))).toBe("Scale degrees: major keys · All courses ›");
     expect(text(screen.querySelector(".level-position"))).toBe("Course 1 · Do, Sol");
     expect(text(screen.querySelector(".course-objective"))).toBe("Tell do from sol after a cadence");
-    expect(exerciseRows(screen).map((row) => text(row.querySelector(".exercise-name")))).toEqual([
-      "1 note ★, required",
-      "2 notes",
-      "3 notes",
-    ]);
-    expect(exerciseRows(screen).map((row) => row.querySelector(".difficulty")!.getAttribute("aria-label"))).toEqual([
-      "Difficulty 1 of 5",
-      "Difficulty 2 of 5",
-      "Difficulty 3 of 5",
-    ]);
-    expect(exerciseRows(screen).map((row) => text(row.querySelector(".exercise-status")))).toEqual(["New", "New", "New"]);
+    expect(exerciseRows(screen).map((row) => text(row.querySelector(".exercise-name")))).toEqual(["1 note ★, required"]);
+    expect(exerciseRows(screen).map((row) => row.querySelector(".difficulty")!.getAttribute("aria-label"))).toEqual(["Difficulty 1 of 5"]);
+    expect(exerciseRows(screen).map((row) => text(row.querySelector(".exercise-status")))).toEqual(["New"]);
     expect(text(screen.querySelector(".course-points"))).toBe("0 of 1 point");
+    expect(screen.querySelector(".core-legend")).toBeNull();
+    expect(exerciseRows(screen)[0].querySelector(".mastery-line")).not.toBeNull();
+  });
+
+  it("explains the ★ and shows the mastery checks only under the focus exercise in a course of several exercises", () => {
+    const { model, screen } = setup(false, "path");
+    model.selectCourse(courses[1].id);
     expect(text(screen.querySelector(".core-legend"))).toBe("★ required");
     expect(exerciseRows(screen)[0].querySelector(".mastery-line")).not.toBeNull();
     expect(exerciseRows(screen)[1].querySelector(".mastery-line")).toBeNull();

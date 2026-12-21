@@ -350,7 +350,7 @@ These are part of what makes a teaching method. For example, one method might us
 
 | Course | Objective | Exercises (difficulty, ★ = core) | Points |
 | --- | --- | --- | --- |
-| 1 · Do, Sol | Tell do from sol after a cadence | Identify ★ (1); Dictation, 2 notes (1); Dictation, 3 notes (2) | 1 |
+| 1 · Do, Sol | Tell do from sol after a cadence | Identify ★ (1) (the 2- and 3-note melodies were dropped on 21 Dec 2026: with two notes there are only two melodies of each length) | 1 |
 | 2 · Mi | Recognise the tonic triad: do, mi, sol | Identify ★ (1); Identify over a drone (2); Dictation, 3 notes (2); Complete the I arpeggio (2) | 1 |
 | 3 · Upper do | Hear the octave | Identify ★ (1); Dictation, 3 notes (2); Dictation, 4 notes (3) | 1 |
 | 4 · Re | Hear re and its pull down to do | Identify ★ (1); Resolve (2); Dictation, 3 notes (2) | 1 |

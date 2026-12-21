@@ -10,6 +10,8 @@ import {
   degreeOf,
   degreeWeights,
   dictation,
+  droneLevel,
+  dronePitches,
   exerciseChoices,
   exerciseIdentityOf,
   identityWithContext,
@@ -99,6 +101,10 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   private promptedKey: Key | undefined;
   /** Free practice's context for the current block: the setting's, or with "random", one drawn per block. */
   private freeContext: KeyContext;
+  /** The key of the drone sounding, if any. It sounds from a drone question's prompt until a question in another key or context, or the end. */
+  private droneKey: Key | undefined;
+  /** The context of the question whose prompt was played. */
+  private promptedContext: KeyContext | undefined;
 
   constructor(
     private readonly model: AppModelApi,
@@ -205,9 +211,20 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     this.notify();
   }
 
+  /** Plays the cadence again; a drone starts again, which also brings it back if it was cut. */
   replayContext(): void {
     this.countReplay();
+    if (this.context === "drone") this.startDrone(this.item.key);
     this.playAndDelayAdvance(contextEvents(this.item.key, this.context, this.model.settings.noteDuration));
+  }
+
+  setShown(isShown: boolean): void {
+    if (!isShown) {
+      this.model.player.stop();
+      this.stopDrone();
+    } else if (this.hasStarted && !this.isFinished && this.promptedContext === "drone" && this.droneKey === undefined) {
+      this.startDrone(this.item.key);
+    }
   }
 
   replayNote(): void {
@@ -284,9 +301,11 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
 
   /**
    * Plays events; once the question is answered with auto-advance on, (re)starts the countdown
-   * to the next question so it begins a pause after the last sound.
+   * to the next question so it begins a pause after the last sound. The drone, which sounds on its
+   * own, is left out of them.
    */
-  private playAndDelayAdvance(events: readonly NoteEvent[]): void {
+  private playAndDelayAdvance(allEvents: readonly NoteEvent[]): void {
+    const events = withoutDrone(allEvents);
     this.model.player.play(events);
     if (!this.isAnswered || !this.model.settings.autoAdvance) return;
     this.cancelAdvance();
@@ -453,7 +472,19 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
 
   private stopPlayback(): void {
     this.model.player.stop();
+    this.stopDrone();
     this.clearQuestionState();
+  }
+
+  private startDrone(key: Key): void {
+    this.model.player.startDrone(dronePitches(key), droneLevel);
+    this.droneKey = key;
+  }
+
+  private stopDrone(): void {
+    if (this.droneKey === undefined) return;
+    this.model.player.stopDrone();
+    this.droneKey = undefined;
   }
 
   private clearQuestionState(): void {
@@ -474,8 +505,12 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     const { key } = this.item;
     const isNewKey = key !== this.promptedKey;
     this.promptedKey = key;
+    this.promptedContext = context;
     const withArpeggio = playKeyArpeggio && isNewKey;
-    const prompt = this.exercise.promptEvents(this.item, { noteDuration, withArpeggio });
+    // A drone carries on from the previous question when the key is the same, so it isn't cut between questions.
+    if (context !== "drone") this.stopDrone();
+    else if (this.droneKey !== key) this.startDrone(key);
+    const prompt = withoutDrone(this.exercise.promptEvents(this.item, { noteDuration, withArpeggio }));
     this.model.player.play(prompt);
     this.recorder.promptPlayed(Math.max(0, ...prompt.map(noteEventEnd)));
     if (withArpeggio) this.lightArpeggio(arpeggioPromptEvents(key, context, noteDuration));
@@ -506,4 +541,9 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   private notify(): void {
     this.dispatchEvent(new Event(changeEvent));
   }
+}
+
+/** The events without the drone's, which the player sounds on its own. */
+function withoutDrone(events: readonly NoteEvent[]): NoteEvent[] {
+  return events.filter(({ isSustained }) => !isSustained);
 }

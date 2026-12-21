@@ -62,4 +62,13 @@ describe("ear-trainer-app", () => {
     const app = setup("#settings");
     expect(app.querySelector("settings-screen select")).not.toBeNull();
   });
+
+  it("tells the session when the Practice tab is left and shown again, so it can silence the drone", () => {
+    const app = setup();
+    const session = app.session as FakeSession;
+    goTo("#progress");
+    goTo("#settings");
+    goTo("#practice");
+    expect(session.shown).toEqual([false, true]);
+  });
 });

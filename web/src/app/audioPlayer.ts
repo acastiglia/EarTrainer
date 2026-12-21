@@ -1,5 +1,5 @@
-import { PianoRenderer, ToneRenderer } from "../core";
-import type { Instrument, NoteEvent, PianoSamples } from "../core";
+import { PianoRenderer, ToneRenderer, frequency } from "../core";
+import type { Instrument, NoteEvent, PianoSamples, Pitch } from "../core";
 import type { Player } from "./contracts";
 
 export type AudioContextFactory = () => AudioContext;
@@ -62,6 +62,16 @@ export interface PageLifecycle {
 /** The gestures that let iOS Safari start audio; the player wakes its context on each, before the tap's own handler. */
 const gestureEvents: readonly PageEvent[] = ["pointerup", "touchend", "keydown"];
 
+/** Seconds the drone takes to fade in, so it starts without a click. */
+const droneAttack = 0.05;
+
+/** A drone sounding on one context: an oscillator per pitch into one gain. */
+interface DroneVoice {
+  context: AudioContext;
+  gain: GainNode;
+  oscillators: OscillatorNode[];
+}
+
 /**
  * Plays rendered note events through Web Audio.
  *
@@ -85,6 +95,11 @@ export class AudioPlayer implements Player {
   private piano: PianoRenderer | undefined;
   private context: AudioContext | undefined;
   private source: AudioBufferSourceNode | undefined;
+  /** The bus every sound goes through: a limiter, since the drone and the notes are mixed here, not rendered together. */
+  private output: AudioNode | undefined;
+  /** The drone asked for, kept across a replaced context so it can sound again on the new one. */
+  private drone: { pitches: readonly Pitch[]; level: number } | undefined;
+  private droneVoice: DroneVoice | undefined;
   private needsNewContext = false;
 
   constructor(
@@ -111,10 +126,15 @@ export class AudioPlayer implements Player {
   async unlock(): Promise<void> {
     if (this.session) this.session.type = "playback";
     this.context ??= this.newContext();
-    await this.wake();
+    const waking = this.wake();
+    this.soundDrone();
+    await waking;
   }
 
-  /** Stops playing and replaces the context and reactivates the audio session, inside the calling gesture. */
+  /**
+   * Stops playing and replaces the context and reactivates the audio session, inside the calling gesture. A drone
+   * sounds again on the new context.
+   */
   async restart(): Promise<void> {
     this.stop();
     if (!this.context) return this.unlock();
@@ -148,9 +168,78 @@ export class AudioPlayer implements Player {
     buffer.getChannelData(0).set(samples);
     const source = context.createBufferSource();
     source.buffer = buffer;
-    source.connect(context.destination);
+    source.connect(this.outputOf(context));
     source.start();
     this.source = source;
+  }
+
+  /**
+   * The drone is oscillators rather than a rendered buffer, so it lasts as long as it's wanted and isn't cut when the
+   * notes change. Their wave is the synthesizer's sustained tone, which a rendered drone has.
+   */
+  startDrone(pitches: readonly Pitch[], level: number): void {
+    this.silenceDrone();
+    this.drone = { pitches: [...pitches], level };
+    if (!this.context) return;
+    void this.wake();
+    this.soundDrone();
+  }
+
+  stopDrone(): void {
+    this.drone = undefined;
+    this.silenceDrone();
+  }
+
+  private soundDrone(): void {
+    const context = this.context;
+    if (!context || !this.drone || this.droneVoice) return;
+    const { pitches, level } = this.drone;
+    const gain = context.createGain();
+    const now = context.currentTime;
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(level, now + droneAttack);
+    gain.connect(this.outputOf(context));
+    const oscillators = pitches.map((pitch) => {
+      const harmonics = this.synth.sustainedHarmonics(pitch);
+      const wave = context.createPeriodicWave(new Float32Array(harmonics.length), Float32Array.from(harmonics), { disableNormalization: true });
+      const oscillator = context.createOscillator();
+      oscillator.setPeriodicWave(wave);
+      oscillator.frequency.value = frequency(pitch);
+      oscillator.connect(gain);
+      oscillator.start(now);
+      return oscillator;
+    });
+    this.droneVoice = { context, gain, oscillators };
+  }
+
+  /** Fades the drone out over the synthesizer's release; the drone asked for is kept. */
+  private silenceDrone(): void {
+    const voice = this.droneVoice;
+    this.droneVoice = undefined;
+    if (!voice) return;
+    try {
+      const now = voice.context.currentTime;
+      voice.gain.gain.cancelScheduledValues(now);
+      voice.gain.gain.setValueAtTime(voice.gain.gain.value, now);
+      voice.gain.gain.linearRampToValueAtTime(0, now + this.synth.release);
+      for (const oscillator of voice.oscillators) oscillator.stop(now + this.synth.release);
+    } catch {
+      // A closed context is silent anyway.
+    }
+  }
+
+  /** A hard limiter just below full scale, made once per context. */
+  private outputOf(context: AudioContext): AudioNode {
+    if (this.output?.context === context) return this.output;
+    const limiter = context.createDynamicsCompressor();
+    limiter.threshold.value = -0.5;
+    limiter.knee.value = 0;
+    limiter.ratio.value = 20;
+    limiter.attack.value = 0.001;
+    limiter.release.value = 0.1;
+    limiter.connect(context.destination);
+    this.output = limiter;
+    return limiter;
   }
 
   stop(): void {
@@ -162,9 +251,10 @@ export class AudioPlayer implements Player {
     this.source = undefined;
   }
 
-  /** Stops playing and marks the context to be replaced on the next gesture or play. */
+  /** Stops playing and marks the context to be replaced on the next gesture or play, which sounds the drone again. */
   private leavePage(): void {
     this.stop();
+    this.silenceDrone();
     if (this.context) this.needsNewContext = true;
   }
 
@@ -205,9 +295,11 @@ export class AudioPlayer implements Player {
     if (this.needsNewContext || this.context.state === "closed") {
       const old = this.context;
       this.reactivateSession();
+      this.silenceDrone();
       this.context = this.newContext();
       this.needsNewContext = false;
       if (old.state !== "closed") void old.close().catch(() => undefined);
+      this.soundDrone();
     }
     const context = this.context;
     if (context.state === "running") return;

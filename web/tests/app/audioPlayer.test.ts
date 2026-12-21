@@ -16,8 +16,53 @@ class FakeSource {
   }
 }
 
+class FakeParam {
+  value = 0;
+  /** Each scheduled change as [method, value, time]. */
+  changes: [string, number, number][] = [];
+  setValueAtTime(value: number, time: number) { this.changes.push(["set", value, time]); this.value = value; }
+  linearRampToValueAtTime(value: number, time: number) { this.changes.push(["ramp", value, time]); this.value = value; }
+  cancelScheduledValues(time: number) { this.changes.push(["cancel", 0, time]); }
+}
+
+class FakeNode {
+  connections: unknown[] = [];
+  constructor(readonly context: FakeContext) {}
+  connect(target: unknown) { this.connections.push(target); }
+}
+
+class FakeOscillator extends FakeNode {
+  frequency = new FakeParam();
+  wave: { real: Float32Array; imag: Float32Array } | undefined;
+  startedAt: number | undefined;
+  stoppedAt: number | undefined;
+  setPeriodicWave(wave: { real: Float32Array; imag: Float32Array }) { this.wave = wave; }
+  start(time: number) { this.startedAt = time; }
+  stop(time: number) { this.stoppedAt = time; }
+}
+
+class FakeGain extends FakeNode {
+  gain = new FakeParam();
+}
+
+class FakeLimiter extends FakeNode {
+  threshold = new FakeParam();
+  knee = new FakeParam();
+  ratio = new FakeParam();
+  attack = new FakeParam();
+  release = new FakeParam();
+}
+
 class FakeContext {
   state = "suspended";
+  currentTime = 10;
+  oscillators: FakeOscillator[] = [];
+  gains: FakeGain[] = [];
+  limiters: FakeLimiter[] = [];
+  createOscillator() { const node = new FakeOscillator(this); this.oscillators.push(node); return node; }
+  createGain() { const node = new FakeGain(this); this.gains.push(node); return node; }
+  createDynamicsCompressor() { const node = new FakeLimiter(this); this.limiters.push(node); return node; }
+  createPeriodicWave(real: Float32Array, imag: Float32Array) { return { real, imag }; }
   /** Whether resume makes the context run; false models a context iOS leaves stuck. */
   resumes = true;
   destination = {};
@@ -340,6 +385,87 @@ describe("AudioPlayer", () => {
         throw new Error("InvalidStateError");
       };
       expect(() => player.stop()).not.toThrow();
+    });
+  });
+
+  describe("the drone", () => {
+    const pitches = [36, 43];
+
+    it("sounds an oscillator per pitch, fading in to its level, through the limiter, until stopped", async () => {
+      const { context, player } = makePlayer();
+      await player.unlock();
+      player.startDrone(pitches, 0.35);
+      expect(context.oscillators.map((oscillator) => oscillator.frequency.value)).toEqual([65.40639132514966, 97.99885899543733].map((value) => expect.closeTo(value, 9)));
+      expect(context.oscillators.every((oscillator) => oscillator.startedAt === 10 && oscillator.stoppedAt === undefined)).toBe(true);
+      const gain = context.gains[0]!;
+      expect(gain.gain.changes).toEqual([["set", 0, 10], ["ramp", 0.35, 10.05]]);
+      expect(context.oscillators[0]!.connections).toEqual([gain]);
+      expect(gain.connections).toEqual([context.limiters[0]]);
+      player.stopDrone();
+      expect(gain.gain.changes.at(-1)).toEqual(["ramp", 0, 10 + new ToneRenderer().release]);
+      expect(context.oscillators.every((oscillator) => oscillator.stoppedAt === 10 + new ToneRenderer().release)).toBe(true);
+    });
+
+    it("plays the synthesizer's sustained tone, without inharmonicity", async () => {
+      const { context, player } = makePlayer();
+      await player.unlock();
+      player.startDrone([36], 0.35);
+      const wave = context.oscillators[0]!.wave!;
+      expect([...wave.imag]).toEqual(new ToneRenderer().sustainedHarmonics(36).map((value) => expect.closeTo(value, 6)));
+      expect([...wave.real].every((value) => value === 0)).toBe(true);
+    });
+
+    it("keeps sounding when notes play or stop", async () => {
+      const { context, player } = makePlayer();
+      await player.unlock();
+      player.startDrone(pitches, 0.35);
+      player.play(events);
+      player.play(events);
+      player.stop();
+      expect(context.oscillators.every((oscillator) => oscillator.stoppedAt === undefined)).toBe(true);
+      expect(context.sources[0]!.connect).toHaveBeenCalledWith(context.limiters[0]);
+      expect(context.limiters).toHaveLength(1);
+    });
+
+    it("replaces the drone when another starts", async () => {
+      const { context, player } = makePlayer();
+      await player.unlock();
+      player.startDrone(pitches, 0.35);
+      player.startDrone([38, 45], 0.35);
+      expect(context.oscillators.slice(0, 2).every((oscillator) => oscillator.stoppedAt !== undefined)).toBe(true);
+      expect(context.oscillators.slice(2).every((oscillator) => oscillator.stoppedAt === undefined)).toBe(true);
+    });
+
+    it("sounds again on a new context after the page was hidden, on the first gesture", async () => {
+      const { contexts, page, player } = makePlayer();
+      await player.unlock();
+      player.startDrone(pitches, 0.35);
+      page.visibilityState = "hidden";
+      page.dispatch("visibilitychange");
+      expect(contexts[0]!.oscillators.every((oscillator) => oscillator.stoppedAt !== undefined)).toBe(true);
+      page.visibilityState = "visible";
+      page.dispatch("touchend");
+      expect(contexts[1]!.oscillators).toHaveLength(2);
+      expect(contexts[1]!.gains[0]!.connections).toEqual([contexts[1]!.limiters[0]]);
+    });
+
+    it("sounds again after Restart audio, and not after it was stopped", async () => {
+      const { contexts, player } = makePlayer();
+      await player.unlock();
+      player.startDrone(pitches, 0.35);
+      await player.restart();
+      expect(contexts[1]!.oscillators).toHaveLength(2);
+      player.stopDrone();
+      await player.restart();
+      expect(contexts[2]!.oscillators).toHaveLength(0);
+    });
+
+    it("waits for unlock to sound a drone asked for before it", async () => {
+      const { context, player } = makePlayer();
+      player.startDrone(pitches, 0.35);
+      expect(context.oscillators).toHaveLength(0);
+      await player.unlock();
+      expect(context.oscillators).toHaveLength(2);
     });
   });
 });

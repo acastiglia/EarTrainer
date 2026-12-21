@@ -20,7 +20,9 @@ interface CourseDesign {
 const designedCourses: readonly CourseDesign[] = [
   {
     objective: "Tell do from sol after a cadence",
-    exercises: (tones) => [melodyExercise(tones, 2), melodyExercise(tones, 3)],
+    // No melodies: with two notes there are only two melodies of each length, and once one note is mastered they
+    // would make up most of the course's questions. Melodies start in course 2.
+    exercises: () => [],
     points: 1,
   },
   {

@@ -61,7 +61,7 @@ describe("Scale degrees: major keys", () => {
 
   it("gives courses 1 to 5 the proposal's exercises that exist yet, at the types' starting difficulties", () => {
     expect(courses.slice(0, 5).map(summary)).toEqual([
-      ["1, cadence: 1 core", "2, cadence: 2", "3, cadence: 3"],
+      ["1, cadence: 1 core"],
       ["1, cadence: 1 core", "1, drone: 2", "3, cadence: 3"],
       ["1, cadence: 1 core", "3, cadence: 3", "4, cadence: 4"],
       ["1, cadence: 1 core", "3, cadence: 3"],
@@ -129,11 +129,13 @@ describe("Scale degrees: major keys", () => {
     expect(exerciseIdentityOf(courses[1].exercises[1])).toBe("dictation|0.0,4.0,7.0|len1|drone|every|oneOctave");
   });
 
-  it("offers Dictation from course 1, as a stretch, while the longer melody waits", () => {
-    const choices = exerciseChoices(courses[0], emptyCurriculumProgress, new SessionHistory(), new Date(), scaleDegrees.planner);
-    expect(choices.map(({ exercise, status, weight }) => [exercise.id, status, weight])).toEqual([
+  it("offers course 1's one note alone, and course 2's drone as a stretch while its melody waits", () => {
+    const choicesOf = (course: Course) =>
+      exerciseChoices(course, emptyCurriculumProgress, new SessionHistory(), new Date(), scaleDegrees.planner).map(({ exercise, status, weight }) => [exercise.id, status, weight]);
+    expect(choicesOf(courses[0])).toEqual([["dictation1", "frontier", 4]]);
+    expect(choicesOf(courses[1])).toEqual([
       ["dictation1", "frontier", 4],
-      ["dictation2", "stretch", 1],
+      ["dictation1Drone", "stretch", 1],
       ["dictation3", "tooHard", 0],
     ]);
   });
@@ -179,7 +181,7 @@ describe("Scale degrees mastery", () => {
     );
     expect(masteredExercises).toEqual([course3Dictation]);
     expect(Object.keys(progress.masteredExercises).sort()).toEqual(
-      [courses[0].exercises[2], courses[1].exercises[2], course3Dictation].map(exerciseIdentityOf).sort(),
+      [courses[1].exercises[2], course3Dictation].map(exerciseIdentityOf).sort(),
     );
     expect(passedCourses).toEqual([]);
   });
