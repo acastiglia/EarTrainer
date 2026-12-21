@@ -789,29 +789,6 @@ describe("dictation in free practice", () => {
     expect(session.score).toMatchObject({ answered: 1, correct: 0 });
   });
 
-  it("clears the last filled slot with deleteLast", async () => {
-    const { session, melody } = await startDictation();
-    session.answer(melody[0]);
-    session.answer(melody[1]);
-    session.deleteLast();
-    expect(session.answerSlots[1]).toBeUndefined();
-    expect(session.answerSlots[0]).toBeDefined();
-    session.answer(melody[2]);
-    expect(session.answerSlots[1]).toBe(degreeOf(session.item.key, melody[2]));
-    expect(session.isAnswered).toBe(false);
-  });
-
-  it("ignores deleteLast with nothing to delete and after the answer", async () => {
-    const { session, changes, melody } = await startDictation();
-    const before = changes();
-    session.deleteLast();
-    expect(changes()).toBe(before);
-    for (const pitch of melody) session.answer(pitch);
-    session.deleteLast();
-    expect(session.answerSlots.every((slot) => slot !== undefined)).toBe(true);
-    expect(session.isAnswered).toBe(true);
-  });
-
   it("only sounds keys pressed after the answer", async () => {
     const { session, melody } = await startDictation();
     for (const pitch of melody) session.answer(pitch);

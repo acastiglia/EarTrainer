@@ -148,7 +148,6 @@ export class FakeSession extends EventTarget implements PracticeSessionApi {
   answeredPitch: Pitch | undefined;
   answerSlots: (ScaleDegree | undefined)[] = [];
   noteResults: NoteResult[] = [];
-  deleteLastCalls = 0;
   litPitches: ReadonlySet<Pitch> = new Set();
   hasStarted = false;
   isFinished = false;
@@ -203,7 +202,6 @@ export class FakeSession extends EventTarget implements PracticeSessionApi {
   replayContext(): void { this.replayContextCalls += 1; }
   replayNote(): void { this.replayNoteCalls += 1; }
   replayArpeggio(): void { this.replayArpeggioCalls += 1; }
-  deleteLast(): void { this.deleteLastCalls += 1; }
 
   answer(pitch: Pitch): void {
     this.answers.push(pitch);

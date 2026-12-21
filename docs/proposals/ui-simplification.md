@@ -37,7 +37,7 @@ Checked on current main on a 390 px phone, 21 Dec 2026.
 - **Keyboard labels:** while Dim notes outside the exercise is on, only keys in the exercise are labelled; a dimmed key shows its label once it is lit or answered, and its accessible name keeps it. With dimming off, every key is labelled.
 - **Notes picker:** shown in the question header only in Free practice. It already was: on the Path the header shows the course's title.
 - **Short screens:** on screens as short as an iPhone SE with Safari's bars (375×548), the keyboard is shorter and the spacing tighter, so a question, its answer slots and the keyboard fit without scrolling.
-- **Kept:** the feedback line, the answer slots and Delete for melodies, End.
+- **Kept:** the feedback line, the answer slots for melodies, End.
 
 ### Path start card and course list (step 2)
 

@@ -36,12 +36,12 @@ Each question sets the key (a cadence, or a drone), then plays a note or a short
 
 - **Answer** by pressing a key on the on-screen piano. The keyboard starts on do. Any octave counts. Keys not in the exercise are dimmed and unlabelled.
 - **After answering** a single note, the key you pressed sounds, then the result is shown and the right note plays its way to do. You can then play any key to compare. Tap **Next**, or turn on auto-advance in Settings.
-- **Melodies** have a row of slots above the keyboard. Each key you press fills the next slot; the delete button (or Backspace) clears the last one. Every key sounds its own note, right or wrong. When the last slot fills, the melody is marked, and it counts as right only if every note is. A wrong melody is followed by the right one; a right one isn't played again.
+- **Melodies** have a row of slots above the keyboard. Each key you press fills the next slot, and there's no undo, so play each note as you hear it. Every key sounds its own note, right or wrong. When the last slot fills, the melody is marked, and it counts as right only if every note is. A wrong melody is followed by the right one; a right one isn't played again.
 - **Replay**, **Key** and **Chord**, the replay buttons, play the note or melody, the key and the chord again; Chord is the key's I arpeggio. Replays don't count against you.
 - **The bar** under them fills as you answer: green for right answers, red for missed ones. After three right in a row, a streak appears beside it.
 - **End** stops the session early. It is still saved.
 
-On a computer keyboard, the A–K row plays the white keys from C, and W, E, T, Y and U the black keys. These are fixed pitches, so they line up with the screen only in C major. **Space** replays the note or melody, **Backspace** deletes the last note of a melody, **Return** goes to the next question and **Escape** ends the session.
+On a computer keyboard, the A–K row plays the white keys from C, and W, E, T, Y and U the black keys. These are fixed pitches, so they line up with the screen only in C major. **Space** replays the note or melody, **Return** goes to the next question and **Escape** ends the session.
 
 ## Progress
 
