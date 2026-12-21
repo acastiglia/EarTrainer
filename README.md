@@ -101,7 +101,7 @@ swift test --package-path Packages/EarTrainerCore
 
 They also run from Xcode with **Product › Test** on the EarTrainer scheme.
 
-CI (`.github/workflows/ci.yml`) runs the core tests on Linux and builds the app for the iOS Simulator and for macOS. The `Web` workflow runs the web tests and build on pull requests, and deploys to GitHub Pages from main.
+CI (`.github/workflows/ci.yml`) runs the core tests on Linux. It doesn't build the app for iOS or macOS while the SwiftUI app isn't under active development. The `Web` workflow runs the web tests and build on pull requests, and deploys to GitHub Pages from main.
 
 Both cores are checked against `fixtures/`. After changing the Swift core's behaviour, regenerate the fixtures and commit them:
 
@@ -111,7 +111,7 @@ UPDATE_FIXTURES=1 swift test --package-path Packages/EarTrainerCore
 
 ### Screenshots
 
-Screenshot workflows run only for pull requests that change a UI, and only for the UI that changed. To see the iOS UI without a Mac, open a pull request that touches `App/`, `UITests/` or `project.yml`: the **iOS screenshots** workflow posts a comment on it showing every screen, and updates that comment on each push. The images are kept on the `screenshots` branch, one folder per pull request. The workflow can also be run from the Actions tab; the full-size images are in the run's `screenshots` artifact, which holds iPhone and iPad simulator screenshots of the practice, answered, progress and settings screens, with the iPad in both portrait and landscape. Debug builds accept `-screenshot <scene>` as a launch argument to produce them; the landscape shots come from the `EarTrainerUITests` UI test, which rotates the simulator.
+To see the iOS UI without a Mac, run the **iOS screenshots** workflow from the Actions tab. It no longer runs on pull requests while the SwiftUI app isn't under active development. The images are in the run's `screenshots` artifact, which holds iPhone and iPad simulator screenshots of the practice, answered, progress and settings screens, with the iPad in both portrait and landscape. Debug builds accept `-screenshot <scene>` as a launch argument to produce them; the landscape shots come from the `EarTrainerUITests` UI test, which rotates the simulator.
 
 Pull requests that touch the web UI (`web/src/ui/`, `web/src/main.ts` or `web/index.html`) get their own comment from the **Web screenshots** workflow: the main screens of the web app in Chromium at phone, iPad-landscape and desktop sizes. To take them locally, run `npm run build` and then `npm run screenshots -- <output-dir>` in `web/`.
 
