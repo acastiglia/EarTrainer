@@ -39,6 +39,9 @@ export class EarTrainerApp extends HTMLElement {
     (this.screens.practice as PracticeScreen).session = value;
   }
 
+  /** Whether the Practice tab was showing, so the session hears only of changes. */
+  private wasPracticeShown = true;
+
   connectedCallback(): void {
     this.innerHTML = `<nav class="tab-bar" aria-label="Sections"></nav><main></main>`;
     this.querySelector("main")!.append(...Object.values(this.screens));
@@ -59,5 +62,8 @@ export class EarTrainerApp extends HTMLElement {
       )
       .join("");
     for (const tab of tabs) this.screens[tab.id].hidden = tab.id !== selected;
+    const isPracticeShown = selected === "practice";
+    if (isPracticeShown !== this.wasPracticeShown) this._session?.setShown(isPracticeShown);
+    this.wasPracticeShown = isPracticeShown;
   };
 }

@@ -51,6 +51,8 @@ export class FakeModel extends EventTarget implements AppModelApi {
     unlock: async () => { this.unlockCalls += 1; },
     play: (events: readonly NoteEvent[]) => { this.played.push(events); },
     stop: () => { this.stopCalls += 1; },
+    startDrone: () => {},
+    stopDrone: () => {},
     restart: async () => { this.restartCalls += 1; },
     status: "running · 48 kHz · 2 made",
   };
@@ -200,6 +202,8 @@ export class FakeSession extends EventTarget implements PracticeSessionApi {
   }
 
   replayContext(): void { this.replayContextCalls += 1; }
+  shown: boolean[] = [];
+  setShown(isShown: boolean): void { this.shown.push(isShown); }
   replayNote(): void { this.replayNoteCalls += 1; }
   replayArpeggio(): void { this.replayArpeggioCalls += 1; }
 

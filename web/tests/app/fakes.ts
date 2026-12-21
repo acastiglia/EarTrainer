@@ -46,6 +46,17 @@ export class FakePlayer implements Player {
 
   stop(): void {}
 
+  /** The drone sounding, if any, and every drone started, in order. */
+  drone: { pitches: readonly number[]; level: number } | undefined;
+  dronesStarted: { pitches: readonly number[]; level: number }[] = [];
+  startDrone(pitches: readonly number[], level: number): void {
+    this.drone = { pitches: [...pitches], level };
+    this.dronesStarted.push(this.drone);
+  }
+  stopDrone(): void {
+    this.drone = undefined;
+  }
+
   status = "running";
   restarts = 0;
   async restart(): Promise<void> {
