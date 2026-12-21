@@ -66,10 +66,9 @@ Each step is a pull request.
 
 ## Decisions
 
-- **Step 1's choices** (21 Dec 2026): the replay buttons read Note (Melody), Key and Chord; the progress bar colours missed answers red; a streak shows from 3; dimmed keys are unlabelled; on short screens the keyboard gives up some height. See `memory/decisions.md`.
+- **Step 1's choices** (21 Dec 2026): the replay buttons read Note (Melody), Key and Chord; the progress bar colours missed answers red (kept after review, 21 Dec 2026, over a neutral grey); a streak shows from 3; dimmed keys are unlabelled; on short screens the keyboard gives up some height. See `memory/decisions.md`.
 
 ## Open questions
 
 1. **First-time introductions on short screens.** On a 375×548 screen, the melody introduction plus the answer slots still don't fit, so the panel scrolls until **Got it** is tapped. Shorten the introduction, or show it as an overlay?
-2. **Red in the progress bar.** Is a red share discouraging for beginners? A neutral grey for missed answers is the alternative.
-3. **Mastery rings.** One ring per exercise, or one ring for the course with exercises listed on tap?
+2. **Mastery rings.** One ring per exercise, or one ring for the course with exercises listed on tap?
