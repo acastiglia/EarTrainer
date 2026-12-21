@@ -29,6 +29,8 @@ export interface Player {
   stop(): void;
   /** Replaces the audio output with a new one, from a tap, for when the sound has stopped. */
   restart(): Promise<void>;
+  /** The audio output's state in a few words, shown after Restart audio to help diagnose silence. */
+  readonly status: string;
 }
 
 export interface AppModelApi extends EventTarget {

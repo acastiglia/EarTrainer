@@ -46,6 +46,7 @@ export class FakePlayer implements Player {
 
   stop(): void {}
 
+  status = "running";
   restarts = 0;
   async restart(): Promise<void> {
     this.restarts += 1;
