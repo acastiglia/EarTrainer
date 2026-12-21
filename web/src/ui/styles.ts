@@ -167,6 +167,39 @@ li + li > .level-row { border-top: 1px solid var(--separator); }
 .level-status { display: flex; flex-direction: column; align-items: flex-end; font-size: 14px; color: var(--secondary); text-align: right; }
 .level-row.suggested .level-status { color: var(--accent); font-weight: 600; }
 .level-selected { font-size: 12px; }
+.level-path .inline-link { padding: 0 2px; font-size: inherit; }
+.course-objective { font-size: 15px; }
+.course-exercises { font-size: 15px; }
+.exercises-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 6px 14px 4px; font-size: 13px; text-transform: uppercase; color: var(--secondary); }
+.core-legend { text-transform: none; }
+.course-points { color: var(--text); text-transform: none; font-weight: 600; font-variant-numeric: tabular-nums; }
+.course-points.passed { color: var(--green); }
+.exercise-list { margin: 0; padding: 0; list-style: none; }
+.exercise-row { padding: 6px 14px; border-top: 1px solid var(--separator); }
+.exercise-main { display: flex; align-items: center; gap: 8px; }
+.exercise-name { flex: 1; min-width: 0; }
+.difficulty { font-size: 10px; letter-spacing: 1px; color: var(--accent); white-space: nowrap; }
+.exercise-status { flex: none; min-width: 3em; text-align: right; font-size: 13px; color: var(--secondary); }
+.exercise-row.mastered .exercise-status { color: var(--green); font-weight: 600; }
+.exercise-row.needsReview .exercise-status { color: var(--orange); font-weight: 600; }
+.exercise-row.learning .exercise-status { color: var(--accent); }
+.mastery-line { margin: 2px 0 0; font-size: 13px; color: var(--secondary); font-variant-numeric: tabular-nums; }
+.mastery-line .check.met { color: var(--green); }
+.mastery-line .needed { opacity: 0.8; }
+.curriculum-picker { display: flex; flex-direction: column; gap: 8px; }
+.curriculum-option { display: flex; flex-direction: column; gap: 2px; text-align: left; background: var(--surface); color: var(--text); border: 1.5px solid var(--separator); border-radius: 12px; padding: 10px 14px; }
+.curriculum-option.selected { border-color: var(--accent); }
+.curriculum-title { font-weight: 600; }
+.curriculum-option.selected .curriculum-title { color: var(--accent); }
+.curriculum-description { font-size: 14px; color: var(--secondary); }
+.unit-title { margin: 4px 16px -6px; font-size: 13px; font-weight: 400; text-transform: uppercase; color: var(--secondary); }
+.exercise-line { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; font-size: 15px; }
+.stretch-tag { padding: 1px 8px; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--orange); border: 1px solid var(--orange); }
+.type-intro { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 12px; border-radius: 12px; background: var(--surface); font-size: 14px; }
+.type-intro p { margin: 0; flex: 1; }
+.mastered-exercises { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; font-size: 15px; }
+.mastered-exercises ul { display: contents; list-style: none; }
+.mastered-exercises li + li::before { content: "· "; color: var(--secondary); }
 .header-level { color: var(--secondary); font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .question-panel { display: flex; flex-direction: column; gap: 16px; align-items: center; width: 100%; max-width: 640px; }
 .question-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; }

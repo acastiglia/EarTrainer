@@ -10,9 +10,13 @@ On the **Practice** tab, choose **Path** or **Free practice**, then tap **Start*
 
 ## Path and Free practice
 
-**Path** takes you through 13 levels, starting with do and sol and adding a note or two at a time. The card shows the level's notes (new ones are marked) and a checklist of what it takes to pass. A level passes when your recent answers to it are accurate enough, on more than one day; the checklist shows how close you are. When you pass a level, the next one is suggested, and earlier levels that use only its notes are marked passed too. Nothing is locked: tap **All levels ›** to pick any level.
+**Path** takes you through a curriculum of 13 courses, starting with do and sol and adding a note or two at a time. The course card shows the course's objective, its notes (new ones are marked) and its exercises: each with its difficulty as dots (one to five) and whether it is new, being learned, mastered or needs review. An exercise is mastered when your recent answers to it are accurate enough, on more than one day; the line under the exercise you are working on shows how close you are. A course passes when its required exercise (★) is mastered and the difficulties of its mastered exercises add up to its points ("1 of 2 points"). When you pass a course, the next one is suggested, and earlier courses that use only its notes are marked passed too. Nothing is locked: tap **All courses ›** to pick any course.
 
-**Free practice** lets you choose the notes yourself from **Notes**: seven built-in sets, from Do, Mi, Sol to Chromatic, and your own sets under My Note Sets. Free practice of exactly a level's notes, with the same key context, counts toward that level.
+In a course, the app mixes its exercises in blocks of five questions, mostly the one you are learning, with an occasional block of a harder one, marked **Stretch**, so that missing it is expected. It counts toward that exercise only.
+
+**All courses ›** also lets you choose the **curriculum**. **Scale degrees: major keys** is the default: from the first course it adds short melodies to write down and naming notes over a drone. **Classic levels** asks only Name the note, one course per level as before. Each curriculum keeps its own progress; the first time you open Scale degrees, the courses you passed in Classic levels are passed there too. If you were on the Path before Scale degrees existed, you stay on Classic levels until you switch.
+
+**Free practice** lets you choose the notes yourself from **Notes**: seven built-in sets, from Do, Mi, Sol to Chromatic, and your own sets under My Note Sets. Free practice of exactly a course's notes, with the same key context and exercise, counts toward that exercise.
 
 In Free practice, **Exercise** chooses what you are asked: **Name the note** (one note at a time) or **Melody**, a short melody to write down note by note. For a melody, **Length** sets the number of notes (2 to 6) and **Start on do** makes every melody begin on do.
 
@@ -28,7 +32,7 @@ In **Notes**, choose **New Note Set…**. Tap keys to turn notes on or off, or s
 
 ![A question just answered: the answer marked red, the right note lit](images/answered.jpg)
 
-Each question sets the key (a cadence, or a drone), then asks you to identify what you hear. The instructions above the keyboard say what to do. The key changes every five questions; the first question in a new key also plays the key's I arpeggio.
+Each question sets the key (a cadence, or a drone), then asks you to identify what you hear. The instructions above the keyboard say what to do; on the Path, the line under the key names the exercise. The first time you meet a kind of exercise, a one-line explanation appears; tap **Got it** to dismiss it. The key changes every five questions; the first question in a new key also plays the key's I arpeggio.
 
 - **Answer** by pressing a key on the on-screen piano. The keyboard starts on do. Any octave counts. Keys not in the exercise are dimmed.
 - **After answering**, the result is shown and the right note plays its way to do. You can then play any key to compare. Tap **Next**, or turn on auto-advance in Settings.
@@ -40,9 +44,9 @@ On a computer keyboard, the A–K row plays the white keys from C, and W, E, T, 
 
 ## Progress
 
-At the end of a session a summary shows your score and best streak, how it compares with your recent sessions of the same notes, notes that got better or worse, and, on the Path, any level you passed.
+At the end of a session a summary shows your score and best streak, how it compares with your recent sessions of the same notes, notes that got better or worse, and, on the Path, any exercise you mastered and course you passed ("Course 2 · Mi passed").
 
-The **Progress** tab shows your accuracy for each note and the pairs of notes you confuse most. **Reset Progress** at the bottom clears your results, history and passed levels, but not your settings or note sets.
+The **Progress** tab shows your accuracy for each note and the pairs of notes you confuse most. **Reset Progress** at the bottom clears your results, history and passed courses, but not your settings or note sets.
 
 ## Settings
 
@@ -51,7 +55,7 @@ The **Progress** tab shows your accuracy for each note and the pairs of notes yo
 | Labels | Solfège | Solfège, numbers, note names, or several at once |
 | Keyboard range | One octave | One or two octaves from do. Sets that need two octaves get them anyway |
 | Dim notes outside the exercise | On | Greys out keys you aren't asked about |
-| Key context | Cadence | Cadence or drone, in Free practice. Path levels choose their own |
+| Key context | Cadence | Cadence or drone, in Free practice. Path courses choose their own |
 | Sound | Piano | A recorded piano, or a simple synthesizer |
 | Note length | 0.60 s | Shorter is faster and harder |
 | Play the I arpeggio on each new key | On | |

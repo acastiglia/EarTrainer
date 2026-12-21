@@ -18,6 +18,7 @@ import type {
   SessionScore,
   Statistics,
 } from "../core";
+import type { SessionOutcome } from "./practicePath";
 import type { PracticeMode } from "./storage";
 
 export const changeEvent = "change";
@@ -38,6 +39,8 @@ export interface AppModelApi extends EventTarget {
   /** The note set `settings.noteSetID` names, built-in or custom; Do, Mi, Sol if there is none. */
   readonly noteSet: NoteSet;
   readonly practiceMode: PracticeMode;
+  /** The curricula the learner can choose from, in the picker's order. */
+  readonly curricula: readonly Curriculum[];
   readonly curriculum: Curriculum;
   readonly curriculumProgress: CurriculumProgress;
   /** The first course not yet passed; undefined once every course is passed. */
@@ -46,8 +49,14 @@ export interface AppModelApi extends EventTarget {
   readonly selectedCourse: Course;
   updateSettings(changes: Partial<PracticeSettings>): void;
   setPracticeMode(mode: PracticeMode): void;
+  /** Switches curriculum, keeping each curriculum's progress; the selection follows its suggested course. */
+  selectCurriculum(id: string): void;
   /** Choosing the suggested course makes the selection follow the suggestion again. */
   selectCourse(id: string): void;
+  /** Whether the learner has met the exercise type before: dismissed its introduction, or has an attempt of it. */
+  isExerciseTypeIntroduced(type: ExerciseTypeID): boolean;
+  /** Dismisses the type's one-line introduction for good. */
+  markExerciseTypeIntroduced(type: ExerciseTypeID): void;
   /** How the exercise stands against the mastery rule, in the learner's time zone. */
   masteryProgress(exercise: Exercise): MasteryProgress;
   /** Adds a custom set, or replaces the one with the same id, and selects it. */
@@ -55,8 +64,8 @@ export interface AppModelApi extends EventTarget {
   /** Removes a custom set; if it was selected, Do, Mi, Sol is selected instead. */
   deleteNoteSet(id: string): void;
   record(expected: ScaleDegree, answered: ScaleDegree): void;
-  /** Adds a finished session to the history and saves it; returns the courses it newly passes. */
-  recordSession(record: SessionRecord): Course[];
+  /** Adds a finished session to the history and saves it; returns the courses it newly passes and exercises it masters. */
+  recordSession(record: SessionRecord): SessionOutcome;
   /** Clears the lifetime statistics, the session history and the curriculum progress. */
   resetStatistics(): void;
 }
@@ -91,6 +100,8 @@ export interface PracticeSessionApi extends EventTarget {
   readonly isStretch: boolean;
   /** The courses the session passed. */
   readonly passedCourses: readonly Course[];
+  /** The exercises the session's attempts newly mastered. */
+  readonly masteredExercises: readonly Exercise[];
   start(): Promise<void>;
   next(): void;
   end(): void;
@@ -103,4 +114,4 @@ export interface PracticeSessionApi extends EventTarget {
   deleteLast(): void;
 }
 
-export type { DegreeRecord };
+export type { DegreeRecord, SessionOutcome };

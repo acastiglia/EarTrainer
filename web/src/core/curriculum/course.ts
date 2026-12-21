@@ -1,4 +1,6 @@
 import type { ExerciseTypeID } from "../exercises/exerciseType";
+import { dictation, melodyShapes } from "../exercises/dictation";
+import type { DictationParams } from "../exercises/dictation";
 import { identify } from "../exercises/identify";
 import type { IdentifyParams } from "../exercises/identify";
 import type { PresetNote } from "../labels";
@@ -17,13 +19,15 @@ interface ExerciseOf<Type extends ExerciseTypeID, Params> {
 }
 
 /** An exercise type with its parameters and a difficulty, as used in a course. */
-export type Exercise = ExerciseOf<"identify", IdentifyParams>;
+export type Exercise = ExerciseOf<"identify", IdentifyParams> | ExerciseOf<"dictation", DictationParams>;
 
 /** The exercise type's identity of the exercise's parameters, shared by every course and free practice. */
 export function exerciseIdentityOf(exercise: Exercise): string {
   switch (exercise.type) {
     case "identify":
       return identify.identity(exercise.params);
+    case "dictation":
+      return dictation.identity(exercise.params);
   }
 }
 
@@ -32,6 +36,28 @@ export function exerciseDegrees(exercise: Exercise): readonly ScaleDegree[] {
   switch (exercise.type) {
     case "identify":
       return identify.degrees(exercise.params);
+    case "dictation":
+      return dictation.degrees(exercise.params);
+  }
+}
+
+/** The exercise type's starting difficulty for the exercise's parameters, which a course may override. */
+export function exerciseDefaultDifficulty(exercise: Exercise): number {
+  switch (exercise.type) {
+    case "identify":
+      return identify.defaultDifficulty(exercise.params);
+    case "dictation":
+      return dictation.defaultDifficulty(exercise.params);
+  }
+}
+
+/** What the learner is asked to do, such as "Write down the 3-note melody". */
+export function exerciseInstruction(exercise: Exercise): string {
+  switch (exercise.type) {
+    case "identify":
+      return identify.instruction(exercise.params);
+    case "dictation":
+      return dictation.instruction(exercise.params);
   }
 }
 
@@ -41,6 +67,11 @@ export function splitExerciseTones(exercise: Exercise): { tones: NoteSet; otherP
     case "identify": {
       const { tones, context, cadenceFrequency, range } = exercise.params;
       return { tones, otherParams: [exercise.type, context, cadenceFrequency, range].join("|") };
+    }
+    case "dictation": {
+      const { tones, length, shapes, startOn, context, cadenceFrequency, range } = exercise.params;
+      const allowed = melodyShapes.filter((shape) => shapes.includes(shape)).join("+");
+      return { tones, otherParams: [exercise.type, length, allowed, startOn, context, cadenceFrequency, range].join("|") };
     }
   }
 }

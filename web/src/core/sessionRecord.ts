@@ -43,8 +43,11 @@ export interface SessionSettings {
   /** Absent for an unlimited session. */
   questionCount?: number;
   playKeyArpeggio: boolean;
-  /** The path level practised, if any. */
+  /** The path level practised, if any; written by the native app and by the web before courses were recorded. */
   level?: string;
+  /** The course practised, if any, and its curriculum. */
+  course?: string;
+  curriculum?: string;
 }
 
 /** One answered item of a recorded session. */
@@ -160,7 +163,9 @@ function isNoteSetSnapshot(value: unknown): value is NoteSetSnapshot {
 }
 
 function isSessionSettings(value: unknown): value is SessionSettings {
-  const { noteSet, context, cadenceFrequency, keyboardRange, practiceKey, questionCount, playKeyArpeggio, level } = fieldsOf(value);
+  const { noteSet, context, cadenceFrequency, keyboardRange, practiceKey, questionCount, playKeyArpeggio, level, course, curriculum } =
+    fieldsOf(value);
+  const isString = (text: unknown): text is string => typeof text === "string";
   return (
     isNoteSetSnapshot(noteSet) &&
     isKeyContext(context) &&
@@ -169,7 +174,9 @@ function isSessionSettings(value: unknown): value is SessionSettings {
     isOptional(practiceKey, isKey) &&
     isOptional(questionCount, isCount) &&
     typeof playKeyArpeggio === "boolean" &&
-    isOptional(level, (level): level is string => typeof level === "string")
+    isOptional(level, isString) &&
+    isOptional(course, isString) &&
+    isOptional(curriculum, isString)
   );
 }
 

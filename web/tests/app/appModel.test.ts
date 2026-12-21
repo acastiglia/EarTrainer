@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { ScaleDegree as D, classicLevels, coreExercises, defaultPracticeSettings, fixedUtcOffset, makeNoteSet } from "../../src/core";
+import { ScaleDegree as D, classicLevels, coreExercises, defaultPracticeSettings, fixedUtcOffset, makeNoteSet, scaleDegrees } from "../../src/core";
 import { AppModel } from "../../src/app/appModel";
 import { changeEvent } from "../../src/app/contracts";
-import { FakePlayer, FakeStorage, courseSessionRecord, passingSessions, sampleSessionRecord } from "./fakes";
+import { FakePlayer, FakeStorage, classicStorage, courseSessionRecord, passingSessions, sampleSessionRecord } from "./fakes";
 
 function makeModel(storage = new FakeStorage(), utcOffset = fixedUtcOffset(0)) {
   const model = new AppModel(storage, new FakePlayer(), utcOffset);
@@ -118,9 +118,16 @@ describe("AppModel", () => {
   describe("the path", () => {
     const levels = classicLevels.courses;
 
-    it("starts on Classic levels at the first course", () => {
+    it("starts new learners on Scale degrees at the first course", () => {
       const { model } = makeModel();
       expect(model.practiceMode).toBe("path");
+      expect(model.curriculum).toBe(scaleDegrees);
+      expect(model.curricula).toEqual([scaleDegrees, classicLevels]);
+      expect(model.selectedCourse).toBe(scaleDegrees.courses[0]);
+    });
+
+    it("starts learners who chose Classic levels at its first course", () => {
+      const { model } = makeModel(classicStorage());
       expect(model.curriculum).toBe(classicLevels);
       expect(model.curriculumProgress).toEqual({ passedCourseIDs: [], masteredExercises: {} });
       expect(model.suggestedCourse).toBe(levels[0]);
@@ -142,20 +149,32 @@ describe("AppModel", () => {
       expect(makeModel(storage).model.practiceMode).toBe("free");
     });
 
+    it("saves and announces a chosen curriculum, keeping each one's progress", () => {
+      const { model, storage, changes } = makeModel(classicStorage());
+      for (const session of passingSessions(levels[0])) model.recordSession(session);
+      model.selectCurriculum("scaleDegrees");
+      expect(changes()).toBe(4);
+      expect(model.curriculum).toBe(scaleDegrees);
+      expect(model.curriculumProgress.passedCourseIDs).toEqual(["scaleDegrees.1"]);
+      expect(makeModel(storage).model.curriculum).toBe(scaleDegrees);
+      model.selectCurriculum("classic");
+      expect(model.curriculumProgress.passedCourseIDs).toEqual([levels[0].id]);
+    });
+
     it("saves and announces a chosen course", () => {
-      const { model, storage, changes } = makeModel();
+      const { model, storage, changes } = makeModel(classicStorage());
       model.selectCourse(levels[2].id);
       expect(model.selectedCourse).toBe(levels[2]);
       expect(changes()).toBe(1);
       expect(makeModel(storage).model.selectedCourse).toBe(levels[2]);
     });
 
-    it("returns and saves the courses a recorded session passes", () => {
-      const { model, storage } = makeModel();
+    it("returns and saves the courses a recorded session passes and the exercises it masters", () => {
+      const { model, storage } = makeModel(classicStorage());
       const [first, second, third] = passingSessions(levels[0]);
-      expect(model.recordSession(first)).toEqual([]);
-      expect(model.recordSession(second)).toEqual([]);
-      expect(model.recordSession(third)).toEqual([levels[0]]);
+      expect(model.recordSession(first)).toEqual({ passedCourses: [], masteredExercises: [] });
+      expect(model.recordSession(second)).toEqual({ passedCourses: [], masteredExercises: [] });
+      expect(model.recordSession(third)).toEqual({ passedCourses: [levels[0]], masteredExercises: [levels[0].exercises[0]] });
       expect(model.selectedCourse).toBe(levels[1]);
       expect(makeModel(storage).model.curriculumProgress.passedCourseIDs).toEqual([levels[0].id]);
     });
@@ -174,8 +193,20 @@ describe("AppModel", () => {
       expect(inNewYork.masteryProgress(exercise).days).toBe(1);
     });
 
+    it("introduces each exercise type until it is dismissed or practised", () => {
+      const { model, storage, changes } = makeModel();
+      expect(model.isExerciseTypeIntroduced("dictation")).toBe(false);
+      model.markExerciseTypeIntroduced("dictation");
+      expect(changes()).toBe(1);
+      expect(model.isExerciseTypeIntroduced("dictation")).toBe(true);
+      expect(makeModel(storage).model.isExerciseTypeIntroduced("dictation")).toBe(true);
+      expect(model.isExerciseTypeIntroduced("identify")).toBe(false);
+      model.recordSession(courseSessionRecord("a", levels[0], "2026-12-19T09:00:00.000Z"));
+      expect(model.isExerciseTypeIntroduced("identify")).toBe(true);
+    });
+
     it("clears the curriculum progress and the chosen course when resetting", () => {
-      const { model, storage } = makeModel();
+      const { model, storage } = makeModel(classicStorage());
       for (const session of passingSessions(levels[0])) model.recordSession(session);
       model.selectCourse(levels[4].id);
       model.resetStatistics();

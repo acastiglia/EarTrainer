@@ -23,7 +23,7 @@ The approach follows the one popularised by Functional Ear Trainer: a cadence se
 
 ### Web app
 
-- A guided **Path** of 13 levels through major keys, from do and sol to all twelve degrees over a drone. Each level adds a note or two. A level card shows its notes and a checklist of what passing takes, and the app suggests the next level once one is passed. Nothing is locked, so you can practise any level. See the [manual](docs/manual/README.md#path-and-free-practice).
+- A guided **Path** of 13 courses through major keys, from do and sol to all twelve degrees over a drone, each adding a note or two. Two curricula to choose from: **Scale degrees: major keys** (the default), whose first courses mix naming the note with short melodies to write down and notes over a drone, and **Classic levels**, naming the note only. A course card shows the objective, the notes, each exercise with its difficulty and status, and the points toward passing; the app suggests the next course once one is passed. Nothing is locked, so you can practise any course. See the [manual](docs/manual/README.md#path-and-free-practice).
 - **Free practice** with any note set and setting: seven built-in sets from do–mi–sol to all twelve degrees, and your own sets, made by toggling keys over two octaves.
 - **Melody** (melodic dictation) in Free practice: a short melody of 2 to 6 notes from the chosen set, entered note by note.
 - Practice options: a fixed or random key, 10, 20, 30, 50 or unlimited questions, a cadence or drone, a one- or two-octave keyboard, auto-advance, the I arpeggio on a new key, how often a note may repeat, dimming keys outside the exercise, and replay buttons for the note, the key and the arpeggio.
@@ -133,7 +133,7 @@ Issues and pull requests are welcome at <https://github.com/acastiglia/EarTraine
 
 ## Roadmap
 
-Planned, and not yet available in the app: courses and curricula in place of the single-exercise levels, with new exercise types such as melodic dictation ([proposal](docs/proposals/curriculum.md)); more instrument sounds ([proposal](docs/proposals/instrument-sounds.md)); packs of ready-made note sets ([proposal](docs/proposals/note-set-packs.md)); and one codebase for every platform: an installable, offline web app, with app store and desktop builds from the same code if wanted, and the SwiftUI app frozen ([proposal](docs/proposals/platforms.md)). Later phases add minor keys, melodies, chord functions and progressions, and answering by MIDI controller or by singing. The [status](docs/memory/status.md) lists what is next.
+Planned, and not yet available in the app: the rest of the curriculum work: the Resolve and Complete the arpeggio exercise types, Scale degrees courses 6 onward designed with them, and a Progress screen by course ([proposal](docs/proposals/curriculum.md)); more instrument sounds ([proposal](docs/proposals/instrument-sounds.md)); packs of ready-made note sets ([proposal](docs/proposals/note-set-packs.md)); and one codebase for every platform: an installable, offline web app, with app store and desktop builds from the same code if wanted, and the SwiftUI app frozen ([proposal](docs/proposals/platforms.md)). Later phases add minor keys, melodies, chord functions and progressions, and answering by MIDI controller or by singing. The [status](docs/memory/status.md) lists what is next.
 
 ## License
 

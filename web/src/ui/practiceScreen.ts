@@ -11,12 +11,12 @@ import {
   practiceKeyboardRange,
   questionCountOptions,
 } from "../core";
-import type { DegreeLabelStyle, Key, NoteResult, NoteSet, PracticeSettings, ScaleDegree } from "../core";
+import type { DegreeLabelStyle, ExerciseTypeID, Key, NoteResult, NoteSet, PracticeSettings, ScaleDegree } from "../core";
 import { changeEvent } from "../app/contracts";
 import type { AppModelApi, PracticeSessionApi } from "../app/contracts";
 import type { PracticeMode } from "../app/storage";
 import { escapeHtml } from "./html";
-import { levelCardMarkup, levelListMarkup, levelNumber, levelSummaryMarkup } from "./levelMarkup";
+import { courseNumber, courseTitle, levelCardMarkup, levelListMarkup, levelSummaryMarkup } from "./levelMarkup";
 import type { NoteSetEditor } from "./noteSetEditor";
 import { sessionHistoryMarkup } from "./sessionSummary";
 import type { KeyPressDetail, PianoKeyboard } from "./pianoKeyboard";
@@ -101,6 +101,8 @@ export class PracticeScreen extends HTMLElement {
     return (
       `<section class="question-panel">` +
       headerMarkup(keyName(session.item.key), model, session) +
+      exerciseLineMarkup(session) +
+      introMarkup(model, session) +
       `<div class="controls"><button data-action="replay-note">${isDictation(session) ? "Replay Melody" : "Replay Note"}</button>` +
       `<button data-action="replay-key">Replay Key</button>` +
       (model.settings.playKeyArpeggio ? `<button data-action="replay-arpeggio">Replay Arpeggio</button>` : "") +
@@ -118,7 +120,9 @@ export class PracticeScreen extends HTMLElement {
     if (action === "mode") this.setMode(button!.dataset.mode as PracticeMode);
     if (action === "show-levels") this.showLevels(true);
     if (action === "hide-levels") this.showLevels(false);
+    if (action === "select-curriculum") this.selectCurriculum(button!.dataset.curriculum!);
     if (action === "select-level") this.selectLevel(button!.dataset.level!);
+    if (action === "got-it") this._model?.markExerciseTypeIntroduced(button!.dataset.type as ExerciseTypeID);
     if (action === "start-level") this.startLevel(button!.dataset.level!);
     if (action === "start") void this.start(false);
     if (action === "restart") void this.start(true);
@@ -155,6 +159,11 @@ export class PracticeScreen extends HTMLElement {
     this.isShowingLevels = isShowing;
     this.render();
     this.focusInPanel(isShowing ? "[data-action=hide-levels]" : "[data-action=show-levels]");
+  }
+
+  private selectCurriculum(id: string): void {
+    this._model?.selectCurriculum(id);
+    this.focusInPanel(`[data-curriculum="${id}"]`);
   }
 
   private selectLevel(id: string): void {
@@ -348,7 +357,6 @@ function startMarkup(model: AppModelApi): string {
     startOption("Key", "practiceKey", keyOptions, String(practiceKey)) +
     startOption("Questions", "questionCount", countOptions, String(questionCount ?? "unlimited")) +
     `</div></div><button class="start-button" data-action="start">Start</button>` +
-    (isOnPath ? `<button class="link-button" data-action="show-levels">All levels ›</button>` : "") +
     `</div></section>`
   );
 }
@@ -364,7 +372,7 @@ function summaryMarkup(model: AppModelApi, session: PracticeSessionApi): string 
     `<section class="card"><h2>${complete ? "Session complete" : "Session ended"}</h2>` +
     `<p class="result">${result}</p>` +
     (answered > 0 ? `<p class="score">Best streak ${bestStreak}</p>` : "") +
-    levelSummaryMarkup(model, session.course, session.passedCourses) +
+    levelSummaryMarkup(model, session.course, session.passedCourses, session.masteredExercises) +
     (session.sessionRecord ? sessionHistoryMarkup(model.sessionHistory, session.sessionRecord, model.settings.labelStyles) : "") +
     `<div class="controls">${summaryActionMarkup(model, session)}<button data-action="done">Done</button></div></section>`
   );
@@ -377,19 +385,44 @@ function summaryActionMarkup(model: AppModelApi, session: PracticeSessionApi): s
   if (!hasPassedLevel || !next) return `<button class="primary" data-action="restart">Practice Again</button>`;
   return (
     `<button class="primary" data-action="start-level" data-level="${escapeHtml(next.id)}">` +
-    `Start Level ${levelNumber(model.curriculum, next)}</button>`
+    `Start Course ${courseNumber(model.curriculum, next)}</button>`
   );
 }
 
 /** The course's title on the path, which can't change mid-session; otherwise the note set picker. */
 function headerMarkup(keyTitle: string, model: AppModelApi, session: PracticeSessionApi): string {
   const notes = session.course
-    ? `<span class="header-level">${escapeHtml(session.course.title)}</span>`
+    ? `<span class="header-level">${escapeHtml(courseTitle(model.curriculum, session.course))}</span>`
     : `<select data-role="noteSet" aria-label="Notes">${noteSetOptionsMarkup(model, false)}</select>`;
   return (
     `<div class="question-header"><h2>${escapeHtml(keyTitle)}</h2><div class="header-actions">` +
     notes +
     `<button class="secondary-button" data-action="end">End</button></div></div>`
+  );
+}
+
+/** On a course, what the current block's exercise asks, and a Stretch tag when it is a step above the learner's frontier. */
+function exerciseLineMarkup(session: PracticeSessionApi): string {
+  if (!session.course) return "";
+  const stretch = session.isStretch
+    ? ` <span class="stretch-tag" title="Harder than your current exercise">Stretch</span>` +
+      `<span class="visually-hidden">, harder than your current exercise</span>`
+    : "";
+  return `<p class="exercise-line"><span class="exercise-instruction">${escapeHtml(session.instruction)}</span>${stretch}</p>`;
+}
+
+/** The first time the learner meets an exercise type, what it asks, until they dismiss it. */
+const typeIntroductions: Record<ExerciseTypeID, string> = {
+  identify: "You'll hear the key, then one note. Play the note you heard.",
+  dictation: "You'll hear the key, then a short melody. Play its notes in order; ⌫ clears the last one.",
+};
+
+function introMarkup(model: AppModelApi, session: PracticeSessionApi): string {
+  const type = session.exerciseType;
+  if (model.isExerciseTypeIntroduced(type)) return "";
+  return (
+    `<div class="type-intro" role="note"><p>${escapeHtml(typeIntroductions[type])}</p>` +
+    `<button class="secondary-button" data-action="got-it" data-type="${type}">Got it</button></div>`
   );
 }
 
@@ -419,7 +452,7 @@ function primaryLabel(styles: readonly DegreeLabelStyle[], degree: ScaleDegree, 
 
 function feedbackMarkup(session: PracticeSessionApi, styles: readonly DegreeLabelStyle[]): string {
   if (!session.isAnswered) {
-    const prompt = isOneNote(session) ? "Which note was it?" : session.instruction;
+    const prompt = isOneNote(session) ? "Which note was it?" : session.course ? "Play the notes in order" : session.instruction;
     return `<p class="feedback prompt">${escapeHtml(prompt)}</p>`;
   }
   const { item } = session;

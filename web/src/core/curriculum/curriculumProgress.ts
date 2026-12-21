@@ -60,6 +60,11 @@ export interface SessionProgress {
   progress: CurriculumProgress;
   /** In curriculum order. */
   passedCourses: Course[];
+  /**
+   * The exercises the session's attempts newly mastered, one per identity, in curriculum order; not those marked
+   * mastered only because a newly mastered exercise includes them.
+   */
+  masteredExercises: Exercise[];
 }
 
 /**
@@ -91,7 +96,14 @@ export function recordSessionProgress(
   }
   const withMastery = { ...progress, masteredExercises };
   const passedCourses = curriculum.courses.filter((course) => !isCoursePassed(progress, course) && isPassRuleMet(withMastery, course));
-  return { progress: passCourses(withMastery, passedCourses), passedCourses };
+  const identities = new Set<string>();
+  const masteredOnce = newlyMastered.filter((exercise) => {
+    const identity = exerciseIdentityOf(exercise);
+    if (identities.has(identity)) return false;
+    identities.add(identity);
+    return true;
+  });
+  return { progress: passCourses(withMastery, passedCourses), passedCourses, masteredExercises: masteredOnce };
 }
 
 export function passCourses(progress: CurriculumProgress, courses: readonly Course[]): CurriculumProgress {

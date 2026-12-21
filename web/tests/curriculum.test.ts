@@ -52,14 +52,18 @@ function sessionOf(id: string, day: number, attempts: Attempt[]): SessionRecord 
 }
 
 describe("Classic levels", () => {
-  it("has a course for each Major keys level, with its id, title, notes and new notes", () => {
+  it("has a course for each Major keys level, with its id, title without the level number, notes and new notes", () => {
     expect(classicLevels.id).toBe("classic");
     expect(classicLevels.title).toBe("Classic levels");
     expect(builtInCurriculum("classic")).toBe(classicLevels);
-    expect(courses.map(({ id, title }) => ({ id, title }))).toEqual(majorKeysPath.levels.map(({ id, title }) => ({ id, title })));
+    expect(courses.map(({ id, title }) => ({ id, title }))).toEqual(
+      majorKeysPath.levels.map(({ id, title }) => ({ id, title: title.replace(/^Level \d+ · /, "") })),
+    );
+    expect(courses[0].title).toBe("Do, Sol");
     for (const [index, course] of courses.entries()) {
       const level = majorKeysPath.levels[index];
-      expect(course.tones).toBe(level.noteSet);
+      expect(course.tones.notes).toEqual(level.noteSet.notes);
+      expect(course.tones.title).toBe(`Course ${index + 1} · ${course.title}`);
       expect(course.newTones).toEqual(level.newNotes);
       expect(course.objective).not.toBe("");
     }
@@ -305,7 +309,7 @@ describe("recording a session's progress", () => {
   it("keeps mastered exercises and passed courses, once each", () => {
     const earlier = { passedCourseIDs: [doSol.id], masteredExercises: { [identityOf(doSol)]: time(1) } };
     const weak = [session("a", doSol, 1, 15, 15), session("b", doSol, 2, 15, 15)];
-    expect(record(earlier, weak)).toEqual({ progress: earlier, passedCourses: [] });
+    expect(record(earlier, weak)).toEqual({ progress: earlier, passedCourses: [], masteredExercises: [] });
     const { progress } = record(earlier, passing(courses[1]));
     expect(progress).toEqual({
       passedCourseIDs: [doSol.id, courses[1].id],

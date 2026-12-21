@@ -67,6 +67,14 @@ describe("session records", () => {
     expect(parseSessionRecord(withLevel)).toEqual(withLevel);
   });
 
+  it("accepts a course and its curriculum, and rejects them when they aren't text", () => {
+    const record = session("a", 3, 4);
+    const withCourse = { ...record, settings: { ...record.settings, course: "scaleDegrees.2", curriculum: "scaleDegrees" } };
+    expect(parseSessionRecord(JSON.parse(JSON.stringify(withCourse)))).toEqual(withCourse);
+    expect(parseSessionRecord({ ...record, settings: { ...record.settings, course: 2 } })).toBeUndefined();
+    expect(parseSessionRecord({ ...record, settings: { ...record.settings, curriculum: null } })).toBeUndefined();
+  });
+
   it("accepts dictation attempts with one answer per note", () => {
     const record = session("a", 3, 4);
     const attempt = {
