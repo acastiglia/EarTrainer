@@ -147,10 +147,6 @@ export class PracticeScreen extends HTMLElement {
       this.chooseNoteSet(target.value);
       return;
     }
-    if (target.dataset.role === "startOnDo") {
-      this._model?.updateSettings({ startOnDo: (target as HTMLInputElement).checked });
-      return;
-    }
     const changes = settingsChange(target.dataset.role, target.value);
     if (changes) this._model?.updateSettings(changes);
   };
@@ -325,24 +321,12 @@ function modeSwitchMarkup(selected: PracticeMode): string {
   return `<div class="mode-switch" role="group" aria-label="Practice mode">${buttons}</div>`;
 }
 
-/**
- * Notes per question, and from 2 notes whether melodies start on do. Every exercise is a melody for now; a second
- * exercise type would bring back an Exercise menu above these rows.
- */
+/** Notes per question. Every exercise is a melody for now; a second exercise type would bring back an Exercise menu above it. */
 function exerciseRows(model: AppModelApi): string {
-  const { notesPerQuestion, startOnDo } = model.settings;
+  const { notesPerQuestion } = model.settings;
   const counts = Array.from({ length: maxDictationLength - minDictationLength + 1 }, (_, index) => String(minDictationLength + index));
   const options = optionsMarkup(counts.map((count) => [count, count] as const), String(notesPerQuestion));
-  const startOnDoRow =
-    notesPerQuestion > 1
-      ? `<label class="row"><span>Start on do</span>` +
-        `<input type="checkbox" data-role="startOnDo"${startOnDo ? " checked" : ""}></label>`
-      : "";
-  return (
-    `<label class="row"><span>Notes per question</span>` +
-    `<select data-role="notesPerQuestion">${options}</select></label>` +
-    startOnDoRow
-  );
+  return `<label class="row"><span>Notes per question</span><select data-role="notesPerQuestion">${options}</select></label>`;
 }
 
 function startMarkup(model: AppModelApi): string {

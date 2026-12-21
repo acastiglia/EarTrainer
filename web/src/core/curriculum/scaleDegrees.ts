@@ -25,7 +25,7 @@ const designedCourses: readonly CourseDesign[] = [
   },
   {
     objective: "Recognise the tonic triad: do, mi and sol",
-    exercises: (tones) => [melodyExercise(tones, 1, { context: "drone" }), melodyExercise(tones, 3, { startOn: "do" })],
+    exercises: (tones) => [melodyExercise(tones, 1, { context: "drone" }), melodyExercise(tones, 3)],
     points: 1,
   },
   {

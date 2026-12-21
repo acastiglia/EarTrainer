@@ -58,9 +58,9 @@ export function exerciseInstruction(exercise: Exercise): string {
 export function splitExerciseTones(exercise: Exercise): { tones: NoteSet; otherParams: string } {
   switch (exercise.type) {
     case "dictation": {
-      const { tones, length, shapes = melodyShapes, startOn = "any", context, cadenceFrequency, range } = exercise.params;
-      // Shapes and the start note don't apply to one note.
-      const melody = length === 1 ? [] : [melodyShapes.filter((shape) => shapes.includes(shape)).join("+"), startOn];
+      const { tones, length, shapes = melodyShapes, context, cadenceFrequency, range } = exercise.params;
+      // Shapes don't apply to one note.
+      const melody = length === 1 ? [] : [melodyShapes.filter((shape) => shapes.includes(shape)).join("+")];
       return { tones, otherParams: [exercise.type, length, ...melody, context, cadenceFrequency, range].join("|") };
     }
   }
@@ -70,19 +70,17 @@ export interface MelodyExerciseOptions {
   context?: DictationParams["context"];
   cadenceFrequency?: DictationParams["cadenceFrequency"];
   range?: DictationParams["range"];
-  startOn?: DictationParams["startOn"];
   core?: boolean;
 }
 
 /**
  * A melody of `length` of `tones`, every shape allowed, at its starting difficulty. Its id says what it asks:
- * "dictation1", "dictation1Drone", "dictation3FromDo". By default after a cadence every question, from one octave,
- * starting anywhere, not core.
+ * "dictation1", "dictation1Drone", "dictation3". By default after a cadence every question, from one octave, not core.
  */
 export function melodyExercise(tones: NoteSet, length: number, options: MelodyExerciseOptions = {}): Exercise {
-  const { context = "cadence", cadenceFrequency = "every", range = "oneOctave", startOn = "any", core = false } = options;
-  const params: DictationParams = { tones, length, context, cadenceFrequency, range, ...(length === 1 ? {} : { shapes: melodyShapes, startOn }) };
-  const id = `dictation${length}${length > 1 && startOn === "do" ? "FromDo" : ""}${context === "drone" ? "Drone" : ""}`;
+  const { context = "cadence", cadenceFrequency = "every", range = "oneOctave", core = false } = options;
+  const params: DictationParams = { tones, length, context, cadenceFrequency, range, ...(length === 1 ? {} : { shapes: melodyShapes }) };
+  const id = `dictation${length}${context === "drone" ? "Drone" : ""}`;
   return { id, type: "dictation", params, difficulty: dictation.defaultDifficulty(params), core };
 }
 

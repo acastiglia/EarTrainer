@@ -27,7 +27,6 @@ describe("PracticeSettings", () => {
       instrument: "piano",
       repeatedNotes: "sometimes",
       notesPerQuestion: 1,
-      startOnDo: true,
       weightWeakNotes: false,
     });
   });
@@ -47,7 +46,6 @@ describe("PracticeSettings", () => {
       instrument: "synth",
       repeatedNotes: "anyTime",
       notesPerQuestion: 5,
-      startOnDo: false,
       weightWeakNotes: true,
     };
     expect(parsePracticeSettings(JSON.parse(JSON.stringify(settings)))).toEqual(settings);
@@ -69,7 +67,6 @@ describe("PracticeSettings", () => {
       instrument: "piano",
       repeatedNotes: "sometimes",
       notesPerQuestion: 1,
-      startOnDo: true,
       weightWeakNotes: false,
     });
   });
@@ -138,10 +135,15 @@ describe("PracticeSettings", () => {
     expect(parsed.instrument).toBe("piano");
   });
 
-  it("asks one note per question, starting melodies on do, for settings saved without them", () => {
+  it("asks one note per question for settings saved without them", () => {
     const parsed = parsePracticeSettings({ noteSetID: "diatonic", labelStyles: ["number"], noteDuration: 0.5 });
     expect(parsed.notesPerQuestion).toBe(1);
-    expect(parsed.startOnDo).toBe(true);
+  });
+
+  it("ignores a Start on do setting saved before it was removed", () => {
+    const parsed = parsePracticeSettings({ noteSetID: "diatonic", labelStyles: ["number"], noteDuration: 0.5, startOnDo: false });
+    expect(parsed).not.toHaveProperty("startOnDo");
+    expect(parsed.notesPerQuestion).toBe(1);
   });
 
   it("ignores the Exercise menu's settings from before one exercise type", () => {
@@ -194,7 +196,6 @@ describe("PracticeSettings", () => {
     expect(() => parsePracticeSettings({ ...valid, notesPerQuestion: 0 })).toThrow();
     expect(() => parsePracticeSettings({ ...valid, notesPerQuestion: 7 })).toThrow();
     expect(() => parsePracticeSettings({ ...valid, notesPerQuestion: 2.5 })).toThrow();
-    expect(() => parsePracticeSettings({ ...valid, startOnDo: "yes" })).toThrow();
     expect(() => parsePracticeSettings({ ...valid, weightWeakNotes: "on" })).toThrow();
   });
 });

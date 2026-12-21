@@ -31,7 +31,7 @@ The pieces that carry over are the exercise identity idea (practice counts where
 | **Unit** | A heading that groups courses, for display only | "The tonic triad" |
 | **Course** | A learning objective, the tones it works with, the exercises that serve it, and how it is passed | "Hear do and sol" |
 | **Exercise type** | A kind of task: how an item is generated, played, answered and graded. Written in code | Melodic dictation |
-| **Exercise** | An exercise type with its parameters and a difficulty, as used in a course | Dictation, 3 notes from do, mi, sol, after a cadence, difficulty 3 |
+| **Exercise** | An exercise type with its parameters and a difficulty, as used in a course | Dictation, 3 notes of do, mi, sol, after a cadence, difficulty 3 |
 | **Item** | One generated question of an exercise | The melody mi, sol, do in E♭ |
 | **Attempt** | A learner's answer to an item, with its result | Answered mi, sol, mi: 2 of 3 notes right |
 | **Mastery** | Whether the learner is reliably good at one exercise now, judged from recent attempts | Mastered on 20 Dec |
@@ -46,7 +46,7 @@ Each type is a small module behind one interface, so a new type touches one file
 | --- | --- | --- | --- | --- |
 | **Identify** (today's exercise) | A cadence or a drone, then one tone | The tone's degree, one key press | Right or wrong | `tones`, `context` (cadence or drone), `cadence` type, `range` |
 | **Resolve** | A cadence, then one tone | The tone, then each step to do, as the app already plays after an answer (fa: fa, mi, re, do) | Per note; the item is right only if every note is | `tones`, `context`, `range` |
-| **Dictation** | A cadence, then a short melody | Each note of the melody, in order | Per note; the item is right only if every note is | `tones`, `length` (2–6), `shapes` (see [Melodies](#melodies)), `startOn` (do or any), `context`, `tempo` |
+| **Dictation** | A cadence, then a short melody | Each note of the melody, in order | Per note; the item is right only if every note is | `tones`, `length` (2–6), `shapes` (see [Melodies](#melodies)), `context`, `tempo` |
 | **Complete the arpeggio** | A cadence, then the first one or two notes of the I, IV or V arpeggio | The remaining notes, up to the top note | Per note | `chords` (I, IV, V), `given` (1 or 2), `direction` |
 | Later: **Which way does it lead?** | A cadence, then a tendency tone (ti, fa, le, fi …) | The note it resolves to | Right or wrong | `tones` |
 | Later: **Sing it back** | A cadence, then a tone | Sung, judged by pitch detection | Within a tolerance | as Identify |
@@ -124,7 +124,7 @@ Revised 21 Dec 2026. Naming a note and writing down a melody are the same task a
 - **Simpler screens.** One Replay button, no type names in course cards, and exercises named by what they ask for: "1 note", "3 notes", "2 notes · drone".
 - **The drone for melodies.** Melodies were cadence-only; now any length works over a drone.
 
-**The type.** One type, `dictation`, with these parameters: `tones`, `length` (1–6), `context` (cadence or drone), `cadenceFrequency`, `range`, and, from 2 notes, `shapes` and `startOn`.
+**The type.** One type, `dictation`, with these parameters: `tones`, `length` (1–6), `context` (cadence or drone), `cadenceFrequency`, `range`, and, from 2 notes, `shapes`.
 
 **Length 1 behaves exactly as Identify does today:**
 - **Generation:** the degree is picked by weight, then one of its octaves, so do in two octaves is asked no more often than other degrees. The same random seed gives the same questions.
@@ -143,9 +143,9 @@ At length 1 this is exactly today's Identify difficulty, so Classic levels and t
 
 **Free practice** shows "Notes per question" (1–6) in place of the Exercise menu. The Exercise menu returns when a second type exists. Saved settings carry over: Identify becomes 1 note, and Dictation keeps its length.
 
-**Course cards** list exercises as "1 note ★", "1 note · drone", "3 notes from do" and so on. There is one first-time introduction: "You'll hear the key, then a note or a short melody. Play what you heard."
+**Course cards** list exercises as "1 note ★", "1 note · drone", "3 notes" and so on. There is one first-time introduction: "You'll hear the key, then a note or a short melody. Play what you heard."
 
-As built in step 6 (21 Dec 2026): saved data from before step 6 is not carried over, since there were no learners yet (decided 21 Dec 2026). So the identity is `dictation|<notes>|len1|cadence|every|oneOctave` at one note, the same form as longer melodies without the start and shapes, not today's Identify string; attempts saved with type `identify` aren't read; the old free-practice settings and introduction flags are ignored. Generation, feedback, answering and difficulty at one note are as above, and Classic levels keeps its points. The question line reads "Play the note" or "Play the 3 notes". Free practice shows Notes per question (default 1) on its own row, with Start on do on a row below it from 2 notes. Course 4's 3-note melody is difficulty 3 (it was 4); no other Scale degrees difficulty changed.
+As built in step 6 (21 Dec 2026): saved data from before step 6 is not carried over, since there were no learners yet (decided 21 Dec 2026). So the identity is `dictation|<notes>|len1|cadence|every|oneOctave` at one note, the same form as longer melodies without the start and shapes, not today's Identify string; attempts saved with type `identify` aren't read; the old free-practice settings and introduction flags are ignored. Generation, feedback, answering and difficulty at one note are as above, and Classic levels keeps its points. The question line reads "Play the note" or "Play the 3 notes". Free practice shows Notes per question (default 1) on its own row. Course 4's 3-note melody is difficulty 3 (it was 4); no other Scale degrees difficulty changed.
 
 ## Courses and curricula
 
@@ -319,12 +319,12 @@ Dictation melodies are built from a few simple shapes, so they sound like music,
 | **Leap and return:** a leap, then a step back toward the start | do, sol, mi | do, la, sol |
 | **Chord outline:** tones of the I chord in the set | sol, mi, do | do, mi, sol |
 
-- The planner chooses a shape the exercise allows, uniformly, then a starting tone (do if `startOn` is do; otherwise weighted by the degree weights among starts that fit the shape), and fills the shape in. If no start fits, it tries another shape.
-- Degree weights apply to the start and to the free choices inside a shape, such as which way the leap goes. Repeat weighting applies between melodies, to the first note.
+- The planner chooses among every distinct melody the allowed shapes make from any start in the set, weighted by the degree weights (revised 21 Dec 2026; it first chose a shape, then a start). There is no start-on-do option: starting on do turns dictation into recognising intervals, which scale-degree training avoids.
+- A melody's weight is the mean degree weight of its notes. Repeat weighting counts the same way, since it is a degree weight.
 - A shape longer than `length` is cut; a shorter one is extended by repeating its last move or turning back.
 - Random notes within a maximum leap are not used.
 
-As built in step 4 (20 Dec 2026): a leap is two or more tones, in either direction. A run, arch or neighbour in a longer melody turns back at the edge of the set. Start on do means the lowest do, and any note if the set has no do. A chord outline is a run through the I chord tones present. The allowed shapes join the identity (`…|run+arch`) only when they aren't all five. The `tempo` parameter isn't built: notes follow the note length setting. Free practice always allows every shape, and offers only the length (2–6) and start on do.
+As built in step 4 (20 Dec 2026): a leap is two or more tones, in either direction. A run, arch or neighbour in a longer melody turns back at the edge of the set. A chord outline is a run through the I chord tones present. The allowed shapes join the identity (`…|run+arch`) only when they aren't all five. The `tempo` parameter isn't built: notes follow the note length setting. Free practice always allows every shape, and offers only the length (2–6). Revised 21 Dec 2026: choosing a shape first made leaps rarer than steps (with do, mi and sol, "do mi" came up four times as often as "do sol"), so melodies are now chosen among the distinct melodies, and `startOn` is removed.
 
 ### Settings per curriculum
 
@@ -349,7 +349,7 @@ These are part of what makes a teaching method. For example, one method might us
 | Course | Objective | Exercises (difficulty, ★ = core) | Points |
 | --- | --- | --- | --- |
 | 1 · Do, Sol | Tell do from sol after a cadence | Identify ★ (1); Dictation, 2 notes (1); Dictation, 3 notes (2) | 1 |
-| 2 · Mi | Recognise the tonic triad: do, mi, sol | Identify ★ (1); Identify over a drone (2); Dictation, 3 notes, starting on do (2); Complete the I arpeggio (2) | 1 |
+| 2 · Mi | Recognise the tonic triad: do, mi, sol | Identify ★ (1); Identify over a drone (2); Dictation, 3 notes (2); Complete the I arpeggio (2) | 1 |
 | 3 · Upper do | Hear the octave | Identify ★ (1); Dictation, 3 notes (2); Dictation, 4 notes (3) | 1 |
 | 4 · Re | Hear re and its pull down to do | Identify ★ (1); Resolve (2); Dictation, 3 notes (2) | 1 |
 | 5 · La | The major pentatonic | Identify ★ (2); Dictation, 4 notes (3); Identify over a drone (3) | 2 |
@@ -363,7 +363,7 @@ Later courses follow the same pattern through today's levels 8 to 13:
 
 Every course keeps Identify after a cadence as core. **Points vary by course** (decided 20 Dec 2026): courses 1 to 5 pass on Identify alone, and the other exercises reach the learner as stretch and review blocks. From Fa on, a course needs more: Resolve is core, and the points (5) need Identify and Resolve. Later courses need Identify plus at least one other exercise. Classic levels remains for learners who only want today's exercise.
 
-As built in step 5 (20 Dec 2026): courses 1 to 5 without Complete the I arpeggio and Resolve, which come with steps 6 and 7. Difficulties are the types' starting values, so every Dictation is one higher than in the table, since Dictation's starting difficulty is its length: course 1's melodies are 2 and 3, course 2's 3, course 3's 3 and 4, course 4's 4 (5 notes in the set), course 5's 5. Identify and the drone match the table. Points are as in the table and Identify alone still reaches them; with these values course 1's 2-note melody is its stretch exercise and the 3-note one is too hard until Identify is mastered. Dictation exercises allow every shape and start anywhere except course 2's ("starting on do"). Courses 6 to 13 are, until step 8, Classic levels 6 to 13 as Identify-only courses with the same exercises and points, so mastery is shared, and course 13 is still the drone course.
+As built in step 5 (20 Dec 2026): courses 1 to 5 without Complete the I arpeggio and Resolve, which come with steps 6 and 7. Difficulties are the types' starting values, so every Dictation is one higher than in the table, since Dictation's starting difficulty is its length: course 1's melodies are 2 and 3, course 2's 3, course 3's 3 and 4, course 4's 4 (5 notes in the set), course 5's 5. Identify and the drone match the table. Points are as in the table and Identify alone still reaches them; with these values course 1's 2-note melody is its stretch exercise and the 3-note one is too hard until Identify is mastered. Dictation exercises allow every shape and start anywhere (course 2's "starting on do" was dropped on 21 Dec 2026). Courses 6 to 13 are, until step 8, Classic levels 6 to 13 as Identify-only courses with the same exercises and points, so mastery is shared, and course 13 is still the drone course.
 
 ### A curriculum that changes nothing
 

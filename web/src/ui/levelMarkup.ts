@@ -40,13 +40,12 @@ export function courseTitle(curriculum: Curriculum, course: Course): string {
   return `Course ${courseNumber(curriculum, course)} · ${course.title}`;
 }
 
-/** A short name for the exercise in a course's list, by what it asks: "1 note", "1 note · drone", "3 notes from do". */
+/** A short name for the exercise in a course's list, by what it asks: "1 note", "1 note · drone", "3 notes". */
 export function exerciseName(exercise: Exercise): string {
   switch (exercise.type) {
     case "dictation": {
-      const { length, startOn, context } = exercise.params;
-      const fromDo = length > 1 && startOn === "do" ? " from do" : "";
-      return `${length} ${length === 1 ? "note" : "notes"}${fromDo}${context === "drone" ? " · drone" : ""}`;
+      const { length, context } = exercise.params;
+      return `${length} ${length === 1 ? "note" : "notes"}${context === "drone" ? " · drone" : ""}`;
     }
   }
 }

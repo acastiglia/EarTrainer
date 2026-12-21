@@ -29,8 +29,6 @@ export interface DictationParams {
   length: number;
   /** From 2 notes, the shapes a melody may take; an empty list allows only runs. Every shape if unset. */
   shapes?: readonly MelodyShape[];
-  /** From 2 notes: with "do", melodies start on the set's lowest do if it has one. Any note if unset. */
-  startOn?: "do" | "any";
   context: KeyContext;
   cadenceFrequency: CadenceFrequency;
   range: KeyboardRange;
@@ -91,37 +89,32 @@ function poolOf(tones: NoteSet, shape: MelodyShape): readonly PresetNote[] {
   return shape === "chordOutline" ? tones.notes.filter(({ degree }) => chordDegrees.includes(degree)) : tones.notes;
 }
 
-function startPositions(pool: readonly PresetNote[], startOn: DictationParams["startOn"] = "any"): number[] {
-  const lowestDo = pool.findIndex(({ degree }) => degree === ScaleDegree.one);
-  if (startOn === "do" && lowestDo >= 0) return [lowestDo];
-  return pool.map((_, position) => position);
-}
-
-function melodyInShape(shape: MelodyShape, params: DictationParams, { random, degreeWeights }: GenerationContext): PresetNote[] | undefined {
+/** Every melody `shape` makes from any start in the set. */
+function melodiesInShape(shape: MelodyShape, params: DictationParams): PresetNote[][] {
   const pool = poolOf(params.tones, shape);
-  if (pool.length < 2) return undefined;
-  const weightOf = (position: number): number => degreeWeights.get(pool[position].degree) ?? 1;
-  const walksFrom = (start: number): number[][] =>
+  if (pool.length < 2) return [];
+  return pool.flatMap((_, start) =>
     variants(shape, params.length, pool.length)
       .map((moves) => walk(start, moves, pool.length))
-      .filter((positions): positions is number[] => positions !== undefined);
-  const starts = startPositions(pool, params.startOn).filter((start) => walksFrom(start).length > 0);
-  if (starts.length === 0) return undefined;
-  const start = weightedElement(starts, weightOf, random);
-  const positions = weightedElement(walksFrom(start), ([, second]) => weightOf(second), random);
-  return positions.map((position) => pool[position]);
+      .filter((positions): positions is number[] => positions !== undefined)
+      .map((positions) => positions.map((position) => pool[position])),
+  );
 }
 
-/** A shape chosen uniformly from those allowed that fit the set; a run if none does, which always fits. */
-function melodyOf(params: DictationParams, context: GenerationContext): PresetNote[] {
-  const untried = allowedShapes(params);
-  while (untried.length > 0) {
-    const shape = randomElement(untried, context.random);
-    untried.splice(untried.indexOf(shape), 1);
-    const melody = melodyInShape(shape, params, context);
-    if (melody) return melody;
-  }
-  return melodyInShape("run", params, context)!;
+const melodyKey = (melody: readonly PresetNote[]): string => melody.map(({ degree, octave }) => `${degree}.${octave}`).join(",");
+
+/**
+ * Every distinct melody the allowed shapes make (runs if none fits), each chosen by the mean weight of its notes.
+ * Choosing among melodies, not shapes, keeps leaps as likely as steps: with do, mi and sol, every ordered pair of two
+ * different notes is equally likely, where choosing a shape first gave "do mi" four times as often as "do sol".
+ */
+function melodyOf(params: DictationParams, { random, degreeWeights }: GenerationContext): PresetNote[] {
+  const byKey = new Map<string, PresetNote[]>();
+  for (const shape of allowedShapes(params)) for (const melody of melodiesInShape(shape, params)) byKey.set(melodyKey(melody), melody);
+  if (byKey.size === 0) for (const melody of melodiesInShape("run", params)) byKey.set(melodyKey(melody), melody);
+  const weightOf = (melody: readonly PresetNote[]): number =>
+    melody.reduce((sum, { degree }) => sum + (degreeWeights.get(degree) ?? 1), 0) / melody.length;
+  return weightedElement([...byKey.values()], weightOf, random);
 }
 
 function allowedShapes({ shapes = melodyShapes }: DictationParams): MelodyShape[] {
@@ -171,19 +164,17 @@ function feedbackNotes(item: Item, noteDuration: number): NoteEvent[] {
 }
 
 /**
- * `dictation|<notes>|len3|startAny|cadence|every|oneOctave`, with the allowed shapes last when they aren't all five.
- * At one note, shapes and the start note don't apply, so they're left out: `dictation|<notes>|len1|cadence|…`.
+ * `dictation|<notes>|len3|cadence|every|oneOctave`, with the allowed shapes last when they aren't all five (from 2
+ * notes; shapes don't apply to one).
  */
 function identity(params: DictationParams): string {
-  const { tones, length, startOn = "any", context, cadenceFrequency, range } = params;
+  const { tones, length, context, cadenceFrequency, range } = params;
   const allowed = allowedShapes(params);
-  const melodyParts = length === 1 ? [] : [`start${startOn === "do" ? "Do" : "Any"}`];
   const shapeParts = length === 1 || allowed.length === melodyShapes.length ? [] : [allowed.join("+")];
   return [
     "dictation",
     notesIdentity(tones),
     `len${length}`,
-    ...melodyParts,
     context,
     cadenceFrequency,
     range,
