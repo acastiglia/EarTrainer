@@ -129,6 +129,16 @@ try {
     await shoot("progress");
     await page.getByRole("link", { name: "Settings" }).click();
     await shoot("settings");
+    await page.getByRole("link", { name: "Practice" }).click();
+    await page.getByRole("button", { name: "Done" }).click();
+    await page.locator("[data-role=exerciseType]").selectOption("dictation");
+    await page.getByRole("button", { name: "Start" }).click();
+    await page.getByText(/^Write down the/).waitFor();
+    await page.keyboard.press("a");
+    await shoot("dictation");
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Done" }).click();
+    await page.locator("[data-role=exerciseType]").selectOption("identify");
     await openPath(page, levelSixUnderway);
     await page.getByText("Course 6 · Fa", { exact: true }).waitFor();
     await shoot("path");

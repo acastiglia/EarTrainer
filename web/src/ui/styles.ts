@@ -208,6 +208,15 @@ li + li > .level-row { border-top: 1px solid var(--separator); }
 .header-actions select { min-width: 0; max-width: 100%; }
 button.secondary-button { background: none; border: 1px solid var(--separator); color: var(--secondary); }
 .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 12px; }
+.replay-row { display: flex; justify-content: center; gap: 8px; }
+.replay-button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 14px; border-radius: 20px; }
+.replay-icon { width: 16px; height: 16px; flex: none; }
+.session-progress { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; max-width: 360px; min-height: 20px; font-size: 14px; color: var(--secondary); font-variant-numeric: tabular-nums; }
+.progress-bar { display: flex; flex: 1; height: 6px; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--secondary) 25%, transparent); }
+.progress-bar span { display: block; height: 100%; transition: width 0.2s; }
+.progress-correct { background: var(--green); }
+.progress-missed { background: var(--red); }
+.streak { flex: none; padding: 1px 8px; border-radius: 10px; font-weight: 600; color: var(--orange); border: 1px solid var(--orange); }
 .score { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin: 0; font-size: 14px; color: var(--secondary); font-variant-numeric: tabular-nums; }
 .feedback { min-height: 44px; margin: 0; width: 100%; }
 .prompt { display: flex; align-items: center; justify-content: center; font-weight: 600; color: var(--secondary); }
@@ -247,6 +256,12 @@ button.secondary-button { background: none; border: 1px solid var(--separator); 
 .slot-correct { font-weight: 600; }
 .delete-button { flex: none; min-width: 44px; min-height: 56px; font-size: 20px; padding: 0 10px; }
 .verdict span { font-size: 14px; color: var(--secondary); }
+/* Short screens, such as an iPhone SE with Safari's bars: a shorter keyboard and tighter spacing, so a
+   question, its answer slots and the keyboard fit without scrolling. */
+@container (max-height: 520px) {
+  .keyboard-slot { height: max(36cqh, 160px); }
+  .question-panel { gap: 10px; }
+}
 
 piano-keyboard { display: block; }
 piano-keyboard svg { display: block; width: 100%; height: 100%; touch-action: manipulation; user-select: none; -webkit-user-select: none; }

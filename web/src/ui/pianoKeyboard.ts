@@ -29,7 +29,10 @@ export class PianoKeyboard extends HTMLElement {
   get labelStyles(): readonly DegreeLabelStyle[] { return this._labelStyles; }
   set labelStyles(value: readonly DegreeLabelStyle[]) { this._labelStyles = value; this.render(); }
 
-  /** Degrees in the exercise; keys for other degrees are dimmed. Undefined dims nothing. */
+  /**
+   * Degrees in the exercise; keys for other degrees are dimmed and unlabelled (their accessible names keep the
+   * labels), unless they are lit or answered. Undefined dims nothing and labels every key.
+   */
   get activeDegrees(): ReadonlySet<ScaleDegree> | undefined { return this._activeDegrees; }
   set activeDegrees(value: ReadonlySet<ScaleDegree> | undefined) { this._activeDegrees = value; this.render(); }
 
@@ -105,7 +108,7 @@ export class PianoKeyboard extends HTMLElement {
       `aria-label="${escapeHtml([...labels, pitchName(pitch)].join(", "))}">` +
       `<path class="base" d="${shape}"/>` +
       `<path class="fill" d="${shape}"/>` +
-      labels.map((label, index) => labelMarkup(label, index, labels.length, colour, isTonic, box)).join("") +
+      (isDimmed ? "" : labels.map((label, index) => labelMarkup(label, index, labels.length, colour, isTonic, box)).join("")) +
       `</g>`
     );
   }

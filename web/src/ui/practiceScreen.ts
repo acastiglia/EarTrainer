@@ -15,6 +15,15 @@ import type { DegreeLabelStyle, ExerciseTypeID, Key, NoteResult, NoteSet, Practi
 import { changeEvent } from "../app/contracts";
 import type { AppModelApi, PracticeSessionApi } from "../app/contracts";
 import type { PracticeMode } from "../app/storage";
+import {
+  exerciseTypeIntroductions,
+  minimumShownStreak,
+  replayButtons,
+  sessionProgressName,
+  sessionProgressText,
+  streakText,
+  stretchExplanation,
+} from "./explanations";
 import { escapeHtml } from "./html";
 import { courseNumber, courseTitle, levelCardMarkup, levelListMarkup, levelSummaryMarkup } from "./levelMarkup";
 import type { NoteSetEditor } from "./noteSetEditor";
@@ -103,11 +112,8 @@ export class PracticeScreen extends HTMLElement {
       headerMarkup(keyName(session.item.key), model, session) +
       exerciseLineMarkup(session) +
       introMarkup(model, session) +
-      `<div class="controls"><button data-action="replay-note">${isDictation(session) ? "Replay Melody" : "Replay Note"}</button>` +
-      `<button data-action="replay-key">Replay Key</button>` +
-      (model.settings.playKeyArpeggio ? `<button data-action="replay-arpeggio">Replay Arpeggio</button>` : "") +
-      `</div>` +
-      scoreMarkup(session) +
+      replayRowMarkup(session, model.settings.playKeyArpeggio) +
+      sessionProgressMarkup(session) +
       feedbackMarkup(session, model.settings.labelStyles) +
       (isOneNote(session) ? "" : answerEntryMarkup(session, model.settings.labelStyles)) +
       `</section>`
@@ -405,37 +411,60 @@ function headerMarkup(keyTitle: string, model: AppModelApi, session: PracticeSes
 function exerciseLineMarkup(session: PracticeSessionApi): string {
   if (!session.course) return "";
   const stretch = session.isStretch
-    ? ` <span class="stretch-tag" title="Harder than your current exercise">Stretch</span>` +
-      `<span class="visually-hidden">, harder than your current exercise</span>`
+    ? ` <span class="stretch-tag" title="${stretchExplanation}">Stretch</span>` +
+      `<span class="visually-hidden">, ${stretchExplanation.toLowerCase()}</span>`
     : "";
   return `<p class="exercise-line"><span class="exercise-instruction">${escapeHtml(session.instruction)}</span>${stretch}</p>`;
 }
 
 /** The first time the learner meets an exercise type, what it asks, until they dismiss it. */
-const typeIntroductions: Record<ExerciseTypeID, string> = {
-  identify: "You'll hear the key, then one note. Play the note you heard.",
-  dictation: "You'll hear the key, then a short melody. Play its notes in order; ⌫ clears the last one.",
-};
-
 function introMarkup(model: AppModelApi, session: PracticeSessionApi): string {
   const type = session.exerciseType;
   if (model.isExerciseTypeIntroduced(type)) return "";
   return (
-    `<div class="type-intro" role="note"><p>${escapeHtml(typeIntroductions[type])}</p>` +
+    `<div class="type-intro" role="note"><p>${escapeHtml(exerciseTypeIntroductions[type])}</p>` +
     `<button class="secondary-button" data-action="got-it" data-type="${type}">Got it</button></div>`
   );
 }
 
-function progressText({ questionNumber, questionCount }: PracticeSessionApi): string {
-  return questionCount === null ? `Question ${questionNumber}` : `Question ${questionNumber} of ${questionCount}`;
+const replayIcon =
+  `<svg class="replay-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">` +
+  `<path d="M3.5 9.5A4.75 4.75 0 1 0 5 4.4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>` +
+  `<path d="M5.6 1.6 5 4.4l2.8.6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+function replayButtonMarkup(action: string, { title, name }: { title: string; name: string }): string {
+  return `<button class="replay-button" data-action="${action}" aria-label="${name}">${replayIcon}<span>${title}</span></button>`;
 }
 
-function scoreMarkup(session: PracticeSessionApi): string {
-  const { correct, answered, streak } = session.score;
+/** One row of compact replay buttons: the note (or melody), the key, and the I chord when the arpeggio is on. */
+function replayRowMarkup(session: PracticeSessionApi, playsArpeggio: boolean): string {
   return (
-    `<p class="score"><span>${progressText(session)}</span>` +
-    `<span>${correct}/${answered} correct</span><span>Streak ${streak}</span></p>`
+    `<div class="replay-row" role="group" aria-label="Replay">` +
+    replayButtonMarkup("replay-note", isDictation(session) ? replayButtons.melody : replayButtons.note) +
+    replayButtonMarkup("replay-key", replayButtons.key) +
+    (playsArpeggio ? replayButtonMarkup("replay-arpeggio", replayButtons.chord) : "") +
+    `</div>`
   );
+}
+
+/**
+ * A thin bar through the session, green for right answers and red for missed ones, with the numbers as its
+ * spoken value; with no question limit, the question number instead. A streak shows once it is worth noticing.
+ */
+function sessionProgressMarkup(session: PracticeSessionApi): string {
+  const { questionNumber, questionCount } = session;
+  const { correct, answered, streak } = session.score;
+  const valueText = sessionProgressText(questionNumber, questionCount, correct);
+  const percent = (count: number) => (questionCount ? Math.min(100, (count / questionCount) * 100) : 0);
+  const progress =
+    questionCount === null
+      ? `<span class="progress-count" aria-label="${valueText}">Question ${questionNumber}</span>`
+      : `<div class="progress-bar" role="progressbar" aria-label="${sessionProgressName}" aria-valuemin="0" ` +
+        `aria-valuemax="${questionCount}" aria-valuenow="${answered}" aria-valuetext="${valueText}">` +
+        `<span class="progress-correct" style="width:${percent(correct)}%"></span>` +
+        `<span class="progress-missed" style="width:${percent(answered - correct)}%"></span></div>`;
+  const streakBadge = streak >= minimumShownStreak ? `<span class="streak">${streakText(streak)}</span>` : "";
+  return `<div class="session-progress">${progress}${streakBadge}</div>`;
 }
 
 function nextLabel({ questionNumber, questionCount }: PracticeSessionApi): string {
