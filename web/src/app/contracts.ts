@@ -25,8 +25,13 @@ export const changeEvent = "change";
 
 export interface Player {
   unlock(): Promise<void>;
+  /** Plays the events in place of the ones playing; a drone keeps sounding. */
   play(events: readonly NoteEvent[]): void;
+  /** Stops the events playing; a drone keeps sounding. */
   stop(): void;
+  /** Sounds a steady drone of `pitches` at `level`, under whatever plays, until `stopDrone`; replaces any drone. */
+  startDrone(pitches: readonly Pitch[], level: number): void;
+  stopDrone(): void;
   /** Replaces the audio output with a new one, from a tap, for when the sound has stopped. */
   restart(): Promise<void>;
   /** The audio output's state in a few words, shown after Restart audio to help diagnose silence. */
@@ -111,6 +116,8 @@ export interface PracticeSessionApi extends EventTarget {
   end(): void;
   reset(): void;
   replayContext(): void;
+  /** Leaving the Practice tab silences the session, drone included; coming back sounds the question's drone again. */
+  setShown(isShown: boolean): void;
   replayNote(): void;
   replayArpeggio(): void;
   answer(pitch: Pitch): void;
