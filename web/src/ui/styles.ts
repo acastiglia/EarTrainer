@@ -254,7 +254,6 @@ button.secondary-button { background: none; border: 1px solid var(--separator); 
 .slot.correct .slot-mark { color: var(--green); }
 .slot.wrong .slot-mark { color: var(--red); }
 .slot-correct { font-weight: 600; }
-.delete-button { flex: none; min-width: 44px; min-height: 56px; font-size: 20px; padding: 0 10px; }
 .verdict span { font-size: 14px; color: var(--secondary); }
 /* Short screens, such as an iPhone SE with Safari's bars: a shorter keyboard and tighter spacing, so a
    question, its answer slots and the keyboard fit without scrolling. */

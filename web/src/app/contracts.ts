@@ -114,8 +114,6 @@ export interface PracticeSessionApi extends EventTarget {
   replayNote(): void;
   replayArpeggio(): void;
   answer(pitch: Pitch): void;
-  /** Clears the last filled slot; does nothing when none is filled or the item is answered. */
-  deleteLast(): void;
 }
 
 export type { DegreeRecord, SessionOutcome };

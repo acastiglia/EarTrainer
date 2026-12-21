@@ -30,7 +30,7 @@ The approach follows the one popularised by Functional Ear Trainer: a cadence se
 - Keys can be labelled with any combination of solfège syllables, scale degree numbers or note names.
 - At the end of a session, a summary that compares it with your recent sessions of the same notes, marks a personal best and lists the degrees that recently got better or worse. A Progress screen shows lifetime accuracy per degree and your most common mix-ups.
 - A recorded grand piano (see [Credits](#credits)), with a small built-in synthesizer as the fallback while the samples load, and as a choice under Settings.
-- Computer keyboard shortcuts: the A–K row plays piano notes, Space replays the note, Backspace deletes the last note of a melody, Return moves to the next question and Escape ends the session.
+- Computer keyboard shortcuts: the A–K row plays piano notes, Space replays the note, Return moves to the next question and Escape ends the session.
 - Everything is stored in your browser; there is no account and nothing is sent anywhere.
 
 ### Native app (iPhone, iPad, Mac)

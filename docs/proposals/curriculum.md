@@ -57,7 +57,7 @@ Each type is a small module behind one interface, so a new type touches one file
 - **Identify and Resolve:** the resolution to do plays, as now.
 - **Dictation and Complete the arpeggio:** the correct notes light up in order and play back. A wrong slot is marked, and its correct note is named.
 
-**Answer entry for several notes.** The question shows one slot per note. Each key press fills the next slot. A Delete key (Backspace on the typing keyboard) clears the last slot. The answer is checked when the last slot fills, with no Submit button, as the one-note answer works today. Replays work as now: the prompt again, or only the melody.
+**Answer entry for several notes.** The question shows one slot per note. Each key press fills the next slot, with no undo (the Delete key, built in step 4, was removed on 21 Dec 2026). The answer is checked when the last slot fills, with no Submit button, as the one-note answer works today. Replays work as now: the prompt again, or only the melody.
 
 ### The interface
 
@@ -129,7 +129,7 @@ Revised 21 Dec 2026. Naming a note and writing down a melody are the same task a
 **Length 1 behaves exactly as Identify does today:**
 - **Generation:** the degree is picked by weight, then one of its octaves, so do in two octaves is asked no more often than other degrees. The same random seed gives the same questions.
 - **Feedback:** the note resolves stepwise to do, as now. From 2 notes, the melody plays back.
-- **Answering:** one key press answers, with no slots and no Delete key. From 2 notes, slots and Delete appear.
+- **Answering:** one key press answers, with no slots. From 2 notes, slots appear.
 - **Identity:** today's Identify string, `0.0,4.0,7.0|cadence|every|oneOctave`. Shapes and start note don't apply, so they aren't part of it. Past answers and mastered exercises keep counting with no migration.
 - **Records:** attempts saved with type `identify` are read as one-note melodies. New attempts are saved as `dictation`.
 

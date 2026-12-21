@@ -924,12 +924,12 @@ describe("practice-screen on the path", () => {
       expect(model.updates).toEqual([{ notesPerQuestion: 5 }, {}]);
     });
 
-    it("shows the prompt, empty slots and a disabled Delete button", () => {
+    it("shows the prompt and empty slots, with no Delete button", () => {
       const { screen } = melodySetup();
       expect(screen.querySelector(".feedback")!.textContent).toBe("Play the notes in order");
       expect(slots(screen)).toHaveLength(3);
       expect(slots(screen).every((slot) => slot.classList.contains("empty"))).toBe(true);
-      expect(screen.querySelector<HTMLButtonElement>("[aria-label='Delete last note']")!.disabled).toBe(true);
+      expect(screen.querySelector("[aria-label='Delete last note']")).toBeNull();
       expect(named(screen, "Replay the melody")!.textContent).toBe("Replay");
       expect(screen.querySelector("[role=progressbar]")).not.toBeNull();
       expect(screen.querySelector("[data-action=next]")).toBeNull();
@@ -940,19 +940,9 @@ describe("practice-screen on the path", () => {
       session.answerSlots = [4, undefined, undefined];
       session.changed();
       expect(slots(screen)[0].textContent).toBe("mi");
-      expect(screen.querySelector<HTMLButtonElement>("[aria-label='Delete last note']")!.disabled).toBe(false);
       model.settings = { ...model.settings, labelStyles: ["solfege", "number"] };
       model.updateSettings({});
       expect(slots(screen)[0].textContent).toBe("mi3");
-    });
-
-    it("deletes the last note with the button and with Backspace", () => {
-      const { session, screen } = melodySetup();
-      session.answerSlots = [0, undefined, undefined];
-      session.changed();
-      screen.querySelector<HTMLButtonElement>("[aria-label='Delete last note']")!.click();
-      press("Backspace");
-      expect(session.deleteLastCalls).toBe(2);
     });
 
     it("marks each note right or wrong after the answer, naming the right note", () => {
@@ -970,7 +960,6 @@ describe("practice-screen on the path", () => {
       expect(screen.querySelector(".verdict")!.textContent).toContain("Not quite");
       expect(screen.querySelector(".verdict")!.textContent).toContain("The melody was do, mi, sol");
       expect(screen.querySelector(".feedback")!.getAttribute("role")).toBe("status");
-      expect(screen.querySelector<HTMLButtonElement>("[aria-label='Delete last note']")!.disabled).toBe(true);
       expect(screen.querySelector("[data-action=next]")).not.toBeNull();
     });
 

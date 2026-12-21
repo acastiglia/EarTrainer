@@ -264,13 +264,6 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     return [noteEvent([last], 0, duration), ...feedback.map((event) => shiftedEvent(event, duration + lastNotePause))];
   }
 
-  /** Clears the last filled slot; nothing happens once the item is answered. */
-  deleteLast(): void {
-    if (this.isAnswered || this.answeredPitches.length === 0) return;
-    this.answeredPitches.pop();
-    this.notify();
-  }
-
   private playPitch(pitch: Pitch): void {
     const event = noteEvent([pitch], 0, 1.5 * this.model.settings.noteDuration);
     this.cancelLighting();

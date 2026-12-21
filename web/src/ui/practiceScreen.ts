@@ -133,7 +133,6 @@ export class PracticeScreen extends HTMLElement {
     if (action === "restart") void this.start(true);
     if (action === "done") this._session?.reset();
     if (action === "end") this._session?.end();
-    if (action === "delete-last") this._session?.deleteLast();
     if (action === "replay-note") this._session?.replayNote();
     if (action === "replay-key") this._session?.replayContext();
     if (action === "replay-arpeggio") this._session?.replayArpeggio();
@@ -219,8 +218,6 @@ export class PracticeScreen extends HTMLElement {
       session.replayNote();
     } else if (event.key === "Escape") {
       session.end();
-    } else if (event.key === "Backspace") {
-      session.deleteLast();
     } else if (event.key === "Enter") {
       if (!session.isAnswered) return;
       session.next();
@@ -505,12 +502,8 @@ function slotMarkup(session: PracticeSessionApi, index: number, styles: readonly
   );
 }
 
-/** One slot per note of the melody, and the button that clears the last one filled. */
+/** One slot per note of the melody. There's no undo: each key press is part of the answer. */
 function answerEntryMarkup(session: PracticeSessionApi, styles: readonly DegreeLabelStyle[]): string {
   const slots = session.item.expected.map((_, index) => slotMarkup(session, index, styles)).join("");
-  const canDelete = !session.isAnswered && session.answerSlots.some((slot) => slot !== undefined);
-  return (
-    `<div class="answer-entry"><ol class="answer-slots" aria-label="Your answer">${slots}</ol>` +
-    `<button class="delete-button" data-action="delete-last" aria-label="Delete last note"${canDelete ? "" : " disabled"}>⌫</button></div>`
-  );
+  return `<div class="answer-entry"><ol class="answer-slots" aria-label="Your answer">${slots}</ol></div>`;
 }
