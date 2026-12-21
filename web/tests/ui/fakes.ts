@@ -52,6 +52,7 @@ export class FakeModel extends EventTarget implements AppModelApi {
     play: (events: readonly NoteEvent[]) => { this.played.push(events); },
     stop: () => { this.stopCalls += 1; },
     restart: async () => { this.restartCalls += 1; },
+    status: "running · 48 kHz · 2 made",
   };
 
   /** On `curriculumID`, Scale degrees by default, as for a new learner. */

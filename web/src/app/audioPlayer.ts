@@ -4,6 +4,52 @@ import type { Player } from "./contracts";
 
 export type AudioContextFactory = () => AudioContext;
 
+/** Safari's `navigator.audioSession` (iOS 17+): how the page's audio mixes with other apps and the silent switch. */
+export interface AudioSessionLike {
+  type: string;
+  readonly state?: string;
+}
+
+/** Plays a moment of silence through a media element, which makes iOS reactivate the page's audio session. */
+export type MediaKick = () => void;
+
+function browserAudioSession(): AudioSessionLike | undefined {
+  if (typeof navigator === "undefined" || !("audioSession" in navigator)) return undefined;
+  return (navigator as Navigator & { audioSession: AudioSessionLike }).audioSession;
+}
+
+/** A tenth of a second of 8-bit silence as a WAV data URL. */
+function silentWavURL(): string {
+  const samples = 800;
+  const bytes = new Uint8Array(44 + samples);
+  const view = new DataView(bytes.buffer);
+  const text = (offset: number, value: string) => [...value].forEach((char, i) => view.setUint8(offset + i, char.charCodeAt(0)));
+  text(0, "RIFF");
+  view.setUint32(4, 36 + samples, true);
+  text(8, "WAVEfmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true); // PCM
+  view.setUint16(22, 1, true); // mono
+  view.setUint32(24, 8000, true);
+  view.setUint32(28, 8000, true);
+  view.setUint16(32, 1, true);
+  view.setUint16(34, 8, true);
+  text(36, "data");
+  view.setUint32(40, samples, true);
+  bytes.fill(128, 44);
+  return `data:audio/wav;base64,${btoa(String.fromCharCode(...bytes))}`;
+}
+
+function browserMediaKick(): MediaKick | undefined {
+  if (typeof Audio === "undefined") return undefined;
+  let element: HTMLAudioElement | undefined;
+  return () => {
+    element ??= new Audio(silentWavURL());
+    element.currentTime = 0;
+    void element.play().catch(() => undefined);
+  };
+}
+
 /** The page events the player listens to: leaving the page, and the gestures that may start audio. */
 export type PageEvent = "visibilitychange" | "pagehide" | "pointerup" | "touchend" | "keydown";
 
@@ -29,6 +75,9 @@ const gestureEvents: readonly PageEvent[] = ["pointerup", "touchend", "keydown"]
  *   running, synchronously inside that gesture.
  * - `unlock` and every `play` do the same, and a context still not running after a resume asked
  *   for from a play is replaced on the next one.
+ * Replacing the context is not always enough: iOS can also leave the page's audio session inactive, so that even a
+ * new, running context is silent. So every replacement also resets the session type (off "playback" and back) and plays
+ * a moment of silence through a media element, both of which make iOS reactivate the session, inside the gesture.
  */
 export class AudioPlayer implements Player {
   /** The piano plays only once its samples are loaded; until then, and for "synth", the synthesizer plays. */
@@ -42,6 +91,8 @@ export class AudioPlayer implements Player {
     private readonly createContext: AudioContextFactory = () => new AudioContext(),
     private readonly synth = new ToneRenderer(),
     page: PageLifecycle | undefined = typeof document === "undefined" ? undefined : document,
+    private readonly session: AudioSessionLike | undefined = browserAudioSession(),
+    private readonly kickMedia: MediaKick | undefined = browserMediaKick(),
   ) {
     const markIfHidden = () => {
       if (page?.visibilityState === "hidden") this.leavePage();
@@ -54,20 +105,30 @@ export class AudioPlayer implements Player {
     for (const type of gestureEvents) page?.addEventListener(type, wakeOnGesture, { capture: true, passive: true });
   }
 
+  /** How many contexts have been made, for the status line. */
+  private contextsMade = 0;
+
   async unlock(): Promise<void> {
-    if (typeof navigator !== "undefined" && "audioSession" in navigator) {
-      (navigator as Navigator & { audioSession: { type: string } }).audioSession.type = "playback";
-    }
-    this.context ??= this.watch(this.createContext());
+    if (this.session) this.session.type = "playback";
+    this.context ??= this.newContext();
     await this.wake();
   }
 
-  /** Stops playing and replaces the context, inside the calling gesture; creates one if there is none yet. */
+  /** Stops playing and replaces the context and reactivates the audio session, inside the calling gesture. */
   async restart(): Promise<void> {
     this.stop();
     if (!this.context) return this.unlock();
     this.needsNewContext = true;
     await this.wake();
+  }
+
+  /** The audio output's state in a few words, to show after Restart audio: "running · 48 kHz · session playback, active". */
+  get status(): string {
+    const context = this.context;
+    if (!context) return "not started";
+    const parts = [String(context.state), `${Math.round(context.sampleRate / 1000)} kHz`, `${this.contextsMade} made`];
+    if (this.session) parts.push(`session ${this.session.type}${this.session.state ? `, ${this.session.state}` : ""}`);
+    return parts.join(" · ");
   }
 
   usePianoSamples(samples: PianoSamples): void {
@@ -107,6 +168,20 @@ export class AudioPlayer implements Player {
     if (this.context) this.needsNewContext = true;
   }
 
+  private newContext(): AudioContext {
+    this.contextsMade += 1;
+    return this.watch(this.createContext());
+  }
+
+  /** Resets the session type and plays silence through a media element, so iOS reactivates the page's audio session. */
+  private reactivateSession(): void {
+    if (this.session) {
+      this.session.type = "auto";
+      this.session.type = "playback";
+    }
+    this.kickMedia?.();
+  }
+
   /** A context the browser interrupts or suspends (iOS on a call, Siri, another app's audio) is replaced, as on leaving. */
   private watch(context: AudioContext): AudioContext {
     context.addEventListener?.("statechange", () => {
@@ -129,7 +204,8 @@ export class AudioPlayer implements Player {
     if (!this.context) return;
     if (this.needsNewContext || this.context.state === "closed") {
       const old = this.context;
-      this.context = this.watch(this.createContext());
+      this.reactivateSession();
+      this.context = this.newContext();
       this.needsNewContext = false;
       if (old.state !== "closed") void old.close().catch(() => undefined);
     }
