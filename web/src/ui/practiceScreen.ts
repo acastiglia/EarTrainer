@@ -1,7 +1,10 @@
 import {
   allKeys,
   builtInNoteSets,
+  contextChoiceTitle,
+  contextChoices,
   degreeLabel,
+  isContextChoice,
   isCustomNoteSetID,
   keyName,
   keyboardPitches,
@@ -258,6 +261,7 @@ function isInProgress(session: PracticeSessionApi): boolean {
 function settingsChange(role: string | undefined, value: string): Partial<PracticeSettings> | undefined {
   if (role === "practiceKey") return { practiceKey: value === "random" ? "random" : Number(value) };
   if (role === "notesPerQuestion") return { notesPerQuestion: Number(value) };
+  if (role === "context" && isContextChoice(value)) return { context: value };
   if (role === "questionCount") return { questionCount: value === "unlimited" ? null : Number(value) };
   return undefined;
 }
@@ -318,12 +322,19 @@ function modeSwitchMarkup(selected: PracticeMode): string {
   return `<div class="mode-switch" role="group" aria-label="Practice mode">${buttons}</div>`;
 }
 
-/** Notes per question. Every exercise is a melody for now; a second exercise type would bring back an Exercise menu above it. */
+/**
+ * Notes per question and the key's context. Every exercise is a melody for now; a second exercise type would bring
+ * back an Exercise menu above them.
+ */
 function exerciseRows(model: AppModelApi): string {
-  const { notesPerQuestion } = model.settings;
+  const { notesPerQuestion, context } = model.settings;
   const counts = Array.from({ length: maxDictationLength - minDictationLength + 1 }, (_, index) => String(minDictationLength + index));
   const options = optionsMarkup(counts.map((count) => [count, count] as const), String(notesPerQuestion));
-  return `<label class="row"><span>Notes per question</span><select data-role="notesPerQuestion">${options}</select></label>`;
+  const contexts = optionsMarkup(contextChoices.map((choice) => [choice, contextChoiceTitle(choice)] as const), context);
+  return (
+    `<label class="row"><span>Notes per question</span><select data-role="notesPerQuestion">${options}</select></label>` +
+    `<label class="row"><span>Key context</span><select data-role="context">${contexts}</select></label>`
+  );
 }
 
 function startMarkup(model: AppModelApi): string {

@@ -1,7 +1,7 @@
 import { droneHold } from "../drone";
 import { notesIdentity } from "../exercise";
 import type { CadenceFrequency } from "../exercise";
-import type { KeyContext } from "../keyContext";
+import type { ContextChoice, KeyContext } from "../keyContext";
 import type { KeyboardRange } from "../keyboard";
 import type { PresetNote } from "../labels";
 import { noteEvent } from "../noteEvent";
@@ -199,6 +199,17 @@ function identity(params: DictationParams): string {
     ...shapeParts,
     ...(resolves(params) ? [] : ["noResolve"]),
   ].join("|");
+}
+
+/**
+ * A dictation identity with its context part (`cadence` or `drone`) replaced by `context`: with "random", the identity
+ * of a free practice session whose blocks drew their context, so its sessions compare with each other and the session
+ * isn't split each time the context changes.
+ */
+export function identityWithContext(identity: string, context: ContextChoice): string {
+  const parts = identity.split("|");
+  parts[3] = context;
+  return parts.join("|");
 }
 
 /**

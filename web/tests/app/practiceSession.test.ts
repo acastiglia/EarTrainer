@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ScaleDegree as D } from "../../src/core";
-import type { Course, Exercise, DictationParams, KeyContext, NoteEvent, RepeatedNotes, ScaleDegree } from "../../src/core";
+import type { ContextChoice, Course, Exercise, DictationParams, KeyContext, NoteEvent, RepeatedNotes, ScaleDegree } from "../../src/core";
 import {
   arpeggioEvents,
   arpeggioPromptEvents,
@@ -49,6 +49,12 @@ function promptOf(session: PracticeSession, context: KeyContext, noteDuration: n
   return dictation.promptEvents(session.item, paramsFor(context), { noteDuration, withArpeggio });
 }
 
+/** The tests ask a cadence or a drone, never "random", unless they say so. */
+function fixedContext(context: ContextChoice): KeyContext {
+  if (context === "random") throw new Error("a fixed context was expected");
+  return context;
+}
+
 function wrongPitch(session: PracticeSession) {
   return targetOf(session) + 1;
 }
@@ -63,7 +69,7 @@ describe("PracticeSession", () => {
     const { context, noteDuration } = model.settings;
     await session.start();
     await session.start();
-    expect(player.played).toEqual([promptOf(session, context, noteDuration)]);
+    expect(player.played).toEqual([promptOf(session, fixedContext(context), noteDuration)]);
     expect(session.hasStarted).toBe(true);
   });
 
@@ -73,8 +79,8 @@ describe("PracticeSession", () => {
     session.replayContext();
     session.replayNote();
     expect(player.played).toEqual([
-      contextEvents(session.item.key, context, noteDuration),
-      dictation.replayEvents(session.item, paramsFor(context), noteDuration),
+      contextEvents(session.item.key, fixedContext(context), noteDuration),
+      dictation.replayEvents(session.item, paramsFor(fixedContext(context)), noteDuration),
     ]);
   });
 
@@ -117,7 +123,7 @@ describe("PracticeSession", () => {
     session.answer(targetOf(session));
     const pitch = wrongPitch(session);
     session.answer(pitch);
-    const events = dictation.feedbackEvents(session.item, paramsFor(model.settings.context), model.settings.noteDuration);
+    const events = dictation.feedbackEvents(session.item, paramsFor(fixedContext(model.settings.context)), model.settings.noteDuration);
     vi.advanceTimersByTime(1.5 * model.settings.noteDuration * 1000 + 1);
     expect(session.litPitches.size).toBe(0);
     vi.advanceTimersByTime(events.at(-1)!.start * 1000 + 1000);
@@ -129,7 +135,7 @@ describe("PracticeSession", () => {
     // A wrong key, so each event lights different keys from the one before.
     const pressed = targetOf(session) + 1;
     session.answer(pressed);
-    const feedback = dictation.feedbackEvents(session.item, paramsFor(model.settings.context), model.settings.noteDuration);
+    const feedback = dictation.feedbackEvents(session.item, paramsFor(fixedContext(model.settings.context)), model.settings.noteDuration);
     const events = lastNoteThenFeedback(pressed, feedback, model.settings.noteDuration);
     expect(player.played[0]).toEqual(events);
     expect(events[0]!.pitches).toEqual([pressed]);
@@ -208,14 +214,14 @@ describe("PracticeSession", () => {
       model.updateSettings({ playKeyArpeggio: true });
       await session.start();
       const { context, noteDuration } = model.settings;
-      expect(player.played).toEqual([promptOf(session, context, noteDuration, true)]);
+      expect(player.played).toEqual([promptOf(session, fixedContext(context), noteDuration, true)]);
     });
 
     it("lights each arpeggio key as it sounds and clears them when it ends", async () => {
       const { session, model } = makeSession();
       model.updateSettings({ playKeyArpeggio: true, practiceKey: 0 });
       await session.start();
-      const arpeggio = arpeggioPromptEvents(session.item.key, model.settings.context, model.settings.noteDuration);
+      const arpeggio = arpeggioPromptEvents(session.item.key, fixedContext(model.settings.context), model.settings.noteDuration);
       let elapsed = 0;
       const at = (seconds: number) => {
         vi.advanceTimersByTime(seconds * 1000 - elapsed);
@@ -245,7 +251,7 @@ describe("PracticeSession", () => {
       }
       prompts.forEach((item, index) => {
         const isNewKey = index === 0 || item.key !== prompts[index - 1]!.key;
-        expect(player.played[index]).toEqual(dictation.promptEvents(item, paramsFor(context), { noteDuration, withArpeggio: isNewKey }));
+        expect(player.played[index]).toEqual(dictation.promptEvents(item, paramsFor(fixedContext(context)), { noteDuration, withArpeggio: isNewKey }));
       });
       expect(prompts.some((question, index) => index > 0 && question.key !== prompts[index - 1]!.key)).toBe(true);
     });
@@ -267,7 +273,7 @@ describe("PracticeSession", () => {
       const { session, model, player } = makeSession();
       await session.start();
       expect(player.played).toEqual([
-        promptOf(session, model.settings.context, model.settings.noteDuration, true),
+        promptOf(session, fixedContext(model.settings.context), model.settings.noteDuration, true),
       ]);
     });
 
@@ -275,7 +281,7 @@ describe("PracticeSession", () => {
       const { session, model, player } = makeSession();
       model.updateSettings({ playKeyArpeggio: false });
       await session.start();
-      expect(player.played).toEqual([promptOf(session, model.settings.context, model.settings.noteDuration)]);
+      expect(player.played).toEqual([promptOf(session, fixedContext(model.settings.context), model.settings.noteDuration)]);
     });
 
     it("stops lighting the arpeggio when the question is answered", async () => {
@@ -284,7 +290,7 @@ describe("PracticeSession", () => {
       await session.start();
       session.answer(targetOf(session));
       vi.advanceTimersByTime(60_000);
-      const resolution = dictation.feedbackEvents(session.item, paramsFor(model.settings.context), model.settings.noteDuration);
+      const resolution = dictation.feedbackEvents(session.item, paramsFor(fixedContext(model.settings.context)), model.settings.noteDuration);
       expect([...session.litPitches]).toEqual(resolution.at(-1)!.pitches);
     });
 
@@ -522,7 +528,7 @@ describe("session recording", () => {
     const promptLength = () => {
       const { context, noteDuration, playKeyArpeggio } = model.settings;
       const isFirst = session.questionNumber === 1;
-      return Math.max(...promptOf(session, context, noteDuration, playKeyArpeggio && isFirst).map(noteEventEnd));
+      return Math.max(...promptOf(session, fixedContext(context), noteDuration, playKeyArpeggio && isFirst).map(noteEventEnd));
     };
     return { model, session, storage, promptLength, advance: (seconds: number) => (now += seconds * 1000) };
   }
@@ -808,7 +814,7 @@ describe("dictation in free practice", () => {
   it("replays the melody alone, counting the replay", async () => {
     const { session, model, player } = await startDictation();
     session.replayNote();
-    const params = { tones: model.noteSet, length: 3, shapes: [], context: model.settings.context, cadenceFrequency: "every" as const, range: "oneOctave" as const };
+    const params = { tones: model.noteSet, length: 3, shapes: [], context: fixedContext(model.settings.context), cadenceFrequency: "every" as const, range: "oneOctave" as const };
     expect(player.played.at(-1)).toEqual(dictation.replayEvents(session.item, params, noteDuration(model)));
     session.answer(expectedPitches(session.item)[0]);
     expect(player.played.at(-1)).not.toEqual(dictation.replayEvents(session.item, params, noteDuration(model)));
@@ -1266,5 +1272,52 @@ describe("Scale degrees courses", () => {
     expect(record.settings).toMatchObject({ course: "scaleDegrees.1", curriculum: "scaleDegrees" });
     expect(model.sessionHistory.records).toEqual([record]);
     expect(session.masteredExercises).toEqual([]);
+  });
+});
+
+describe("a random key context in free practice", () => {
+  async function randomSession() {
+    const made = makeSession();
+    made.model.updateSettings({ context: "random", playKeyArpeggio: false, questionCount: null });
+    await made.session.start();
+    return made;
+  }
+
+  /** The context of each question asked, from its prompt: a drone prompt holds a sustained note. */
+  const contextsAsked = (player: FakePlayer) =>
+    player.played.map((events) => (events.some(({ isSustained }) => isSustained) ? "drone" : "cadence"));
+
+  it("draws a cadence or a drone for each block of five, both coming up", async () => {
+    const { session, player } = await randomSession();
+    for (let index = 1; index < 60; index++) session.next();
+    const contexts = contextsAsked(player);
+    expect(contexts).toHaveLength(60);
+    for (let block = 0; block < 12; block++) {
+      expect(new Set(contexts.slice(block * 5, block * 5 + 5)).size).toBe(1);
+    }
+    expect(new Set(contexts)).toEqual(new Set(["cadence", "drone"]));
+  });
+
+  it("records one session named for the random context, each attempt with its own context", async () => {
+    const { session, model } = await randomSession();
+    for (let index = 0; index < 40; index++) {
+      if (index > 0) session.next();
+      session.answer(targetOf(session));
+    }
+    session.end();
+    const record = session.sessionRecord!;
+    expect(model.sessionHistory.records).toEqual([record]);
+    expect(record.exercise).toBe("dictation|0.0,4.0,7.0|len1|random|every|oneOctave");
+    expect(record.settings.context).toBe("random");
+    expect(new Set(record.attempts.map(({ exercise }) => exercise.split("|")[3]))).toEqual(new Set(["cadence", "drone"]));
+  });
+
+  it("asks the chosen context alone when it isn't random", async () => {
+    const { session, model, player } = makeSession();
+    model.updateSettings({ context: "drone", playKeyArpeggio: false });
+    await session.start();
+    for (let index = 1; index < 20; index++) session.next();
+    expect(new Set(contextsAsked(player))).toEqual(new Set(["drone"]));
+    expect(session.sessionRecord).toBeUndefined();
   });
 });

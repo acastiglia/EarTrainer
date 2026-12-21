@@ -5,8 +5,8 @@ import type { ExerciseTypeID } from "./exercises/exerciseType";
 import { dictationDifficulty } from "./exercises/dictation";
 import { allKeys } from "./key";
 import type { Key } from "./key";
-import { isKeyContext } from "./keyContext";
-import type { KeyContext } from "./keyContext";
+import { isContextChoice } from "./keyContext";
+import type { ContextChoice } from "./keyContext";
 import { isKeyboardRange } from "./keyboard";
 import type { KeyboardRange } from "./keyboard";
 import type { PresetNote } from "./labels";
@@ -34,7 +34,8 @@ export interface NoteSetSnapshot {
 
 export interface SessionSettings {
   noteSet: NoteSetSnapshot;
-  context: KeyContext;
+  /** "random" for a free practice session whose blocks drew their context. */
+  context: ContextChoice;
   cadenceFrequency: CadenceFrequency;
   /** The keyboard shown during the session. */
   keyboardRange: KeyboardRange;
@@ -124,7 +125,7 @@ export function sessionAccuracy(record: SessionRecord): number | undefined {
 export function upgradedSessionRecord({ answers, ...record }: SessionRecordVersion1): SessionRecord {
   const { noteSet, context } = record.settings;
   const noteCount = new Set(noteSet.notes.map(({ degree, octave }) => `${degree}.${octave}`)).size;
-  const difficulty = dictationDifficulty(1, noteCount, context);
+  const difficulty = dictationDifficulty(1, noteCount, context === "drone" ? "drone" : "cadence");
   const attempts = answers.map(({ key, degree, octave, answered, replays, seconds }): Attempt => ({
     exercise: record.exercise,
     type: "dictation",
@@ -168,7 +169,7 @@ function isSessionSettings(value: unknown): value is SessionSettings {
   const isString = (text: unknown): text is string => typeof text === "string";
   return (
     isNoteSetSnapshot(noteSet) &&
-    isKeyContext(context) &&
+    isContextChoice(context) &&
     cadenceFrequencies.includes(cadenceFrequency as CadenceFrequency) &&
     isKeyboardRange(keyboardRange) &&
     isOptional(practiceKey, isKey) &&

@@ -7,7 +7,7 @@ const percent = (accuracy: number): string => `${Math.round(accuracy * 100)}%`;
 /** For example "Do, Re, Mi, Fa sessions with a cadence". */
 function exerciseText({ settings }: SessionRecord, count: number): string {
   const sessions = count === 1 ? "session" : "sessions";
-  const context = settings.context === "drone" ? "a drone" : "a cadence";
+  const context = { cadence: "a cadence", drone: "a drone", random: "a cadence or a drone" }[settings.context];
   return `${settings.noteSet.title} ${sessions} with ${context}`;
 }
 

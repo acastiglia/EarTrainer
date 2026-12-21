@@ -914,6 +914,26 @@ describe("practice-screen on the path", () => {
       expect(screen.querySelector("[data-role=notesPerQuestion]")).toBeNull();
     });
 
+    it("offers the key context on the free practice start card: cadence, drone or random", () => {
+      const { model, screen } = setup(false);
+      const select = () => screen.querySelector<HTMLSelectElement>("[data-role=context]")!;
+      expect(text(select().closest("label"))).toContain("Key context");
+      expect([...select().querySelectorAll("option")].map((option) => [option.value, option.textContent])).toEqual([
+        ["cadence", "Cadence"],
+        ["drone", "Drone"],
+        ["random", "Random"],
+      ]);
+      expect(select().querySelector<HTMLOptionElement>("option[selected]")!.value).toBe("cadence");
+      select().value = "random";
+      select().dispatchEvent(new Event("change", { bubbles: true }));
+      expect(model.updates).toEqual([{ context: "random" }]);
+    });
+
+    it("keeps the key context off the path, where courses choose it", () => {
+      const { screen } = setup(false, "path");
+      expect(screen.querySelector("[data-role=context]")).toBeNull();
+    });
+
     it("updates the notes per question from the start card", () => {
       const { model, screen } = setup(false);
       const count = screen.querySelector<HTMLSelectElement>("[data-role=notesPerQuestion]")!;

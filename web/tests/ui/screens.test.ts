@@ -130,7 +130,7 @@ describe("settings-screen", () => {
     const screen = settings(model);
     expect(checkedStyles(screen)).toEqual(["number", "noteName"]);
     expect(screen.querySelector<HTMLSelectElement>("[name=keyboardRange]")!.value).toBe("twoOctaves");
-    expect(screen.querySelector<HTMLSelectElement>("[name=context]")!.value).toBe("drone");
+    expect(screen.querySelector("[name=context]")).toBeNull();
     expect(screen.querySelector<HTMLSelectElement>("[name=instrument]")!.value).toBe("synth");
     expect(screen.querySelector("output")!.textContent).toBe("0.45");
   });
@@ -282,13 +282,12 @@ describe("settings-screen", () => {
     expect(model.updates).toEqual([{ labelStyles: [] }]);
   });
 
-  it("updates the keyboard range, context and note length through the model", () => {
+  it("updates the keyboard range and note length through the model", () => {
     const model = new FakeModel();
     const screen = settings(model);
     change(screen.querySelector("[name=keyboardRange]")!, "twoOctaves");
-    change(screen.querySelector("[name=context]")!, "drone");
     change(screen.querySelector("[name=noteDuration]")!, "0.8", "input");
-    expect(model.updates).toEqual([{ keyboardRange: "twoOctaves" }, { context: "drone" }, { noteDuration: 0.8 }]);
+    expect(model.updates).toEqual([{ keyboardRange: "twoOctaves" }, { noteDuration: 0.8 }]);
     expect(screen.querySelector("output")!.textContent).toBe("0.80");
   });
 

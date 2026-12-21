@@ -98,6 +98,15 @@ describe("exercise types", () => {
     expect(parseSessionRecord(json)).toBeUndefined();
   });
 
+  it("reads a free practice session with a random context, and no other context", () => {
+    const record = courseSessionRecord("old", builtInCurricula[0].courses[0], "2026-12-19T09:00:00.000Z", 3);
+    const json = JSON.parse(JSON.stringify(record));
+    json.settings.context = "random";
+    expect(parseSessionRecord(json)?.settings.context).toBe("random");
+    json.settings.context = "sometimes";
+    expect(parseSessionRecord(json)).toBeUndefined();
+  });
+
   it("runs another type through the planner and the session's exercise by its parameters alone", () => {
     // A second kind of task, here only in a test: sing back one fixed degree. The session and the planner reach a
     // type only through `ExerciseType<Params>`, so a new type needs its id in `ExerciseTypeID` and nothing else here.

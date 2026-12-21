@@ -12,6 +12,9 @@ import {
   dictation,
   exerciseChoices,
   exerciseIdentityOf,
+  identityWithContext,
+  keyContexts,
+  randomElement,
   melodyShapes,
   noteEvent,
   noteEventEnd,
@@ -94,14 +97,17 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   private advanceHandle: unknown;
   /** The key of the last question whose prompt was played, to spot a key change. */
   private promptedKey: Key | undefined;
+  /** Free practice's context for the current block: the setting's, or with "random", one drawn per block. */
+  private freeContext: KeyContext;
 
   constructor(
     private readonly model: AppModelApi,
-    random: RandomSource = systemRandomSource,
+    private readonly random: RandomSource = systemRandomSource,
     private readonly timers: Timers = systemTimers,
     private readonly clock: Clock = Date.now,
   ) {
     super();
+    this.freeContext = model.settings.context === "random" ? "cadence" : model.settings.context;
     this.recorder = new SessionRecorder(clock);
     this.planner = new Planner(defaultPlannerSettings.blockLength, random, model.settings.repeatedNotes);
     this.tones = model.noteSet;
@@ -320,9 +326,19 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     return this.courseExercise?.params.tones ?? this.model.noteSet;
   }
 
-  /** The exercise's context on the path, whatever the learner's setting. */
+  /** The exercise's context on the path, whatever the learner's setting; in free practice the block's. */
   private get context(): KeyContext {
-    return this.courseExercise?.params.context ?? this.model.settings.context;
+    return this.courseExercise?.params.context ?? this.freeContext;
+  }
+
+  /**
+   * The setting's context, or with "random" one of cadence and drone drawn at the start of each block, so the context
+   * changes with the key rather than every question. Call it before the item is generated.
+   */
+  private chooseFreeContext(): KeyContext {
+    const setting = this.model.settings.context;
+    if (setting !== "random") return setting;
+    return this.planner.startsBlock ? randomElement(keyContexts, this.random) : this.freeContext;
   }
 
   private countReplay(): void {
@@ -335,9 +351,15 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     if (previousPart) this.saveRecord(previousPart);
   }
 
-  /** A course session keeps its first core exercise's identity whichever exercise a block asks, so it isn't split. */
+  /**
+   * A course session keeps its first core exercise's identity whichever exercise a block asks, so it isn't split; a
+   * free practice session with a random context names the context "random", for the same reason.
+   */
   private get sessionExercise(): string {
-    if (this.course === undefined) return this.exercise.identity;
+    if (this.course === undefined) {
+      const isRandom = this.model.settings.context === "random";
+      return isRandom ? identityWithContext(this.exercise.identity, "random") : this.exercise.identity;
+    }
     return exerciseIdentityOf(coreExercises(this.course)[0] ?? this.course.exercises[0]);
   }
 
@@ -358,6 +380,7 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     this.choice = course === undefined ? undefined : this.planner.exerciseFor(() => this.exerciseChoices(course));
     this.tones = this.noteSet;
     this.planner.repeatedNotes = this.model.settings.repeatedNotes;
+    if (course === undefined) this.freeContext = this.chooseFreeContext();
     this.exercise = this.makeExercise();
     this.item = this.exercise.next(this.planner, this.degreeWeights());
   }
@@ -418,7 +441,7 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     const { fixedKey } = this.planner;
     return {
       noteSet: { id: noteSet.id, title: noteSet.title, notes: [...noteSet.notes] },
-      context: this.context,
+      context: this.course === undefined && this.model.settings.context === "random" ? "random" : this.context,
       cadenceFrequency: this.cadenceFrequency,
       keyboardRange: practiceKeyboardRange(keyboardRange, noteSet),
       ...(fixedKey === undefined ? {} : { practiceKey: fixedKey }),
