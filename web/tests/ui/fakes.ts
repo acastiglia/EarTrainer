@@ -44,12 +44,14 @@ export class FakeModel extends EventTarget implements AppModelApi {
   customNoteSets: NoteSet[] = [];
   played: (readonly NoteEvent[])[] = [];
   stopCalls = 0;
+  restartCalls = 0;
   introducedTypes: ExerciseTypeID[] = ["identify", "dictation"];
   practicePath: PracticePath;
   player = {
     unlock: async () => { this.unlockCalls += 1; },
     play: (events: readonly NoteEvent[]) => { this.played.push(events); },
     stop: () => { this.stopCalls += 1; },
+    restart: async () => { this.restartCalls += 1; },
   };
 
   /** On `curriculumID`, Scale degrees by default, as for a new learner. */

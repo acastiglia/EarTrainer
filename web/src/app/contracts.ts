@@ -27,6 +27,8 @@ export interface Player {
   unlock(): Promise<void>;
   play(events: readonly NoteEvent[]): void;
   stop(): void;
+  /** Replaces the audio output with a new one, from a tap, for when the sound has stopped. */
+  restart(): Promise<void>;
 }
 
 export interface AppModelApi extends EventTarget {
