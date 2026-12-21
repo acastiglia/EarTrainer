@@ -22,7 +22,7 @@ Design documents and project memory for Ear Trainer, written for both people and
 - [More instrument sounds](proposals/instrument-sounds.md): guitar, organ, voice and others from openly licensed samples, their licences and size, how they would be cut down, and the plan for Settings › Sound.
 - [Note set packs](proposals/note-set-packs.md): named collections of note sets (bluegrass, blues, pentatonic, modes, jazz chord tones, chord colours) that learners add from the Notes picker, without lengthening it.
 - [One codebase for every platform](proposals/platforms.md): making the web app installable and offline, wrapping it with Capacitor or Tauri for app stores and desktops if wanted, and freezing the SwiftUI app.
-- [Curricula, courses and exercise types](proposals/curriculum.md): courses with an objective and several exercise types (identify, resolve, dictation, complete the arpeggio), difficulty, mastery and a planner that weights what comes next; web only at first.
+- [Curricula, courses and exercise types](proposals/curriculum.md): courses with an objective and exercises that are all melodies of 1 to 6 notes (naming a note is the one-note melody), with room for other exercise types later, difficulty, mastery and a planner that weights what comes next; web only at first.
 
 The first two proposals began as shared Claude Docs; the copies here are the ones to read and change. Date each change to a decision, and record it in `memory/decisions.md` too.
 

@@ -133,7 +133,7 @@ Issues and pull requests are welcome at <https://github.com/acastiglia/EarTraine
 
 ## Roadmap
 
-Planned, and not yet available in the app: the rest of the curriculum work: the Resolve and Complete the arpeggio exercise types, Scale degrees courses 6 onward designed with them, and a Progress screen by course ([proposal](docs/proposals/curriculum.md)); more instrument sounds ([proposal](docs/proposals/instrument-sounds.md)); packs of ready-made note sets ([proposal](docs/proposals/note-set-packs.md)); and one codebase for every platform: an installable, offline web app, with app store and desktop builds from the same code if wanted, and the SwiftUI app frozen ([proposal](docs/proposals/platforms.md)). Later phases add minor keys, melodies, chord functions and progressions, and answering by MIDI controller or by singing. The [status](docs/memory/status.md) lists what is next.
+Planned, and not yet available in the app: the rest of the curriculum work: one kind of exercise, a melody of 1 to 6 notes after a cadence or over a drone (naming a note is the one-note melody), Scale degrees courses 6 onward, and a Progress screen by course ([proposal](docs/proposals/curriculum.md)); more instrument sounds ([proposal](docs/proposals/instrument-sounds.md)); packs of ready-made note sets ([proposal](docs/proposals/note-set-packs.md)); and one codebase for every platform: an installable, offline web app, with app store and desktop builds from the same code if wanted, and the SwiftUI app frozen ([proposal](docs/proposals/platforms.md)). Later phases add minor keys, melodies, chord functions and progressions, and answering by MIDI controller or by singing. The [status](docs/memory/status.md) lists what is next.
 
 ## License
 
