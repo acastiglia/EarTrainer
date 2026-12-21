@@ -248,7 +248,7 @@ function lastPractised(identity: string, history: SessionHistory, now: Date): st
   return sessions.at(-1)?.endedAt ?? now.toISOString();
 }
 
-/** The Major keys levels passed, as Classic levels courses passed with their Identify exercises mastered. */
+/** The Major keys levels passed, as Classic levels courses passed with their one-note exercises mastered. */
 function classicProgressFromPath(path: PathProgress, history: SessionHistory, now: Date): CurriculumProgress {
   const courses = classicLevels.courses.filter(({ id }) => path.passedLevelIDs.includes(id));
   const masteredExercises: Record<string, string> = {};

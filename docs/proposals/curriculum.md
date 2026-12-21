@@ -145,6 +145,8 @@ At length 1 this is exactly today's Identify difficulty, so Classic levels and t
 
 **Course cards** list exercises as "1 note ★", "1 note · drone", "3 notes from do" and so on. There is one first-time introduction: "You'll hear the key, then a note or a short melody. Play what you heard."
 
+As built in step 6 (21 Dec 2026): saved data from before step 6 is not carried over, since there were no learners yet (decided 21 Dec 2026). So the identity is `dictation|<notes>|len1|cadence|every|oneOctave` at one note, the same form as longer melodies without the start and shapes, not today's Identify string; attempts saved with type `identify` aren't read; the old free-practice settings and introduction flags are ignored. Generation, feedback, answering and difficulty at one note are as above, and Classic levels keeps its points. The question line reads "Play the note" or "Play the 3 notes". Free practice shows Notes per question (default 1) on its own row, with Start on do on a row below it from 2 notes. Course 4's 3-note melody is difficulty 3 (it was 4); no other Scale degrees difficulty changed.
+
 ## Courses and curricula
 
 ```ts

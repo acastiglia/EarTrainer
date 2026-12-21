@@ -1,8 +1,6 @@
 import type { ExerciseTypeID } from "../exercises/exerciseType";
 import { dictation, melodyShapes } from "../exercises/dictation";
 import type { DictationParams } from "../exercises/dictation";
-import { identify } from "../exercises/identify";
-import type { IdentifyParams } from "../exercises/identify";
 import type { PresetNote } from "../labels";
 import type { NoteSet } from "../noteSet";
 import type { ScaleDegree } from "../scaleDegree";
@@ -18,14 +16,15 @@ interface ExerciseOf<Type extends ExerciseTypeID, Params> {
   readonly core: boolean;
 }
 
-/** An exercise type with its parameters and a difficulty, as used in a course. */
-export type Exercise = ExerciseOf<"identify", IdentifyParams> | ExerciseOf<"dictation", DictationParams>;
+/**
+ * An exercise type with its parameters and a difficulty, as used in a course. One type for now; another joins as
+ * `| ExerciseOf<"sing", SingParams>`, with a case in each switch below.
+ */
+export type Exercise = ExerciseOf<"dictation", DictationParams>;
 
 /** The exercise type's identity of the exercise's parameters, shared by every course and free practice. */
 export function exerciseIdentityOf(exercise: Exercise): string {
   switch (exercise.type) {
-    case "identify":
-      return identify.identity(exercise.params);
     case "dictation":
       return dictation.identity(exercise.params);
   }
@@ -34,8 +33,6 @@ export function exerciseIdentityOf(exercise: Exercise): string {
 /** The degrees an item of the exercise can ask for. */
 export function exerciseDegrees(exercise: Exercise): readonly ScaleDegree[] {
   switch (exercise.type) {
-    case "identify":
-      return identify.degrees(exercise.params);
     case "dictation":
       return dictation.degrees(exercise.params);
   }
@@ -44,18 +41,14 @@ export function exerciseDegrees(exercise: Exercise): readonly ScaleDegree[] {
 /** The exercise type's starting difficulty for the exercise's parameters, which a course may override. */
 export function exerciseDefaultDifficulty(exercise: Exercise): number {
   switch (exercise.type) {
-    case "identify":
-      return identify.defaultDifficulty(exercise.params);
     case "dictation":
       return dictation.defaultDifficulty(exercise.params);
   }
 }
 
-/** What the learner is asked to do, such as "Write down the 3-note melody". */
+/** What the learner is asked to do, such as "Play the 3 notes". */
 export function exerciseInstruction(exercise: Exercise): string {
   switch (exercise.type) {
-    case "identify":
-      return identify.instruction(exercise.params);
     case "dictation":
       return dictation.instruction(exercise.params);
   }
@@ -64,16 +57,33 @@ export function exerciseInstruction(exercise: Exercise): string {
 /** The exercise's tones, and its type with every other parameter that changes what is heard. */
 export function splitExerciseTones(exercise: Exercise): { tones: NoteSet; otherParams: string } {
   switch (exercise.type) {
-    case "identify": {
-      const { tones, context, cadenceFrequency, range } = exercise.params;
-      return { tones, otherParams: [exercise.type, context, cadenceFrequency, range].join("|") };
-    }
     case "dictation": {
-      const { tones, length, shapes, startOn, context, cadenceFrequency, range } = exercise.params;
-      const allowed = melodyShapes.filter((shape) => shapes.includes(shape)).join("+");
-      return { tones, otherParams: [exercise.type, length, allowed, startOn, context, cadenceFrequency, range].join("|") };
+      const { tones, length, shapes = melodyShapes, startOn = "any", context, cadenceFrequency, range } = exercise.params;
+      // Shapes and the start note don't apply to one note.
+      const melody = length === 1 ? [] : [melodyShapes.filter((shape) => shapes.includes(shape)).join("+"), startOn];
+      return { tones, otherParams: [exercise.type, length, ...melody, context, cadenceFrequency, range].join("|") };
     }
   }
+}
+
+export interface MelodyExerciseOptions {
+  context?: DictationParams["context"];
+  cadenceFrequency?: DictationParams["cadenceFrequency"];
+  range?: DictationParams["range"];
+  startOn?: DictationParams["startOn"];
+  core?: boolean;
+}
+
+/**
+ * A melody of `length` of `tones`, every shape allowed, at its starting difficulty. Its id says what it asks:
+ * "dictation1", "dictation1Drone", "dictation3FromDo". By default after a cadence every question, from one octave,
+ * starting anywhere, not core.
+ */
+export function melodyExercise(tones: NoteSet, length: number, options: MelodyExerciseOptions = {}): Exercise {
+  const { context = "cadence", cadenceFrequency = "every", range = "oneOctave", startOn = "any", core = false } = options;
+  const params: DictationParams = { tones, length, context, cadenceFrequency, range, ...(length === 1 ? {} : { shapes: melodyShapes, startOn }) };
+  const id = `dictation${length}${length > 1 && startOn === "do" ? "FromDo" : ""}${context === "drone" ? "Drone" : ""}`;
+  return { id, type: "dictation", params, difficulty: dictation.defaultDifficulty(params), core };
 }
 
 export interface PassRule {

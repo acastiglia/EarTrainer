@@ -11,7 +11,7 @@ const degrees: readonly ScaleDegree[] = [D.one, D.three, D.five];
 function attempts(identity: string, degree: ScaleDegree, results: readonly boolean[]): Attempt[] {
   return results.map((correct) => ({
     exercise: identity,
-    type: "identify",
+    type: "dictation",
     difficulty: 1,
     key: 0,
     given: [],

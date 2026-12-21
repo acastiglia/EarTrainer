@@ -25,14 +25,12 @@ import { courseSessionRecord } from "./app/fakes";
 
 const courses = scaleDegrees.courses;
 
-/** Each exercise of the course as type, a short description of its parameters, difficulty and whether it is core. */
+/** Each exercise of the course as a short description of its parameters, difficulty and whether it is core. */
 function summary(course: Course): string[] {
   return course.exercises.map((exercise) => {
-    const parameters =
-      exercise.type === "identify"
-        ? exercise.params.context
-        : `${exercise.params.length} notes from ${exercise.params.startOn}, ${exercise.params.context}`;
-    return `${exercise.type} (${parameters}) ${exercise.difficulty}${exercise.core ? " core" : ""}`;
+    const { length, startOn, context } = exercise.params;
+    const start = length === 1 ? "" : ` from ${startOn}`;
+    return `${length}${start}, ${context}: ${exercise.difficulty}${exercise.core ? " core" : ""}`;
   });
 }
 
@@ -66,11 +64,11 @@ describe("Scale degrees: major keys", () => {
 
   it("gives courses 1 to 5 the proposal's exercises that exist yet, at the types' starting difficulties", () => {
     expect(courses.slice(0, 5).map(summary)).toEqual([
-      ["identify (cadence) 1 core", "dictation (2 notes from any, cadence) 2", "dictation (3 notes from any, cadence) 3"],
-      ["identify (cadence) 1 core", "identify (drone) 2", "dictation (3 notes from do, cadence) 3"],
-      ["identify (cadence) 1 core", "dictation (3 notes from any, cadence) 3", "dictation (4 notes from any, cadence) 4"],
-      ["identify (cadence) 1 core", "dictation (3 notes from any, cadence) 4"],
-      ["identify (cadence) 2 core", "dictation (4 notes from any, cadence) 5", "identify (drone) 3"],
+      ["1, cadence: 1 core", "2 from any, cadence: 2", "3 from any, cadence: 3"],
+      ["1, cadence: 1 core", "1, drone: 2", "3 from do, cadence: 3"],
+      ["1, cadence: 1 core", "3 from any, cadence: 3", "4 from any, cadence: 4"],
+      ["1, cadence: 1 core", "3 from any, cadence: 3"],
+      ["1, cadence: 2 core", "4 from any, cadence: 5", "1, drone: 3"],
     ]);
     expect(courses.slice(0, 5).map(({ pass }) => pass.points)).toEqual([1, 1, 1, 1, 2]);
   });
@@ -81,7 +79,7 @@ describe("Scale degrees: major keys", () => {
         expect(exercise.params.tones).toBe(course.tones);
         expect(exercise.params.cadenceFrequency).toBe("every");
         expect(exercise.params.range).toBe("oneOctave");
-        if (exercise.type === "dictation") expect(exercise.params.shapes).toEqual(melodyShapes);
+        if (exercise.params.length > 1) expect(exercise.params.shapes).toEqual(melodyShapes);
       }
     }
   });
@@ -98,23 +96,23 @@ describe("Scale degrees: major keys", () => {
     }
   });
 
-  it("makes Identify after a cadence the one core exercise of every course, enough on its own for the points", () => {
+  it("makes one note after a cadence the one core exercise of every course, enough on its own for the points", () => {
     for (const course of courses) {
       const [core, ...others] = coreExercises(course);
       expect(others).toEqual([]);
       expect(core).toBe(course.exercises[0]);
-      expect(core.type).toBe("identify");
+      expect(core.params).toMatchObject({ length: 1, context: course.id === "scaleDegrees.13" ? "drone" : "cadence" });
       expect(core.difficulty).toBeGreaterThanOrEqual(course.pass.points);
     }
   });
 
-  it("shares each course's Identify exercise with the Classic levels course of the same number", () => {
+  it("shares each course's one-note exercise with the Classic levels course of the same number", () => {
     for (const [index, course] of courses.entries()) {
       expect(exerciseIdentityOf(course.exercises[0])).toBe(exerciseIdentityOf(classicLevels.courses[index].exercises[0]));
     }
   });
 
-  it("keeps courses 6 onward as Classic levels' Identify-only courses for now, with the same points", () => {
+  it("keeps courses 6 onward as Classic levels' one-note courses for now, with the same points", () => {
     for (const [index, course] of courses.entries()) {
       if (index < 5) continue;
       const classic = classicLevels.courses[index];
@@ -129,14 +127,15 @@ describe("Scale degrees: major keys", () => {
   it("gives Dictation identities with its length and start, and its instruction", () => {
     const dictation = courses[1].exercises[2];
     expect(exerciseIdentityOf(dictation)).toBe("dictation|0.0,4.0,7.0|len3|startDo|cadence|every|oneOctave");
-    expect(exerciseInstruction(dictation)).toBe("Write down the 3-note melody");
-    expect(exerciseInstruction(courses[0].exercises[0])).toBe("Name the note");
+    expect(exerciseInstruction(dictation)).toBe("Play the 3 notes");
+    expect(exerciseInstruction(courses[0].exercises[0])).toBe("Play the note");
+    expect(exerciseIdentityOf(courses[1].exercises[1])).toBe("dictation|0.0,4.0,7.0|len1|drone|every|oneOctave");
   });
 
   it("offers Dictation from course 1, as a stretch, while the longer melody waits", () => {
     const choices = exerciseChoices(courses[0], emptyCurriculumProgress, new SessionHistory(), new Date(), scaleDegrees.planner);
     expect(choices.map(({ exercise, status, weight }) => [exercise.id, status, weight])).toEqual([
-      ["identify", "frontier", 4],
+      ["dictation1", "frontier", 4],
       ["dictation2", "stretch", 1],
       ["dictation3", "tooHard", 0],
     ]);

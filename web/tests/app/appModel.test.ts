@@ -200,9 +200,12 @@ describe("AppModel", () => {
       expect(changes()).toBe(1);
       expect(model.isExerciseTypeIntroduced("dictation")).toBe(true);
       expect(makeModel(storage).model.isExerciseTypeIntroduced("dictation")).toBe(true);
-      expect(model.isExerciseTypeIntroduced("identify")).toBe(false);
+    });
+
+    it("counts a type as introduced once it has been practised", () => {
+      const { model } = makeModel();
       model.recordSession(courseSessionRecord("a", levels[0], "2026-12-19T09:00:00.000Z"));
-      expect(model.isExerciseTypeIntroduced("identify")).toBe(true);
+      expect(model.isExerciseTypeIntroduced("dictation")).toBe(true);
     });
 
     it("clears the curriculum progress and the chosen course when resetting", () => {

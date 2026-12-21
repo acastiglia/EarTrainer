@@ -16,7 +16,7 @@ const devices = [
 /** Level 6 of the Major keys path (Fa): its notes as [degree, octave] and its exercise identity. */
 const levelSix = {
   notes: [[0, 0], [2, 0], [4, 0], [5, 0], [7, 0], [9, 0], [0, 1]],
-  exercise: "0.0,2.0,4.0,5.0,7.0,9.0,0.1|cadence|every|oneOctave",
+  exercise: "dictation|0.0,2.0,4.0,5.0,7.0,9.0,0.1|len1|cadence|every|oneOctave",
 };
 
 /** A 20-answer session of level 6, started `hoursAgo`, with wrong answers at `wrongIndices`. */
@@ -66,7 +66,7 @@ async function openPath(page, sessions, curriculum = "classic", passedCount = 5)
     ({ passed, sessions, curriculum }) => {
       localStorage.setItem("earTrainer.practiceMode", JSON.stringify("path"));
       localStorage.setItem("earTrainer.curriculum", JSON.stringify(curriculum));
-      localStorage.setItem("earTrainer.introducedExerciseTypes", JSON.stringify(["identify", "dictation"]));
+      localStorage.setItem("earTrainer.introducedExerciseTypes", JSON.stringify(["dictation"]));
       localStorage.setItem(
         "earTrainer.curriculumProgress",
         JSON.stringify({ [curriculum]: { passedCourseIDs: passed, masteredExercises: {} } }),
@@ -112,6 +112,7 @@ try {
     await page.getByRole("button", { name: "Upper re" }).click();
     await shoot("note-set-editor");
     await page.getByRole("button", { name: "Cancel" }).click();
+    await shoot("free-start");
     await page.getByRole("button", { name: "Start" }).click();
     await page.getByText("Which note was it?").waitFor();
     await shoot("practice");
@@ -131,14 +132,15 @@ try {
     await shoot("settings");
     await page.getByRole("link", { name: "Practice" }).click();
     await page.getByRole("button", { name: "Done" }).click();
-    await page.locator("[data-role=exerciseType]").selectOption("dictation");
+    await page.locator("[data-role=notesPerQuestion]").selectOption("3");
+    await shoot("free-start-melody");
     await page.getByRole("button", { name: "Start" }).click();
-    await page.getByText(/^Write down the/).waitFor();
+    await page.getByText("Play the notes in order").waitFor();
     await page.keyboard.press("a");
     await shoot("dictation");
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Done" }).click();
-    await page.locator("[data-role=exerciseType]").selectOption("identify");
+    await page.locator("[data-role=notesPerQuestion]").selectOption("1");
     await openPath(page, levelSixUnderway);
     await page.getByText("Course 6 · Fa", { exact: true }).waitFor();
     await shoot("path");

@@ -1,6 +1,6 @@
 import {
   ScaleDegree,
-  identify,
+  dictation,
   SessionHistory,
   SessionScore,
   Statistics,
@@ -44,7 +44,7 @@ export class FakeModel extends EventTarget implements AppModelApi {
   customNoteSets: NoteSet[] = [];
   played: (readonly NoteEvent[])[] = [];
   stopCalls = 0;
-  introducedTypes: ExerciseTypeID[] = ["identify", "dictation"];
+  introducedTypes: ExerciseTypeID[] = ["dictation"];
   practicePath: PracticePath;
   player = {
     unlock: async () => { this.unlockCalls += 1; },
@@ -139,8 +139,8 @@ export class FakeModel extends EventTarget implements AppModelApi {
 
 export class FakeSession extends EventTarget implements PracticeSessionApi {
   item: Item = { id: "question", key: 0, given: [], expected: [{ degree: ScaleDegree.three, octave: 0 }] };
-  exerciseType: ExerciseTypeID = "identify";
-  instruction = "Name the note";
+  exerciseType: ExerciseTypeID = "dictation";
+  instruction = "Play the note";
   score = new SessionScore();
   answeredPitch: Pitch | undefined;
   answerSlots: (ScaleDegree | undefined)[] = [];
@@ -169,7 +169,7 @@ export class FakeSession extends EventTarget implements PracticeSessionApi {
   get isAnswered(): boolean { return this.answeredPitch !== undefined || this.noteResults.length > 0; }
   get answeredCorrectly(): boolean {
     if (this.noteResults.length > 0) return this.noteResults.every(({ correct }) => correct);
-    return this.answeredPitch !== undefined && identify.grade(this.item, [this.answeredPitch]).correct;
+    return this.answeredPitch !== undefined && dictation.grade(this.item, [this.answeredPitch]).correct;
   }
 
   async start(): Promise<void> {
@@ -206,7 +206,7 @@ export class FakeSession extends EventTarget implements PracticeSessionApi {
     this.answers.push(pitch);
     if (this.isAnswered) return;
     this.answeredPitch = pitch;
-    this.score.record(identify.grade(this.item, [pitch]).correct);
+    this.score.record(dictation.grade(this.item, [pitch]).correct);
     this.changed();
   }
 

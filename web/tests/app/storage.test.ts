@@ -391,8 +391,8 @@ describe("storage", () => {
       expect(loadIntroducedExerciseTypes(storage)).toEqual([]);
       saveIntroducedExerciseTypes(storage, ["dictation"]);
       expect(loadIntroducedExerciseTypes(storage)).toEqual(["dictation"]);
-      storage.setItem("earTrainer.introducedExerciseTypes", JSON.stringify(["identify", "sing", 3, "identify"]));
-      expect(loadIntroducedExerciseTypes(storage)).toEqual(["identify"]);
+      storage.setItem("earTrainer.introducedExerciseTypes", JSON.stringify(["identify", "sing", 3, "dictation", "dictation"]));
+      expect(loadIntroducedExerciseTypes(storage)).toEqual(["dictation"]);
       storage.setItem("earTrainer.introducedExerciseTypes", "{");
       expect(loadIntroducedExerciseTypes(storage)).toEqual([]);
     });

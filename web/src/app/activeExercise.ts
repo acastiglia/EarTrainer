@@ -1,4 +1,4 @@
-import { dictation, identify } from "../core";
+import { dictation } from "../core";
 import type { Exercise, ExerciseType, ExerciseTypeID, Item, ItemResult, NoteEvent, Pitch, Planner, PromptOptions, ScaleDegree } from "../core";
 
 /** An exercise type with the parameters of the current item, so the session needn't know either. */
@@ -34,8 +34,6 @@ export function activeExercise<Params>(type: ExerciseType<Params>, params: Param
 /** A course's exercise, at the difficulty the course gives it. */
 export function courseActiveExercise(exercise: Exercise): ActiveExercise {
   switch (exercise.type) {
-    case "identify":
-      return { ...activeExercise(identify, exercise.params), difficulty: exercise.difficulty };
     case "dictation":
       return { ...activeExercise(dictation, exercise.params), difficulty: exercise.difficulty };
   }

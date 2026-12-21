@@ -18,7 +18,7 @@ import {
   exerciseIdentity,
   expectedPitches,
   contextEvents,
-  identify,
+  dictation,
   fixedUtcOffset,
   frequency,
   keyName,
@@ -134,12 +134,12 @@ describe.skipIf(!fixtureExists("events.json"))("events fixture", () => {
       const item = identifyItem(entry.tonic, entry.degree);
       const noteDuration = entry.noteDuration;
       for (const context of ["cadence", "drone"] as const) {
-        const params = { tones: builtInNoteSet("chromatic")!, context, cadenceFrequency: "every", range: "oneOctave" } as const;
+        const params = { tones: builtInNoteSet("chromatic")!, context, length: 1, cadenceFrequency: "every", range: "oneOctave" } as const;
         expectEvents(contextEvents(entry.tonic, context, noteDuration), entry[context].context);
-        expectEvents(identify.replayEvents(item, params, noteDuration), entry[context].target);
-        expectEvents(identify.promptEvents(item, params, { noteDuration, withArpeggio: false }), entry[context].prompt);
-        expectEvents(identify.promptEvents(item, params, { noteDuration, withArpeggio: true }), entry[context].promptWithArpeggio);
-        expectEvents(identify.feedbackEvents(item, params, noteDuration), entry[context].resolution);
+        expectEvents(dictation.replayEvents(item, params, noteDuration), entry[context].target);
+        expectEvents(dictation.promptEvents(item, params, { noteDuration, withArpeggio: false }), entry[context].prompt);
+        expectEvents(dictation.promptEvents(item, params, { noteDuration, withArpeggio: true }), entry[context].promptWithArpeggio);
+        expectEvents(dictation.feedbackEvents(item, params, noteDuration), entry[context].resolution);
       }
     }
   });

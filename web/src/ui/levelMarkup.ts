@@ -40,14 +40,13 @@ export function courseTitle(curriculum: Curriculum, course: Course): string {
   return `Course ${courseNumber(curriculum, course)} · ${course.title}`;
 }
 
-/** A short name for the exercise in a course's list: "Name the note", "Name it over a drone", "Melody, 3 notes from do". */
+/** A short name for the exercise in a course's list, by what it asks: "1 note", "1 note · drone", "3 notes from do". */
 export function exerciseName(exercise: Exercise): string {
   switch (exercise.type) {
-    case "identify":
-      return exercise.params.context === "drone" ? "Name it over a drone" : "Name the note";
     case "dictation": {
-      const { length, startOn } = exercise.params;
-      return `Melody, ${length} notes${startOn === "do" ? " from do" : ""}`;
+      const { length, startOn, context } = exercise.params;
+      const fromDo = length > 1 && startOn === "do" ? " from do" : "";
+      return `${length} ${length === 1 ? "note" : "notes"}${fromDo}${context === "drone" ? " · drone" : ""}`;
     }
   }
 }
@@ -308,7 +307,7 @@ function numberRanges(numbers: readonly number[]): string {
 
 /**
  * The exercises a session newly mastered, by name, with the number of the first course that has it when that isn't
- * the session's course: "Mastered: Name the note, Melody, 2 notes".
+ * the session's course: "Mastered: 1 note, 2 notes".
  */
 function masteredSummaryMarkup(curriculum: Curriculum, course: Course | undefined, mastered: readonly Exercise[]): string {
   if (mastered.length === 0) return "";

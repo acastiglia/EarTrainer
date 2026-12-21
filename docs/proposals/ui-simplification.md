@@ -31,7 +31,7 @@ Checked on current main on a 390 px phone, 21 Dec 2026.
 
 ### Practice screen (step 1, built)
 
-- **Replay buttons:** one row of compact buttons, **Note** (or **Melody**), **Key** and **Chord**, each with a replay icon. Their accessible names are "Replay the note", "Replay the melody", "Replay the key" and "Replay the chord".
+- **Replay buttons:** one row of compact buttons, **Note** (or **Melody**), **Key** and **Chord**, each with a replay icon. Their accessible names are "Replay the note", "Replay the melody", "Replay the key" and "Replay the chord". Since one exercise type (21 Dec 2026), the first reads **Replay** at every length, keeping those accessible names.
 - **Progress:** a thin bar instead of the text line. It fills green for right answers and red for missed ones. It is a progressbar whose spoken value is "Question 3 of 20, 2 correct". With no question limit there is no end to show, so a short "Question 3" stays instead.
 - **Streak:** shown only from three right in a row, as a small "3 in a row" badge beside the bar.
 - **Keyboard labels:** while Dim notes outside the exercise is on, only keys in the exercise are labelled; a dimmed key shows its label once it is lit or answered, and its accessible name keeps it. With dimming off, every key is labelled.
@@ -70,5 +70,5 @@ Each step is a pull request.
 
 ## Open questions
 
-1. **First-time introductions on short screens.** On a 375×548 screen, the melody introduction plus the answer slots still don't fit, so the panel scrolls until **Got it** is tapped. Shorten the introduction, or show it as an overlay?
+1. **First-time introductions on short screens.** On a 375×548 screen, the melody introduction plus the answer slots still don't fit, so the panel scrolls until **Got it** is tapped. Shorten the introduction, or show it as an overlay? Since one exercise type (21 Dec 2026) there is one, shorter introduction; it fits on a 390×844 phone, and on 375×548 the panel scrolls 52 px instead of 71.
 2. **Mastery rings.** One ring per exercise, or one ring for the course with exercises listed on tap?

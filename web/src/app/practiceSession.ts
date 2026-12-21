@@ -12,7 +12,6 @@ import {
   dictation,
   exerciseChoices,
   exerciseIdentityOf,
-  identify,
   melodyShapes,
   noteEvent,
   noteEventEnd,
@@ -330,13 +329,16 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     return exerciseIdentityOf(coreExercises(this.course)[0] ?? this.course.exercises[0]);
   }
 
-  /** The path asks the block's course exercise; free practice asks what the learner chose, with the learner's notes and context. */
+  /**
+   * The path asks the block's course exercise; free practice asks melodies of the learner's length, with the learner's
+   * notes and context. With a second exercise type, free practice would ask the type the learner chose.
+   */
   private makeExercise(): ActiveExercise {
     if (this.courseExercise !== undefined) return courseActiveExercise(this.courseExercise);
-    const { exerciseType, dictationLength, dictationStartOnDo } = this.model.settings;
-    const params = { tones: this.tones, context: this.context, cadenceFrequency: this.cadenceFrequency, range: this.targetRange };
-    if (exerciseType === "identify") return activeExercise(identify, params);
-    return activeExercise(dictation, { ...params, length: dictationLength, shapes: melodyShapes, startOn: dictationStartOnDo ? "do" : "any" });
+    const { notesPerQuestion: length, startOnDo } = this.model.settings;
+    const params = { tones: this.tones, context: this.context, cadenceFrequency: this.cadenceFrequency, range: this.targetRange, length };
+    if (length === 1) return activeExercise(dictation, params);
+    return activeExercise(dictation, { ...params, shapes: melodyShapes, startOn: startOnDo ? "do" : "any" });
   }
 
   private nextItem(): void {

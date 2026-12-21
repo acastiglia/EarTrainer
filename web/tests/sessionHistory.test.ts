@@ -89,17 +89,17 @@ describe("session records", () => {
     expect(parseSessionRecord({ ...record, attempts: [{ ...attempt, type: "melody" }] })).toBeUndefined();
   });
 
-  it("reads a version 1 record as Identify attempts of its exercise", () => {
+  it("reads a version 1 record as one-note attempts of its exercise", () => {
     const record = parseSessionRecord(JSON.parse(JSON.stringify(sessionVersion1("a", 1, 2))))!;
     expect(record.version).toBe(2);
     expect(record.attempts).toEqual([
-      { exercise: doMiSol, type: "identify", difficulty: 1, key: 2, given: [], expected: [{ degree: D.one, octave: 0 }], answered: [D.one], replays: 1, seconds: 1.2 },
-      { exercise: doMiSol, type: "identify", difficulty: 1, key: 2, given: [], expected: [{ degree: D.one, octave: 0 }], answered: [D.two], replays: 1, seconds: 1.2 },
+      { exercise: doMiSol, type: "dictation", difficulty: 1, key: 2, given: [], expected: [{ degree: D.one, octave: 0 }], answered: [D.one], replays: 1, seconds: 1.2 },
+      { exercise: doMiSol, type: "dictation", difficulty: 1, key: 2, given: [], expected: [{ degree: D.one, octave: 0 }], answered: [D.two], replays: 1, seconds: 1.2 },
     ]);
     expect(noteAnswers(record)).toEqual(sessionVersion1("a", 1, 2).answers);
   });
 
-  it("gives version 1 drone sessions and larger note sets Identify's difficulty", () => {
+  it("gives version 1 drone sessions and larger note sets one note's difficulty", () => {
     const drone = sessionVersion1("a", 1, 1);
     drone.settings.context = "drone";
     expect(parseSessionRecord(drone)!.attempts[0].difficulty).toBe(2);
@@ -170,7 +170,7 @@ describe("session records", () => {
   it("counts each note of an attempt as an answer, and the attempt right only if every note is", () => {
     const attempt: Attempt = {
       exercise: "dictation",
-      type: "identify",
+      type: "dictation",
       difficulty: 2,
       key: 5,
       given: [],

@@ -371,7 +371,7 @@ describe("practice-screen", () => {
   it("replays through one row of short buttons with full accessible names", () => {
     const { session, screen } = setup();
     const row = screen.querySelector(".replay-row")!;
-    expect([...row.querySelectorAll("button")].map((each) => each.textContent)).toEqual(["Note", "Key", "Chord"]);
+    expect([...row.querySelectorAll("button")].map((each) => each.textContent)).toEqual(["Replay", "Key", "Chord"]);
     expect([...row.querySelectorAll("button")].map((each) => each.getAttribute("aria-label"))).toEqual([
       "Replay the note", "Replay the key", "Replay the chord",
     ]);
@@ -643,13 +643,13 @@ describe("practice-screen on the path", () => {
     it("names a drone exercise as such", () => {
       const { model, screen } = pathSetup();
       model.selectCourse(levels[12].id);
-      expect(text(screen.querySelector(".exercise-name"))).toBe("Name it over a drone ★, required");
+      expect(text(screen.querySelector(".exercise-name"))).toBe("1 note · drone ★, required");
     });
 
     it("lists the one exercise of a Classic course with its difficulty, its status and the points", () => {
       const { model, screen } = pathSetup();
       model.selectCourse(levels[4].id);
-      expect(text(screen.querySelector(".exercise-name"))).toBe("Name the note ★, required");
+      expect(text(screen.querySelector(".exercise-name"))).toBe("1 note ★, required");
       expect(screen.querySelector(".difficulty")!.getAttribute("aria-label")).toBe("Difficulty 2 of 5");
       expect(text(screen.querySelector(".difficulty"))).toBe("●●○○○");
       expect(text(screen.querySelector(".exercise-status"))).toBe("New");
@@ -882,8 +882,7 @@ describe("practice-screen on the path", () => {
 
     function melodySetup() {
       const context = setup();
-      context.session.exerciseType = "dictation";
-      context.session.instruction = "Write down the 3-note melody";
+      context.session.instruction = "Play the 3 notes";
       context.session.item = { ...melodyItem, given: [], expected: [...melodyItem.expected] };
       context.session.answerSlots = [undefined, undefined, undefined];
       context.screen.session = context.session;
@@ -892,44 +891,47 @@ describe("practice-screen on the path", () => {
 
     const slots = (screen: HTMLElement) => [...screen.querySelectorAll(".slot")];
 
-    it("offers the exercise and the melody options on the free practice start card", () => {
+    it("offers Notes per question on the free practice start card, and Start on do from 2 notes, with no Exercise menu", () => {
       const { model, screen } = setup(false);
-      expect([...screen.querySelectorAll("[data-role=exerciseType] option")].map((option) => option.textContent)).toEqual(["Name the note", "Melody"]);
-      expect(screen.querySelector("[data-role=dictationLength]")).toBeNull();
-      model.settings = { ...model.settings, exerciseType: "dictation" };
-      model.updateSettings({});
-      expect(screen.querySelector<HTMLSelectElement>("[data-role=dictationLength]")!.value).toBe("3");
-      expect([...screen.querySelectorAll("[data-role=dictationLength] option")].map((option) => option.textContent)).toEqual(["2", "3", "4", "5", "6"]);
-      expect(screen.querySelector<HTMLInputElement>("[data-role=dictationStartOnDo]")!.checked).toBe(true);
-    });
-
-    it("keeps the exercise choice off the path", () => {
-      const { screen } = setup(false, "path");
+      const count = () => screen.querySelector<HTMLSelectElement>("[data-role=notesPerQuestion]")!;
+      // The selected option's attribute: happy-dom's select value can lag behind re-rendered markup.
+      const selected = () => count().querySelector<HTMLOptionElement>("option[selected]")!.value;
+      expect(selected()).toBe("1");
+      expect([...count().querySelectorAll("option")].map((option) => option.textContent)).toEqual(["1", "2", "3", "4", "5", "6"]);
+      expect(text(count().closest("label"))).toContain("Notes per question");
+      expect(screen.querySelector("[data-role=startOnDo]")).toBeNull();
       expect(screen.querySelector("[data-role=exerciseType]")).toBeNull();
+      model.settings = { ...model.settings, notesPerQuestion: 3 };
+      model.updateSettings({});
+      expect(selected()).toBe("3");
+      expect(screen.querySelector<HTMLInputElement>("[data-role=startOnDo]")!.checked).toBe(true);
     });
 
-    it("updates the exercise settings from the start card", () => {
+    it("keeps Notes per question off the path", () => {
+      const { screen } = setup(false, "path");
+      expect(screen.querySelector("[data-role=notesPerQuestion]")).toBeNull();
+    });
+
+    it("updates the notes per question and the start from the start card", () => {
       const { model, screen } = setup(false);
-      const exercise = screen.querySelector<HTMLSelectElement>("[data-role=exerciseType]")!;
-      exercise.value = "dictation";
-      exercise.dispatchEvent(new Event("change", { bubbles: true }));
+      const count = screen.querySelector<HTMLSelectElement>("[data-role=notesPerQuestion]")!;
+      count.value = "5";
+      count.dispatchEvent(new Event("change", { bubbles: true }));
+      model.settings = { ...model.settings, notesPerQuestion: 5 };
       model.updateSettings({});
-      const length = screen.querySelector<HTMLSelectElement>("[data-role=dictationLength]")!;
-      length.value = "5";
-      length.dispatchEvent(new Event("change", { bubbles: true }));
-      const startOnDo = screen.querySelector<HTMLInputElement>("[data-role=dictationStartOnDo]")!;
+      const startOnDo = screen.querySelector<HTMLInputElement>("[data-role=startOnDo]")!;
       startOnDo.checked = false;
       startOnDo.dispatchEvent(new Event("change", { bubbles: true }));
-      expect(model.updates).toEqual([{ exerciseType: "dictation" }, {}, { dictationLength: 5 }, { dictationStartOnDo: false }]);
+      expect(model.updates).toEqual([{ notesPerQuestion: 5 }, {}, { startOnDo: false }]);
     });
 
-    it("shows the instruction, empty slots and a disabled Delete button", () => {
+    it("shows the prompt, empty slots and a disabled Delete button", () => {
       const { screen } = melodySetup();
-      expect(screen.querySelector(".feedback")!.textContent).toBe("Write down the 3-note melody");
+      expect(screen.querySelector(".feedback")!.textContent).toBe("Play the notes in order");
       expect(slots(screen)).toHaveLength(3);
       expect(slots(screen).every((slot) => slot.classList.contains("empty"))).toBe(true);
       expect(screen.querySelector<HTMLButtonElement>("[aria-label='Delete last note']")!.disabled).toBe(true);
-      expect(named(screen, "Replay the melody")!.textContent).toBe("Melody");
+      expect(named(screen, "Replay the melody")!.textContent).toBe("Replay");
       expect(screen.querySelector("[role=progressbar]")).not.toBeNull();
       expect(screen.querySelector("[data-action=next]")).toBeNull();
     });
@@ -981,16 +983,18 @@ describe("practice-screen on the path", () => {
       expect(screen.querySelector(".verdict")!.textContent).toContain("Correct");
     });
 
-    it("replays the melody with the Melody button", () => {
+    it("replays the melody with the Replay button", () => {
       const { session, screen } = melodySetup();
       named(screen, "Replay the melody")!.click();
       expect(session.replayNoteCalls).toBe(1);
     });
 
-    it("has no answer slots for a one-note question", () => {
+    it("has no answer slots or Delete button for a one-note question, which one key answers", () => {
       const { screen } = setup();
       expect(screen.querySelector(".answer-slots")).toBeNull();
-      expect(named(screen, "Replay the note")).not.toBeNull();
+      expect(screen.querySelector("[aria-label='Delete last note']")).toBeNull();
+      expect(named(screen, "Replay the note")!.textContent).toBe("Replay");
+      expect(screen.querySelector(".feedback")!.textContent).toBe("Which note was it?");
     });
   });
 });
@@ -1008,9 +1012,9 @@ describe("practice-screen on Scale degrees", () => {
     expect(text(screen.querySelector(".level-position"))).toBe("Course 1 · Do, Sol");
     expect(text(screen.querySelector(".course-objective"))).toBe("Tell do from sol after a cadence");
     expect(exerciseRows(screen).map((row) => text(row.querySelector(".exercise-name")))).toEqual([
-      "Name the note ★, required",
-      "Melody, 2 notes",
-      "Melody, 3 notes",
+      "1 note ★, required",
+      "2 notes",
+      "3 notes",
     ]);
     expect(exerciseRows(screen).map((row) => row.querySelector(".difficulty")!.getAttribute("aria-label"))).toEqual([
       "Difficulty 1 of 5",
@@ -1024,13 +1028,13 @@ describe("practice-screen on Scale degrees", () => {
     expect(exerciseRows(screen)[1].querySelector(".mastery-line")).toBeNull();
   });
 
-  it("names a melody from do and Identify over a drone", () => {
+  it("names exercises by length, from do and over a drone", () => {
     const { model, screen } = setup(false, "path");
     model.selectCourse(courses[1].id);
     expect(exerciseRows(screen).map((row) => text(row.querySelector(".exercise-name")))).toEqual([
-      "Name the note ★, required",
-      "Name it over a drone",
-      "Melody, 3 notes from do",
+      "1 note ★, required",
+      "1 note · drone",
+      "3 notes from do",
     ]);
   });
 
@@ -1057,13 +1061,12 @@ describe("practice-screen on Scale degrees", () => {
   });
 
   describe("during a question", () => {
-    function questionSetup(isStretch: boolean, exerciseType: "identify" | "dictation" = "dictation") {
+    function questionSetup(isStretch: boolean, length: 1 | 2 = 2) {
       const context = setup(true, "path");
       context.session.course = courses[0];
       context.session.isStretch = isStretch;
-      context.session.exerciseType = exerciseType;
-      context.session.instruction = exerciseType === "dictation" ? "Write down the 2-note melody" : "Name the note";
-      if (exerciseType === "dictation") {
+      context.session.instruction = length === 2 ? "Play the 2 notes" : "Play the note";
+      if (length === 2) {
         context.session.item = { id: "m", key: 0, given: [], expected: [{ degree: 0, octave: 0 }, { degree: 7, octave: 0 }] };
         context.session.answerSlots = [undefined, undefined];
       }
@@ -1073,15 +1076,15 @@ describe("practice-screen on Scale degrees", () => {
 
     it("shows the exercise's instruction and a Stretch tag on stretch items", () => {
       const { screen } = questionSetup(true);
-      expect(text(screen.querySelector(".exercise-instruction"))).toBe("Write down the 2-note melody");
+      expect(text(screen.querySelector(".exercise-instruction"))).toBe("Play the 2 notes");
       expect(text(screen.querySelector(".stretch-tag"))).toBe("Stretch");
       expect(text(screen.querySelector(".exercise-line"))).toContain("harder than your current exercise");
       expect(text(screen.querySelector(".feedback"))).toBe("Play the notes in order");
     });
 
     it("shows no Stretch tag on other items", () => {
-      const { screen } = questionSetup(false, "identify");
-      expect(text(screen.querySelector(".exercise-instruction"))).toBe("Name the note");
+      const { screen } = questionSetup(false, 1);
+      expect(text(screen.querySelector(".exercise-instruction"))).toBe("Play the note");
       expect(screen.querySelector(".stretch-tag")).toBeNull();
       expect(text(screen.querySelector(".feedback"))).toBe("Which note was it?");
     });
@@ -1091,11 +1094,11 @@ describe("practice-screen on Scale degrees", () => {
       expect(screen.querySelector(".exercise-line")).toBeNull();
     });
 
-    it("introduces a type met for the first time until Got it", () => {
-      const { model, screen } = questionSetup(true);
-      model.introducedTypes = ["identify"];
+    it("introduces the exercise the first time, whatever its length, until Got it", () => {
+      const { model, screen } = questionSetup(true, 1);
+      model.introducedTypes = [];
       model.updateSettings({});
-      expect(text(screen.querySelector(".type-intro p"))).toContain("short melody");
+      expect(text(screen.querySelector(".type-intro p"))).toBe("You'll hear the key, then a note or a short melody. Play what you heard.");
       button(screen, "Got it").click();
       expect(model.isExerciseTypeIntroduced("dictation")).toBe(true);
       expect(screen.querySelector(".type-intro")).toBeNull();
@@ -1110,6 +1113,6 @@ describe("practice-screen on Scale degrees", () => {
     session.masteredExercises = [courses[0].exercises[0], courses[2].exercises[2]];
     session.end();
     expect(text(screen.querySelector(".level-result"))).toBe("✓ Course 1 · Do, Sol passed");
-    expect([...screen.querySelectorAll(".mastered-exercises li")].map(text)).toEqual(["Name the note", "Melody, 4 notes (Course 3)"]);
+    expect([...screen.querySelectorAll(".mastered-exercises li")].map(text)).toEqual(["1 note", "4 notes (Course 3)"]);
   });
 });

@@ -1,10 +1,8 @@
-import { identify } from "../exercises/identify";
-import type { IdentifyParams } from "../exercises/identify";
 import { majorKeysPath } from "../level";
 import type { Level, LevelPath } from "../level";
 import { makeNoteSet } from "../noteSet";
 import type { NoteSet } from "../noteSet";
-import { defaultPlannerSettings } from "./course";
+import { defaultPlannerSettings, melodyExercise } from "./course";
 import type { Course, Curriculum, CurriculumUnit } from "./course";
 
 /** Per level id; Scale degrees uses the same objectives for its interim courses 6 onward. */
@@ -43,25 +41,24 @@ const units: readonly CurriculumUnit[] = [
   { title: "Less help", courseIDs: ["majorKeys.13"] },
 ];
 
-/** The level as a course with one core exercise, Identify, worth its difficulty, with the title without "Level N · ". */
+/** The level as a course with one core exercise, a one-note melody, worth its difficulty, with the title without "Level N · ". */
 function levelCourse(level: Level, index: number): Course {
   const title = levelShortTitle(level);
   const tones = courseTones(level.id, index + 1, title, level);
-  const params: IdentifyParams = {
-    tones,
+  const exercise = melodyExercise(tones, 1, {
     context: level.context,
     cadenceFrequency: level.cadenceFrequency,
     range: level.targetRange,
-  };
-  const difficulty = identify.defaultDifficulty(params);
+    core: true,
+  });
   return {
     id: level.id,
     title,
     objective: classicObjectives[level.id] ?? "",
     tones,
     newTones: level.newNotes,
-    exercises: [{ id: "identify", type: "identify", params, difficulty, core: true }],
-    pass: { points: difficulty },
+    exercises: [exercise],
+    pass: { points: exercise.difficulty },
   };
 }
 

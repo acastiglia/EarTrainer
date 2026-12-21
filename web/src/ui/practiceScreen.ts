@@ -7,7 +7,6 @@ import {
   keyboardPitches,
   maxDictationLength,
   minDictationLength,
-  practiceExerciseTypes,
   practiceKeyboardRange,
   questionCountOptions,
 } from "../core";
@@ -148,8 +147,8 @@ export class PracticeScreen extends HTMLElement {
       this.chooseNoteSet(target.value);
       return;
     }
-    if (target.dataset.role === "dictationStartOnDo") {
-      this._model?.updateSettings({ dictationStartOnDo: (target as HTMLInputElement).checked });
+    if (target.dataset.role === "startOnDo") {
+      this._model?.updateSettings({ startOnDo: (target as HTMLInputElement).checked });
       return;
     }
     const changes = settingsChange(target.dataset.role, target.value);
@@ -259,18 +258,13 @@ function isOneNote(session: PracticeSessionApi): boolean {
   return session.item.expected.length === 1;
 }
 
-function isDictation(session: PracticeSessionApi): boolean {
-  return session.exerciseType === "dictation";
-}
-
 function isInProgress(session: PracticeSessionApi): boolean {
   return session.hasStarted && !session.isFinished;
 }
 
 function settingsChange(role: string | undefined, value: string): Partial<PracticeSettings> | undefined {
   if (role === "practiceKey") return { practiceKey: value === "random" ? "random" : Number(value) };
-  if (role === "exerciseType") return { exerciseType: value === "dictation" ? "dictation" : "identify" };
-  if (role === "dictationLength") return { dictationLength: Number(value) };
+  if (role === "notesPerQuestion") return { notesPerQuestion: Number(value) };
   if (role === "questionCount") return { questionCount: value === "unlimited" ? null : Number(value) };
   return undefined;
 }
@@ -331,19 +325,23 @@ function modeSwitchMarkup(selected: PracticeMode): string {
   return `<div class="mode-switch" role="group" aria-label="Practice mode">${buttons}</div>`;
 }
 
+/**
+ * Notes per question, and from 2 notes whether melodies start on do. Every exercise is a melody for now; a second
+ * exercise type would bring back an Exercise menu above these rows.
+ */
 function exerciseRows(model: AppModelApi): string {
-  const { exerciseType, dictationLength, dictationStartOnDo } = model.settings;
-  const exerciseOptions = practiceExerciseTypes.map(({ value, title }) => [value, title] as const);
-  const lengths = Array.from({ length: maxDictationLength - minDictationLength + 1 }, (_, index) => String(minDictationLength + index));
-  const melodyOptions =
-    `<div class="row start-options">` +
-    startOption("Length", "dictationLength", lengths.map((length) => [length, length] as const), String(dictationLength)) +
-    `<label class="start-option"><span>Start on do</span>` +
-    `<input type="checkbox" data-role="dictationStartOnDo"${dictationStartOnDo ? " checked" : ""}></label></div>`;
+  const { notesPerQuestion, startOnDo } = model.settings;
+  const counts = Array.from({ length: maxDictationLength - minDictationLength + 1 }, (_, index) => String(minDictationLength + index));
+  const options = optionsMarkup(counts.map((count) => [count, count] as const), String(notesPerQuestion));
+  const startOnDoRow =
+    notesPerQuestion > 1
+      ? `<label class="row"><span>Start on do</span>` +
+        `<input type="checkbox" data-role="startOnDo"${startOnDo ? " checked" : ""}></label>`
+      : "";
   return (
-    `<div class="row"><span>Exercise</span>` +
-    `<select data-role="exerciseType" aria-label="Exercise">${optionsMarkup(exerciseOptions, exerciseType)}</select></div>` +
-    (exerciseType === "dictation" ? melodyOptions : "")
+    `<label class="row"><span>Notes per question</span>` +
+    `<select data-role="notesPerQuestion">${options}</select></label>` +
+    startOnDoRow
   );
 }
 
@@ -436,11 +434,11 @@ function replayButtonMarkup(action: string, { title, name }: { title: string; na
   return `<button class="replay-button" data-action="${action}" aria-label="${name}">${replayIcon}<span>${title}</span></button>`;
 }
 
-/** One row of compact replay buttons: the note (or melody), the key, and the I chord when the arpeggio is on. */
+/** One row of compact replay buttons: the question's notes, the key, and the I chord when the arpeggio is on. */
 function replayRowMarkup(session: PracticeSessionApi, playsArpeggio: boolean): string {
   return (
     `<div class="replay-row" role="group" aria-label="Replay">` +
-    replayButtonMarkup("replay-note", isDictation(session) ? replayButtons.melody : replayButtons.note) +
+    replayButtonMarkup("replay-note", isOneNote(session) ? replayButtons.note : replayButtons.melody) +
     replayButtonMarkup("replay-key", replayButtons.key) +
     (playsArpeggio ? replayButtonMarkup("replay-arpeggio", replayButtons.chord) : "") +
     `</div>`
@@ -481,7 +479,7 @@ function primaryLabel(styles: readonly DegreeLabelStyle[], degree: ScaleDegree, 
 
 function feedbackMarkup(session: PracticeSessionApi, styles: readonly DegreeLabelStyle[]): string {
   if (!session.isAnswered) {
-    const prompt = isOneNote(session) ? "Which note was it?" : session.course ? "Play the notes in order" : session.instruction;
+    const prompt = isOneNote(session) ? "Which note was it?" : "Play the notes in order";
     return `<p class="feedback prompt">${escapeHtml(prompt)}</p>`;
   }
   const { item } = session;
