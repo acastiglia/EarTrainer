@@ -151,6 +151,19 @@ describe("settings-screen", () => {
     expect(select.value).toBe("piano");
   });
 
+  it("restarts the audio from Playback, then plays a test note, without touching the settings", async () => {
+    const model = new FakeModel();
+    const screen = settings(model);
+    const button = screen.querySelector<HTMLButtonElement>("[data-action=restart-audio]")!;
+    expect(button.textContent).toBe("Restart audio");
+    expect(button.closest("section")!.textContent).toContain("Playback");
+    button.click();
+    expect(model.restartCalls).toBe(1);
+    await Promise.resolve();
+    expect(model.played).toHaveLength(1);
+    expect(model.updates).toEqual([]);
+  });
+
   it("offers Repeated notes in an Advanced section after the other settings, with an explanation", () => {
     const screen = settings(new FakeModel());
     const select = screen.querySelector<HTMLSelectElement>("[name=repeatedNotes]")!;
