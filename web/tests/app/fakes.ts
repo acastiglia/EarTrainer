@@ -45,6 +45,11 @@ export class FakePlayer implements Player {
   }
 
   stop(): void {}
+
+  restarts = 0;
+  async restart(): Promise<void> {
+    this.restarts += 1;
+  }
 }
 
 /** A Do, Mi, Sol session as stored before attempts. */

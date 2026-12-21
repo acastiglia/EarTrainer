@@ -59,6 +59,7 @@ The **Progress** tab shows your accuracy for each note and the pairs of notes yo
 | Key context | Cadence | Cadence or drone, in Free practice. Path courses choose their own |
 | Sound | Piano | A recorded piano, or a simple synthesizer |
 | Note length | 0.60 s | Shorter is faster and harder |
+| Restart audio | | Brings the sound back if it stops, without ending your session |
 | Play the I arpeggio on each new key | On | |
 | Go to the next question automatically | Off | Moves on a second after the sound ends |
 | Repeated notes | Sometimes | How often the note just asked can come up again |
@@ -67,7 +68,7 @@ The **Progress** tab shows your accuracy for each note and the pairs of notes yo
 
 ## Troubleshooting
 
-- **No sound:** turn the volume up and check that the phone isn't on silent, then tap **Replay** to hear it again. If sound stops after switching apps, reload the page. Try Settings › Sound › Synthesizer to rule out the piano recording.
+- **No sound:** turn the volume up and check that the phone isn't on silent, then tap **Replay** to hear it again. If sound stops after switching apps, tap anywhere; if it is still silent, go to Settings › Playback and tap **Restart audio**, which keeps your session. Try Settings › Sound › Synthesizer to rule out the piano recording.
 - **Your data** is kept in this browser only: settings, progress, history and your note sets. Clearing the site's data, or using a private window, removes it, and it doesn't move between devices or browsers.
 
 ## Native app

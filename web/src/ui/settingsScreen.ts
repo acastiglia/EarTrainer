@@ -1,4 +1,4 @@
-import { degreeLabelStyles, instrumentTitle, instruments, isInstrument, isKeyContext, isKeyboardRange, isRepeatedNotes, keyContextTitle, keyContexts, keyboardRangeTitle, keyboardRanges, labelStyleTitle, repeatedNotesOptions, repeatedNotesTitle } from "../core";
+import { degreeLabelStyles, instrumentTitle, instruments, isInstrument, isKeyContext, isKeyboardRange, isRepeatedNotes, keyContextTitle, keyContexts, keyboardRangeTitle, keyboardRanges, labelStyleTitle, noteEvent, repeatedNotesOptions, repeatedNotesTitle } from "../core";
 import { changeEvent } from "../app/contracts";
 import type { DegreeLabelStyle } from "../core";
 import type { AppModelApi } from "../app/contracts";
@@ -18,6 +18,14 @@ const aboutSection =
   `<a class="row link-row" href="${sourceCodeURL}" target="_blank" rel="noopener">` +
   `<span>Source code</span><span class="secondary">GitHub ›</span></a></div>` +
   `<p class="section-footer">EarTrainer is free and open source. Bug reports, ideas and contributions are welcome.</p></section>`;
+
+/** For when the browser stops the sound, as iOS Safari sometimes does after the page loses focus; keeps the session. */
+const restartAudioRow =
+  `<div class="row"><span>No sound?</span>` +
+  `<button type="button" class="secondary-button" data-action="restart-audio">Restart audio</button></div>`;
+
+/** A short C after restarting, so the learner hears that sound is back. */
+const testNote = [noteEvent([72], 0, 0.4)];
 
 const pianoCredit =
   `<p class="credit">Piano samples: ` +
@@ -39,13 +47,23 @@ export class SettingsScreen extends HTMLElement {
   connectedCallback(): void {
     this.addEventListener("input", this.onInput);
     this.addEventListener("change", this.onInput);
+    this.addEventListener("click", this.onClick);
     this.render();
   }
 
   disconnectedCallback(): void {
     this.removeEventListener("input", this.onInput);
     this.removeEventListener("change", this.onInput);
+    this.removeEventListener("click", this.onClick);
   }
+
+  private onClick = (event: Event): void => {
+    const button = (event.target as Element).closest?.("[data-action=restart-audio]");
+    const player = this._model?.player;
+    if (!button || !player) return;
+    // Restart synchronously inside the tap, then play the test note once the new output runs.
+    void player.restart().then(() => player.play(testNote));
+  };
 
   private render(): void {
     if (!this.isConnected || !this._model) return;
@@ -58,7 +76,8 @@ export class SettingsScreen extends HTMLElement {
       section(
         "Playback",
         selectRow("Sound", "instrument", instruments.map((value) => [value, instrumentTitle(value)]), instrument) +
-          noteLengthRow(noteDuration),
+          noteLengthRow(noteDuration) +
+          restartAudioRow,
       ) +
       section(
         "Practice",
