@@ -1,16 +1,9 @@
 name: iOS screenshots
 
-# Only changes to the app's UI, or to the screenshot tooling, trigger this.
+# Run by hand from the Actions tab. It no longer runs on pull requests while the
+# SwiftUI app isn't under active development.
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - "App/**"
-      - "UITests/**"
-      - project.yml
-      - scripts/screenshots.sh
-      - scripts/publish-screenshots.sh
-      - .github/workflows/ios-screenshots.yml
 
 concurrency:
   group: ios-screenshots-${{ github.ref }}

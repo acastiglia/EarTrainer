@@ -17,27 +17,3 @@ jobs:
       - name: Test EarTrainerCore
         run: swift test --package-path Packages/EarTrainerCore
 
-  app-build:
-    name: App build (${{ matrix.destination.name }})
-    runs-on: macos-15
-    strategy:
-      fail-fast: false
-      matrix:
-        destination:
-          - name: iOS
-            value: "generic/platform=iOS Simulator"
-          - name: macOS
-            value: "platform=macOS"
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install XcodeGen
-        run: brew install xcodegen
-      - name: Generate Xcode project
-        run: xcodegen generate
-      - name: Build
-        run: |
-          xcodebuild build \
-            -project EarTrainer.xcodeproj \
-            -scheme EarTrainer \
-            -destination "${{ matrix.destination.value }}" \
-            CODE_SIGNING_ALLOWED=NO
