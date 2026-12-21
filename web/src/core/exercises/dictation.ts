@@ -115,18 +115,71 @@ function melodiesInShape(shape: MelodyShape, params: DictationParams): PresetNot
 
 const melodyKey = (melody: readonly PresetNote[]): string => melody.map(({ degree, octave }) => `${degree}.${octave}`).join(",");
 
+/** Rounds of fitting the degree factors in `melodyWeights`, enough to come within a fraction of a percent. */
+const fittingRounds = 60;
+
 /**
- * Every distinct melody the allowed shapes make (runs if none fits), each chosen by the mean weight of its notes.
- * Choosing among melodies, not shapes, keeps leaps as likely as steps: with do, mi and sol, every ordered pair of two
- * different notes is equally likely, where choosing a shape first gave "do mi" four times as often as "do sol".
+ * A weight per melody such that, over all of them, each degree's share of the notes is its share of `targets`, with
+ * each step between two octaves of one degree (do to upper do), a repeat by ear, weighed by `repeatWeight`.
+ *
+ * Counting melodies alone favours some degrees: do, in two octaves, is in more melodies than the others (about half
+ * the notes of 2-note melodies of Do, Mi, Sol, Do), and shapes pass through middle notes more than the ends. So each
+ * degree gets a factor, fitted by iterative proportional fitting: a melody weighs the product of its notes' factors,
+ * and each round scales every factor by its target share over its current share, to the power 1 / length.
  */
-function melodyOf(params: DictationParams, { random, degreeWeights }: GenerationContext): PresetNote[] {
+function melodyWeights(
+  melodies: readonly (readonly PresetNote[])[],
+  targets: ReadonlyMap<ScaleDegree, number>,
+  repeatWeight: number,
+): number[] {
+  const shape = melodies.map((melody) =>
+    melody.reduce((weight, note, index) => (index > 0 && melody[index - 1].degree === note.degree ? weight * repeatWeight : weight), 1),
+  );
+  const length = Math.max(1, ...melodies.map((melody) => melody.length));
+  const degrees = [...targets.keys()];
+  const totalTarget = degrees.reduce<number>((sum, degree) => sum + targets.get(degree)!, 0);
+  const factors = new Map(degrees.map((degree) => [degree, 1]));
+  const weightsNow = () => melodies.map((melody, index) => melody.reduce((weight, { degree }) => weight * (factors.get(degree) ?? 1), shape[index]));
+  for (let round = 0; round < fittingRounds; round++) {
+    const weights = weightsNow();
+    const shares = new Map<ScaleDegree, number>();
+    let total = 0;
+    melodies.forEach((melody, index) => {
+      for (const { degree } of melody) shares.set(degree, (shares.get(degree) ?? 0) + weights[index]);
+      total += weights[index] * melody.length;
+    });
+    if (total <= 0) break;
+    for (const degree of degrees) {
+      const share = (shares.get(degree) ?? 0) / total;
+      // Damped by the length: a degree's factor counts once per note, so the plain ratio overshoots and diverges.
+      if (share > 0) factors.set(degree, factors.get(degree)! * Math.pow(targets.get(degree)! / totalTarget / share, 1 / length));
+    }
+  }
+  return weightsNow();
+}
+
+/**
+ * Every distinct melody the allowed shapes make (runs if none fits). Choosing among melodies, not shapes, keeps leaps
+ * as likely as steps: with do, mi and sol, every ordered pair of two different notes is equally likely, where choosing
+ * a shape first gave "do mi" four times as often as "do sol". The melodies are weighted so each degree comes up in
+ * proportion to its weight (see `melodyWeights`), and a melody starting on the degree just asked, or stepping between
+ * two octaves of one degree, by the repeat weight, as a repeated note is.
+ */
+function melodyOf(params: DictationParams, { random, degreeWeights, baseDegreeWeights, repeat }: GenerationContext): PresetNote[] {
   const byKey = new Map<string, PresetNote[]>();
   for (const shape of allowedShapes(params)) for (const melody of melodiesInShape(shape, params)) byKey.set(melodyKey(melody), melody);
   if (byKey.size === 0) for (const melody of melodiesInShape("run", params)) byKey.set(melodyKey(melody), melody);
-  const weightOf = (melody: readonly PresetNote[]): number =>
-    melody.reduce((sum, { degree }) => sum + (degreeWeights.get(degree) ?? 1), 0) / melody.length;
-  return weightedElement([...byKey.values()], weightOf, random);
+  const melodies = [...byKey.values()];
+  const base = baseDegreeWeights ?? degreeWeights;
+  const targets = new Map(params.tones.degrees.map((degree) => [degree, base.get(degree) ?? 1]));
+  const repeatWeight = repeat?.weight ?? 1;
+  const weights = melodyWeights(melodies, targets, repeatWeight);
+  const startsOnRepeat = (melody: readonly PresetNote[]) => repeat?.previous !== undefined && melody[0].degree === repeat.previous;
+  const final = melodies.map((melody, index) => weights[index] * (startsOnRepeat(melody) ? repeatWeight : 1));
+  const total = final.reduce((sum, weight) => sum + weight, 0);
+  const choices = total > 0 ? final : weights;
+  const index = weightedElement(melodies.map((_, i) => i), (i) => choices[i], random);
+  return melodies[index];
 }
 
 function allowedShapes({ shapes = melodyShapes }: DictationParams): MelodyShape[] {
@@ -231,3 +284,4 @@ export const dictation: ExerciseType<DictationParams> = {
   },
   grade: gradeByDegree,
 };
+

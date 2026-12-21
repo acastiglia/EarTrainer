@@ -23,8 +23,16 @@ export function isExerciseTypeID(value: unknown): value is ExerciseTypeID {
 export interface GenerationContext {
   key: Key;
   random: RandomSource;
-  /** Relative weight per degree; a degree without one weighs 1. */
+  /** Relative weight per degree, the repeat weight included; a degree without one weighs 1. */
   degreeWeights: ReadonlyMap<ScaleDegree, number>;
+  /**
+   * How a repeated degree is weighed: `previous`, the last degree asked, if any, and `weight`, a repeat's weight
+   * against another degree's (0 to 1). For melodies, which apply it to their own notes rather than through
+   * `degreeWeights`; unset, repeats weigh as much as other degrees.
+   */
+  repeat?: { previous: ScaleDegree | undefined; weight: number };
+  /** `degreeWeights` without the repeat weight; `degreeWeights` if unset. */
+  baseDegreeWeights?: ReadonlyMap<ScaleDegree, number>;
 }
 
 /** One generated question of an exercise. */
