@@ -1,7 +1,9 @@
 import {
   SessionHistory,
   Statistics,
+  builtInCurriculum,
   classicLevels,
+  defaultCurriculum,
   defaultPracticeSettings,
   emptyCurriculumProgress,
   emptyPathProgress,
@@ -11,8 +13,11 @@ import {
   parsePathProgress,
   parsePracticeSettings,
   parseSessionRecord,
+  scaleDegrees,
+  scaleDegreesProgressFromClassic,
 } from "../core";
-import type { CurriculumProgress, PathProgress, PracticeSettings, SessionRecord } from "../core";
+import type { CurriculumProgress, ExerciseTypeID, PathProgress, PracticeSettings, SessionRecord } from "../core";
+import { isExerciseTypeID } from "../core";
 
 export const settingsKey = "earTrainer.settings";
 export const statisticsKey = "earTrainer.statistics";
@@ -23,6 +28,7 @@ export const selectedLevelKey = "earTrainer.selectedLevel";
 export const curriculumProgressKey = "earTrainer.curriculumProgress";
 export const curriculumKey = "earTrainer.curriculum";
 export const selectedCourseKey = "earTrainer.selectedCourse";
+export const introducedExerciseTypesKey = "earTrainer.introducedExerciseTypes";
 
 /** Practising the levels of a path, or any note set with the learner's own settings. */
 export type PracticeMode = "path" | "free";
@@ -161,6 +167,11 @@ export function clearCurriculumProgress(storage: Storage): void {
   writeJSON(storage, curriculumProgressKey, {});
 }
 
+/** Whether any progress is saved for the curriculum, even none passed; false if it can't be read. */
+function hasCurriculumProgress(storage: Storage, curriculumID: string): boolean {
+  return Object.hasOwn(readObject(storage, curriculumProgressKey), curriculumID);
+}
+
 /** The id of the curriculum the learner chose, if any. */
 export function loadCurriculumID(storage: Storage): string | undefined {
   return readString(storage, curriculumKey);
@@ -168,6 +179,57 @@ export function loadCurriculumID(storage: Storage): string | undefined {
 
 export function saveCurriculumID(storage: Storage, id: string): void {
   writeJSON(storage, curriculumKey, id);
+}
+
+/**
+ * Whether the learner was on Classic levels before there was a choice: a Classic course passed or exercise mastered,
+ * a course chosen from its list, or a session practised on the path.
+ */
+function wasOnClassicLevels(storage: Storage, history: SessionHistory): boolean {
+  const classic = loadCurriculumProgress(storage, classicLevels.id);
+  return (
+    classic.passedCourseIDs.length > 0 ||
+    Object.keys(classic.masteredExercises).length > 0 ||
+    loadSelectedCourseID(storage) !== undefined ||
+    history.records.some(({ settings }) => settings.level !== undefined || settings.course !== undefined)
+  );
+}
+
+/**
+ * The saved curriculum if it is built in. Otherwise Classic levels for learners who were on it before there was a
+ * choice, so nobody is switched silently, and the default, Scale degrees, for everyone else. Saves the answer, so it
+ * stays the same after Reset Progress.
+ */
+export function resolveCurriculumID(storage: Storage, history: SessionHistory): string {
+  const saved = loadCurriculumID(storage);
+  if (saved !== undefined && builtInCurriculum(saved)) return saved;
+  const id = wasOnClassicLevels(storage, history) ? classicLevels.id : defaultCurriculum.id;
+  saveCurriculumID(storage, id);
+  return id;
+}
+
+/**
+ * Once, while Scale degrees has no saved progress: carries over the Classic levels courses passed and exercises
+ * mastered (see `scaleDegreesProgressFromClassic`). Does nothing for other curricula, or once Scale degrees has progress.
+ */
+export function seedCurriculumProgress(storage: Storage, curriculumID: string): void {
+  if (curriculumID !== scaleDegrees.id || hasCurriculumProgress(storage, curriculumID)) return;
+  const classic = loadCurriculumProgress(storage, classicLevels.id);
+  saveCurriculumProgress(storage, curriculumID, scaleDegreesProgressFromClassic(classic));
+}
+
+/** The exercise types whose one-line introduction the learner has dismissed. */
+export function loadIntroducedExerciseTypes(storage: Storage): ExerciseTypeID[] {
+  try {
+    const json = readJSON(storage, introducedExerciseTypesKey);
+    return Array.isArray(json) ? [...new Set(json.filter(isExerciseTypeID))] : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveIntroducedExerciseTypes(storage: Storage, types: readonly ExerciseTypeID[]): void {
+  writeJSON(storage, introducedExerciseTypesKey, types);
 }
 
 /** The id of the course the learner chose, if any. */

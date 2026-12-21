@@ -18,7 +18,6 @@ const levelSix = {
   notes: [[0, 0], [2, 0], [4, 0], [5, 0], [7, 0], [9, 0], [0, 1]],
   exercise: "0.0,2.0,4.0,5.0,7.0,9.0,0.1|cadence|every|oneOctave",
 };
-const levelsBeforeSix = [1, 2, 3, 4, 5].map((number) => `majorKeys.${number}`);
 
 /** A 20-answer session of level 6, started `hoursAgo`, with wrong answers at `wrongIndices`. */
 function levelSixSession(id, hoursAgo, wrongIndices) {
@@ -56,19 +55,28 @@ const levelSixUnderway = [levelSixSession("a", 3, [3]), levelSixSession("b", 2, 
  */
 const levelSixReady = [levelSixSession("a", 50, [1]), levelSixSession("b", 26, []), levelSixSession("c", 1, [])];
 
-/** Replaces the saved progress with levels 1 to 5 passed and `sessions`, and reloads on the path. */
-async function openPath(page, sessions) {
+/**
+ * Replaces the saved progress with courses 1 to `passedCount` of `curriculum` passed and `sessions`, and reloads on
+ * the path.
+ */
+async function openPath(page, sessions, curriculum = "classic", passedCount = 5) {
+  const prefix = curriculum === "classic" ? "majorKeys" : curriculum;
+  const passed = Array.from({ length: passedCount }, (_, index) => `${prefix}.${index + 1}`);
   await page.evaluate(
-    ({ passed, sessions }) => {
+    ({ passed, sessions, curriculum }) => {
       localStorage.setItem("earTrainer.practiceMode", JSON.stringify("path"));
-      localStorage.setItem("earTrainer.curriculum", JSON.stringify("classic"));
-      localStorage.setItem("earTrainer.curriculumProgress", JSON.stringify({ classic: { passedCourseIDs: passed, masteredExercises: {} } }));
+      localStorage.setItem("earTrainer.curriculum", JSON.stringify(curriculum));
+      localStorage.setItem("earTrainer.introducedExerciseTypes", JSON.stringify(["identify", "dictation"]));
+      localStorage.setItem(
+        "earTrainer.curriculumProgress",
+        JSON.stringify({ [curriculum]: { passedCourseIDs: passed, masteredExercises: {} } }),
+      );
       localStorage.removeItem("earTrainer.selectedCourse");
       localStorage.setItem("earTrainer.sessions", JSON.stringify(sessions));
       localStorage.removeItem("earTrainer.selectedLevel");
       location.hash = "#practice";
     },
-    { passed: levelsBeforeSix, sessions },
+    { passed, sessions, curriculum },
   );
   await page.reload();
 }
@@ -122,16 +130,22 @@ try {
     await page.getByRole("link", { name: "Settings" }).click();
     await shoot("settings");
     await openPath(page, levelSixUnderway);
-    await page.getByText("To pass Level 6").waitFor();
+    await page.getByText("Course 6 · Fa", { exact: true }).waitFor();
     await shoot("path");
-    await page.getByRole("button", { name: "All levels ›" }).click();
+    await page.getByRole("button", { name: "All courses ›" }).click();
     await shoot("levels");
+    await openPath(page, [], "scaleDegrees", 1);
+    await page.getByText("Course 2 · Mi", { exact: true }).waitFor();
+    await shoot("course-card");
+    await page.getByRole("button", { name: "All courses ›" }).click();
+    await page.getByRole("radiogroup", { name: "Curriculum" }).waitFor();
+    await shoot("curriculum-picker");
     await openPath(page, levelSixReady);
     await page.getByRole("button", { name: "Start", exact: true }).click();
     await page.getByText("Which note was it?").waitFor();
     await page.keyboard.press("s");
     await page.keyboard.press("Escape");
-    await page.getByText("Level 6 · Fa passed").waitFor();
+    await page.getByText("Course 6 · Fa passed").waitFor();
     await shoot("path-summary");
     await context.close();
   }

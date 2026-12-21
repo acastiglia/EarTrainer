@@ -38,3 +38,5 @@ export * from "./curriculum/curriculumProgress";
 export * from "./curriculum/classicLevels";
 export * from "./curriculum/exerciseChoice";
 export * from "./curriculum/degreeWeights";
+export * from "./curriculum/scaleDegrees";
+export * from "./curriculum/builtInCurricula";

@@ -4,6 +4,7 @@ import type {
   Curriculum,
   CurriculumProgress,
   Exercise,
+  ExerciseTypeID,
   MasteryProgress,
   NoteSet,
   PracticeSettings,
@@ -15,8 +16,18 @@ import { changeEvent } from "./contracts";
 import type { AppModelApi, Player } from "./contracts";
 import { loadCustomNoteSets, saveCustomNoteSets } from "./customNoteSets";
 import { PracticePath } from "./practicePath";
+import type { SessionOutcome } from "./practicePath";
 import type { PracticeMode } from "./storage";
-import { loadSessionHistory, loadSettings, loadStatistics, saveSessionHistory, saveSettings, saveStatistics } from "./storage";
+import {
+  loadIntroducedExerciseTypes,
+  loadSessionHistory,
+  loadSettings,
+  loadStatistics,
+  saveIntroducedExerciseTypes,
+  saveSessionHistory,
+  saveSettings,
+  saveStatistics,
+} from "./storage";
 
 export class AppModel extends EventTarget implements AppModelApi {
   settings: Readonly<PracticeSettings>;
@@ -24,6 +35,7 @@ export class AppModel extends EventTarget implements AppModelApi {
   sessionHistory: SessionHistory;
   customNoteSets: readonly NoteSet[];
   private readonly practicePath: PracticePath;
+  private introducedTypes: ExerciseTypeID[];
 
   constructor(
     private readonly storage: Storage,
@@ -37,6 +49,7 @@ export class AppModel extends EventTarget implements AppModelApi {
     this.sessionHistory = loadSessionHistory(storage);
     this.customNoteSets = loadCustomNoteSets(storage);
     this.practicePath = new PracticePath(storage, this.sessionHistory, now);
+    this.introducedTypes = loadIntroducedExerciseTypes(storage);
   }
 
   get noteSet(): NoteSet {
@@ -45,6 +58,10 @@ export class AppModel extends EventTarget implements AppModelApi {
 
   get practiceMode(): PracticeMode {
     return this.practicePath.mode;
+  }
+
+  get curricula(): readonly Curriculum[] {
+    return this.practicePath.curricula;
   }
 
   get curriculum(): Curriculum {
@@ -65,6 +82,25 @@ export class AppModel extends EventTarget implements AppModelApi {
 
   setPracticeMode(mode: PracticeMode): void {
     this.practicePath.setMode(mode);
+    this.dispatchEvent(new Event(changeEvent));
+  }
+
+  selectCurriculum(id: string): void {
+    this.practicePath.selectCurriculum(id);
+    this.dispatchEvent(new Event(changeEvent));
+  }
+
+  isExerciseTypeIntroduced(type: ExerciseTypeID): boolean {
+    return (
+      this.introducedTypes.includes(type) ||
+      this.sessionHistory.records.some(({ attempts }) => attempts.some((attempt) => attempt.type === type))
+    );
+  }
+
+  markExerciseTypeIntroduced(type: ExerciseTypeID): void {
+    if (this.introducedTypes.includes(type)) return;
+    this.introducedTypes = [...this.introducedTypes, type];
+    saveIntroducedExerciseTypes(this.storage, this.introducedTypes);
     this.dispatchEvent(new Event(changeEvent));
   }
 
@@ -104,12 +140,12 @@ export class AppModel extends EventTarget implements AppModelApi {
     this.saveStatisticsAndNotify();
   }
 
-  recordSession(record: SessionRecord): Course[] {
+  recordSession(record: SessionRecord): SessionOutcome {
     this.sessionHistory.add(record);
     saveSessionHistory(this.storage, this.sessionHistory);
-    const passed = this.practicePath.recordSession(record, this.sessionHistory, this.utcOffset);
+    const outcome = this.practicePath.recordSession(record, this.sessionHistory, this.utcOffset);
     this.dispatchEvent(new Event(changeEvent));
-    return passed;
+    return outcome;
   }
 
   resetStatistics(): void {

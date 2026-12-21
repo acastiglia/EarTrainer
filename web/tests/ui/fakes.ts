@@ -28,6 +28,7 @@ import type {
 import { changeEvent } from "../../src/app/contracts";
 import type { AppModelApi, PracticeSessionApi } from "../../src/app/contracts";
 import { PracticePath } from "../../src/app/practicePath";
+import type { SessionOutcome } from "../../src/app/practicePath";
 import type { PracticeMode } from "../../src/app/storage";
 import { FakeStorage } from "../app/fakes";
 
@@ -43,18 +44,28 @@ export class FakeModel extends EventTarget implements AppModelApi {
   customNoteSets: NoteSet[] = [];
   played: (readonly NoteEvent[])[] = [];
   stopCalls = 0;
-  practicePath = new PracticePath(new FakeStorage());
+  introducedTypes: ExerciseTypeID[] = ["identify", "dictation"];
+  practicePath: PracticePath;
   player = {
     unlock: async () => { this.unlockCalls += 1; },
     play: (events: readonly NoteEvent[]) => { this.played.push(events); },
     stop: () => { this.stopCalls += 1; },
   };
 
+  /** On `curriculumID`, Scale degrees by default, as for a new learner. */
+  constructor(curriculumID?: string) {
+    super();
+    const storage = new FakeStorage();
+    if (curriculumID !== undefined) storage.setItem("earTrainer.curriculum", JSON.stringify(curriculumID));
+    this.practicePath = new PracticePath(storage);
+  }
+
   get noteSet(): NoteSet {
     return resolveNoteSet(this.settings.noteSetID, this.customNoteSets);
   }
 
   get practiceMode(): PracticeMode { return this.practicePath.mode; }
+  get curricula(): readonly Curriculum[] { return this.practicePath.curricula; }
   get curriculum(): Curriculum { return this.practicePath.curriculum; }
   get curriculumProgress(): CurriculumProgress { return this.practicePath.progress; }
   get suggestedCourse(): Course | undefined { return this.practicePath.suggestedCourse; }
@@ -65,8 +76,22 @@ export class FakeModel extends EventTarget implements AppModelApi {
     this.dispatchEvent(new Event(changeEvent));
   }
 
+  selectCurriculum(id: string): void {
+    this.practicePath.selectCurriculum(id);
+    this.dispatchEvent(new Event(changeEvent));
+  }
+
   selectCourse(id: string): void {
     this.practicePath.selectCourse(id);
+    this.dispatchEvent(new Event(changeEvent));
+  }
+
+  isExerciseTypeIntroduced(type: ExerciseTypeID): boolean {
+    return this.introducedTypes.includes(type);
+  }
+
+  markExerciseTypeIntroduced(type: ExerciseTypeID): void {
+    this.introducedTypes = [...this.introducedTypes, type];
     this.dispatchEvent(new Event(changeEvent));
   }
 
@@ -98,11 +123,11 @@ export class FakeModel extends EventTarget implements AppModelApi {
     this.dispatchEvent(new Event(changeEvent));
   }
 
-  recordSession(record: SessionRecord): Course[] {
+  recordSession(record: SessionRecord): SessionOutcome {
     this.sessionHistory.add(record);
-    const passed = this.practicePath.recordSession(record, this.sessionHistory, utcOffset);
+    const outcome = this.practicePath.recordSession(record, this.sessionHistory, utcOffset);
     this.dispatchEvent(new Event(changeEvent));
-    return passed;
+    return outcome;
   }
 
   resetStatistics(): void {
@@ -131,6 +156,7 @@ export class FakeSession extends EventTarget implements PracticeSessionApi {
   courseExercise: Exercise | undefined;
   isStretch = false;
   passedCourses: Course[] = [];
+  masteredExercises: Exercise[] = [];
   startCalls = 0;
   nextCalls = 0;
   endCalls = 0;

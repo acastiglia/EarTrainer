@@ -113,3 +113,10 @@ export function passingSessions(course: Course): SessionRecord[] {
     courseSessionRecord(`${course.id}-c`, course, "2026-12-19T09:00:00.000Z"),
   ];
 }
+
+/** Storage with Classic levels chosen, as for a learner who was on the path before Scale degrees. */
+export function classicStorage(): FakeStorage {
+  const storage = new FakeStorage();
+  storage.setItem("earTrainer.curriculum", JSON.stringify("classic"));
+  return storage;
+}

@@ -327,6 +327,8 @@ Later courses follow the same pattern through today's levels 8 to 13:
 
 Every course keeps Identify after a cadence as core. **Points vary by course** (decided 20 Dec 2026): courses 1 to 5 pass on Identify alone, and the other exercises reach the learner as stretch and review blocks. From Fa on, a course needs more: Resolve is core, and the points (5) need Identify and Resolve. Later courses need Identify plus at least one other exercise. Classic levels remains for learners who only want today's exercise.
 
+As built in step 5 (20 Dec 2026): courses 1 to 5 without Complete the I arpeggio and Resolve, which come with steps 6 and 7. Difficulties are the types' starting values, so every Dictation is one higher than in the table, since Dictation's starting difficulty is its length: course 1's melodies are 2 and 3, course 2's 3, course 3's 3 and 4, course 4's 4 (5 notes in the set), course 5's 5. Identify and the drone match the table. Points are as in the table and Identify alone still reaches them; with these values course 1's 2-note melody is its stretch exercise and the 3-note one is too hard until Identify is mastered. Dictation exercises allow every shape and start anywhere except course 2's ("starting on do"). Courses 6 to 13 are, until step 8, Classic levels 6 to 13 as Identify-only courses with the same exercises and points, so mastery is shared, and course 13 is still the drone course.
+
 ### A curriculum that changes nothing
 
 **Classic levels** is today's path, generated from `LevelPath.majorKeys`. Each course has one exercise, Identify, which is core, and the points are its difficulty. Shipping this first proves the model with no change for learners. It stays in the curriculum picker for anyone who prefers single-tone practice (decided 20 Dec 2026).
@@ -358,7 +360,9 @@ It records attempts with the same identity as a course exercise, so it counts to
 - **Mastered exercises are stored,** not only derived from history, so they survive the 500-session history limit, as passed levels do now.
 - **Old keys are left in place** for one release. Then they're removed.
 
-As built in step 2 (20 Dec 2026): `earTrainer.curriculum` defaults to Classic levels until Scale degrees exists. The migration runs once, while `earTrainer.curriculumProgress` is absent, and dates each mastered exercise by the newest session with an attempt of it, else the time of migration. Session settings don't gain `course` and `curriculum` yet; a course session records the course id in `level`, which on Classic levels is the level's id.
+As built in step 2 (20 Dec 2026): the migration runs once, while `earTrainer.curriculumProgress` is absent, and dates each mastered exercise by the newest session with an attempt of it, else the time of migration.
+
+As built in step 5 (20 Dec 2026): the default is Scale degrees for new learners only; with no saved curriculum, a learner who was on the path (Classic levels progress, a chosen course or a path session) keeps Classic levels, and the choice is then saved. Scale degrees progress is seeded once, the first time it is opened, from Classic levels progress: course N passed for N up to 12, and 13 while course 13 is the interim drone course; mastered exercises are copied by identity. After that each curriculum keeps its own progress. A course session's settings have `course` and `curriculum` in place of `level`, which is still read.
 
 ## UI (web)
 
@@ -368,6 +372,8 @@ As built in step 2 (20 Dec 2026): `earTrainer.curriculum` defaults to Classic le
 - **Answer area:** for multi-note types, a row of slots above the keyboard and a Delete key.
 - **Session summary:** per exercise, items right, plus degrees that improved or slipped, as now. Newly mastered exercises are listed, and a passed course is shown as "Course 2 · Mi passed", as levels are now.
 - **Progress screen:** per course, the highest difficulty mastered, and a per-type view of accuracy per degree.
+
+As built in step 5 (20 Dec 2026): the course list keeps the start card's All courses › link (moved into the card's first line) and gains the picker and unit headings; progress rings aren't built. The course card shows the mastery checks of the exercise being worked on, on a line or two, so it stays as tall as the level card was. The instruction line shows on course sessions only, and the Stretch tag reads "Stretch" with "harder than your current exercise" as its accessible text and tooltip. The summary lists only the exercises the session's attempts mastered.
 
 ## Native app
 

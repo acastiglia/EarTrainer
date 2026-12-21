@@ -19,7 +19,11 @@ import {
   loadSessionHistory,
   loadSettings,
   loadStatistics,
+  loadIntroducedExerciseTypes,
   migrateToCurricula,
+  resolveCurriculumID,
+  saveIntroducedExerciseTypes,
+  seedCurriculumProgress,
   saveCurriculumID,
   saveCurriculumProgress,
   savePracticeMode,
@@ -329,6 +333,68 @@ describe("storage", () => {
       migrateToCurricula(storage, new SessionHistory(), now);
       expect(loadCurriculumProgress(storage, "classic").passedCourseIDs).toEqual([]);
       expect(loadSelectedCourseID(storage)).toBeUndefined();
+    });
+  });
+
+  describe("the default curriculum and carrying progress over", () => {
+    const classicProgress = { passedCourseIDs: ["majorKeys.1", "majorKeys.2"], masteredExercises: { a: "2026-12-19T09:00:00.000Z" } };
+
+    it("chooses Scale degrees for a new learner and saves it", () => {
+      const storage = new FakeStorage();
+      expect(resolveCurriculumID(storage, new SessionHistory())).toBe("scaleDegrees");
+      expect(loadCurriculumID(storage)).toBe("scaleDegrees");
+    });
+
+    it("keeps a saved built-in curriculum, and replaces an unknown one", () => {
+      const storage = new FakeStorage();
+      saveCurriculumID(storage, "classic");
+      expect(resolveCurriculumID(storage, new SessionHistory())).toBe("classic");
+      saveCurriculumID(storage, "gone");
+      expect(resolveCurriculumID(storage, new SessionHistory())).toBe("scaleDegrees");
+    });
+
+    it("chooses Classic levels for a learner with progress on it", () => {
+      const storage = new FakeStorage();
+      saveCurriculumProgress(storage, "classic", classicProgress);
+      expect(resolveCurriculumID(storage, new SessionHistory())).toBe("classic");
+      expect(loadCurriculumID(storage)).toBe("classic");
+    });
+
+    it("chooses Classic levels for a learner with a path session", () => {
+      const record = courseSessionRecord("a", classicLevels.courses[0], "2026-12-19T09:00:00.000Z");
+      expect(resolveCurriculumID(new FakeStorage(), new SessionHistory([record]))).toBe("classic");
+    });
+
+    it("seeds Scale degrees from Classic levels once, without overwriting its own progress", () => {
+      const storage = new FakeStorage();
+      saveCurriculumProgress(storage, "classic", classicProgress);
+      seedCurriculumProgress(storage, "scaleDegrees");
+      const seeded = loadCurriculumProgress(storage, "scaleDegrees");
+      expect(seeded.passedCourseIDs).toEqual(["scaleDegrees.1", "scaleDegrees.2"]);
+      seedCurriculumProgress(storage, "scaleDegrees");
+      expect(loadCurriculumProgress(storage, "scaleDegrees")).toEqual(seeded);
+      saveCurriculumProgress(storage, "classic", { ...classicProgress, passedCourseIDs: ["majorKeys.3"] });
+      seedCurriculumProgress(storage, "scaleDegrees");
+      expect(loadCurriculumProgress(storage, "scaleDegrees")).toEqual(seeded);
+    });
+
+    it("seeds nothing for Classic levels", () => {
+      const storage = new FakeStorage();
+      seedCurriculumProgress(storage, "classic");
+      expect(storage.getItem("earTrainer.curriculumProgress")).toBeNull();
+    });
+  });
+
+  describe("exercise type introductions", () => {
+    it("round-trips the dismissed types under earTrainer.introducedExerciseTypes, skipping unknown ones", () => {
+      const storage = new FakeStorage();
+      expect(loadIntroducedExerciseTypes(storage)).toEqual([]);
+      saveIntroducedExerciseTypes(storage, ["dictation"]);
+      expect(loadIntroducedExerciseTypes(storage)).toEqual(["dictation"]);
+      storage.setItem("earTrainer.introducedExerciseTypes", JSON.stringify(["identify", "sing", 3, "identify"]));
+      expect(loadIntroducedExerciseTypes(storage)).toEqual(["identify"]);
+      storage.setItem("earTrainer.introducedExerciseTypes", "{");
+      expect(loadIntroducedExerciseTypes(storage)).toEqual([]);
     });
   });
 });

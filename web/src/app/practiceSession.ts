@@ -74,7 +74,10 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   sessionRecord: SessionRecord | undefined;
   course: Course | undefined;
   passedCourses: Course[] = [];
+  masteredExercises: Exercise[] = [];
 
+  /** The id of the course's curriculum, kept from the start of the session. */
+  private curriculumID: string | undefined;
   private readonly planner: Planner;
   private readonly recorder: SessionRecorder;
   /** The course exercise of the current block; undefined in free practice. */
@@ -153,7 +156,9 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     this.score = new SessionScore();
     this.sessionRecord = undefined;
     this.course = this.model.practiceMode === "path" ? this.model.selectedCourse : undefined;
+    this.curriculumID = this.model.curriculum.id;
     this.passedCourses = [];
+    this.masteredExercises = [];
     this.recorder.start();
     this.planner.fixedKey = practiceKey === "random" ? undefined : practiceKey;
     this.planner.blockLength = this.blockLength;
@@ -294,7 +299,9 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   }
 
   private saveRecord(record: SessionRecord): void {
-    this.passedCourses.push(...this.model.recordSession(record));
+    const { passedCourses, masteredExercises } = this.model.recordSession(record);
+    this.passedCourses.push(...passedCourses);
+    this.masteredExercises.push(...masteredExercises);
   }
 
   /** The exercise's notes on the path; in free practice the learner's set, which may change mid-session. */
@@ -390,7 +397,7 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     return this.courseExercise?.params.range ?? freePracticeTargetRange;
   }
 
-  /** The settings of the current question: its note set, and the key and length the session started with. */
+  /** The settings of the current question: its note set, and the key, length and course the session started with. */
   private sessionSettings(): SessionSettings {
     const { keyboardRange, playKeyArpeggio } = this.model.settings;
     const noteSet = this.tones;
@@ -403,7 +410,7 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
       ...(fixedKey === undefined ? {} : { practiceKey: fixedKey }),
       ...(this.questionCount === null ? {} : { questionCount: this.questionCount }),
       playKeyArpeggio,
-      ...(this.course === undefined ? {} : { level: this.course.id }),
+      ...(this.course === undefined ? {} : { course: this.course.id, curriculum: this.curriculumID }),
     };
   }
 
