@@ -16,6 +16,7 @@ import {
   noteEvent,
   noteEventEnd,
   practiceKeyboardRange,
+  shiftedEvent,
   systemRandomSource,
 } from "../core";
 import type {
@@ -58,6 +59,9 @@ export const systemTimers: Timers = {
 
 /** With auto-advance on, the pause after the last sound before the next question. */
 export const autoAdvancePause = 1;
+
+/** In a melody, the pause between the last note played and the feedback. */
+export const lastNotePause = 0.3;
 
 /** Questions ask a note set's own notes; a wider target range comes with the levels' later stages. */
 const freePracticeTargetRange: KeyboardRange = "oneOctave";
@@ -237,12 +241,23 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     for (const { expected, answered } of result.notes) this.model.record(expected, answered);
     this.recordAttempt(result);
 
-    const events = this.exercise.feedbackEvents(this.item, this.model.settings.noteDuration);
+    const events = this.afterLastNote(this.exercise.feedbackEvents(this.item, this.model.settings.noteDuration));
     this.cancelLighting();
     this.litPitches = new Set();
     this.playAndDelayAdvance(events);
     this.notify();
     this.light(events, 0, 0);
+  }
+
+  /**
+   * In a melody, the key that fills the last slot sounds like the others, then the feedback follows a pause later.
+   * With one note the feedback starts at once, as it always has: it begins with the right note.
+   */
+  private afterLastNote(feedback: readonly NoteEvent[]): NoteEvent[] {
+    const last = this.answeredPitches.at(-1);
+    if (this.item.expected.length < 2 || last === undefined) return [...feedback];
+    const duration = 1.5 * this.model.settings.noteDuration;
+    return [noteEvent([last], 0, duration), ...feedback.map((event) => shiftedEvent(event, duration + lastNotePause))];
   }
 
   /** Clears the last filled slot; nothing happens once the item is answered. */

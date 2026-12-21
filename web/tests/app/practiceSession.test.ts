@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ScaleDegree as D } from "../../src/core";
-import type { Course, Exercise, DictationParams, KeyContext, RepeatedNotes, ScaleDegree } from "../../src/core";
+import type { Course, Exercise, DictationParams, KeyContext, NoteEvent, RepeatedNotes, ScaleDegree } from "../../src/core";
 import {
   arpeggioEvents,
   arpeggioPromptEvents,
@@ -19,13 +19,14 @@ import {
   noteAnswers,
   noteEvent,
   noteEventEnd,
+  shiftedEvent,
   seededRandomSource,
   builtInNoteSet,
   scaleDegrees,
 } from "../../src/core";
 import { AppModel } from "../../src/app/appModel";
 import { changeEvent } from "../../src/app/contracts";
-import { PracticeSession, autoAdvancePause, systemTimers } from "../../src/app/practiceSession";
+import { PracticeSession, autoAdvancePause, lastNotePause, systemTimers } from "../../src/app/practiceSession";
 import { FakePlayer, FakeStorage, classicStorage, courseSessionRecord, passingSessions } from "./fakes";
 
 function makeSession() {
@@ -697,6 +698,12 @@ describe("session recording", () => {
   });
 });
 
+/** What a melody's last key plays: its own note, then the feedback a pause later. */
+function lastNoteThenFeedback(last: number, feedback: readonly NoteEvent[], duration: number): NoteEvent[] {
+  const length = 1.5 * duration;
+  return [noteEvent([last], 0, length), ...feedback.map((event) => shiftedEvent(event, length + lastNotePause))];
+}
+
 describe("dictation in free practice", () => {
   async function startDictation(length = 3) {
     const made = makeSession();
@@ -738,7 +745,17 @@ describe("dictation in free practice", () => {
     const attempts = [...new Set(session.item.expected.map(({ degree }) => degree))].map((degree) => model.statistics.recordFor(degree).attempts);
     expect(attempts.reduce((sum, count) => sum + count, 0)).toBe(3);
     const feedback = dictation.feedbackEvents(session.item, { tones: model.noteSet, length: 3, shapes: [], startOn: "do", context: "cadence", cadenceFrequency: "every", range: "oneOctave" }, noteDuration(model));
-    expect(player.played.at(-1)).toEqual(feedback);
+    expect(player.played.at(-1)).toEqual(lastNoteThenFeedback(melody.at(-1)!, feedback, noteDuration(model)));
+  });
+
+  it("sounds the key that fills the last slot, not the melody's first note, before the feedback", async () => {
+    const { session, model, player, melody } = await startDictation();
+    const wrong = melody.map((pitch, index) => (index === 0 ? pitch : pitch + 1));
+    for (const pitch of wrong) session.answer(pitch);
+    expect(player.played.slice(-3).map((events) => events[0]!.pitches)).toEqual([[wrong[0]], [wrong[1]], [wrong[2]]]);
+    const last = player.played.at(-1)!;
+    expect(last[0]).toEqual(noteEvent([wrong[2]], 0, 1.5 * noteDuration(model)));
+    expect(last[1]!.start).toBeCloseTo(1.5 * noteDuration(model) + lastNotePause);
   });
 
   it("marks the wrong notes and counts the item wrong", async () => {
@@ -871,7 +888,7 @@ describe("dictation in free practice", () => {
     expect(player.played.at(-1)).toEqual(dictation.replayEvents(session.item, params, noteDuration(model)));
     expect(player.played.at(-1)!.some(({ isSustained }) => isSustained)).toBe(true);
     for (const pitch of melody) session.answer(pitch);
-    expect(player.played.at(-1)).toEqual(dictation.feedbackEvents(session.item, params, noteDuration(model)));
+    expect(player.played.at(-1)).toEqual(lastNoteThenFeedback(melody.at(-1)!, dictation.feedbackEvents(session.item, params, noteDuration(model)), noteDuration(model)));
     expect(player.played.at(-1)!.some(({ isSustained }) => isSustained)).toBe(true);
     expect(session.sessionRecord).toBeUndefined();
   });
