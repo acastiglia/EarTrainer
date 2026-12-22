@@ -285,8 +285,8 @@ At each block, every exercise in the course gets a weight from its status:
 | Status | Weight | Why |
 | --- | --- | --- |
 | **Frontier:** not mastered, at the lowest unmastered difficulty | 4 | Most of the session goes to what is being learned |
-| **Stretch:** not mastered, one step harder than the frontier | 1 | Harder exercises show up early, which is the point of the change |
-| **Too hard:** two or more steps above the frontier | 0 | Unless the learner starts it themselves |
+| **Stretch:** not mastered, up to two steps harder than the frontier (one step until 22 Dec 2026) | 1 | Harder exercises show up early, which is the point of the change |
+| **Too hard:** three or more steps above the frontier | 0 | Unless the learner starts it themselves |
 | **Needs review:** mastered, but slipping | 2 | |
 | **Mastered**, last practised 3 or more days ago | 1 | Spaced review |
 | **Mastered** recently | 0.5 | |
@@ -295,9 +295,11 @@ Two adjustments:
 - **Struggling.** If the learner gets fewer than half the items of a stretch exercise right over its last 10 attempts, its weight drops to 0.5 until the frontier exercise is mastered.
 - **Labelled.** A stretch item is marked **Stretch** in the question header ("Stretch · harder than your current exercise"), so a miss reads as expected. Its result counts toward that exercise's mastery like any other attempt, and never toward the frontier exercise's (decided 20 Dec 2026).
 - **Starting values.** The weights (4 for the frontier, 1 for stretch, so a stretch block about one in five) and the struggling rule are starting values. Evaluate in testing whether stretch exercises feel introduced or intrusive.
-- **Back to back.** The same exercise never gets two blocks in a row unless it's the only one with any weight.
+- **Back to back.** The previous block's exercise weighs half while another has weight (until 22 Dec 2026, it never got two blocks in a row): strict alternation made a stretch block every other block.
 
 As built in step 3 (20 Dec 2026): the mastered statuses are `masteredStale` and `masteredRecent`, and "last practised" is the end of the latest session with an attempt of the exercise, or its mastery time if later. A struggling stretch exercise weighs at most 0.5. Statuses are worked out at the start of each block, over the saved history plus the session so far; a new session forgets the previous block. A pick draws a random number only when two or more exercises have weight, so one-exercise courses ask the same seeded items as before. A course session's record keeps its first core exercise's identity while each attempt has its own exercise's, so changing exercise between blocks doesn't split the session. The Stretch label waits for step 5.
+
+Changed 22 Dec 2026, from feedback that stretch exercises such as short melodies should come before single notes are mastered: with one step, a course's melodies (difficulty 3 against the one note's 1) waited for mastery, which takes at least 2 days. Measured over 300 fresh path sessions of 20: course 2 asks the one note 62%, the drone 20% and 3-note melodies 18%; courses 3 and 4 the one note 75% and 3-note melodies 25%. Course 5's 4-note melodies (5 against 2) still wait; its design could add a shorter melody.
 
 ### Choosing the notes
 

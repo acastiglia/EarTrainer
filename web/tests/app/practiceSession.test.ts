@@ -1112,7 +1112,7 @@ describe("planned blocks and degree weights", () => {
     return items.filter(({ expected }) => expected[0].degree === degree).length / items.length;
   }
 
-  it("asks a block of the course's exercise in one key, then another exercise in a new key", async () => {
+  it("asks a block of one of the course's exercises in one key, then a block in a new key", async () => {
     const model = new CourseModel(twoExerciseCourse);
     model.updateSettings({ questionCount: null });
     const session = pathSession(model);
@@ -1122,11 +1122,9 @@ describe("planned blocks and degree weights", () => {
       const block = items.slice(start, start + 3);
       expect(new Set(block.map(({ exercise }) => exercise)).size).toBe(1);
       expect(new Set(block.map(({ key }) => key)).size).toBe(1);
-      if (start > 0) {
-        expect(block[0].exercise).not.toBe(items[start - 1].exercise);
-        expect(block[0].key).not.toBe(items[start - 1].key);
-      }
+      if (start > 0) expect(block[0].key).not.toBe(items[start - 1].key);
     }
+    expect(new Set(items.map(({ exercise }) => exercise)).size).toBe(2);
   });
 
   it("marks the items of a stretch exercise", async () => {
@@ -1275,14 +1273,14 @@ describe("Scale degrees courses", () => {
     expect(session.instruction).toBe("Play the note");
   });
 
-  it("asks course 2's drone exercise as stretch blocks, never the 3-note melody", async () => {
+  it("asks course 2's drone exercise and 3-note melody as stretch blocks", async () => {
     const { session } = await courseSession(null, scaleDegrees.courses[1]);
     const seen = new Map<string, boolean>();
     for (let index = 0; index < 200; index++) {
       if (index > 0) session.next();
       seen.set(session.courseExercise!.id, session.isStretch);
     }
-    expect(seen).toEqual(new Map([["dictation1", false], ["dictation1Drone", true]]));
+    expect(seen).toEqual(new Map([["dictation1", false], ["dictation1Drone", true], ["dictation3", true]]));
   });
 
   it("records a course's exercises in one session, with the course and the curriculum", async () => {
