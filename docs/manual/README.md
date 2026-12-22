@@ -18,7 +18,7 @@ In a course, the app mixes its exercises in blocks of five questions, mostly the
 
 **Free practice** lets you choose the notes yourself from **Notes**: seven built-in sets, from Do, Mi, Sol to Chromatic, and your own sets under My Note Sets. Free practice of exactly a course's notes, with the same key context and exercise, counts toward that exercise.
 
-In Free practice, **Notes per question** sets how many notes each question plays: 1 to name a single note, or 2 to 6 for a short melody. Melodies start on any note of the set. **Key context** sets the key with a cadence, a drone, or **Random**: a cadence or a drone drawn for each block of five questions, changing with the key.
+In Free practice, **Notes per question** sets how many notes each question plays: 1 to name a single note, or 2 to 6 for a short melody. Melodies start on any note of the set. From 2 notes, **Missing notes** chooses how many you play: **All**, or fewer, with the rest filled in for you to play along with. **Key context** sets the key with a cadence, a drone, or **Random**: a cadence or a drone drawn for each block of five questions, changing with the key.
 
 On both, choose a **Key** (Random, or one fixed key) and the number of **Questions** (10 to 50, or Unlimited).
 
@@ -32,11 +32,12 @@ In **Notes**, choose **New Note Set…**. Tap keys to turn notes on or off, or s
 
 ![A question just answered: the answer marked red, the right note lit](images/answered.jpg)
 
-Each question sets the key (a cadence, or a drone), then plays a note or a short melody: play back what you heard. On the Path, the line under the key says how many notes ("Play the 3 notes"), and the course card names each exercise the same way: **1 note**, **1 note · drone**, **3 notes**. The first time, a one-line explanation appears; tap **Got it** to dismiss it. The key changes every five questions; the first question in a new key also plays the key's I arpeggio. A drone keeps sounding under the question, your answer and the feedback, and on into the next question in the same key; it stops while you're on another tab, and **Key** starts it again.
+Each question sets the key (a cadence, or a drone), then plays a note or a short melody: play back what you heard. On the Path, the line under the key says how many notes ("Play the 3 notes"), and the course card names each exercise the same way: **1 note**, **1 note · drone**, **3 notes**, **Fill in 1 of 3**. The first time, a one-line explanation appears; tap **Got it** to dismiss it. The key changes every five questions; the first question in a new key also plays the key's I arpeggio. A drone keeps sounding under the question, your answer and the feedback, and on into the next question in the same key; it stops while you're on another tab, and **Key** starts it again.
 
 - **Answer** by pressing a key on the on-screen piano. The keyboard starts on do. Any octave counts. Keys not in the exercise are dimmed and unlabelled.
 - **After answering**, the key you pressed sounds, the result is shown, and the notes walk on to do. After a right answer the walk starts from the next step, so sol is followed by la, ti, do, and an answer ending on do needs nothing more. After a wrong one, the right note or melody plays first. Some course exercises leave the walk out; they're named "· no resolution" and count as harder. You can then play any key to compare. Tap **Next**, or turn on auto-advance in Settings.
 - **Melodies** have a row of slots above the keyboard. Each key you press fills the next slot, and there's no undo, so play each note as you hear it. Every key sounds its own note, right or wrong. When the last slot fills, the melody is marked, and it counts as right only if every note is. A right melody isn't played again; a wrong one is, before the walk to do.
+- **Filling in missing notes** shows the whole melody's slots, the given notes as ♪. You hear the melody once, then it plays again with you: the given notes play, each lighting its key, and it waits at each gap until you play the note, then carries on. Tap a ♪ to hear that note. The marks come when the melody ends; only the notes you played count.
 - **Replay**, **Key** and **Chord**, the replay buttons, play the note or melody, the key and the chord again; Chord is the key's I arpeggio. Replays don't count against you.
 - **The bar** under them fills as you answer: green for right answers, red for missed ones. After three right in a row, a streak appears beside it.
 - **End** stops the session early. It is still saved.

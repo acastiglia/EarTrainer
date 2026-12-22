@@ -124,7 +124,7 @@ Revised 21 Dec 2026. Naming a note and writing down a melody are the same task a
 - **Simpler screens.** One Replay button, no type names in course cards, and exercises named by what they ask for: "1 note", "3 notes", "2 notes · drone".
 - **The drone for melodies.** Melodies were cadence-only; now any length works over a drone.
 
-**The type.** One type, `dictation`, with these parameters: `tones`, `length` (1–6), `context` (cadence or drone), `cadenceFrequency`, `range`, and, from 2 notes, `shapes` (`maxInterval` since 22 Dec 2026, see *Melodies*). Since 21 Dec 2026 also `resolve` (see *Resolution at every length* below).
+**The type.** One type, `dictation`, with these parameters: `tones`, `length` (1–6), `context` (cadence or drone), `cadenceFrequency`, `range`, and, from 2 notes, `shapes` (`maxInterval` since 22 Dec 2026, see *Melodies*) and `missing` (since 22 Dec 2026, see *Filling in missing notes*). Since 21 Dec 2026 also `resolve` (see *Resolution at every length* below).
 
 **Length 1 behaves exactly as Identify does today:**
 - **Generation:** the degree is picked by weight, then one of its octaves, so do in two octaves is asked no more often than other degrees. The same random seed gives the same questions.
@@ -332,6 +332,27 @@ As built (22 Dec 2026): the weights are a product over moves, so the choice is e
 
 Before 22 Dec 2026, melodies were built from five shapes (run, arch, neighbour, leap and return, chord outline), which ruled out repeated notes and most turns: with three notes, mi, do, sol (down, then a leap up) could not happen.
 
+### Filling in missing notes
+
+Added 22 Dec 2026, from the owner: an easier step between one note and a whole melody, mixed in with dictation. Part of the melody is filled in, and the learner plays the missing notes. It is a `dictation` option, `missing` (1 to `length` − 1; every note if unset), not a type of its own, so the prompt, playback, grading, history and mastery are shared. It follows the goals in `CLAUDE.md`: answering is playing along, not filling in a form.
+
+**The interaction:**
+1. **The block starts** like any other. The line under the key says "Fill in the missing note" or "Fill in the 2 missing notes", with Stretch when it applies. The first time, a one-line note explains it: "Listen, then play along: the melody waits at each gap for your note."
+2. **The slots** show every note of the melody in order: given notes as muted ♪ markers (named only after the answer, so the learner listens rather than reads), missing ones as empty dashed slots.
+3. **Hear the melody.** The cadence or drone, then the whole melody, gaps included, each slot lighting as its note sounds; the keyboard stays dark. Without this, a gap would be a guess.
+4. **Play it together.** A pause later (1 s) the melody starts again. Given notes play in tempo, each lighting its key and slot. At a gap the music stops and waits as long as needed; the slot pulses. The learner's key sounds and fills it, and the melody carries on a note's length later, as if the learner had played it in the line. A gap first waits at once; two gaps in a row wait in turn; a drone keeps sounding.
+5. **During the play-along**, wrong notes don't stop it; marking comes at the end. A key pressed while given notes play only sounds. Replay plays the whole melody again, then the play-along resumes: from the start before any gap is filled, else one note before the gap it waits at, as a lead-in; filled gaps keep the learner's notes. Tapping a given slot plays its note.
+6. **Feedback.** The last note of the melody grades it: the learner's key, or a given note as it sounds. Right: ✓ on the filled slots and the walk to do in tempo from the last note. Wrong: ✗ with the right note named, then the whole right melody with the slots lighting, then the walk.
+7. **Counting.** The item is right only if every missing note is; statistics and mastery count only the missing notes, toward the fill-in exercise's own mastery.
+
+**Which notes go missing:** drawn one by one among the melody's notes, each weighted by its degree's base weight, so a gap falls on a new or weak note more often. **Identity:** `…|fill1`, after `leap…` and before `noResolve`. **Difficulty:** missing notes + 1 (hearing them within a melody) + the usual extras, at least 1 and always one below the whole melody: 3 notes with 1 missing is 2, 4 with 2 missing is 3.
+
+**In courses** (Scale degrees): course 2 adds 1 missing of 3; course 3, 1 of 3 and 2 of 4; course 4, 1 of 3; course 5, 1 of 4, which gives it a melody before mastery. Course cards name them "Fill in 1 of 3". **In free practice**, a **Missing notes** row from 2 notes per question: All (dictation), or 1 to one fewer than the notes.
+
+As built (22 Dec 2026), measured over 150 fresh path sessions of 20, answered right: course 2 asks the one note 49%, over a drone 18%, fill-in 18%, 3 notes 15%, and its gaps fall on mi, the new tone, 61% of the time; course 3, one note 53%, the three melody exercises 16% each; course 4, fill-in 21%, gaps on re 50%; course 5, fill-in 21%, gaps on la 43%. Gaps fall evenly across positions. On the web, the session's slots light during every melody prompt, plain dictation included.
+
+**Later:** keeping time through gaps (the beat goes on, and the learner must play on it), as a harder option; plain dictation as a play-along with every note a gap; and Complete the I arpeggio (on hold) as a case of this, do, mi, then two gaps.
+
 ### Settings per curriculum
 
 ```ts
@@ -474,6 +495,10 @@ Settled on 21 Dec 2026:
 10. **One exercise type.** Identify is the one-note melody, and every exercise is a melody after a cadence or over a drone. The code keeps supporting several types for the future.
 11. **Resolve and Complete the arpeggio are on hold.** Whether they become types of their own or melody shapes (for example, a resolution shape such as fa, mi, re, do) is decided later.
 12. **Every length resolves to do,** as an exercise option that is on by default; turning it off makes the exercise one harder.
+
+Settled on 22 Dec 2026:
+
+13. **Filling in missing notes** is a melody option, mixed into courses 2 to 5 as an easier step than the whole melody. The learner hears the melody, then plays along, and the melody waits at each gap.
 
 ## To evaluate in testing
 

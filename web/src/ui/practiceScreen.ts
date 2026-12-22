@@ -1,4 +1,5 @@
 import {
+  heardNotes,
   allKeys,
   builtInNoteSets,
   contextChoiceTitle,
@@ -13,7 +14,7 @@ import {
   practiceKeyboardRange,
   questionCountOptions,
 } from "../core";
-import type { DegreeLabelStyle, ExerciseTypeID, Key, NoteResult, NoteSet, PracticeSettings, ScaleDegree } from "../core";
+import type { DegreeLabelStyle, IntroductionID, Key, NoteResult, NoteSet, PracticeSettings, PresetNote, ScaleDegree } from "../core";
 import { changeEvent } from "../app/contracts";
 import type { AppModelApi, PracticeSessionApi } from "../app/contracts";
 import type { PracticeMode } from "../app/storage";
@@ -130,7 +131,8 @@ export class PracticeScreen extends HTMLElement {
     if (action === "hide-levels") this.showLevels(false);
     if (action === "select-curriculum") this.selectCurriculum(button!.dataset.curriculum!);
     if (action === "select-level") this.selectLevel(button!.dataset.level!);
-    if (action === "got-it") this._model?.markExerciseTypeIntroduced(button!.dataset.type as ExerciseTypeID);
+    if (action === "got-it") this._model?.markExerciseTypeIntroduced(button!.dataset.type as IntroductionID);
+    if (action === "play-slot") this._session?.playSlot(Number(button!.dataset.position));
     if (action === "start-level") this.startLevel(button!.dataset.level!);
     if (action === "start") void this.start(false);
     if (action === "restart") void this.start(true);
@@ -251,7 +253,11 @@ function targetLabel(styles: readonly DegreeLabelStyle[], degree: ScaleDegree, k
 }
 
 function isOneNote(session: PracticeSessionApi): boolean {
-  return session.item.expected.length === 1;
+  return session.melodySlots.length === 1;
+}
+
+function isFillIn(session: PracticeSessionApi): boolean {
+  return session.melodySlots.some(({ given }) => given !== undefined);
 }
 
 function isInProgress(session: PracticeSessionApi): boolean {
@@ -261,6 +267,7 @@ function isInProgress(session: PracticeSessionApi): boolean {
 function settingsChange(role: string | undefined, value: string): Partial<PracticeSettings> | undefined {
   if (role === "practiceKey") return { practiceKey: value === "random" ? "random" : Number(value) };
   if (role === "notesPerQuestion") return { notesPerQuestion: Number(value) };
+  if (role === "missingNotes") return { missingNotes: value === "all" ? null : Number(value) };
   if (role === "context" && isContextChoice(value)) return { context: value };
   if (role === "questionCount") return { questionCount: value === "unlimited" ? null : Number(value) };
   return undefined;
@@ -327,14 +334,27 @@ function modeSwitchMarkup(selected: PracticeMode): string {
  * back an Exercise menu above them.
  */
 function exerciseRows(model: AppModelApi): string {
-  const { notesPerQuestion, context } = model.settings;
+  const { notesPerQuestion, missingNotes, context } = model.settings;
   const counts = Array.from({ length: maxDictationLength - minDictationLength + 1 }, (_, index) => String(minDictationLength + index));
   const options = optionsMarkup(counts.map((count) => [count, count] as const), String(notesPerQuestion));
   const contexts = optionsMarkup(contextChoices.map((choice) => [choice, contextChoiceTitle(choice)] as const), context);
   return (
     `<label class="row"><span>Notes per question</span><select data-role="notesPerQuestion">${options}</select></label>` +
+    missingNotesRow(notesPerQuestion, missingNotes) +
     `<label class="row"><span>Key context</span><select data-role="context">${contexts}</select></label>`
   );
+}
+
+/**
+ * From 2 notes per question, how many are missing: All, plain dictation, or fewer, with the rest filled in to play
+ * along with.
+ */
+function missingNotesRow(notesPerQuestion: number, missingNotes: number | null): string {
+  if (notesPerQuestion < 2) return "";
+  const fewer = Array.from({ length: notesPerQuestion - 1 }, (_, index) => [String(index + 1), String(index + 1)] as const);
+  const selected = missingNotes !== null && missingNotes < notesPerQuestion ? String(missingNotes) : "all";
+  const options = optionsMarkup([["all", "All"] as const, ...fewer], selected);
+  return `<label class="row"><span>Missing notes</span><select data-role="missingNotes">${options}</select></label>`;
 }
 
 function startMarkup(model: AppModelApi): string {
@@ -409,7 +429,7 @@ function exerciseLineMarkup(session: PracticeSessionApi): string {
 
 /** The first time the learner meets an exercise type, what it asks, until they dismiss it. */
 function introMarkup(model: AppModelApi, session: PracticeSessionApi): string {
-  const type = session.exerciseType;
+  const type: IntroductionID = isFillIn(session) ? "fillIn" : session.exerciseType;
   if (model.isExerciseTypeIntroduced(type)) return "";
   return (
     `<div class="type-intro" role="note"><p>${escapeHtml(exerciseTypeIntroductions[type])}</p>` +
@@ -471,14 +491,14 @@ function primaryLabel(styles: readonly DegreeLabelStyle[], degree: ScaleDegree, 
 
 function feedbackMarkup(session: PracticeSessionApi, styles: readonly DegreeLabelStyle[]): string {
   if (!session.isAnswered) {
-    const prompt = isOneNote(session) ? "Which note was it?" : "Play the notes in order";
+    const prompt = isOneNote(session) ? "Which note was it?" : isFillIn(session) ? fillInPrompt(session) : "Play the notes in order";
     return `<p class="feedback prompt">${escapeHtml(prompt)}</p>`;
   }
   const { item } = session;
   const correct = session.answeredCorrectly;
   const detail = isOneNote(session)
     ? `The note was ${targetLabel(styles, item.expected[0].degree, item.key)}`
-    : `The melody was ${item.expected.map(({ degree }) => primaryLabel(styles, degree, item.key)).join(", ")}`;
+    : `The melody was ${heardNotes(item).map(({ degree }) => primaryLabel(styles, degree, item.key)).join(", ")}`;
   return (
     `<div class="feedback answer ${correct ? "correct" : "wrong"}" role="status">` +
     `<span class="icon" aria-hidden="true">${correct ? "✓" : "✗"}</span>` +
@@ -488,33 +508,70 @@ function feedbackMarkup(session: PracticeSessionApi, styles: readonly DegreeLabe
   );
 }
 
-function slotMarkup(session: PracticeSessionApi, index: number, styles: readonly DegreeLabelStyle[]): string {
+/** While playing along, what to do now: play the gap the melody waits at, or listen. */
+function fillInPrompt(session: PracticeSessionApi): string {
+  return session.waitingSlot === undefined ? "Listen, then play along" : "Play the missing note";
+}
+
+/** The slot's state classes: sounding now, or the gap the play-along waits at. */
+function slotStateClasses(session: PracticeSessionApi, position: number): string {
+  return (session.playingSlot === position ? " playing" : "") + (session.waitingSlot === position ? " waiting" : "");
+}
+
+/**
+ * A note given in a melody with notes filled in: a muted marker that plays the note when tapped, named once the item
+ * is answered, so the learner listens rather than reads while playing along.
+ */
+function givenSlotMarkup(session: PracticeSessionApi, position: number, note: PresetNote, styles: readonly DegreeLabelStyle[]): string {
+  const { item } = session;
+  const number = position + 1;
+  const name = labelLines(styles, note.degree, item.key).join(", ");
+  const label = session.isAnswered ? `Note ${number}: ${name}, given` : `Note ${number}: given, play it`;
+  const content = session.isAnswered
+    ? `<div class="slot-note">${labelLines(styles, note.degree, item.key).map((line) => `<span>${escapeHtml(line)}</span>`).join("")}</div>`
+    : `<span class="slot-given-mark" aria-hidden="true">♪</span>`;
+  return (
+    `<li class="slot given${slotStateClasses(session, position)}">` +
+    `<button class="slot-button" data-action="play-slot" data-position="${position}" aria-label="${escapeHtml(label)}">${content}</button></li>`
+  );
+}
+
+function slotMarkup(session: PracticeSessionApi, position: number, index: number, styles: readonly DegreeLabelStyle[]): string {
   const { item } = session;
   const answered = session.answerSlots[index];
   const result: NoteResult | undefined = session.noteResults[index];
   const labels = (degree: ScaleDegree) => labelLines(styles, degree, item.key).map((label) => `<span>${escapeHtml(label)}</span>`).join("");
-  const number = index + 1;
-  if (answered === undefined) return `<li class="slot empty" aria-label="Note ${number}: empty"></li>`;
+  const number = position + 1;
+  const state = slotStateClasses(session, position);
+  if (answered === undefined) {
+    const waiting = session.waitingSlot === position ? ", your turn" : "";
+    return `<li class="slot empty${state}" aria-label="Note ${number}: empty${waiting}"></li>`;
+  }
   const answeredName = labelLines(styles, answered, item.key).join(", ");
   if (result === undefined) {
-    return `<li class="slot filled" aria-label="Note ${number}: ${escapeHtml(answeredName)}"><div class="slot-note">${labels(answered)}</div></li>`;
+    return `<li class="slot filled${state}" aria-label="Note ${number}: ${escapeHtml(answeredName)}"><div class="slot-note">${labels(answered)}</div></li>`;
   }
   if (result.correct) {
     return (
-      `<li class="slot correct" aria-label="Note ${number}: ${escapeHtml(answeredName)}, correct">` +
+      `<li class="slot correct${state}" aria-label="Note ${number}: ${escapeHtml(answeredName)}, correct">` +
       `<div class="slot-note">${labels(answered)}</div><span class="slot-mark" aria-hidden="true">✓</span></li>`
     );
   }
   const expectedName = labelLines(styles, result.expected, item.key).join(", ");
   return (
-    `<li class="slot wrong" aria-label="Note ${number}: ${escapeHtml(answeredName)}, wrong, the note was ${escapeHtml(expectedName)}">` +
+    `<li class="slot wrong${state}" aria-label="Note ${number}: ${escapeHtml(answeredName)}, wrong, the note was ${escapeHtml(expectedName)}">` +
     `<div class="slot-note">${labels(answered)}</div><span class="slot-mark" aria-hidden="true">✗</span>` +
     `<div class="slot-correct" aria-hidden="true">${labels(result.expected)}</div></li>`
   );
 }
 
-/** One slot per note of the melody. There's no undo: each key press is part of the answer. */
+/**
+ * One slot per note of the melody, given notes included, lit as each sounds. There's no undo: each key press is part
+ * of the answer.
+ */
 function answerEntryMarkup(session: PracticeSessionApi, styles: readonly DegreeLabelStyle[]): string {
-  const slots = session.item.expected.map((_, index) => slotMarkup(session, index, styles)).join("");
+  const slots = session.melodySlots
+    .map((slot, position) => (slot.given !== undefined ? givenSlotMarkup(session, position, slot.given, styles) : slotMarkup(session, position, slot.blank, styles)))
+    .join("");
   return `<div class="answer-entry"><ol class="answer-slots" aria-label="Your answer">${slots}</ol></div>`;
 }

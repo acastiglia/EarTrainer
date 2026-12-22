@@ -9,8 +9,8 @@ import {
   parsePracticeSettings,
   parseSessionRecord,
 } from "../core";
-import type { CurriculumProgress, ExerciseTypeID, PracticeSettings, SessionRecord } from "../core";
-import { isExerciseTypeID } from "../core";
+import type { CurriculumProgress, IntroductionID, PracticeSettings, SessionRecord } from "../core";
+import { isIntroductionID } from "../core";
 
 export const settingsKey = "earTrainer.settings";
 export const statisticsKey = "earTrainer.statistics";
@@ -154,17 +154,17 @@ export function resolveCurriculumID(storage: Storage): string {
   return saved !== undefined && builtInCurriculum(saved) ? saved : defaultCurriculum.id;
 }
 
-/** The exercise types whose one-line introduction the learner has dismissed. */
-export function loadIntroducedExerciseTypes(storage: Storage): ExerciseTypeID[] {
+/** The exercise types, and ways of asking them, whose one-line introduction the learner has dismissed. */
+export function loadIntroducedExerciseTypes(storage: Storage): IntroductionID[] {
   try {
     const json = readJSON(storage, introducedExerciseTypesKey);
-    return Array.isArray(json) ? [...new Set(json.filter(isExerciseTypeID))] : [];
+    return Array.isArray(json) ? [...new Set(json.filter(isIntroductionID))] : [];
   } catch {
     return [];
   }
 }
 
-export function saveIntroducedExerciseTypes(storage: Storage, types: readonly ExerciseTypeID[]): void {
+export function saveIntroducedExerciseTypes(storage: Storage, types: readonly IntroductionID[]): void {
   writeJSON(storage, introducedExerciseTypesKey, types);
 }
 

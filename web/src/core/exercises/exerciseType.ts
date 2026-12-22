@@ -19,6 +19,16 @@ export function isExerciseTypeID(value: unknown): value is ExerciseTypeID {
   return exerciseTypeIDs.includes(value as ExerciseTypeID);
 }
 
+/**
+ * What a one-line introduction explains the first time the learner meets it: an exercise type, or a way of asking
+ * one, such as `fillIn`, a melody with notes filled in.
+ */
+export type IntroductionID = ExerciseTypeID | "fillIn";
+
+export function isIntroductionID(value: unknown): value is IntroductionID {
+  return isExerciseTypeID(value) || value === "fillIn";
+}
+
 /** What the planner decides for an item: its key, the random source and how likely each degree is. */
 export interface GenerationContext {
   key: Key;
@@ -44,6 +54,23 @@ export interface Item {
   given: PresetNote[];
   /** The notes the learner must give, in order. */
   expected: PresetNote[];
+  /**
+   * For a melody with notes filled in: every note of it, in order. `expected` are the notes at `blanks`, and `given`
+   * the others. Unset when the learner gives every note heard after `given`.
+   */
+  melody?: PresetNote[];
+  /** The positions in `melody` the learner fills in, in order; set with `melody`. */
+  blanks?: number[];
+}
+
+/** Every note the item plays, in order: its melody, or `given` then `expected`. */
+export function heardNotes(item: Item): PresetNote[] {
+  return item.melody ?? [...item.given, ...item.expected];
+}
+
+/** The positions in `heardNotes` the learner gives, in order. */
+export function blankPositions(item: Item): number[] {
+  return item.blanks ?? item.expected.map((_, index) => item.given.length + index);
 }
 
 export interface NoteResult {

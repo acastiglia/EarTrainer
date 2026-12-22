@@ -11,7 +11,7 @@ import type { Pitch } from "../pitch";
 import { randomElement, weightedElement } from "../randomSource";
 import { resolutionPitches } from "../resolution";
 import type { ExerciseType, GenerationContext, Item } from "./exerciseType";
-import { notePitch } from "./exerciseType";
+import { heardNotes, notePitch } from "./exerciseType";
 import { gradeByDegree } from "./gradeByDegree";
 import { degreeFactors, drawMelody, melodyRule } from "./melody";
 import { promptEvents, withDrone } from "./prompt";
@@ -30,6 +30,11 @@ export interface DictationParams {
    */
   maxInterval?: number;
   /**
+   * From 2 notes, how many notes are missing for the learner to fill in, the rest played and shown; fewer than
+   * `length`. Every note is missing if unset, plain dictation.
+   */
+  missing?: number;
+  /**
    * Whether the feedback walks from the melody's last note to do, which teaches where a note leads. On if unset;
    * off makes the exercise one harder.
    */
@@ -44,9 +49,17 @@ export interface DictationParams {
  * the resolution to do, capped at 5. Notes, not degrees, are counted, so upper do makes a set harder: it is one more
  * place to hear. At one note, resolving, this is the difficulty naming a note always had.
  */
-export function dictationDifficulty(length: number, noteCount: number, context: KeyContext, resolve = true): number {
+export function dictationDifficulty(length: number, noteCount: number, context: KeyContext, resolve = true, missing?: number): number {
   const extra = Number(noteCount >= 6) + Number(noteCount >= 10) + Number(context === "drone") + Number(!resolve);
-  return Math.min(5, length + extra);
+  const full = Math.min(5, length + extra);
+  if (missing === undefined) return full;
+  // Filling in: one per missing note, plus one for hearing it within a melody, always easier than the whole melody.
+  return Math.max(1, Math.min(full - 1, missing + 1 + extra));
+}
+
+/** How many notes the learner fills in when some are filled in for them; undefined for plain dictation. */
+export function missingCount({ length, missing }: DictationParams): number | undefined {
+  return missing !== undefined && Number.isInteger(missing) && missing >= 1 && missing < length ? missing : undefined;
 }
 
 /** Whether the feedback resolves to do; on unless turned off. */
@@ -93,15 +106,37 @@ function oneNote({ tones }: DictationParams, { random, degreeWeights }: Generati
 }
 
 function generate(params: DictationParams, context: GenerationContext): Item {
-  const notes = params.length === 1 ? oneNote(params, context) : melodyOf(params, context);
-  const expected = notes.map(({ degree, octave }) => ({ degree, octave }));
-  return { id: crypto.randomUUID(), key: context.key, given: [], expected };
+  const notes = (params.length === 1 ? oneNote(params, context) : melodyOf(params, context)).map(({ degree, octave }) => ({ degree, octave }));
+  const missing = missingCount(params);
+  if (missing === undefined) return { id: crypto.randomUUID(), key: context.key, given: [], expected: notes };
+  const blanks = blanksOf(notes, missing, context);
+  const given = notes.filter((_, index) => !blanks.includes(index));
+  return { id: crypto.randomUUID(), key: context.key, given, expected: blanks.map((index) => notes[index]), melody: notes, blanks };
+}
+
+/**
+ * `count` positions of `notes` to leave blank, in order: drawn one by one without repeats, each weighted by its
+ * degree's base weight, so a blank falls on a new or weak note more often.
+ */
+function blanksOf(notes: readonly PresetNote[], count: number, { random, degreeWeights, baseDegreeWeights }: GenerationContext): number[] {
+  const weights = baseDegreeWeights ?? degreeWeights;
+  const open = notes.map((_, index) => index);
+  const blanks: number[] = [];
+  for (let drawn = 0; drawn < count; drawn++) {
+    const weightOf = (index: number) => weights.get(notes[index].degree) ?? 1;
+    const anyWeight = open.some((index) => weightOf(index) > 0);
+    const index = weightedElement(open, anyWeight ? weightOf : () => 1, random);
+    blanks.push(index);
+    open.splice(open.indexOf(index), 1);
+  }
+  return blanks.sort((a, b) => a - b);
 }
 
 /** One note per `noteDuration`, the last held for 1.5. */
 function melodyNotes(item: Item, noteDuration: number): NoteEvent[] {
-  const lastIndex = item.expected.length - 1;
-  return item.expected.map((note, index) =>
+  const notes = heardNotes(item);
+  const lastIndex = notes.length - 1;
+  return notes.map((note, index) =>
     noteEvent([notePitch(item.key, note)], index * noteDuration, (index === lastIndex ? 1.5 : 1) * noteDuration),
   );
 }
@@ -117,7 +152,7 @@ function stepsToDo(pitch: Pitch, key: Item["key"]): Pitch[] {
  * 2 when resolving, else 1.5. Nothing after a right answer that doesn't resolve or that ends on do.
  */
 function feedbackNotes(item: Item, params: DictationParams, noteDuration: number, rightLastPitch?: Pitch): NoteEvent[] {
-  const melody = rightLastPitch === undefined ? item.expected.map((note) => notePitch(item.key, note)) : [];
+  const melody = rightLastPitch === undefined ? heardNotes(item).map((note) => notePitch(item.key, note)) : [];
   const last = rightLastPitch ?? melody.at(-1)!;
   const pitches = [...melody, ...(resolves(params) ? stepsToDo(last, item.key) : [])];
   const lastHold = resolves(params) ? 2 : 1.5;
@@ -128,12 +163,16 @@ function feedbackNotes(item: Item, params: DictationParams, noteDuration: number
 
 /**
  * `dictation|<notes>|len3|cadence|every|oneOctave`, with `leap7` when melodies of 2 or more notes leap at most 7
- * semitones, narrower than an octave, then `noResolve` without the resolution to do.
+ * semitones, narrower than an octave, `fill1` when one note is missing and the rest filled in, then `noResolve` without the resolution to do.
  */
 function identity(params: DictationParams): string {
   const { tones, length, context, cadenceFrequency, range } = params;
   const maxInterval = maxIntervalOf(params);
-  const shapeParts = length === 1 || maxInterval >= melodyRule.maxInterval ? [] : [`leap${maxInterval}`];
+  const missing = missingCount(params);
+  const shapeParts = [
+    ...(length === 1 || maxInterval >= melodyRule.maxInterval ? [] : [`leap${maxInterval}`]),
+    ...(missing === undefined ? [] : [`fill${missing}`]),
+  ];
   return [
     "dictation",
     notesIdentity(tones),
@@ -163,9 +202,14 @@ export function identityWithContext(identity: string, context: ContextChoice): s
  */
 export const dictation: ExerciseType<DictationParams> = {
   id: "dictation",
-  instruction: ({ length }) => (length === 1 ? "Play the note" : `Play the ${length} notes`),
+  instruction: (params) => {
+    const missing = missingCount(params);
+    if (missing !== undefined) return missing === 1 ? "Fill in the missing note" : `Fill in the ${missing} missing notes`;
+    return params.length === 1 ? "Play the note" : `Play the ${params.length} notes`;
+  },
   identity,
-  defaultDifficulty: (params) => dictationDifficulty(params.length, params.tones.notes.length, params.context, resolves(params)),
+  defaultDifficulty: (params) =>
+    dictationDifficulty(params.length, params.tones.notes.length, params.context, resolves(params), missingCount(params)),
   degrees: ({ tones }) => tones.degrees,
   generate,
   promptEvents: (item, { context }, options) => promptEvents(item.key, context, melodyNotes(item, options.noteDuration), options),

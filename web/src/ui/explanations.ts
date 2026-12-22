@@ -1,4 +1,4 @@
-import type { ExerciseTypeID } from "../core";
+import type { IntroductionID } from "../core";
 
 /**
  * The app's inline help, in one place so its wording and vocabulary stay consistent. Explanations are
@@ -7,8 +7,9 @@ import type { ExerciseTypeID } from "../core";
  */
 
 /** The first time the learner meets an exercise type, what it asks, until they dismiss it. */
-export const exerciseTypeIntroductions: Record<ExerciseTypeID, string> = {
+export const exerciseTypeIntroductions: Record<IntroductionID, string> = {
   dictation: "You'll hear the key, then a note or a short melody. Play what you heard.",
+  fillIn: "Listen, then play along: the melody waits at each gap for your note.",
 };
 
 /** What a Stretch tag on a question means. */

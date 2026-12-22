@@ -1,4 +1,6 @@
 import {
+  blankPositions,
+  heardNotes,
   ScaleDegree,
   dictation,
   SessionHistory,
@@ -16,6 +18,7 @@ import type {
   CurriculumProgress,
   Exercise,
   ExerciseTypeID,
+  IntroductionID,
   Item,
   MasteryProgress,
   NoteEvent,
@@ -26,7 +29,7 @@ import type {
   SessionRecord,
 } from "../../src/core";
 import { changeEvent } from "../../src/app/contracts";
-import type { AppModelApi, PracticeSessionApi } from "../../src/app/contracts";
+import type { AppModelApi, MelodySlot, PracticeSessionApi } from "../../src/app/contracts";
 import { PracticePath } from "../../src/app/practicePath";
 import type { SessionOutcome } from "../../src/app/practicePath";
 import type { PracticeMode } from "../../src/app/storage";
@@ -45,7 +48,7 @@ export class FakeModel extends EventTarget implements AppModelApi {
   played: (readonly NoteEvent[])[] = [];
   stopCalls = 0;
   restartCalls = 0;
-  introducedTypes: ExerciseTypeID[] = ["dictation"];
+  introducedTypes: IntroductionID[] = ["dictation", "fillIn"];
   practicePath: PracticePath;
   player = {
     unlock: async () => { this.unlockCalls += 1; },
@@ -91,11 +94,11 @@ export class FakeModel extends EventTarget implements AppModelApi {
     this.dispatchEvent(new Event(changeEvent));
   }
 
-  isExerciseTypeIntroduced(type: ExerciseTypeID): boolean {
+  isExerciseTypeIntroduced(type: IntroductionID): boolean {
     return this.introducedTypes.includes(type);
   }
 
-  markExerciseTypeIntroduced(type: ExerciseTypeID): void {
+  markExerciseTypeIntroduced(type: IntroductionID): void {
     this.introducedTypes = [...this.introducedTypes, type];
     this.dispatchEvent(new Event(changeEvent));
   }
@@ -150,6 +153,9 @@ export class FakeSession extends EventTarget implements PracticeSessionApi {
   answeredPitch: Pitch | undefined;
   answerSlots: (ScaleDegree | undefined)[] = [];
   noteResults: NoteResult[] = [];
+  playingSlot: number | undefined;
+  waitingSlot: number | undefined;
+  playSlotCalls: number[] = [];
   litPitches: ReadonlySet<Pitch> = new Set();
   hasStarted = false;
   isFinished = false;
@@ -169,6 +175,11 @@ export class FakeSession extends EventTarget implements PracticeSessionApi {
   replayContextCalls = 0;
   replayArpeggioCalls = 0;
   answers: Pitch[] = [];
+
+  get melodySlots(): MelodySlot[] {
+    const blanks = blankPositions(this.item);
+    return heardNotes(this.item).map((note, position) => (blanks.includes(position) ? { blank: blanks.indexOf(position) } : { given: note }));
+  }
 
   get isAnswered(): boolean { return this.answeredPitch !== undefined || this.noteResults.length > 0; }
   get answeredCorrectly(): boolean {
@@ -206,6 +217,7 @@ export class FakeSession extends EventTarget implements PracticeSessionApi {
   setShown(isShown: boolean): void { this.shown.push(isShown); }
   replayNote(): void { this.replayNoteCalls += 1; }
   replayArpeggio(): void { this.replayArpeggioCalls += 1; }
+  playSlot(position: number): void { this.playSlotCalls.push(position); }
 
   answer(pitch: Pitch): void {
     this.answers.push(pitch);
