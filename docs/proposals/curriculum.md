@@ -46,7 +46,7 @@ Each type is a small module behind one interface, so a new type touches one file
 | --- | --- | --- | --- | --- |
 | **Identify** (today's exercise) | A cadence or a drone, then one tone | The tone's degree, one key press | Right or wrong | `tones`, `context` (cadence or drone), `cadence` type, `range` |
 | **Resolve** | A cadence, then one tone | The tone, then each step to do, as the app already plays after an answer (fa: fa, mi, re, do) | Per note; the item is right only if every note is | `tones`, `context`, `range` |
-| **Dictation** | A cadence, then a short melody | Each note of the melody, in order | Per note; the item is right only if every note is | `tones`, `length` (2–6), `shapes` (see [Melodies](#melodies)), `context`, `tempo` |
+| **Dictation** | A cadence, then a short melody | Each note of the melody, in order | Per note; the item is right only if every note is | `tones`, `length` (2–6), `maxInterval` (see [Melodies](#melodies)), `context`, `tempo` |
 | **Complete the arpeggio** | A cadence, then the first one or two notes of the I, IV or V arpeggio | The remaining notes, up to the top note | Per note | `chords` (I, IV, V), `given` (1 or 2), `direction` |
 | Later: **Which way does it lead?** | A cadence, then a tendency tone (ti, fa, le, fi …) | The note it resolves to | Right or wrong | `tones` |
 | Later: **Sing it back** | A cadence, then a tone | Sung, judged by pitch detection | Within a tolerance | as Identify |
@@ -124,7 +124,7 @@ Revised 21 Dec 2026. Naming a note and writing down a melody are the same task a
 - **Simpler screens.** One Replay button, no type names in course cards, and exercises named by what they ask for: "1 note", "3 notes", "2 notes · drone".
 - **The drone for melodies.** Melodies were cadence-only; now any length works over a drone.
 
-**The type.** One type, `dictation`, with these parameters: `tones`, `length` (1–6), `context` (cadence or drone), `cadenceFrequency`, `range`, and, from 2 notes, `shapes`. Since 21 Dec 2026 also `resolve` (see *Resolution at every length* below).
+**The type.** One type, `dictation`, with these parameters: `tones`, `length` (1–6), `context` (cadence or drone), `cadenceFrequency`, `range`, and, from 2 notes, `shapes` (`maxInterval` since 22 Dec 2026, see *Melodies*). Since 21 Dec 2026 also `resolve` (see *Resolution at every length* below).
 
 **Length 1 behaves exactly as Identify does today:**
 - **Generation:** the degree is picked by weight, then one of its octaves, so do in two octaves is asked no more often than other degrees. The same random seed gives the same questions.
@@ -313,22 +313,24 @@ As built in step 3 (20 Dec 2026): new and weak multiply, the cap then lowers any
 
 ### Melodies
 
-Dictation melodies are built from a few simple shapes, so they sound like music, not random notes (decided 20 Dec 2026). A shape is a pattern of moves between the course's tones, taken in pitch order, not between scale steps, so "step" means the next tone of the course:
+Revised 22 Dec 2026, from feedback that melodies should do what melodies do: repeat notes, and turn as often as they like. A melody is any series of the course's tones, weighted by how melodies move, so it sounds like music, not random notes. Moves count the course's tones in pitch order, not scale steps, so "step" means the next tone of the course (with do, mi, sol, a step is a third). The weights (`melodyRule`, starting values):
 
-| Shape | Example with do, mi, sol, upper do | Example with the pentatonic tones |
+| Move | Weight | Example with do, mi, sol, upper do |
 | --- | --- | --- |
-| **Run:** steps in one direction | do, mi, sol | mi, sol, la, upper do |
-| **Arch:** steps up, then back down | do, mi, sol, mi | re, mi, sol, mi, re |
-| **Neighbour:** a tone, a step away, back | sol, mi, sol | do, re, do |
-| **Leap and return:** a leap, then a step back toward the start | do, sol, mi | do, la, sol |
-| **Chord outline:** tones of the I chord in the set | sol, mi, do | do, mi, sol |
+| **Step** to the next tone up or down | 1 | mi to sol |
+| **Repeat** the same note | 0.5 | sol, sol |
+| **Leap** over one tone | 0.5 | do to sol |
+| Leap over two or more | halves again per tone | do to upper do |
+| Any move further the same way **after a leap** | ×0.5 | do, sol, upper do is less likely than do, sol, mi |
 
-- The planner chooses among every distinct melody the allowed shapes make from any start in the set, weighted by the degree weights (revised 21 Dec 2026; it first chose a shape, then a start). There is no start-on-do option: starting on do turns dictation into recognising intervals, which scale-degree training avoids.
-- A melody's weight is the mean degree weight of its notes. Repeat weighting counts the same way, since it is a degree weight.
-- A shape longer than `length` is cut; a shorter one is extended by repeating its last move or turning back.
-- Random notes within a maximum leap are not used.
+- **Widest leap:** an exercise can set `maxInterval` in semitones, an octave if unset; the identity names it (`…|leap7`) only when narrower. This replaces shapes as a course's lever on how melodies move.
+- **Balance by degree:** each degree weighs a factor fitted so its share of the notes is its share of the base degree weights (new and weak tones still count), as since 21 Dec 2026.
+- **Repeats:** notes repeated inside a melody are part of it, whatever the Repeated notes setting; that setting weighs only a melody starting on the note just asked.
+- There is no start-on-do option: starting on do turns dictation into recognising intervals, which scale-degree training avoids.
 
-As built in step 4 (20 Dec 2026): a leap is two or more tones, in either direction. A run, arch or neighbour in a longer melody turns back at the edge of the set. A chord outline is a run through the I chord tones present. The allowed shapes join the identity (`…|run+arch`) only when they aren't all five. The `tempo` parameter isn't built: notes follow the note length setting. Free practice always allows every shape, and offers only the length (2–6). Revised 21 Dec 2026: choosing a shape first made leaps rarer than steps (with do, mi and sol, "do mi" came up four times as often as "do sol"), so melodies are now chosen among the distinct melodies, and `startOn` is removed.
+As built (22 Dec 2026): the weights are a product over moves, so the choice is exact over every melody without listing them: a pass forward and back over the tones (states: tone and the last leap's direction) gives each degree's share for the fitting and draws one melody, note by note from the end. Under 1 ms a melody for up to 8 tones, about 9 ms for 6 notes of the chromatic set; fitted factors are cached. Measured over 3000 melodies: steps 51–62% of moves, repeats 16–23%, leaps over one tone 17–19%; 29–46% of 3- and 4-note melodies repeat a note somewhere; every degree within a point of its even share.
+
+Before 22 Dec 2026, melodies were built from five shapes (run, arch, neighbour, leap and return, chord outline), which ruled out repeated notes and most turns: with three notes, mi, do, sol (down, then a leap up) could not happen.
 
 ### Settings per curriculum
 
@@ -460,7 +462,7 @@ Settled with the owner on 20 Dec 2026:
 1. **Naming.** The UI says "Course" ("Course 2 · Mi") and "Curriculum".
 2. **Points vary by course.** Courses 1–5 of Scale degrees pass on Identify alone; from Fa on, a course needs Identify and at least one other exercise (Resolve for Fa and Ti).
 3. **Dictation is all or nothing** per item toward the overall check; per-degree accuracy counts each note.
-4. **Melodies are built from simple shapes** (run, arch, neighbour, leap and return, chord outline), not random notes.
+4. **Melodies move like melodies:** any series of the course's tones, weighted towards steps, with repeated notes and leaps (revised 22 Dec 2026; first built from five shapes).
 5. **Blocks** are 5 items, one key, by default; a course can set its own length.
 6. **Mastery** uses the draft values for every type: 30 attempts, 85% of items, 80% per degree over at least 5 notes, 2 days; Needs review below 70% over 20.
 7. **Stretch** blocks have weight 1 against the frontier's 4, are labelled Stretch, and count toward their own exercise's mastery.

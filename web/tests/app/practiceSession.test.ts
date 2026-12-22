@@ -17,7 +17,6 @@ import {
   coreExercises,
   exerciseIdentityOf,
   makeNoteSet,
-  melodyShapes,
   noteAnswers,
   noteEvent,
   noteEventEnd,
@@ -781,7 +780,8 @@ describe("dictation in free practice", () => {
     expect(session.answeredCorrectly).toBe(true);
     const params: DictationParams = { tones: model.noteSet, length: 3, context: "cadence", cadenceFrequency: "every", range: "oneOctave" };
     const resolution = dictation.feedbackEvents(session.item, params, noteDuration(model), melody.at(-1)!);
-    expect(player.played.at(-1)).toEqual(lastNoteThenFeedback(melody.at(-1)!, resolution, noteDuration(model)));
+    expect(resolution.length).toBeGreaterThan(0);
+    expect(player.played.at(-1)).toEqual(rightNoteThenResolution(melody.at(-1)!, resolution, noteDuration(model)));
     expect(resolution[0]?.pitches).not.toEqual([melody.at(-1)]);
   });
 
@@ -790,7 +790,7 @@ describe("dictation in free practice", () => {
     const wrong = melody.map((pitch, index) => (index === 0 ? pitch : pitch + 1));
     for (const pitch of wrong) session.answer(pitch);
     expect(session.answeredCorrectly).toBe(false);
-    const feedback = dictation.feedbackEvents(session.item, { tones: model.noteSet, length: 3, shapes: [], context: "cadence", cadenceFrequency: "every", range: "oneOctave" }, noteDuration(model));
+    const feedback = dictation.feedbackEvents(session.item, { tones: model.noteSet, length: 3, context: "cadence", cadenceFrequency: "every", range: "oneOctave" }, noteDuration(model));
     expect(player.played.at(-1)).toEqual(lastNoteThenFeedback(wrong.at(-1)!, feedback, noteDuration(model)));
   });
 
@@ -834,7 +834,7 @@ describe("dictation in free practice", () => {
   it("replays the melody alone, counting the replay", async () => {
     const { session, model, player } = await startDictation();
     session.replayNote();
-    const params = { tones: model.noteSet, length: 3, shapes: [], context: fixedContext(model.settings.context), cadenceFrequency: "every" as const, range: "oneOctave" as const };
+    const params = { tones: model.noteSet, length: 3, context: fixedContext(model.settings.context), cadenceFrequency: "every" as const, range: "oneOctave" as const };
     expect(player.played.at(-1)).toEqual(dictation.replayEvents(session.item, params, noteDuration(model)));
     session.answer(expectedPitches(session.item)[0]);
     expect(player.played.at(-1)).not.toEqual(dictation.replayEvents(session.item, params, noteDuration(model)));
@@ -904,7 +904,7 @@ describe("dictation in free practice", () => {
     model.updateSettings({ context: "drone" });
     session.next();
     const melody = expectedPitches(session.item);
-    const params: DictationParams = { tones: model.noteSet, length: 3, shapes: melodyShapes, context: "drone", cadenceFrequency: "every", range: "oneOctave" };
+    const params: DictationParams = { tones: model.noteSet, length: 3, context: "drone", cadenceFrequency: "every", range: "oneOctave" };
     const options = { noteDuration: noteDuration(model), withArpeggio: false };
     expect(player.played.at(-1)).toEqual(notesOnly(dictation.promptEvents(session.item, params, options)));
     expect(player.drone).toEqual({ pitches: dronePitches(session.item.key), level: droneLevel });
