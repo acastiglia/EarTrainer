@@ -84,8 +84,8 @@ function choicesFor(progress: CurriculumProgress = emptyCurriculumProgress, reco
 const statusesOf = (choices: ExerciseChoice[]) => choices.map(({ status, weight }) => [status, weight]);
 
 describe("exerciseChoices", () => {
-  it("weighs the lowest unmastered difficulty as the frontier, one step above as stretch and further as too hard", () => {
-    expect(statusesOf(choicesFor())).toEqual([["frontier", 4], ["stretch", 1], ["tooHard", 0], ["tooHard", 0]]);
+  it("weighs the lowest unmastered difficulty as the frontier, up to two steps above as stretch and further as too hard", () => {
+    expect(statusesOf(choicesFor())).toEqual([["frontier", 4], ["stretch", 1], ["stretch", 1], ["tooHard", 0]]);
   });
 
   it("makes every exercise at the lowest unmastered difficulty a frontier", () => {
@@ -99,7 +99,7 @@ describe("exerciseChoices", () => {
 
   it("moves the frontier up once the easier exercise is mastered, weighing a recently practised one 0.5", () => {
     const choices = choicesFor(mastered([easy, daysAgo(1)]));
-    expect(statusesOf(choices)).toEqual([["masteredRecent", 0.5], ["frontier", 4], ["stretch", 1], ["tooHard", 0]]);
+    expect(statusesOf(choices)).toEqual([["masteredRecent", 0.5], ["frontier", 4], ["stretch", 1], ["stretch", 1]]);
   });
 
   it("weighs a mastered exercise last practised 3 or more days ago 1, for spaced review", () => {
@@ -153,7 +153,7 @@ describe("exerciseChoices", () => {
   it("takes the weights from the curriculum's planner settings", () => {
     const settings = { ...defaultPlannerSettings, statusWeights: { ...defaultPlannerSettings.statusWeights, frontier: 3, stretch: 2 } };
     const choices = exerciseChoices(course, emptyCurriculumProgress, new SessionHistory(), now, settings);
-    expect(choices.map(({ weight }) => weight)).toEqual([3, 2, 0, 0]);
+    expect(choices.map(({ weight }) => weight)).toEqual([3, 2, 2, 0]);
   });
 });
 
@@ -176,10 +176,11 @@ describe("chooseBlockExercise", () => {
     for (let index = 0; index < 500; index++) expect(chooseBlockExercise(choices, undefined, random).exercise).not.toBe(medium);
   });
 
-  it("never picks the previous block's exercise while another has weight", () => {
+  it("halves the previous block's exercise's weight while another has weight", () => {
     const choices = [choice(easy, 4), choice(medium, 1)];
     const random = seededRandomSource(8n);
-    for (let index = 0; index < 100; index++) expect(chooseBlockExercise(choices, "easy", random).exercise).toBe(medium);
+    const picks = Array.from({ length: 10_000 }, () => chooseBlockExercise(choices, "easy", random).exercise);
+    expect(Math.abs(picks.filter((exercise) => exercise === medium).length / picks.length - 1 / 3)).toBeLessThan(0.02);
   });
 
   it("picks the previous block's exercise again when it is the only one with weight", () => {
@@ -188,7 +189,7 @@ describe("chooseBlockExercise", () => {
 
   it("draws no random number when a single exercise is left", () => {
     expect(chooseBlockExercise([choice(easy, 0.5)], undefined, neverCalled).exercise).toBe(easy);
-    expect(chooseBlockExercise([choice(easy, 4), choice(medium, 1)], "medium", neverCalled).exercise).toBe(easy);
+    expect(chooseBlockExercise([choice(easy, 4), choice(medium, 0)], "medium", neverCalled).exercise).toBe(easy);
   });
 
   it("falls back to the first exercise when none has weight", () => {

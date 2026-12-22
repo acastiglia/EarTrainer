@@ -128,15 +128,17 @@ describe("Scale degrees: major keys", () => {
     expect(exerciseIdentityOf(courses[1].exercises[1])).toBe("dictation|0.0,4.0,7.0|len1|drone|every|oneOctave");
   });
 
-  it("offers course 1's one note alone, and course 2's drone as a stretch while its melody waits", () => {
+  it("offers course 1's one note alone, and course 2's drone and melody as stretch from the start", () => {
     const choicesOf = (course: Course) =>
       exerciseChoices(course, emptyCurriculumProgress, new SessionHistory(), new Date(), scaleDegrees.planner).map(({ exercise, status, weight }) => [exercise.id, status, weight]);
     expect(choicesOf(courses[0])).toEqual([["dictation1", "frontier", 4]]);
     expect(choicesOf(courses[1])).toEqual([
       ["dictation1", "frontier", 4],
       ["dictation1Drone", "stretch", 1],
-      ["dictation3", "tooHard", 0],
+      ["dictation3", "stretch", 1],
     ]);
+    // Course 3's 4-note melody is three steps above its one note, so it waits for the 3-note melody's turn.
+    expect(choicesOf(courses[2]).map(([, status]) => status)).toEqual(["frontier", "stretch", "tooHard"]);
   });
 });
 

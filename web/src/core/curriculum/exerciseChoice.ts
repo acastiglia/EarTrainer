@@ -24,6 +24,13 @@ export const exerciseChoiceRule = {
   strugglingPercent: 50,
   /** A struggling stretch exercise weighs no more than this until it becomes the frontier. */
   strugglingWeight: 0.5,
+  /**
+   * Unmastered exercises up to this many difficulty steps above the frontier are stretch, so a course's first melodies
+   * come up before its single notes are mastered.
+   */
+  stretchSteps: 2,
+  /** The previous block's exercise weighs this share of its weight while another exercise has weight. */
+  previousExerciseFactor: 0.5,
 } as const;
 
 const dayMilliseconds = 24 * 60 * 60 * 1000;
@@ -58,8 +65,8 @@ function isStruggling(exercise: Exercise, history: SessionHistory): boolean {
 }
 
 /**
- * The frontier is the lowest difficulty among unmastered exercises; unmastered exercises one step above it are
- * stretch, and further above, too hard. With every exercise mastered there is no frontier.
+ * The frontier is the lowest difficulty among unmastered exercises; unmastered exercises up to
+ * `exerciseChoiceRule.stretchSteps` above it are stretch, and further above, too hard. With every exercise mastered there is no frontier.
  */
 function exerciseStatus(
   exercise: Exercise,
@@ -73,7 +80,7 @@ function exerciseStatus(
     return isStale(exercise, progress, history, now) ? "masteredStale" : "masteredRecent";
   }
   if (exercise.difficulty === frontier) return "frontier";
-  return exercise.difficulty === frontier + 1 ? "stretch" : "tooHard";
+  return exercise.difficulty <= frontier + exerciseChoiceRule.stretchSteps ? "stretch" : "tooHard";
 }
 
 /**
@@ -99,18 +106,19 @@ export function exerciseChoices(
 }
 
 /**
- * The exercise for a new block, by weight. The previous block's exercise weighs 0 unless it is the only one with any
- * weight. Draws no random number when a single exercise is left, so a one-exercise course plays as a single exercise.
- * With no weight at all, the first choice. `choices` must not be empty.
+ * The exercise for a new block, by weight. The previous block's exercise weighs `exerciseChoiceRule.previousExerciseFactor`
+ * of its weight while another has weight, so blocks of one exercise run back to back less often without strictly
+ * alternating. Draws no random number when a single exercise has weight, so a one-exercise course plays as a single
+ * exercise. With no weight at all, the first choice. `choices` must not be empty.
  */
 export function chooseBlockExercise(
   choices: readonly ExerciseChoice[],
   previousExerciseID: string | undefined,
   random: RandomSource,
 ): ExerciseChoice {
-  const weighted = choices.filter(({ weight }) => weight > 0);
-  const candidates = weighted.length > 1 ? weighted.filter(({ exercise }) => exercise.id !== previousExerciseID) : weighted;
+  const candidates = choices.filter(({ weight }) => weight > 0);
   if (candidates.length === 0) return choices[0];
   if (candidates.length === 1) return candidates[0];
-  return weightedElement(candidates, ({ weight }) => weight, random);
+  const { previousExerciseFactor } = exerciseChoiceRule;
+  return weightedElement(candidates, ({ exercise, weight }) => (exercise.id === previousExerciseID ? weight * previousExerciseFactor : weight), random);
 }

@@ -153,7 +153,7 @@ describe("a one-note melody", () => {
     expect(identify.identity({ ...params("drone", builtInNoteSet("doMiSolDo")!), range: "twoOctaves" })).toBe(
       "dictation|0.0,4.0,7.0,0.1|len1|drone|every|twoOctaves",
     );
-    const withMelodyParams = { ...params("cadence", builtInNoteSet("doMiSol")!), shapes: ["run"] as const };
+    const withMelodyParams = { ...params("cadence", builtInNoteSet("doMiSol")!), maxInterval: 7 };
     expect(identify.identity(withMelodyParams)).toBe(identify.identity(params("cadence", builtInNoteSet("doMiSol")!)));
   });
 

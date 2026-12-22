@@ -65,7 +65,7 @@ export const systemTimers: Timers = {
 /** With auto-advance on, the pause after the last sound before the next question. */
 export const autoAdvancePause = 1;
 
-/** The pause between the key that completes an answer and the feedback. */
+/** The pause between the key that completes a wrong answer and the feedback. */
 export const lastNotePause = 0.3;
 
 /** Questions ask a note set's own notes; a wider target range comes with the levels' later stages. */
@@ -268,7 +268,7 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     // resolution to do, if the exercise has one, goes on from its last note.
     const rightLastPitch = result.correct ? this.answeredPitches.at(-1) : undefined;
     const feedback = this.exercise.feedbackEvents(this.item, this.model.settings.noteDuration, rightLastPitch);
-    const events = this.afterLastNote(feedback);
+    const events = this.afterLastNote(feedback, result.correct);
     this.cancelLighting();
     this.litPitches = new Set();
     this.playAndDelayAdvance(events);
@@ -277,13 +277,18 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   }
 
   /**
-   * The key that completes the answer sounds its own note, right or wrong, like every other key; the feedback, which
-   * starts with the right note, follows a pause later.
+   * The key that completes the answer sounds its own note, right or wrong, like every other key. After a wrong answer
+   * the feedback, which starts with the right note, follows a pause later; after a right one, the resolution to do
+   * goes on from the key in tempo, a note's length later, as one walk.
    */
-  private afterLastNote(feedback: readonly NoteEvent[]): NoteEvent[] {
+  private afterLastNote(feedback: readonly NoteEvent[], correct: boolean): NoteEvent[] {
     const last = this.answeredPitches.at(-1);
     if (last === undefined) return [...feedback];
-    const duration = 1.5 * this.model.settings.noteDuration;
+    const { noteDuration } = this.model.settings;
+    if (correct && feedback.length > 0) {
+      return [noteEvent([last], 0, noteDuration), ...feedback.map((event) => shiftedEvent(event, noteDuration))];
+    }
+    const duration = 1.5 * noteDuration;
     return [noteEvent([last], 0, duration), ...feedback.map((event) => shiftedEvent(event, duration + lastNotePause))];
   }
 

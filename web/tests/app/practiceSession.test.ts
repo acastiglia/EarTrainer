@@ -727,6 +727,11 @@ function lastNoteThenFeedback(last: number, feedback: readonly NoteEvent[], dura
   return [noteEvent([last], 0, length), ...feedback.map((event) => shiftedEvent(event, length + lastNotePause))];
 }
 
+/** What the key completing a right answer plays: its own note, then the resolution to do in tempo, a note's length later. */
+function rightNoteThenResolution(last: number, resolution: readonly NoteEvent[], duration: number): NoteEvent[] {
+  return [noteEvent([last], 0, duration), ...resolution.map((event) => shiftedEvent(event, duration))];
+}
+
 describe("dictation in free practice", () => {
   async function startDictation(length = 3) {
     const made = makeSession();
@@ -775,7 +780,8 @@ describe("dictation in free practice", () => {
     expect(session.answeredCorrectly).toBe(true);
     const params: DictationParams = { tones: model.noteSet, length: 3, context: "cadence", cadenceFrequency: "every", range: "oneOctave" };
     const resolution = dictation.feedbackEvents(session.item, params, noteDuration(model), melody.at(-1)!);
-    expect(player.played.at(-1)).toEqual(lastNoteThenFeedback(melody.at(-1)!, resolution, noteDuration(model)));
+    expect(resolution.length).toBeGreaterThan(0);
+    expect(player.played.at(-1)).toEqual(rightNoteThenResolution(melody.at(-1)!, resolution, noteDuration(model)));
     expect(resolution[0]?.pitches).not.toEqual([melody.at(-1)]);
   });
 
@@ -890,7 +896,7 @@ describe("dictation in free practice", () => {
     expect(session.answeredCorrectly).toBe(true);
     const params: DictationParams = { tones: model.noteSet, length: 1, context: "cadence", cadenceFrequency: "every", range: "oneOctave" };
     const pressed = expectedPitches(session.item)[0]!;
-    expect(player.played.at(-1)).toEqual(lastNoteThenFeedback(pressed, dictation.feedbackEvents(session.item, params, noteDuration(model), pressed), noteDuration(model)));
+    expect(player.played.at(-1)).toEqual(rightNoteThenResolution(pressed, dictation.feedbackEvents(session.item, params, noteDuration(model), pressed), noteDuration(model)));
   });
 
   it("plays melodies over a drone: the prompt, the replay and the feedback on a wrong answer", async () => {
@@ -967,7 +973,7 @@ describe("path courses", () => {
     expect(player.drone?.pitches).toEqual(dronePitches(session.item.key));
     session.answer(targetOf(session));
     const feedback = dictation.feedbackEvents(session.item, paramsFor("drone"), model.settings.noteDuration, targetOf(session));
-    expect(player.played.at(-1)).toEqual(lastNoteThenFeedback(targetOf(session), notesOnly(feedback), model.settings.noteDuration));
+    expect(player.played.at(-1)).toEqual(rightNoteThenResolution(targetOf(session), notesOnly(feedback), model.settings.noteDuration));
     expect(player.dronesStarted).toHaveLength(1);
     expect(model.settings.context).toBe("cadence");
   });
@@ -1111,7 +1117,7 @@ describe("planned blocks and degree weights", () => {
     return items.filter(({ expected }) => expected[0].degree === degree).length / items.length;
   }
 
-  it("asks a block of the course's exercise in one key, then another exercise in a new key", async () => {
+  it("asks a block of one of the course's exercises in one key, then a block in a new key", async () => {
     const model = new CourseModel(twoExerciseCourse);
     model.updateSettings({ questionCount: null });
     const session = pathSession(model);
@@ -1121,11 +1127,9 @@ describe("planned blocks and degree weights", () => {
       const block = items.slice(start, start + 3);
       expect(new Set(block.map(({ exercise }) => exercise)).size).toBe(1);
       expect(new Set(block.map(({ key }) => key)).size).toBe(1);
-      if (start > 0) {
-        expect(block[0].exercise).not.toBe(items[start - 1].exercise);
-        expect(block[0].key).not.toBe(items[start - 1].key);
-      }
+      if (start > 0) expect(block[0].key).not.toBe(items[start - 1].key);
     }
+    expect(new Set(items.map(({ exercise }) => exercise)).size).toBe(2);
   });
 
   it("marks the items of a stretch exercise", async () => {
@@ -1274,14 +1278,14 @@ describe("Scale degrees courses", () => {
     expect(session.instruction).toBe("Play the note");
   });
 
-  it("asks course 2's drone exercise as stretch blocks, never the 3-note melody", async () => {
+  it("asks course 2's drone exercise and 3-note melody as stretch blocks", async () => {
     const { session } = await courseSession(null, scaleDegrees.courses[1]);
     const seen = new Map<string, boolean>();
     for (let index = 0; index < 200; index++) {
       if (index > 0) session.next();
       seen.set(session.courseExercise!.id, session.isStretch);
     }
-    expect(seen).toEqual(new Map([["dictation1", false], ["dictation1Drone", true]]));
+    expect(seen).toEqual(new Map([["dictation1", false], ["dictation1Drone", true], ["dictation3", true]]));
   });
 
   it("records a course's exercises in one session, with the course and the curriculum", async () => {
