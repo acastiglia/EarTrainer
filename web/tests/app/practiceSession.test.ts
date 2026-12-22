@@ -728,6 +728,11 @@ function lastNoteThenFeedback(last: number, feedback: readonly NoteEvent[], dura
   return [noteEvent([last], 0, length), ...feedback.map((event) => shiftedEvent(event, length + lastNotePause))];
 }
 
+/** What the key completing a right answer plays: its own note, then the resolution to do in tempo, a note's length later. */
+function rightNoteThenResolution(last: number, resolution: readonly NoteEvent[], duration: number): NoteEvent[] {
+  return [noteEvent([last], 0, duration), ...resolution.map((event) => shiftedEvent(event, duration))];
+}
+
 describe("dictation in free practice", () => {
   async function startDictation(length = 3) {
     const made = makeSession();
@@ -891,7 +896,7 @@ describe("dictation in free practice", () => {
     expect(session.answeredCorrectly).toBe(true);
     const params: DictationParams = { tones: model.noteSet, length: 1, context: "cadence", cadenceFrequency: "every", range: "oneOctave" };
     const pressed = expectedPitches(session.item)[0]!;
-    expect(player.played.at(-1)).toEqual(lastNoteThenFeedback(pressed, dictation.feedbackEvents(session.item, params, noteDuration(model), pressed), noteDuration(model)));
+    expect(player.played.at(-1)).toEqual(rightNoteThenResolution(pressed, dictation.feedbackEvents(session.item, params, noteDuration(model), pressed), noteDuration(model)));
   });
 
   it("plays melodies over a drone: the prompt, the replay and the feedback on a wrong answer", async () => {
@@ -968,7 +973,7 @@ describe("path courses", () => {
     expect(player.drone?.pitches).toEqual(dronePitches(session.item.key));
     session.answer(targetOf(session));
     const feedback = dictation.feedbackEvents(session.item, paramsFor("drone"), model.settings.noteDuration, targetOf(session));
-    expect(player.played.at(-1)).toEqual(lastNoteThenFeedback(targetOf(session), notesOnly(feedback), model.settings.noteDuration));
+    expect(player.played.at(-1)).toEqual(rightNoteThenResolution(targetOf(session), notesOnly(feedback), model.settings.noteDuration));
     expect(player.dronesStarted).toHaveLength(1);
     expect(model.settings.context).toBe("cadence");
   });
