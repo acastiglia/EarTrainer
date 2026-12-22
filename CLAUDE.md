@@ -2,6 +2,14 @@
 
 SwiftUI ear training app for iOS 17+ and macOS 14+, with one multiplatform target, plus a static web version in `web/`.
 
+## Goal
+
+The app is for making better musicians: hearing, thinking and "speaking" musically, not only recognising notes. Weigh design choices by that:
+
+- Exercises should sound like music. Melodies may do what melodies do, such as repeat a note.
+- Keep the next question unpredictable, but let learning decide what comes up often, such as more practice on a weak or new note. A cluster of one note is a natural part of randomness, not a bug to engineer away.
+- Move learners towards more musical material early: stretch exercises, such as short melodies, belong in a course before its single notes are mastered.
+
 ## Docs and memory
 
 - Read `docs/memory/decisions.md` and `docs/memory/status.md` before starting work; they record what has been decided and what is built. Design proposals are in `docs/proposals/`, indexed by `docs/README.md`.
