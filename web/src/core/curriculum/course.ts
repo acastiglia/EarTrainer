@@ -1,5 +1,5 @@
 import type { ExerciseTypeID } from "../exercises/exerciseType";
-import { dictation, melodyShapes } from "../exercises/dictation";
+import { dictation, maxIntervalOf } from "../exercises/dictation";
 import type { DictationParams } from "../exercises/dictation";
 import type { PresetNote } from "../labels";
 import type { NoteSet } from "../noteSet";
@@ -58,9 +58,9 @@ export function exerciseInstruction(exercise: Exercise): string {
 export function splitExerciseTones(exercise: Exercise): { tones: NoteSet; otherParams: string } {
   switch (exercise.type) {
     case "dictation": {
-      const { tones, length, shapes = melodyShapes, context, cadenceFrequency, range } = exercise.params;
-      // Shapes don't apply to one note.
-      const melody = length === 1 ? [] : [melodyShapes.filter((shape) => shapes.includes(shape)).join("+")];
+      const { tones, length, context, cadenceFrequency, range } = exercise.params;
+      // The widest leap doesn't apply to one note.
+      const melody = length === 1 ? [] : [`leap${maxIntervalOf(exercise.params)}`];
       return { tones, otherParams: [exercise.type, length, ...melody, context, cadenceFrequency, range].join("|") };
     }
   }
@@ -76,7 +76,7 @@ export interface MelodyExerciseOptions {
 }
 
 /**
- * A melody of `length` of `tones`, every shape allowed, at its starting difficulty. Its id says what it asks:
+ * A melody of `length` of `tones`, leaps up to an octave, at its starting difficulty. Its id says what it asks:
  * "dictation1", "dictation1Drone", "dictation3", "dictation3NoResolve". By default after a cadence every question,
  * from one octave, resolving to do, not core.
  */
@@ -88,7 +88,6 @@ export function melodyExercise(tones: NoteSet, length: number, options: MelodyEx
     context,
     cadenceFrequency,
     range,
-    ...(length === 1 ? {} : { shapes: melodyShapes }),
     ...(resolve ? {} : { resolve }),
   };
   const id = `dictation${length}${context === "drone" ? "Drone" : ""}${resolve ? "" : "NoResolve"}`;

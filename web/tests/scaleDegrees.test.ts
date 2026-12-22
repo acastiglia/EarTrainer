@@ -14,7 +14,6 @@ import {
   exerciseInstruction,
   fixedUtcOffset,
   majorKeysPath,
-  melodyShapes,
   recordSessionProgress,
   scaleDegrees,
 } from "../src/core";
@@ -70,13 +69,13 @@ describe("Scale degrees: major keys", () => {
     expect(courses.slice(0, 5).map(({ pass }) => pass.points)).toEqual([1, 1, 1, 1, 2]);
   });
 
-  it("asks every course's exercises from the course's tones, dictation with every melody shape", () => {
+  it("asks every course's exercises from the course's tones, melodies leaping up to an octave", () => {
     for (const course of courses) {
       for (const exercise of course.exercises) {
         expect(exercise.params.tones).toBe(course.tones);
         expect(exercise.params.cadenceFrequency).toBe("every");
         expect(exercise.params.range).toBe("oneOctave");
-        if (exercise.params.length > 1) expect(exercise.params.shapes).toEqual(melodyShapes);
+        expect(exercise.params.maxInterval).toBeUndefined();
       }
     }
   });

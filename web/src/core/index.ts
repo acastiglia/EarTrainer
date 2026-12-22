@@ -15,6 +15,7 @@ export * from "./drone";
 export * from "./exercises/exerciseType";
 export * from "./exercises/prompt";
 export * from "./exercises/dictation";
+export * from "./exercises/melody";
 export * from "./seededRandomNumberGenerator";
 export * from "./randomSource";
 export * from "./planner";

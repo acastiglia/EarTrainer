@@ -17,7 +17,6 @@ import {
   identityWithContext,
   keyContexts,
   randomElement,
-  melodyShapes,
   newDegrees,
   noteEvent,
   noteEventEnd,
@@ -391,8 +390,7 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     if (this.courseExercise !== undefined) return courseActiveExercise(this.courseExercise);
     const { notesPerQuestion: length } = this.model.settings;
     const params = { tones: this.tones, context: this.context, cadenceFrequency: this.cadenceFrequency, range: this.targetRange, length };
-    if (length === 1) return activeExercise(dictation, params);
-    return activeExercise(dictation, { ...params, shapes: melodyShapes });
+    return activeExercise(dictation, params);
   }
 
   private nextItem(): void {
