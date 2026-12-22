@@ -334,10 +334,11 @@ describe("Planner blocks", () => {
     expect(calls).toBe(3);
   });
 
-  it("doesn't give the same exercise two blocks in a row while another has weight", () => {
-    const planner = new Planner(2, seededRandomSource(3n));
-    const blocks = plan(planner, [choice(doMiSol, 4), choice(diatonic, 1)], 20).filter((_, index) => index % 2 === 0);
-    for (let index = 1; index < blocks.length; index++) expect(blocks[index].id).not.toBe(blocks[index - 1].id);
+  it("gives the same exercise two blocks in a row less often while another has weight", () => {
+    const planner = new Planner(1, seededRandomSource(3n));
+    const blocks = plan(planner, [choice(doMiSol, 1), choice(diatonic, 1)], 4000);
+    const again = blocks.slice(1).filter((block, index) => block.id === blocks[index].id).length / (blocks.length - 1);
+    expect(Math.abs(again - 1 / 3)).toBeLessThan(0.03);
   });
 
   it("gives the same exercise every block when it is the only one with weight", () => {
