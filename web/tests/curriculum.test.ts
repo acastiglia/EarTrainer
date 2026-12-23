@@ -5,6 +5,8 @@ import {
   builtInCurriculum,
   classicLevels,
   coreExercises,
+  coursePassFraction,
+  focusExercise,
   emptyCurriculumProgress,
   emptyPathProgress,
   exerciseIdentityOf,
@@ -14,6 +16,7 @@ import {
   levelExercise,
   majorKeysPath,
   makeNoteSet,
+  masteryFraction,
   masteryProgress,
   masteryRule,
   needsReview,
@@ -21,6 +24,7 @@ import {
   newlyPassedLevels,
   parseCurriculumProgress,
   recordSessionProgress,
+  scaleDegrees,
   suggestedCourse,
 } from "../src/core";
 import type { Attempt, Course, Curriculum, CurriculumProgress, Exercise, PresetNote, ScaleDegree, SessionRecord } from "../src/core";
@@ -423,5 +427,60 @@ describe("Classic levels against the old unlock rule", () => {
     const records = sessions(doSol, [[1, 9, 0], [1, 9, 0], [2, 9, 0], [2, 9, 0]]);
     expect(passedByOldRule(records)).toEqual([]);
     expect(passedByMastery(records)).toEqual(["majorKeys.1"]);
+  });
+});
+
+describe("mastery fraction", () => {
+  it("is 0 with nothing practised", () => {
+    expect(masteryFraction(mastery([]))).toBe(0);
+  });
+
+  it("gives an equal part to answers, accuracy, degrees met and days", () => {
+    // Half the answers, all right, so both degrees are met, on one of two days.
+    expect(masteryFraction(mastery([session("a", doSol, 1)]))).toBeCloseTo((0.5 + 0.5 + 1 + 0.5) / 4);
+  });
+
+  it("counts accuracy only as far as there are answers behind it", () => {
+    const one = mastery([session("a", doSol, 1, 1)]);
+    expect(masteryFraction(one)).toBeCloseTo((1 / 30 + 1 / 30 + 0 + 0.5) / 4);
+  });
+
+  it("is 1 once mastered, and never looks full before", () => {
+    expect(masteryFraction(mastery([session("a", doSol, 1), session("b", doSol, 2)]))).toBe(1);
+    expect(masteryFraction(mastery([session("a", doSol, 1, 30)]))).toBeLessThanOrEqual(0.95);
+    const almost = { ...mastery([session("a", doSol, 1), session("b", doSol, 2)]), isMet: false };
+    expect(masteryFraction(almost)).toBe(0.95);
+  });
+});
+
+describe("course pass fraction", () => {
+  const course = scaleDegrees.courses[4];
+  const [core, , melody] = course.exercises;
+  const progressWith = (...exercises: Exercise[]): CurriculumProgress => ({
+    passedCourseIDs: [],
+    masteredExercises: Object.fromEntries(exercises.map((mastered) => [exerciseIdentityOf(mastered), time(1)])),
+  });
+  const half = () => 0.5;
+
+  it("is 0 with nothing practised", () => {
+    expect(coursePassFraction(emptyCurriculumProgress, course, () => 0)).toBe(0);
+  });
+
+  it("is 1 for a passed course", () => {
+    expect(coursePassFraction({ passedCourseIDs: [course.id], masteredExercises: {} }, course, () => 0)).toBe(1);
+  });
+
+  it("counts part of the focus exercise's points", () => {
+    expect(focusExercise(emptyCurriculumProgress, course)).toBe(core);
+    expect(coursePassFraction(emptyCurriculumProgress, course, half)).toBeCloseTo((0.5 * core.difficulty) / course.pass.points);
+  });
+
+  it("waits on the core exercise even with a melody's points mastered", () => {
+    expect(melody.difficulty).toBeGreaterThanOrEqual(course.pass.points);
+    expect(coursePassFraction(progressWith(melody), course, half)).toBe(0.5);
+  });
+
+  it("never looks full while the course isn't passed", () => {
+    expect(coursePassFraction(progressWith(core, melody), course, half)).toBe(0.95);
   });
 });

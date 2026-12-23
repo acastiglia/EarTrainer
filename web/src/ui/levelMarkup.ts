@@ -1,33 +1,49 @@
-import { coreExercises, exerciseIdentityOf, isCoursePassed, isExerciseMastered, masteryRule, missingCount, needsReview, solfege } from "../core";
+import {
+  coreExercises,
+  coursePassFraction,
+  exerciseIdentityOf,
+  focusExercise,
+  isCoursePassed,
+  isExerciseMastered,
+  masteryFraction,
+  masteryRule,
+  missingCount,
+  needsReview,
+  solfege,
+} from "../core";
 import type { Course, Curriculum, DegreeLabelStyle, Exercise, MasteryProgress, PresetNote } from "../core";
 import type { AppModelApi } from "../app/contracts";
+import { explainThisMarkup, infoButtonMarkup } from "./explainThisMarkup";
+import {
+  exerciseRowName,
+  glossary,
+  glossaryButtonName,
+  masteredExplanation,
+  masteryChecks,
+  needsReviewExplanation,
+  passProgressName,
+  passProgressText,
+  stretchExplanation,
+  termsIn,
+  toPassButtonName,
+  toPassExplanation,
+  unlockPercent,
+} from "./explanations";
+import type { GlossaryEntry } from "./explanations";
 import { escapeHtml } from "./html";
+import { masteryRingMarkup } from "./masteryRing";
 import { degreeName } from "./sessionSummary";
 
 type CourseStatus = "passed" | "suggested" | "notPassed";
 
-const statusText: Record<CourseStatus, { symbol: string; words: string }> = {
-  passed: { symbol: "✓", words: "Passed" },
-  suggested: { symbol: "→", words: "Suggested" },
-  notPassed: { symbol: "○", words: "Not yet passed" },
-};
+const statusSymbols: Record<CourseStatus, string> = { passed: "✓", suggested: "→", notPassed: "○" };
 
 /** Where the learner stands on one exercise of a course, as the course card shows it. */
 export type ExerciseProgressStatus = "new" | "learning" | "mastered" | "needsReview";
 
-const exerciseStatusText: Record<ExerciseProgressStatus, string> = {
-  new: "New",
-  learning: "Learning",
-  mastered: "Mastered",
-  needsReview: "Needs review",
-};
-
 const hidden = (text: string): string => `<span class="visually-hidden">${escapeHtml(text)}</span>`;
 
 const shown = (text: string): string => `<span aria-hidden="true">${escapeHtml(text)}</span>`;
-
-/** Rounded down, so a shown percentage never meets a rule the whole-percent comparison doesn't. */
-const unlockPercent = (accuracy: number): string => `${Math.floor(accuracy * 100)}%`;
 
 const capitalized = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -61,28 +77,6 @@ export function exerciseProgressStatus(model: AppModelApi, exercise: Exercise): 
   return model.masteryProgress(exercise).attempts > 0 ? "learning" : "new";
 }
 
-/** The sum of the difficulties of the course's mastered exercises, up to its points. */
-export function coursePoints(model: AppModelApi, course: Course): number {
-  const earned = course.exercises
-    .filter((exercise) => isExerciseMastered(model.curriculumProgress, exercise))
-    .reduce((sum, { difficulty }) => sum + difficulty, 0);
-  return Math.min(earned, course.pass.points);
-}
-
-/**
- * The exercise whose mastery checks the card shows: the first core exercise not mastered, else the easiest exercise
- * not mastered; none once the course is passed or every exercise is mastered.
- */
-function focusExercise(model: AppModelApi, course: Course): Exercise | undefined {
-  const progress = model.curriculumProgress;
-  if (isCoursePassed(progress, course)) return undefined;
-  const unmastered = course.exercises.filter((exercise) => !isExerciseMastered(progress, exercise));
-  const core = unmastered.find(({ core }) => core);
-  if (core) return core;
-  const easiest = Math.min(...unmastered.map(({ difficulty }) => difficulty));
-  return unmastered.find(({ difficulty }) => difficulty === easiest);
-}
-
 function courseStatus(model: AppModelApi, course: Course): CourseStatus {
   if (isCoursePassed(model.curriculumProgress, course)) return "passed";
   return course === model.suggestedCourse ? "suggested" : "notPassed";
@@ -91,24 +85,21 @@ function courseStatus(model: AppModelApi, course: Course): CourseStatus {
 const isNewNote = (course: Course, { degree, octave }: PresetNote): boolean =>
   course.newTones.some((note) => note.degree === degree && note.octave === octave);
 
-/** "Do", or "Do′" read as "Upper do"; a new note gets a dot, read as "new". */
-function noteMarkup(course: Course, note: PresetNote): string {
-  const name = capitalized(solfege(note.degree));
-  const label = note.octave === 0 ? escapeHtml(name) : shown(`${name}′`) + hidden(`Upper ${solfege(note.degree)}`);
-  return isNewNote(course, note) ? `${label}${shown("•")}${hidden(", new")}` : label;
+/** "Do", or "Do′" read as "Upper do". */
+function noteMarkup({ degree, octave }: PresetNote): string {
+  const name = capitalized(solfege(degree));
+  return octave === 0 ? escapeHtml(name) : shown(`${name}′`) + hidden(`Upper ${solfege(degree)}`);
 }
 
 function noteChipsMarkup(course: Course): string {
   const chips = course.tones.notes
-    .map((note) => `<li class="note-chip${isNewNote(course, note) ? " new" : ""}">${noteMarkup(course, note)}</li>`)
+    .map((note) => {
+      const isNew = isNewNote(course, note);
+      const tag = isNew ? ` <span class="new-tag">New</span>` : "";
+      return `<li class="note-chip${isNew ? " new" : ""}">${noteMarkup(note)}${tag}</li>`;
+    })
     .join("");
   return `<ul class="note-chips" aria-label="Notes">${chips}</ul>`;
-}
-
-/** Filled dots for the difficulty, out of 5. */
-function difficultyMarkup({ difficulty }: Exercise): string {
-  const dots = "●".repeat(difficulty) + "○".repeat(Math.max(0, 5 - difficulty));
-  return `<span class="difficulty" role="img" aria-label="Difficulty ${difficulty} of 5">${dots}</span>`;
 }
 
 function unlockRow(title: string, value: string, isMet: boolean): string {
@@ -146,110 +137,150 @@ export function unlockMarkup(model: AppModelApi, course: Course): string {
   if (isCoursePassed(model.curriculumProgress, course)) {
     return `<p class="level-passed">${shown("✓ ")}Passed</p>`;
   }
-  const exercise = focusExercise(model, course) ?? coreExercises(course)[0];
+  const exercise = focusExercise(model.curriculumProgress, course) ?? coreExercises(course)[0];
   const name = course.exercises.length > 1 ? `: ${exerciseName(exercise)}` : "";
   const heading = `<h3 class="unlock-heading">To pass Course ${courseNumber(model.curriculum, course)}${escapeHtml(name)}</h3>`;
   return heading + unlockRowsMarkup(model.masteryProgress(exercise), model.settings.labelStyles);
 }
 
-/** One check: "12 of 30 answers", with a mark when it is met. */
-function checkMarkup(text: string, isMet: boolean): string {
-  return `<span class="check${isMet ? " met" : ""}">${text}${isMet ? `${shown(" ✓")}${hidden(", met")}` : ""}</span>`;
-}
-
-/** The mastery checks of one exercise on a line or two, for the course card. */
-function masteryLineMarkup(progress: MasteryProgress, styles: readonly DegreeLabelStyle[]): string {
-  const rule = masteryRule;
-  const { overallAccuracy, weakestDegree: weakest } = progress;
-  const notYet = shown("—") + hidden("none yet");
-  const overall = overallAccuracy === undefined ? notYet : unlockPercent(overallAccuracy);
-  const weakestScore = weakest.accuracy === undefined ? notYet : unlockPercent(weakest.accuracy);
-  const weakestName = escapeHtml(degreeName(styles, weakest.degree));
-  const checks = [
-    checkMarkup(`${progress.attempts} of ${rule.attempts} answers`, progress.hasEnoughAttempts),
-    checkMarkup(`${overall} overall <span class="needed">(${rule.overallPercent}%)</span>`, progress.isOverallMet),
-    checkMarkup(`weakest ${weakestName} ${weakestScore} <span class="needed">(${rule.degreePercent}%)</span>`, progress.isEveryDegreeMet),
-    checkMarkup(`${progress.days} of ${rule.days} days`, progress.hasEnoughDays),
+/** What an exercise's row explains: what makes it different, then its mastery checks or how its mastery stands. */
+function exerciseExplanationMarkup(model: AppModelApi, exercise: Exercise, isHarder: boolean): string {
+  const notes = [
+    ...(isHarder ? [`${stretchExplanation}.`] : []),
+    ...(exercise.params.context === "drone" ? [glossary.drone.meaning] : []),
   ];
-  return `<p class="mastery-line">${hidden("To master: ")}${checks.join(shown(" · "))}</p>`;
+  return (
+    `<p><strong>${escapeHtml(exerciseName(exercise))}</strong></p>` +
+    notes.map((note) => `<p>${escapeHtml(note)}</p>`).join("") +
+    masteryExplanationMarkup(model, exercise)
+  );
 }
 
-function exerciseRowMarkup(model: AppModelApi, exercise: Exercise, focus: Exercise | undefined): string {
+function masteryExplanationMarkup(model: AppModelApi, exercise: Exercise): string {
   const status = exerciseProgressStatus(model, exercise);
-  const core = exercise.core ? `${shown(" ★")}${hidden(", required")}` : "";
-  const detail = exercise === focus ? masteryLineMarkup(model.masteryProgress(exercise), model.settings.labelStyles) : "";
+  if (status === "mastered") return `<p>${masteredExplanation}</p>`;
+  if (status === "needsReview") return `<p>${needsReviewExplanation}</p>`;
+  const progress = model.masteryProgress(exercise);
+  const weakestName = degreeName(model.settings.labelStyles, progress.weakestDegree.degree);
+  const checks = masteryChecks(progress, weakestName).map(({ text, isMet }) => {
+    const mark = isMet ? `${shown(" ✓")}${hidden(", met")}` : "";
+    return `<li class="check${isMet ? " met" : ""}">${escapeHtml(text)}${mark}</li>`;
+  });
+  return `<ul class="check-list">${checks.join("")}</ul>`;
+}
+
+/** Orange badges for what stands out about an exercise; new and learning ones at the learner's level have none. */
+function exerciseBadgeMarkup(status: ExerciseProgressStatus, isHarder: boolean): string {
+  if (isHarder) return `<span class="stretch-tag">Harder</span>`;
+  return status === "needsReview" ? `<span class="stretch-tag">Needs review</span>` : "";
+}
+
+/** A harder exercise is unmastered and above the easiest unmastered one, as a session's Stretch tag means. */
+function exerciseRowMarkup(model: AppModelApi, course: Course, exercise: Exercise): string {
+  const unmastered = course.exercises.filter((each) => !isExerciseMastered(model.curriculumProgress, each));
+  const isHarder = unmastered.includes(exercise) && unmastered.some(({ difficulty }) => difficulty < exercise.difficulty);
+  const status = exerciseProgressStatus(model, exercise);
+  const fraction = masteryFraction(model.masteryProgress(exercise));
+  const name = exerciseName(exercise);
+  const trigger =
+    masteryRingMarkup(fraction, status) +
+    `<span class="exercise-name">${escapeHtml(name)}</span>` +
+    exerciseBadgeMarkup(status, isHarder);
+  const row = explainThisMarkup({
+    trigger,
+    triggerClass: "exercise-trigger",
+    name: exerciseRowName(name, status, Math.round(fraction * 100), isHarder),
+    content: exerciseExplanationMarkup(model, exercise, isHarder),
+  });
+  return `<li class="exercise-row ${status}">${row}</li>`;
+}
+
+/** A bar towards passing the course, with what passing takes behind an ⓘ; or that it is passed. */
+function toPassMarkup(model: AppModelApi, course: Course): string {
+  const progress = model.curriculumProgress;
+  if (isCoursePassed(progress, course)) return `<div class="to-pass passed">${shown("✓ ")}Passed</div>`;
+  const fraction = coursePassFraction(progress, course, (exercise) => masteryFraction(model.masteryProgress(exercise)));
+  const percent = Math.round(fraction * 100);
+  const core = coreExercises(course);
+  const corePoints = core.reduce((sum, { difficulty }) => sum + difficulty, 0);
+  const explanation = toPassExplanation(core.map(exerciseName), corePoints < course.pass.points);
   return (
-    `<li class="exercise-row ${status}"><div class="exercise-main">` +
-    `<span class="exercise-name">${escapeHtml(exerciseName(exercise))}${core}</span>` +
-    difficultyMarkup(exercise) +
-    `<span class="exercise-status">${exerciseStatusText[status]}</span></div>${detail}</li>`
+    `<div class="to-pass"><span>To pass</span>` +
+    infoButtonMarkup(toPassButtonName, `<p>${escapeHtml(explanation)}</p>`) +
+    `<div class="pass-bar" role="progressbar" aria-label="${passProgressName}" aria-valuemin="0" aria-valuemax="100" ` +
+    `aria-valuenow="${percent}" aria-valuetext="${passProgressText(percent)}"><span style="width:${percent}%"></span></div></div>`
   );
 }
 
-/** The course's exercises with their difficulty and status, the points toward passing and the focus exercise's checks. */
 function courseExercisesMarkup(model: AppModelApi, course: Course): string {
-  const isPassed = isCoursePassed(model.curriculumProgress, course);
-  const focus = focusExercise(model, course);
-  const standing = isPassed
-    ? `<span class="course-points passed">${shown("✓ ")}Passed</span>`
-    : `<span class="course-points">${coursePoints(model, course)} of ${course.pass.points} ${course.pass.points === 1 ? "point" : "points"}</span>`;
-  const rows = course.exercises.map((exercise) => exerciseRowMarkup(model, exercise, focus)).join("");
+  const rows = course.exercises.map((exercise) => exerciseRowMarkup(model, course, exercise)).join("");
   return (
-    `<div class="group course-exercises"><div class="exercises-heading">` +
-    `<span>Exercises${course.exercises.length > 1 ? ` <span class="core-legend">${shown("★")} required</span>` : ""}</span>` +
-    `${standing}</div><ul class="exercise-list" aria-label="Exercises">${rows}</ul></div>`
+    `<div class="group course-exercises">${toPassMarkup(model, course)}` +
+    `<ul class="exercise-list" aria-label="Exercises">${rows}</ul></div>`
   );
+}
+
+function glossaryMarkup(entries: readonly GlossaryEntry[]): string {
+  return entries.map(({ term, meaning }) => `<p><strong>${capitalized(term)}</strong><br>${meaning}</p>`).join("");
+}
+
+/** The course's objective, followed by an ⓘ when it uses words a newcomer may not know. */
+function objectiveMarkup({ objective }: Course): string {
+  if (!objective) return "";
+  const terms = termsIn(objective);
+  const info = terms.length > 0 ? ` ${infoButtonMarkup(glossaryButtonName(terms), glossaryMarkup(terms))}` : "";
+  return `<div class="course-objective"><span>${escapeHtml(objective)}</span>${info}</div>`;
 }
 
 /**
- * The selected course on the start card: its curriculum and place in it, its objective and notes, and each exercise
- * with its difficulty, status and the points toward passing.
+ * The selected course on the start card: its place in the curriculum, its objective and notes, each exercise with how
+ * far it is mastered, and how far the course is towards passing.
  */
 export function levelCardMarkup(model: AppModelApi): string {
   const course = model.selectedCourse;
   const curriculum = model.curriculum;
   return (
     `<div class="level-card course-card">` +
-    `<p class="level-path">${escapeHtml(curriculum.title)} · ` +
-    `<button class="link-button inline-link" data-action="show-levels">All courses ›</button></p>` +
     `<h3 class="level-position">${escapeHtml(courseTitle(curriculum, course))}</h3>` +
-    (course.objective ? `<p class="course-objective">${escapeHtml(course.objective)}</p>` : "") +
+    objectiveMarkup(course) +
     noteChipsMarkup(course) +
     courseExercisesMarkup(model, course) +
+    `<p class="level-path">${escapeHtml(curriculum.title)} · ` +
+    `<button class="link-button inline-link" data-action="show-levels">All courses ›</button></p>` +
     `</div>`
   );
 }
 
 function courseRowMarkup(model: AppModelApi, course: Course): string {
   const status = courseStatus(model, course);
-  const { symbol, words } = statusText[status];
   const isSelected = course === model.selectedCourse;
-  const notes = course.tones.notes.map((note) => noteMarkup(course, note)).join(" ");
+  const passed = status === "passed" ? hidden("Passed") : "";
+  const mark = status === "suggested" ? "Suggested" : isSelected ? "Selected" : "";
+  const notes = course.tones.notes.map(noteMarkup).join(" ");
   return (
     `<li><button class="row level-row ${status}${isSelected ? " selected" : ""}" data-action="select-level" ` +
     `data-level="${escapeHtml(course.id)}"${isSelected ? ` aria-current="true"` : ""}>` +
-    `<span class="level-symbol" aria-hidden="true">${symbol}</span>` +
+    `<span class="level-symbol">${shown(statusSymbols[status])}${passed}</span>` +
     `<span class="level-text"><span class="level-row-title">${escapeHtml(courseTitle(model.curriculum, course))}</span>` +
     `<span class="level-row-notes">${notes}</span></span>` +
-    `<span class="level-status"><span>${words}</span>${isSelected ? `<span class="level-selected">Selected</span>` : ""}</span>` +
+    (mark ? `<span class="level-status">${mark}</span>` : "") +
     `</button></li>`
   );
 }
 
-/** Each curriculum with its description; choosing one switches to it, keeping each one's progress. */
+/** A segmented control of the curricula and the selected one's description; switching keeps each one's progress. */
 function curriculumPickerMarkup(model: AppModelApi): string {
   const options = model.curricula
-    .map((curriculum) => {
-      const isSelected = curriculum === model.curriculum;
-      return (
-        `<button class="curriculum-option${isSelected ? " selected" : ""}" role="radio" aria-checked="${isSelected}" ` +
-        `data-action="select-curriculum" data-curriculum="${escapeHtml(curriculum.id)}">` +
-        `<span class="curriculum-title">${escapeHtml(curriculum.title)}</span>` +
-        `<span class="curriculum-description">${escapeHtml(curriculum.description)}</span></button>`
-      );
-    })
+    .map(
+      (curriculum) =>
+        `<button class="curriculum-option" role="radio" aria-checked="${curriculum === model.curriculum}" ` +
+        `data-action="select-curriculum" data-curriculum="${escapeHtml(curriculum.id)}">${escapeHtml(curriculum.title)}</button>`,
+    )
     .join("");
-  return `<div class="curriculum-picker" role="radiogroup" aria-label="Curriculum">${options}</div>`;
+  return (
+    `<div class="mode-switch curriculum-switch" role="radiogroup" aria-label="Curriculum">${options}</div>` +
+    `<p class="curriculum-description">${escapeHtml(model.curriculum.description)}</p>`
+  );
 }
 
 /** The curriculum picker, then every course of the curriculum under its unit's heading, with its status. */
@@ -274,7 +305,6 @@ export function levelListMarkup(model: AppModelApi): string {
     `<button class="back-button" data-action="hide-levels">‹ Practice</button>` +
     `<h2>Curriculum</h2></div>` +
     curriculumPickerMarkup(model) +
-    `<p class="level-list-hint">Doing the courses in order is recommended, but you can practise any of them.</p>` +
     units +
     `</section>`
   );

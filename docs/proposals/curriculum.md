@@ -444,6 +444,8 @@ As built in step 5 (20 Dec 2026): the default is Scale degrees for new learners 
 
 As built in step 5 (20 Dec 2026): the course list keeps the start card's All courses › link (moved into the card's first line) and gains the picker and unit headings; progress rings aren't built. The course card shows the mastery checks of the exercise being worked on, on a line or two, so it stays as tall as the level card was. The instruction line shows on course sessions only, and the Stretch tag reads "Stretch" with "harder than your current exercise" as its accessible text and tooltip. The summary lists only the exercises the session's attempts mastered.
 
+Revised 23 Dec 2026: the course card shows a mastery ring per exercise and a To pass bar in place of the dots, statuses and points, and the course list has a compact curriculum switch; see the [UI simplification](ui-simplification.md).
+
 ## Native app
 
 Unchanged until the web version has been tested and the design and implementation are reasonably stable (decided 20 Dec 2026). Then port in one go:
