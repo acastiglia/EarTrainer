@@ -3,7 +3,7 @@ import { ScaleDegree as D, SessionHistory, defaultPlannerSettings, degreeWeights
 import type { Attempt, DegreeWeighting, PlannerSettings, ScaleDegree, SessionRecord } from "../src/core";
 
 const exercise = "0.0,4.0,7.0|cadence|every|oneOctave";
-const otherCourseExercise = "0.0,4.0,7.0|drone|every|oneOctave";
+const otherLessonExercise = "0.0,4.0,7.0|drone|every|oneOctave";
 const elsewhere = "diatonic|cadence|every|oneOctave";
 const degrees: readonly ScaleDegree[] = [D.one, D.three, D.five];
 
@@ -50,12 +50,12 @@ function history(...sessionAttempts: Attempt[][]): SessionHistory {
 
 const path = (settings: PlannerSettings = defaultPlannerSettings): DegreeWeighting => ({
   newTones: [D.three],
-  courseExercises: [exercise, otherCourseExercise],
+  lessonExercises: [exercise, otherLessonExercise],
   weakDegrees: true,
   settings,
 });
 
-const weakOnly: DegreeWeighting = { newTones: [], courseExercises: [], weakDegrees: true, settings: defaultPlannerSettings };
+const weakOnly: DegreeWeighting = { newTones: [], lessonExercises: [], weakDegrees: true, settings: defaultPlannerSettings };
 
 const weightsOf = (records: SessionHistory, weighting: DegreeWeighting = path()) =>
   Object.fromEntries(degreeWeights(degrees, exercise, records, weighting));
@@ -69,12 +69,12 @@ describe("degreeWeights", () => {
     expect(weightsOf(history())).toEqual({ [D.one]: 1, [D.three]: 2, [D.five]: 1 });
   });
 
-  it("doubles a new tone until it has 20 answers across the course's exercises", () => {
-    expect(weightsOf(history(attempts(exercise, D.three, right(10)), attempts(otherCourseExercise, D.three, right(9))))[D.three]).toBe(2);
-    expect(weightsOf(history(attempts(exercise, D.three, right(10)), attempts(otherCourseExercise, D.three, right(10))))[D.three]).toBe(1);
+  it("doubles a new tone until it has 20 answers across the lesson's exercises", () => {
+    expect(weightsOf(history(attempts(exercise, D.three, right(10)), attempts(otherLessonExercise, D.three, right(9))))[D.three]).toBe(2);
+    expect(weightsOf(history(attempts(exercise, D.three, right(10)), attempts(otherLessonExercise, D.three, right(10))))[D.three]).toBe(1);
   });
 
-  it("doesn't count answers outside the course toward a new tone", () => {
+  it("doesn't count answers outside the lesson toward a new tone", () => {
     expect(weightsOf(history(attempts(elsewhere, D.three, right(30))))[D.three]).toBe(2);
   });
 
@@ -96,7 +96,7 @@ describe("degreeWeights", () => {
   });
 
   it("judges weak degrees in the item's exercise only", () => {
-    expect(weightsOf(history(attempts(otherCourseExercise, D.five, wrong(10))))[D.five]).toBe(1);
+    expect(weightsOf(history(attempts(otherLessonExercise, D.five, wrong(10))))[D.five]).toBe(1);
   });
 
   it("multiplies the new and weak weights", () => {

@@ -29,7 +29,7 @@ import {
 } from "../core";
 import type {
   CadenceFrequency,
-  Course,
+  Lesson,
   DegreeWeighting,
   Exercise,
   ExerciseChoice,
@@ -48,7 +48,7 @@ import type {
   SessionRecord,
   SessionSettings,
 } from "../core";
-import { activeExercise, courseActiveExercise } from "./activeExercise";
+import { activeExercise, lessonActiveExercise } from "./activeExercise";
 import type { ActiveExercise } from "./activeExercise";
 import { changeEvent } from "./contracts";
 import type { AppModelApi, MelodySlot, PracticeSessionApi } from "./contracts";
@@ -90,15 +90,15 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   questionCount: number | null = null;
   questionNumber = 1;
   sessionRecord: SessionRecord | undefined;
-  course: Course | undefined;
-  passedCourses: Course[] = [];
+  lesson: Lesson | undefined;
+  passedLessons: Lesson[] = [];
   masteredExercises: Exercise[] = [];
 
-  /** The id of the course's curriculum, kept from the start of the session. */
-  private curriculumID: string | undefined;
+  /** The id of the lesson's course, kept from the start of the session. */
+  private courseID: string | undefined;
   private readonly planner: Planner;
   private readonly recorder: SessionRecorder;
-  /** The course exercise of the current block; undefined in free practice. */
+  /** The lesson exercise of the current block; undefined in free practice. */
   private choice: ExerciseChoice | undefined;
   /** The notes the current item was generated from; free practice may change them before the next. */
   private tones: NoteSet;
@@ -144,7 +144,7 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     return this.exercise.instruction;
   }
 
-  get courseExercise(): Exercise | undefined {
+  get lessonExercise(): Exercise | undefined {
     return this.choice?.exercise;
   }
 
@@ -194,9 +194,9 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     this.questionNumber = 1;
     this.score = new SessionScore();
     this.sessionRecord = undefined;
-    this.course = this.model.practiceMode === "path" ? this.model.selectedCourse : undefined;
-    this.curriculumID = this.model.curriculum.id;
-    this.passedCourses = [];
+    this.lesson = this.model.practiceMode === "path" ? this.model.selectedLesson : undefined;
+    this.courseID = this.model.course.id;
+    this.passedLessons = [];
     this.masteredExercises = [];
     this.recorder.start();
     this.planner.fixedKey = practiceKey === "random" ? undefined : practiceKey;
@@ -514,19 +514,19 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   }
 
   private saveRecord(record: SessionRecord): void {
-    const { passedCourses, masteredExercises } = this.model.recordSession(record);
-    this.passedCourses.push(...passedCourses);
+    const { passedLessons, masteredExercises } = this.model.recordSession(record);
+    this.passedLessons.push(...passedLessons);
     this.masteredExercises.push(...masteredExercises);
   }
 
   /** The exercise's notes on the path; in free practice the learner's set, which may change mid-session. */
   private get noteSet(): NoteSet {
-    return this.courseExercise?.params.tones ?? this.model.noteSet;
+    return this.lessonExercise?.params.tones ?? this.model.noteSet;
   }
 
   /** The exercise's context on the path, whatever the learner's setting; in free practice the block's. */
   private get context(): KeyContext {
-    return this.courseExercise?.params.context ?? this.freeContext;
+    return this.lessonExercise?.params.context ?? this.freeContext;
   }
 
   /**
@@ -550,23 +550,23 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   }
 
   /**
-   * A course session keeps its first core exercise's identity whichever exercise a block asks, so it isn't split; a
+   * A lesson session keeps its first core exercise's identity whichever exercise a block asks, so it isn't split; a
    * free practice session with a random context names the context "random", for the same reason.
    */
   private get sessionExercise(): string {
-    if (this.course === undefined) {
+    if (this.lesson === undefined) {
       const isRandom = this.model.settings.context === "random";
       return isRandom ? identityWithContext(this.exercise.identity, "random") : this.exercise.identity;
     }
-    return exerciseIdentityOf(coreExercises(this.course)[0] ?? this.course.exercises[0]);
+    return exerciseIdentityOf(coreExercises(this.lesson)[0] ?? this.lesson.exercises[0]);
   }
 
   /**
-   * The path asks the block's course exercise; free practice asks melodies of the learner's length, with the learner's
+   * The path asks the block's lesson exercise; free practice asks melodies of the learner's length, with the learner's
    * notes and context. With a second exercise type, free practice would ask the type the learner chose.
    */
   private makeExercise(): ActiveExercise {
-    if (this.courseExercise !== undefined) return courseActiveExercise(this.courseExercise);
+    if (this.lessonExercise !== undefined) return lessonActiveExercise(this.lessonExercise);
     const { notesPerQuestion: length, missingNotes } = this.model.settings;
     const params = { tones: this.tones, context: this.context, cadenceFrequency: this.cadenceFrequency, range: this.targetRange, length };
     const isFillIn = missingNotes !== null && missingNotes < length;
@@ -574,11 +574,11 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   }
 
   private nextItem(): void {
-    const course = this.course;
-    this.choice = course === undefined ? undefined : this.planner.exerciseFor(() => this.exerciseChoices(course));
+    const lesson = this.lesson;
+    this.choice = lesson === undefined ? undefined : this.planner.exerciseFor(() => this.exerciseChoices(lesson));
     this.tones = this.noteSet;
     this.planner.repeatedNotes = this.model.settings.repeatedNotes;
-    if (course === undefined) this.freeContext = this.chooseFreeContext();
+    if (lesson === undefined) this.freeContext = this.chooseFreeContext();
     this.exercise = this.makeExercise();
     this.item = this.exercise.next(this.planner, this.degreeWeights());
   }
@@ -591,17 +591,17 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   }
 
   private get blockLength(): number {
-    if (this.course === undefined) return defaultPlannerSettings.blockLength;
-    return this.course.blockLength ?? this.model.curriculum.planner.blockLength;
+    if (this.lesson === undefined) return defaultPlannerSettings.blockLength;
+    return this.lesson.blockLength ?? this.model.course.planner.blockLength;
   }
 
-  private exerciseChoices(course: Course): ExerciseChoice[] {
-    const { curriculumProgress, curriculum } = this.model;
-    return exerciseChoices(course, curriculumProgress, this.historyWithSession(), new Date(this.clock()), curriculum.planner);
+  private exerciseChoices(lesson: Lesson): ExerciseChoice[] {
+    const { courseProgress, course } = this.model;
+    return exerciseChoices(lesson, courseProgress, this.historyWithSession(), new Date(this.clock()), course.planner);
   }
 
   /**
-   * The path weights the course's new tones and the exercise's weak degrees; free practice weights weak degrees only
+   * The path weights the lesson's new tones and the exercise's weak degrees; free practice weights weak degrees only
    * with Weight weak notes on. Computed once per item.
    */
   private degreeWeights(): ReadonlyMap<ScaleDegree, number> {
@@ -611,41 +611,41 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   }
 
   private degreeWeighting(): DegreeWeighting | undefined {
-    const course = this.course;
-    if (course !== undefined) {
+    const lesson = this.lesson;
+    if (lesson !== undefined) {
       return {
-        newTones: newDegrees(course),
-        courseExercises: course.exercises.map(exerciseIdentityOf),
+        newTones: newDegrees(lesson),
+        lessonExercises: lesson.exercises.map(exerciseIdentityOf),
         weakDegrees: true,
-        settings: this.model.curriculum.planner,
+        settings: this.model.course.planner,
       };
     }
     if (!this.model.settings.weightWeakNotes) return undefined;
-    return { newTones: [], courseExercises: [], weakDegrees: true, settings: defaultPlannerSettings };
+    return { newTones: [], lessonExercises: [], weakDegrees: true, settings: defaultPlannerSettings };
   }
 
   private get cadenceFrequency(): CadenceFrequency {
-    return this.courseExercise?.params.cadenceFrequency ?? "every";
+    return this.lessonExercise?.params.cadenceFrequency ?? "every";
   }
 
   private get targetRange(): KeyboardRange {
-    return this.courseExercise?.params.range ?? freePracticeTargetRange;
+    return this.lessonExercise?.params.range ?? freePracticeTargetRange;
   }
 
-  /** The settings of the current question: its note set, and the key, length and course the session started with. */
+  /** The settings of the current question: its note set, and the key, length and lesson the session started with. */
   private sessionSettings(): SessionSettings {
     const { keyboardRange, playKeyArpeggio } = this.model.settings;
     const noteSet = this.tones;
     const { fixedKey } = this.planner;
     return {
       noteSet: { id: noteSet.id, title: noteSet.title, notes: [...noteSet.notes] },
-      context: this.course === undefined && this.model.settings.context === "random" ? "random" : this.context,
+      context: this.lesson === undefined && this.model.settings.context === "random" ? "random" : this.context,
       cadenceFrequency: this.cadenceFrequency,
       keyboardRange: practiceKeyboardRange(keyboardRange, noteSet),
       ...(fixedKey === undefined ? {} : { practiceKey: fixedKey }),
       ...(this.questionCount === null ? {} : { questionCount: this.questionCount }),
       playKeyArpeggio,
-      ...(this.course === undefined ? {} : { course: this.course.id, curriculum: this.curriculumID }),
+      ...(this.lesson === undefined ? {} : { lesson: this.lesson.id, course: this.courseID }),
     };
   }
 

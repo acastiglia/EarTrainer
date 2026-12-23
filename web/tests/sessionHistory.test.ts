@@ -67,12 +67,19 @@ describe("session records", () => {
     expect(parseSessionRecord(withLevel)).toEqual(withLevel);
   });
 
-  it("accepts a course and its curriculum, and rejects them when they aren't text", () => {
+  it("accepts a lesson and its course, and rejects them when they aren't text", () => {
     const record = session("a", 3, 4);
-    const withCourse = { ...record, settings: { ...record.settings, course: "scaleDegrees.2", curriculum: "scaleDegrees" } };
-    expect(parseSessionRecord(JSON.parse(JSON.stringify(withCourse)))).toEqual(withCourse);
-    expect(parseSessionRecord({ ...record, settings: { ...record.settings, course: 2 } })).toBeUndefined();
-    expect(parseSessionRecord({ ...record, settings: { ...record.settings, curriculum: null } })).toBeUndefined();
+    const withLesson = { ...record, settings: { ...record.settings, lesson: "scaleDegrees.2", course: "scaleDegrees" } };
+    expect(parseSessionRecord(JSON.parse(JSON.stringify(withLesson)))).toEqual(withLesson);
+    expect(parseSessionRecord({ ...record, settings: { ...record.settings, lesson: 2 } })).toBeUndefined();
+    expect(parseSessionRecord({ ...record, settings: { ...record.settings, course: null } })).toBeUndefined();
+  });
+
+  it("reads a lesson and its course saved before the rename as a course and its curriculum", () => {
+    const record = session("a", 3, 4);
+    const saved = { ...record, settings: { ...record.settings, course: "scaleDegrees.2", curriculum: "scaleDegrees" } };
+    const read = { ...record, settings: { ...record.settings, lesson: "scaleDegrees.2", course: "scaleDegrees" } };
+    expect(parseSessionRecord(JSON.parse(JSON.stringify(saved)))).toEqual(read);
   });
 
   it("accepts dictation attempts with one answer per note", () => {

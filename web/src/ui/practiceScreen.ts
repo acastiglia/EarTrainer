@@ -28,7 +28,7 @@ import {
   stretchExplanation,
 } from "./explanations";
 import { escapeHtml } from "./html";
-import { courseNumber, courseTitle, levelCardMarkup, levelListMarkup, levelSummaryMarkup } from "./levelMarkup";
+import { lessonNumber, lessonTitle, levelCardMarkup, levelListMarkup, levelSummaryMarkup } from "./levelMarkup";
 import type { NoteSetEditor } from "./noteSetEditor";
 import { sessionHistoryMarkup } from "./sessionSummary";
 import type { KeyPressDetail, PianoKeyboard } from "./pianoKeyboard";
@@ -98,7 +98,7 @@ export class PracticeScreen extends HTMLElement {
 
   private updateKeyboard(model: AppModelApi, session: PracticeSessionApi): void {
     this.keyboard.key = session.item.key;
-    const noteSet = session.course?.tones ?? model.noteSet;
+    const noteSet = session.lesson?.tones ?? model.noteSet;
     const range = keyboardPitches(practiceKeyboardRange(model.settings.keyboardRange, noteSet), session.item.key);
     this.keyboard.range = range;
     this.keyboard.style.setProperty("--white-keys", String(whitePitches(range).length));
@@ -129,7 +129,7 @@ export class PracticeScreen extends HTMLElement {
     if (action === "mode") this.setMode(button!.dataset.mode as PracticeMode);
     if (action === "show-levels") this.showLevels(true);
     if (action === "hide-levels") this.showLevels(false);
-    if (action === "select-curriculum") this.selectCurriculum(button!.dataset.curriculum!);
+    if (action === "select-course") this.selectCourse(button!.dataset.course!);
     if (action === "select-level") this.selectLevel(button!.dataset.level!);
     if (action === "got-it") this._model?.markExerciseTypeIntroduced(button!.dataset.type as IntroductionID);
     if (action === "play-slot") this._session?.playSlot(Number(button!.dataset.position));
@@ -166,20 +166,20 @@ export class PracticeScreen extends HTMLElement {
     this.focusInPanel(isShowing ? "[data-action=hide-levels]" : "[data-action=show-levels]");
   }
 
-  private selectCurriculum(id: string): void {
-    this._model?.selectCurriculum(id);
-    this.focusInPanel(`[data-curriculum="${id}"]`);
+  private selectCourse(id: string): void {
+    this._model?.selectCourse(id);
+    this.focusInPanel(`[data-course="${id}"]`);
   }
 
   private selectLevel(id: string): void {
     this.isShowingLevels = false;
-    this._model?.selectCourse(id);
+    this._model?.selectLesson(id);
     this.render();
     this.focusInPanel("[data-action=start]");
   }
 
   private startLevel(id: string): void {
-    this._model?.selectCourse(id);
+    this._model?.selectLesson(id);
     void this.start(true);
   }
 
@@ -388,27 +388,27 @@ function summaryMarkup(model: AppModelApi, session: PracticeSessionApi): string 
     `<section class="card"><h2>${complete ? "Session complete" : "Session ended"}</h2>` +
     `<p class="result">${result}</p>` +
     (answered > 0 ? `<p class="score">Best streak ${bestStreak}</p>` : "") +
-    levelSummaryMarkup(model, session.course, session.passedCourses, session.masteredExercises) +
+    levelSummaryMarkup(model, session.lesson, session.passedLessons, session.masteredExercises) +
     (session.sessionRecord ? sessionHistoryMarkup(model.sessionHistory, session.sessionRecord, model.settings.labelStyles) : "") +
     `<div class="controls">${summaryActionMarkup(model, session)}<button data-action="done">Done</button></div></section>`
   );
 }
 
-/** Start the next suggested course once the session's course is passed, otherwise practise again. */
+/** Start the next suggested lesson once the session's lesson is passed, otherwise practise again. */
 function summaryActionMarkup(model: AppModelApi, session: PracticeSessionApi): string {
-  const next = model.suggestedCourse;
-  const hasPassedLevel = session.course !== undefined && session.passedCourses.includes(session.course);
+  const next = model.suggestedLesson;
+  const hasPassedLevel = session.lesson !== undefined && session.passedLessons.includes(session.lesson);
   if (!hasPassedLevel || !next) return `<button class="primary" data-action="restart">Practice Again</button>`;
   return (
     `<button class="primary" data-action="start-level" data-level="${escapeHtml(next.id)}">` +
-    `Start Course ${courseNumber(model.curriculum, next)}</button>`
+    `Start Lesson ${lessonNumber(model.course, next)}</button>`
   );
 }
 
-/** The course's title on the path, which can't change mid-session; otherwise the note set picker. */
+/** The lesson's title on the path, which can't change mid-session; otherwise the note set picker. */
 function headerMarkup(keyTitle: string, model: AppModelApi, session: PracticeSessionApi): string {
-  const notes = session.course
-    ? `<span class="header-level">${escapeHtml(courseTitle(model.curriculum, session.course))}</span>`
+  const notes = session.lesson
+    ? `<span class="header-level">${escapeHtml(lessonTitle(model.course, session.lesson))}</span>`
     : `<select data-role="noteSet" aria-label="Notes">${noteSetOptionsMarkup(model, false)}</select>`;
   return (
     `<div class="question-header"><h2>${escapeHtml(keyTitle)}</h2><div class="header-actions">` +
@@ -417,9 +417,9 @@ function headerMarkup(keyTitle: string, model: AppModelApi, session: PracticeSes
   );
 }
 
-/** On a course, what the current block's exercise asks, and a Stretch tag when it is a step above the learner's frontier. */
+/** On a lesson, what the current block's exercise asks, and a Stretch tag when it is a step above the learner's frontier. */
 function exerciseLineMarkup(session: PracticeSessionApi): string {
-  if (!session.course) return "";
+  if (!session.lesson) return "";
   const stretch = session.isStretch
     ? ` <span class="stretch-tag" title="${stretchExplanation}">Stretch</span>` +
       `<span class="visually-hidden">, ${stretchExplanation.toLowerCase()}</span>`

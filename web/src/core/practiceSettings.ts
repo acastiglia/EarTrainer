@@ -11,7 +11,7 @@ export interface PracticeSettings {
   noteSetID: string;
   labelStyles: DegreeLabelStyle[];
   noteDuration: number;
-  /** Free practice's context; courses choose their own. */
+  /** Free practice's context; lessons choose their own. */
   context: ContextChoice;
   keyboardRange: KeyboardRange;
   dimUnusedKeys: boolean;

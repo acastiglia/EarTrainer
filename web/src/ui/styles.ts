@@ -131,10 +131,10 @@ button.link-button { background: none; padding: 4px 8px; }
 .mode-switch button:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .mode-switch button:is([aria-pressed="true"], [aria-checked="true"]) { background: var(--accent); color: #fff; font-weight: 600; cursor: default; }
 @media (prefers-color-scheme: dark) { .mode-switch button:is([aria-pressed="true"], [aria-checked="true"]) { color: #000; } }
-.curriculum-switch button { flex: auto; }
+.course-switch button { flex: auto; }
 .level-card { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
 .level-card p, .level-card h3 { margin: 0; }
-.level-card .course-exercises { margin-block: 8px 4px; }
+.level-card .lesson-exercises { margin-block: 8px 4px; }
 .level-path { font-size: 14px; color: var(--secondary); }
 .level-position { font-size: 22px; }
 .note-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
@@ -170,8 +170,8 @@ li + li > .level-row { border-top: 1px solid var(--separator); }
 .level-status { font-size: 14px; color: var(--secondary); }
 .level-row.suggested .level-status { color: var(--accent); font-weight: 600; }
 .level-path .inline-link { padding: 0 2px; font-size: inherit; }
-.course-objective { font-size: 15px; }
-.course-exercises { font-size: 15px; }
+.lesson-objective { font-size: 15px; }
+.lesson-exercises { font-size: 15px; }
 .to-pass { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px; font-size: 13px; text-transform: uppercase; color: var(--secondary); }
 .to-pass.passed { color: var(--green); font-weight: 600; }
 .pass-bar { flex: 1; height: 6px; border-radius: 3px; overflow: hidden; background: var(--separator); }
@@ -214,7 +214,7 @@ li + li > .level-row { border-top: 1px solid var(--separator); }
 .explanation p + p, .explanation p + .check-list { margin-top: 6px; }
 .check-list { margin: 0; padding-left: 18px; list-style: disc; font-variant-numeric: tabular-nums; }
 .check-list .met > span { color: var(--green); font-weight: 700; }
-.curriculum-description { margin: 0 16px; font-size: 14px; color: var(--secondary); }
+.course-description { margin: 0 16px; font-size: 14px; color: var(--secondary); }
 .unit-title { margin: 4px 16px -6px; font-size: 13px; font-weight: 400; text-transform: uppercase; color: var(--secondary); }
 .exercise-line { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; font-size: 15px; }
 .stretch-tag { padding: 1px 8px; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--orange); border: 1px solid var(--orange); }

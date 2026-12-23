@@ -12,12 +12,12 @@ import {
 } from "../src/core";
 import type { ExerciseType, ExerciseTypeID, Item } from "../src/core";
 import { activeExercise } from "../src/app/activeExercise";
-import { melodyExercise } from "../src/core/curriculum/course";
+import { melodyExercise } from "../src/core/course/lesson";
 import { exerciseName } from "../src/ui/levelMarkup";
-import { courseSessionRecord } from "./app/fakes";
+import { lessonSessionRecord } from "./app/fakes";
 
 /**
- * Every built-in exercise as "course/exercise difficulty identity". Mastery and history are kept by identity, so a
+ * Every built-in exercise as "lesson/exercise difficulty identity". Mastery and history are kept by identity, so a
  * change here loses learners' progress: change it only on purpose (identities were last reset by one exercise type,
  * 21 Dec 2026, when there were no learners yet).
  */
@@ -51,14 +51,14 @@ const builtInExercises = [
 
 describe("exercise identities", () => {
   it("stay as they are for every built-in exercise", () => {
-    const exercises = scaleDegrees.courses.flatMap((course) =>
-      course.exercises.map((exercise) => `${course.id}/${exercise.id} ${exercise.difficulty} ${exerciseIdentityOf(exercise)}`),
+    const exercises = scaleDegrees.lessons.flatMap((lesson) =>
+      lesson.exercises.map((exercise) => `${lesson.id}/${exercise.id} ${exercise.difficulty} ${exerciseIdentityOf(exercise)}`),
     );
     expect(exercises).toEqual(builtInExercises);
   });
 });
 
-describe("course melody exercises", () => {
+describe("lesson melody exercises", () => {
   const doMiSol = builtInNoteSet("doMiSol")!;
 
   it("resolve to do by default, and can be set not to, one harder, with its own id, identity and name", () => {
@@ -81,7 +81,7 @@ describe("exercise types", () => {
   });
 
   it("drops session records whose attempts have a type no longer known, without failing", () => {
-    const record = courseSessionRecord("old", scaleDegrees.courses[0], "2026-12-19T09:00:00.000Z", 3);
+    const record = lessonSessionRecord("old", scaleDegrees.lessons[0], "2026-12-19T09:00:00.000Z", 3);
     const json = JSON.parse(JSON.stringify(record));
     expect(parseSessionRecord(json)).toEqual(record);
     json.attempts[0].type = "identify";
@@ -89,7 +89,7 @@ describe("exercise types", () => {
   });
 
   it("reads a free practice session with a random context, and no other context", () => {
-    const record = courseSessionRecord("old", scaleDegrees.courses[0], "2026-12-19T09:00:00.000Z", 3);
+    const record = lessonSessionRecord("old", scaleDegrees.lessons[0], "2026-12-19T09:00:00.000Z", 3);
     const json = JSON.parse(JSON.stringify(record));
     json.settings.context = "random";
     expect(parseSessionRecord(json)?.settings.context).toBe("random");

@@ -1,8 +1,8 @@
 import { SessionHistory, Statistics, defaultNoteSet, localUtcOffset, masteryProgress, resolveNoteSet } from "../core";
 import type {
+  Lesson,
   Course,
-  Curriculum,
-  CurriculumProgress,
+  CourseProgress,
   Exercise,
   Attempt,
   IntroductionID,
@@ -60,24 +60,24 @@ export class AppModel extends EventTarget implements AppModelApi {
     return this.practicePath.mode;
   }
 
-  get curricula(): readonly Curriculum[] {
-    return this.practicePath.curricula;
+  get courses(): readonly Course[] {
+    return this.practicePath.courses;
   }
 
-  get curriculum(): Curriculum {
-    return this.practicePath.curriculum;
+  get course(): Course {
+    return this.practicePath.course;
   }
 
-  get curriculumProgress(): CurriculumProgress {
+  get courseProgress(): CourseProgress {
     return this.practicePath.progress;
   }
 
-  get suggestedCourse(): Course | undefined {
-    return this.practicePath.suggestedCourse;
+  get suggestedLesson(): Lesson | undefined {
+    return this.practicePath.suggestedLesson;
   }
 
-  get selectedCourse(): Course {
-    return this.practicePath.selectedCourse;
+  get selectedLesson(): Lesson {
+    return this.practicePath.selectedLesson;
   }
 
   setPracticeMode(mode: PracticeMode): void {
@@ -85,8 +85,8 @@ export class AppModel extends EventTarget implements AppModelApi {
     this.dispatchEvent(new Event(changeEvent));
   }
 
-  selectCurriculum(id: string): void {
-    this.practicePath.selectCurriculum(id, this.sessionHistory, this.utcOffset);
+  selectCourse(id: string): void {
+    this.practicePath.selectCourse(id, this.sessionHistory, this.utcOffset);
     this.dispatchEvent(new Event(changeEvent));
   }
 
@@ -102,8 +102,8 @@ export class AppModel extends EventTarget implements AppModelApi {
     this.dispatchEvent(new Event(changeEvent));
   }
 
-  selectCourse(id: string): void {
-    this.practicePath.selectCourse(id);
+  selectLesson(id: string): void {
+    this.practicePath.selectLesson(id);
     this.dispatchEvent(new Event(changeEvent));
   }
 

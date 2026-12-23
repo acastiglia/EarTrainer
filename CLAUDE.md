@@ -8,7 +8,7 @@ The app is for making better musicians: hearing, thinking and "speaking" musical
 
 - Exercises should sound like music. Melodies may do what melodies do, such as repeat a note.
 - Keep the next question unpredictable, but let learning decide what comes up often, such as more practice on a weak or new note. A cluster of one note is a natural part of randomness, not a bug to engineer away.
-- Move learners towards more musical material early: stretch exercises, such as short melodies, belong in a course before its single notes are mastered.
+- Move learners towards more musical material early: stretch exercises, such as short melodies, belong in a lesson before its single notes are mastered.
 - Answering is playing: keys sound when pressed, the music keeps time, and the app plays along with the learner rather than quizzing them, for example by stopping at a blank in a melody until the learner plays it, then carrying on in tempo. Prefer flow to interruptions such as marking mid-phrase.
 
 ## Docs and memory
@@ -31,7 +31,7 @@ The app is for making better musicians: hearing, thinking and "speaking" musical
 
 - `web/` is a TypeScript port of the core plus a web UI in plain TypeScript Web Components, with no UI framework. Run `npm test` and `npm run build` in `web/`.
 - Keep the two cores' behaviour identical. `fixtures/` is written by the Swift `FixtureTests` and read by the web tests; when the Swift core's behaviour changes, run `UPDATE_FIXTURES=1 swift test --package-path Packages/EarTrainerCore`, commit the fixtures, and update the TypeScript port to match.
-- Exception: the curriculum types (exercise types, the planner, session records version 2, courses, curricula and mastery) are web-only until that design settles; see `docs/proposals/curriculum.md`.
+- Exception: the course types (exercise types, the planner, session records version 2, lessons, courses and mastery) are web-only until that design settles; see `docs/proposals/courses.md`.
 - To check the web UI visually, run `npm run build` then `npm run screenshots -- <dir>`, which saves phone, iPad-landscape and desktop shots of each screen and fails on page errors. Set `CHROMIUM_PATH` if Playwright's own browser isn't installed.
 
 ## Delegation

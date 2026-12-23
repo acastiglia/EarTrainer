@@ -1,6 +1,6 @@
-import type { Exercise } from "./curriculum/course";
-import { chooseExercise } from "./curriculum/exerciseChoice";
-import type { ExerciseChoice, PreviousExercise } from "./curriculum/exerciseChoice";
+import type { Exercise } from "./course/lesson";
+import { chooseExercise } from "./course/exerciseChoice";
+import type { ExerciseChoice, PreviousExercise } from "./course/exerciseChoice";
 import { heardNotes } from "./exercises/exerciseType";
 import type { ExerciseType, Item } from "./exercises/exerciseType";
 import { allKeys } from "./key";

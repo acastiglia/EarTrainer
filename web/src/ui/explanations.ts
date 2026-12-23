@@ -113,7 +113,7 @@ export const needsReviewExplanation =
   `Mastered, but fewer than ${masteryRule.reviewPercent}% of your last ${masteryRule.reviewAttempts} answers were right. ` +
   "Practise it again.";
 
-/** The accessible name of an exercise's row on the course card, saying what its ring and badge show. */
+/** The accessible name of an exercise's row on the lesson card, saying what its ring and badge show. */
 export function exerciseRowName(name: string, status: ExerciseProgressStatus, percent: number, isHarder: boolean): string {
   const standing: Record<ExerciseProgressStatus, string> = {
     new: "not started",
@@ -124,15 +124,15 @@ export function exerciseRowName(name: string, status: ExerciseProgressStatus, pe
   return [name, ...(isHarder ? ["harder"] : []), standing[status]].join(", ");
 }
 
-export const toPassButtonName = "How to pass this course";
+export const toPassButtonName = "How to pass this lesson";
 
-/** What passing takes: its core exercises and, when their difficulties don't add up to the course's points, others. */
+/** What passing takes: its core exercises and, when their difficulties don't add up to the lesson's points, others. */
 export function toPassExplanation(coreNames: readonly string[], needsOthers: boolean): string {
-  const core = `To pass this course, master ${coreNames.map((name) => `“${name}”`).join(" and ")}.`;
+  const core = `To pass this lesson, master ${coreNames.map((name) => `“${name}”`).join(" and ")}.`;
   return needsOthers ? `${core} Then master others until the bar is full; harder ones fill it more.` : core;
 }
 
-/** The accessible name of the bar towards passing a course. */
+/** The accessible name of the bar towards passing a lesson. */
 export const passProgressName = "Progress to passing";
 
 export function passProgressText(percent: number): string {

@@ -6,7 +6,7 @@ import {
   builtInNoteSets,
   coreExercises,
   defaultPlannerSettings,
-  emptyCurriculumProgress,
+  emptyCourseProgress,
   exerciseChoices,
   expectedPitches,
   dictation,
@@ -394,9 +394,9 @@ describe("Planner blocks", () => {
     expect(contexts).toEqual(new Set(["a", "c"]));
   });
 
-  it("asks a one-exercise course the same seeded sequence as before blocks", () => {
-    const course = { ...scaleDegrees.courses[2], exercises: coreExercises(scaleDegrees.courses[2]) };
-    const choices = exerciseChoices(course, emptyCurriculumProgress, new SessionHistory(), new Date(), defaultPlannerSettings);
+  it("asks a one-exercise lesson the same seeded sequence as before blocks", () => {
+    const lesson = { ...scaleDegrees.lessons[2], exercises: coreExercises(scaleDegrees.lessons[2]) };
+    const choices = exerciseChoices(lesson, emptyCourseProgress, new SessionHistory(), new Date(), defaultPlannerSettings);
     const planner = new Planner(5, seededRandomSource(42n));
     const questions = Array.from({ length: 12 }, () => {
       const { exercise: chosen } = planner.exerciseFor(() => choices);
