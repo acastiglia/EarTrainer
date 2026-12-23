@@ -298,6 +298,7 @@ describe("Planner blocks", () => {
   const choice = (target: Exercise, weight = 4): ExerciseChoice => ({ exercise: target, status: "frontier", weight });
   const doMiSol = exercise("a", "doMiSol");
   const diatonic = exercise("b", "diatonic");
+  const drone: Exercise = { ...exercise("c", "doMiSol"), params: { ...params("doMiSol"), context: "drone" } };
 
   /** The exercise and key of each of `count` items, choosing among `choices` at each block. */
   function plan(planner: Planner, choices: readonly ExerciseChoice[], count: number) {
@@ -317,17 +318,51 @@ describe("Planner blocks", () => {
     }
   });
 
-  it("keeps one exercise and one key through each block", () => {
+  it("keeps one key and one key context through each block, and mixes its exercises from item to item", () => {
     const planner = new Planner(4, seededRandomSource(2n));
-    const items = plan(planner, [choice(doMiSol), choice(diatonic)], 16);
-    for (let start = 0; start < 16; start += 4) {
+    const items = plan(planner, [choice(doMiSol), choice(diatonic), choice(drone)], 4000);
+    let mixed = 0;
+    for (let start = 0; start < items.length; start += 4) {
       const block = items.slice(start, start + 4);
-      expect(new Set(block.map(({ id }) => id)).size).toBe(1);
       expect(new Set(block.map(({ key }) => key)).size).toBe(1);
+      const ids = new Set(block.map(({ id }) => id));
+      if (ids.has("c")) expect(ids.size).toBe(1);
+      else if (ids.size > 1) mixed += 1;
     }
+    const cadenceBlocks = items.filter(({ id }, index) => index % 4 === 0 && id !== "c").length;
+    expect(mixed / cadenceBlocks).toBeGreaterThan(0.9);
   });
 
-  it("weighs the choices only at the start of a block", () => {
+  it("makes the exercise just asked less likely within a block, more so the longer its run", () => {
+    const planner = new Planner(1_000_000, seededRandomSource(5n));
+    const items = plan(planner, [choice(doMiSol, 4), choice(diatonic, 1)], 20_000);
+    /** How often a run of exactly `run` items of "a" goes on to another. */
+    const stays = (run: number) => {
+      let after = 0;
+      let same = 0;
+      for (let index = run; index < items.length; index++) {
+        const isRun = items.slice(index - run, index).every(({ id }) => id === "a") && (index === run || items[index - run - 1].id !== "a");
+        if (!isRun) continue;
+        after += 1;
+        if (items[index].id === "a") same += 1;
+      }
+      return same / after;
+    };
+    // 4 × 0.5^run against 1.
+    expect(Math.abs(stays(1) - 2 / 3)).toBeLessThan(0.03);
+    expect(Math.abs(stays(2) - 1 / 2)).toBeLessThan(0.03);
+    expect(Math.abs(stays(3) - 1 / 3)).toBeLessThan(0.04);
+  });
+
+  it("discounts the previous exercise only once when a block starts", () => {
+    const planner = new Planner(5, seededRandomSource(6n));
+    const items = plan(planner, [choice(doMiSol, 1), choice(drone, 1)], 20_000);
+    let again = 0;
+    for (let start = 5; start < items.length; start += 5) if (items[start].id === items[start - 1].id) again += 1;
+    expect(Math.abs(again / (items.length / 5 - 1) - 1 / 3)).toBeLessThan(0.03);
+  });
+
+  it("weighs the choices for every item", () => {
     const planner = new Planner(5, seededRandomSource(2n));
     let calls = 0;
     for (let index = 0; index < 15; index++) {
@@ -337,14 +372,7 @@ describe("Planner blocks", () => {
       });
       planner.next(dictation, chosen.params);
     }
-    expect(calls).toBe(3);
-  });
-
-  it("gives the same exercise two blocks in a row less often while another has weight", () => {
-    const planner = new Planner(1, seededRandomSource(3n));
-    const blocks = plan(planner, [choice(doMiSol, 1), choice(diatonic, 1)], 4000);
-    const again = blocks.slice(1).filter((block, index) => block.id === blocks[index].id).length / (blocks.length - 1);
-    expect(Math.abs(again - 1 / 3)).toBeLessThan(0.03);
+    expect(calls).toBe(15);
   });
 
   it("gives the same exercise every block when it is the only one with weight", () => {
@@ -353,18 +381,16 @@ describe("Planner blocks", () => {
     expect(items.every(({ id }) => id === "a")).toBe(true);
   });
 
-  it("forgets the previous block's exercise after restart", () => {
-    const planner = new Planner(1, seededRandomSource(3n));
-    const choices = [choice(doMiSol), choice(diatonic)];
-    let repeats = 0;
+  it("opens a new block's context afresh after restart", () => {
+    const planner = new Planner(5, seededRandomSource(3n));
+    const choices = [choice(doMiSol), choice(drone)];
+    const contexts = new Set<string>();
     for (let index = 0; index < 100; index++) {
-      const [first] = plan(planner, choices, 1);
+      plan(planner, choices, 2);
       planner.restart();
-      const [second] = plan(planner, choices, 1);
-      if (second.id === first.id) repeats += 1;
-      planner.restart();
+      contexts.add(plan(planner, choices, 1)[0].id);
     }
-    expect(repeats).toBeGreaterThan(0);
+    expect(contexts).toEqual(new Set(["a", "c"]));
   });
 
   it("asks a one-exercise course the same seeded sequence as before blocks", () => {

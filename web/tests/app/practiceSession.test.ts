@@ -1290,13 +1290,16 @@ describe("Scale degrees courses", () => {
 
   it("records a course's exercises in one session, with the course and the curriculum", async () => {
     const { model, session } = await courseSession(30, scaleDegrees.courses[1]);
+    const asked = new Set<string>();
     for (let index = 0; index < 30; index++) {
+      asked.add(exerciseIdentityOf(session.courseExercise!));
       for (const pitch of expectedPitches(session.item)) session.answer(pitch);
       session.next();
     }
     const record = session.sessionRecord!;
     const course = scaleDegrees.courses[1];
-    expect(new Set(record.attempts.map(({ exercise }) => exercise))).toEqual(new Set(course.exercises.slice(0, 2).map(exerciseIdentityOf)));
+    expect(asked.size).toBeGreaterThan(1);
+    expect(new Set(record.attempts.map(({ exercise }) => exercise))).toEqual(asked);
     expect(new Set(record.attempts.map(({ type }) => type))).toEqual(new Set(["dictation"]));
     expect(record.exercise).toBe(exerciseIdentityOf(course.exercises[0]));
     expect(record.settings).toMatchObject({ course: "scaleDegrees.2", curriculum: "scaleDegrees" });

@@ -278,9 +278,9 @@ A session in a course is a mix of its exercises. The planner decides which exerc
 
 ### Choosing the exercise
 
-Items come in **blocks** of the same exercise, 5 by default. A course can set its own `blockLength`, falling back to the curriculum's (decided 20 Dec 2026). A block is always one key: the key changes when a block starts, so with the default a block lines up with today's key change every 5 questions. The instruction for the exercise shows when its block starts. Blocks keep the session from switching task every question, which is tiring. Changing exercise every block still interleaves exercises, which the research behind the progressive exercises proposal favours.
+Items come in **blocks**, 5 by default. A course can set its own `blockLength`, falling back to the curriculum's (decided 20 Dec 2026). A block is always one key and one key context: the key changes when a block starts, so with the default a block lines up with today's key change every 5 questions, and a drone sounds through its block. Within a block, **each item draws its exercise** among those in the block's context (since 23 Dec 2026; until then a block was one exercise). The instruction line names each item's exercise. Mixing single notes and melodies item by item interleaves them, which the research behind the progressive exercises proposal favours, and keeps the next question from being predictable.
 
-At each block, every exercise in the course gets a weight from its status:
+For each item, every exercise in the course gets a weight from its status:
 
 | Status | Weight | Why |
 | --- | --- | --- |
@@ -294,12 +294,14 @@ At each block, every exercise in the course gets a weight from its status:
 Two adjustments:
 - **Struggling.** If the learner gets fewer than half the items of a stretch exercise right over its last 10 attempts, its weight drops to 0.5 until the frontier exercise is mastered.
 - **Labelled.** A stretch item is marked **Stretch** in the question header ("Stretch · harder than your current exercise"), so a miss reads as expected. Its result counts toward that exercise's mastery like any other attempt, and never toward the frontier exercise's (decided 20 Dec 2026).
-- **Starting values.** The weights (4 for the frontier, 1 for stretch, so a stretch block about one in five) and the struggling rule are starting values. Evaluate in testing whether stretch exercises feel introduced or intrusive.
-- **Back to back.** The previous block's exercise weighs half while another has weight (until 22 Dec 2026, it never got two blocks in a row): strict alternation made a stretch block every other block.
+- **Starting values.** The weights (4 for the frontier, 1 for stretch) and the struggling rule are starting values. Evaluate in testing whether stretch exercises feel introduced or intrusive.
+- **Back to back.** Within a block, the exercise just asked weighs half for each item in a row it was asked, as repeated notes do, so runs of one exercise die out fast without strict alternation. A block's first item discounts the exercise just asked once only, so a long run doesn't all but force the other context next. (Until 23 Dec 2026, the previous block's exercise weighed half; until 22 Dec 2026, it never got two blocks in a row.)
 
 As built in step 3 (20 Dec 2026): the mastered statuses are `masteredStale` and `masteredRecent`, and "last practised" is the end of the latest session with an attempt of the exercise, or its mastery time if later. A struggling stretch exercise weighs at most 0.5. Statuses are worked out at the start of each block, over the saved history plus the session so far; a new session forgets the previous block. A pick draws a random number only when two or more exercises have weight, so one-exercise courses ask the same seeded items as before. A course session's record keeps its first core exercise's identity while each attempt has its own exercise's, so changing exercise between blocks doesn't split the session. The Stretch label waits for step 5.
 
 Changed 22 Dec 2026, from feedback that stretch exercises such as short melodies should come before single notes are mastered: with one step, a course's melodies (difficulty 3 against the one note's 1) waited for mastery, which takes at least 2 days. Measured over 300 fresh path sessions of 20: course 2 asks the one note 62%, the drone 20% and 3-note melodies 18%; courses 3 and 4 the one note 75% and 3-note melodies 25%. Course 5's 4-note melodies (5 against 2) still wait; its design could add a shorter melody.
+
+Changed 23 Dec 2026, from feedback that a session played as mostly single notes or mostly melodies: with one exercise per block, every run was 5 or more items of one exercise, and no block mixed single notes with melodies. Measured over 300 fresh path sessions of 20, before and after: on courses 3 and 4 the mean run of one exercise went from 8.3 items to 1.7, blocks mixing single notes and melodies from 0% to 99%, and the longest run from 20 to 6; the melody share rose from 25% to 32%. On course 2, runs went from 6.8 to 1.8, mixed blocks from 0% to 81% (the rest are drone blocks), and the shares are the one note 56%, the drone 18% and melodies 26%. Course 5, whose only other exercise is over a drone, is unchanged: 75% and 25% by block.
 
 ### Choosing the notes
 
@@ -463,7 +465,7 @@ Settled with the owner on 20 Dec 2026:
 2. **Points vary by course.** Courses 1–5 of Scale degrees pass on Identify alone; from Fa on, a course needs Identify and at least one other exercise (Resolve for Fa and Ti).
 3. **Dictation is all or nothing** per item toward the overall check; per-degree accuracy counts each note.
 4. **Melodies move like melodies:** any series of the course's tones, weighted towards steps, with repeated notes and leaps (revised 22 Dec 2026; first built from five shapes).
-5. **Blocks** are 5 items, one key, by default; a course can set its own length.
+5. **Blocks** are 5 items, one key and one key context, by default; a course can set its own length. Within a block the exercise is drawn for each item (revised 23 Dec 2026; first one exercise per block).
 6. **Mastery** uses the draft values for every type: 30 attempts, 85% of items, 80% per degree over at least 5 notes, 2 days; Needs review below 70% over 20.
 7. **Stretch** blocks have weight 1 against the frontier's 4, are labelled Stretch, and count toward their own exercise's mastery.
 8. **Classic levels stays** as an option in the curriculum picker.
