@@ -365,7 +365,7 @@ function startMarkup(model: AppModelApi): string {
   return (
     `<section class="card start-card"><h2 class="visually-hidden">Practice</h2>` +
     modeSwitchMarkup(model.practiceMode) +
-    `<div class="start-body">` +
+    `<div class="start-body${isOnPath ? " on-path" : ""}">` +
     (isOnPath ? levelCardMarkup(model) : "") +
     `<div class="group">` +
     (isOnPath ? "" : noteSetRow(model) + exerciseRows(model)) +

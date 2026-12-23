@@ -1,4 +1,6 @@
-import type { IntroductionID } from "../core";
+import { masteryRule } from "../core";
+import type { IntroductionID, MasteryProgress } from "../core";
+import type { ExerciseProgressStatus } from "./levelMarkup";
 
 /**
  * The app's inline help, in one place so its wording and vocabulary stay consistent. Explanations are
@@ -38,4 +40,101 @@ export const minimumShownStreak = 3;
 /** The streak badge's text. */
 export function streakText(streak: number): string {
   return `${streak} in a row`;
+}
+
+/** A musical word the app uses, what it means, and the question its explanation answers. */
+export interface GlossaryEntry {
+  readonly term: string;
+  readonly question: string;
+  readonly meaning: string;
+}
+
+export const glossary = {
+  cadence: {
+    term: "cadence",
+    question: "What is a cadence?",
+    meaning: "A few chords played before the note that set the key, so do sounds like home.",
+  },
+  drone: {
+    term: "drone",
+    question: "What is a drone?",
+    meaning: "Do and sol held under the question, to keep the key in your ear. No chords are played first.",
+  },
+  tonicTriad: {
+    term: "tonic triad",
+    question: "What is the tonic triad?",
+    meaning: "The three notes of the home chord: do, mi, sol.",
+  },
+  pentatonic: {
+    term: "pentatonic",
+    question: "What is the pentatonic?",
+    meaning: "The five-note major scale: do, re, mi, sol, la.",
+  },
+} satisfies Record<string, GlossaryEntry>;
+
+/** The glossary's entries whose terms the text uses. */
+export function termsIn(text: string): GlossaryEntry[] {
+  const lowercased = text.toLowerCase();
+  return Object.values(glossary).filter(({ term }) => lowercased.includes(term));
+}
+
+/** The accessible name of the button that explains these terms. */
+export function glossaryButtonName(entries: readonly GlossaryEntry[]): string {
+  return entries.length === 1 ? entries[0].question : "What these words mean";
+}
+
+/** Rounded down, so a shown percentage never meets a rule the whole-percent comparison doesn't. */
+export const unlockPercent = (accuracy: number): string => `${Math.floor(accuracy * 100)}%`;
+
+export interface MasteryCheck {
+  readonly text: string;
+  readonly isMet: boolean;
+}
+
+/** Each part of the mastery rule as a sentence, with where the learner stands on it. */
+export function masteryChecks(progress: MasteryProgress, weakestName: string): MasteryCheck[] {
+  const { attempts, overallPercent, degreePercent, days } = masteryRule;
+  const { overallAccuracy, weakestDegree: weakest } = progress;
+  const overall = overallAccuracy === undefined ? "none yet" : `${unlockPercent(overallAccuracy)} so far`;
+  const hasNoNotes = progress.degrees.every(({ answers }) => answers === 0);
+  const noWeakestScore = hasNoNotes ? "no answers yet" : `none for ${weakestName} yet`;
+  const lowest = weakest.accuracy === undefined ? noWeakestScore : `${weakestName} is lowest, at ${unlockPercent(weakest.accuracy)}`;
+  return [
+    { text: `Answer ${attempts} questions: ${progress.attempts} so far`, isMet: progress.hasEnoughAttempts },
+    { text: `Get ${overallPercent}% right: ${overall}`, isMet: progress.isOverallMet },
+    { text: `Get every note ${degreePercent}% right: ${lowest}`, isMet: progress.isEveryDegreeMet },
+    { text: `Practise on ${days} days: ${progress.days} so far`, isMet: progress.hasEnoughDays },
+  ];
+}
+
+export const masteredExplanation = "Mastered.";
+
+export const needsReviewExplanation =
+  `Mastered, but fewer than ${masteryRule.reviewPercent}% of your last ${masteryRule.reviewAttempts} answers were right. ` +
+  "Practise it again.";
+
+/** The accessible name of an exercise's row on the course card, saying what its ring and badge show. */
+export function exerciseRowName(name: string, status: ExerciseProgressStatus, percent: number, isHarder: boolean): string {
+  const standing: Record<ExerciseProgressStatus, string> = {
+    new: "not started",
+    learning: `${percent}% mastered`,
+    mastered: "mastered",
+    needsReview: "needs review",
+  };
+  return [name, ...(isHarder ? ["harder"] : []), standing[status]].join(", ");
+}
+
+export const toPassButtonName = "How to pass this course";
+
+/** What passing takes: its core exercises and, when their difficulties don't add up to the course's points, others. */
+export function toPassExplanation(coreNames: readonly string[], needsOthers: boolean): string {
+  const core = `To pass this course, master ${coreNames.map((name) => `“${name}”`).join(" and ")}.`;
+  return needsOthers ? `${core} Then master others until the bar is full; harder ones fill it more.` : core;
+}
+
+/** The accessible name of the bar towards passing a course. */
+export const passProgressName = "Progress to passing";
+
+export function passProgressText(percent: number): string {
+  return `${percent}% of the way`;
 }

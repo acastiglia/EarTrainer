@@ -128,6 +128,23 @@ export function masteryProgress(
   };
 }
 
+/** An unmet exercise is never shown as quite full. */
+const unmetFractionLimit = 0.95;
+
+/**
+ * How far the exercise is towards mastery, from 0 to 1, as its ring shows it: the mean of equal parts for the answers
+ * given, the overall accuracy, the degrees met and the days. Accuracy counts only as far as there are answers behind
+ * it. 1 only when the rule is met.
+ */
+export function masteryFraction(progress: MasteryProgress, rule: MasteryRule = masteryRule): number {
+  if (progress.isMet) return 1;
+  const evidence = Math.min(1, progress.attempts / rule.attempts);
+  const accuracy = progress.isOverallMet ? 1 : Math.min(1, (progress.overallAccuracy ?? 0) / (rule.overallPercent / 100));
+  const degrees = progress.degrees.filter(({ isMet }) => isMet).length / progress.degrees.length;
+  const days = Math.min(1, progress.days / rule.days);
+  return Math.min(unmetFractionLimit, (evidence + evidence * accuracy + degrees + days) / 4);
+}
+
 /**
  * Whether the latest `rule.reviewAttempts` attempts of the exercise fall below `rule.reviewPercent` of items. Fewer
  * attempts than that are too few to judge, so they never do.
