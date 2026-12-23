@@ -21,6 +21,9 @@ import {
   noteEvent,
   noteEventEnd,
   practiceKeyboardRange,
+  blankPositions,
+  heardNotes,
+  notePitch,
   shiftedEvent,
   systemRandomSource,
 } from "../core";
@@ -48,7 +51,7 @@ import type {
 import { activeExercise, courseActiveExercise } from "./activeExercise";
 import type { ActiveExercise } from "./activeExercise";
 import { changeEvent } from "./contracts";
-import type { AppModelApi, PracticeSessionApi } from "./contracts";
+import type { AppModelApi, MelodySlot, PracticeSessionApi } from "./contracts";
 import { SessionRecorder } from "./sessionRecorder";
 import type { Clock } from "./sessionRecorder";
 
@@ -68,6 +71,9 @@ export const autoAdvancePause = 1;
 /** The pause between the key that completes a wrong answer and the feedback. */
 export const lastNotePause = 0.3;
 
+/** For a melody with notes filled in, the pause between hearing it and playing it along. */
+export const playAlongPause = 1;
+
 /** Questions ask a note set's own notes; a wider target range comes with the levels' later stages. */
 const freePracticeTargetRange: KeyboardRange = "oneOctave";
 
@@ -75,6 +81,10 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   score = new SessionScore();
   item: Item;
   litPitches: ReadonlySet<Pitch> = new Set();
+  /** The position in the melody sounding now, lit in the answer slots; undefined between notes. */
+  playingSlot: number | undefined;
+  /** For a melody with notes filled in, the blank the play-along is waiting at for the learner's key. */
+  waitingSlot: number | undefined;
   hasStarted = false;
   isFinished = false;
   questionCount: number | null = null;
@@ -96,6 +106,11 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   private answeredPitches: Pitch[] = [];
   private result: ItemResult | undefined;
   private lightingHandle: unknown;
+  private slotLightingHandle: unknown;
+  /** The next step of the play-along, while one is pending. */
+  private playAlongHandle: unknown;
+  /** Whether the play-along has started for the current item, so a replay resumes it rather than starting it. */
+  private hasPlayedAlong = false;
   private advanceHandle: unknown;
   /** The key of the last question whose prompt was played, to spot a key change. */
   private promptedKey: Key | undefined;
@@ -139,7 +154,16 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
 
   /** The pitch that answered a one-note item; undefined for longer items, whose slots show each answer. */
   get answeredPitch(): Pitch | undefined {
-    return this.item.expected.length === 1 ? this.answeredPitches[0] : undefined;
+    return heardNotes(this.item).length === 1 ? this.answeredPitches[0] : undefined;
+  }
+
+  /** Each note of the melody in order: the given note, or the index of the blank in `answerSlots`. */
+  get melodySlots(): readonly MelodySlot[] {
+    const blanks = blankPositions(this.item);
+    return heardNotes(this.item).map((note, position) => {
+      const blank = blanks.indexOf(position);
+      return blank === -1 ? { given: note } : { blank };
+    });
   }
 
   get answerSlots(): (ScaleDegree | undefined)[] {
@@ -215,7 +239,7 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   replayContext(): void {
     this.countReplay();
     if (this.context === "drone") this.startDrone(this.item.key);
-    this.playAndDelayAdvance(contextEvents(this.item.key, this.context, this.model.settings.noteDuration));
+    this.playReplay(contextEvents(this.item.key, this.context, this.model.settings.noteDuration), false);
   }
 
   setShown(isShown: boolean): void {
@@ -229,7 +253,30 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
 
   replayNote(): void {
     this.countReplay();
-    this.playAndDelayAdvance(this.exercise.replayEvents(this.item, this.model.settings.noteDuration));
+    this.playReplay(this.exercise.replayEvents(this.item, this.model.settings.noteDuration), true);
+  }
+
+  /** Plays the note at `position` of the melody, a given one, or any once answered. */
+  playSlot(position: number): void {
+    const note = heardNotes(this.item)[position];
+    const isBlank = blankPositions(this.item).includes(position);
+    if (note === undefined || (isBlank && !this.isAnswered)) return;
+    this.playPitch(notePitch(this.item.key, note));
+  }
+
+  /**
+   * Plays a replay; during a play-along it pauses the play-along and resumes it after the replay, one note before
+   * the blank it waits at, so the learner hears a lead-in. `isMelody` lights the slots in time with the replay.
+   */
+  private playReplay(events: readonly NoteEvent[], isMelody: boolean): void {
+    const isPlayingAlong = this.isFillIn && !this.isAnswered;
+    if (isPlayingAlong) this.pausePlayAlong();
+    this.playAndDelayAdvance(events);
+    if (isMelody) this.lightSlots(withoutDrone(events));
+    if (!isPlayingAlong) return;
+    const end = Math.max(0, ...withoutDrone(events).map(noteEventEnd));
+    const next = this.nextBlank() ?? heardNotes(this.item).length - 1;
+    this.playAlongFrom(this.hasPlayedAlong && this.answeredPitches.length > 0 ? Math.max(0, next - 1) : 0, end + playAlongPause);
   }
 
   /** Plays the I arpeggio of the current key on its own, lighting each key as it sounds. */
@@ -249,6 +296,10 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
       this.playPitch(pitch);
       return;
     }
+    if (this.isFillIn) {
+      this.answerBlank(pitch);
+      return;
+    }
     this.answeredPitches.push(pitch);
     if (this.answeredPitches.length < this.item.expected.length) {
       this.playPitch(pitch);
@@ -257,7 +308,126 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     this.gradeAnswer();
   }
 
-  private gradeAnswer(): void {
+  /**
+   * During a play-along, a key fills the blank it waits at and the melody carries on in tempo a note later; a key at
+   * any other time just sounds. The last note of the melody, the learner's or a given one, grades the item.
+   */
+  private answerBlank(pitch: Pitch): void {
+    const position = this.waitingSlot;
+    if (position === undefined) {
+      this.playPitch(pitch);
+      return;
+    }
+    this.answeredPitches.push(pitch);
+    this.waitingSlot = undefined;
+    if (position === heardNotes(this.item).length - 1) {
+      this.playingSlot = undefined;
+      this.gradeAnswer(pitch);
+      return;
+    }
+    this.playPitch(pitch, this.model.settings.noteDuration);
+    this.playingSlot = position;
+    this.notify();
+    this.playAlongFrom(position + 1, this.model.settings.noteDuration);
+  }
+
+  private get isFillIn(): boolean {
+    return this.item.blanks !== undefined;
+  }
+
+  /** The position of the first blank not yet answered; undefined once all are. */
+  private nextBlank(): number | undefined {
+    return blankPositions(this.item)[this.answeredPitches.length];
+  }
+
+  /**
+   * After `delay` seconds, plays the melody from `position`, given notes and the learner's answers, one per note
+   * length, lighting each key and slot, up to the next blank, where it waits; with no blank left, up to the last note,
+   * which grades the item.
+   */
+  private playAlongFrom(position: number, delay: number): void {
+    this.cancelPlayAlong();
+    this.playAlongHandle = this.timers.set(() => {
+      this.playAlongHandle = undefined;
+      this.hasPlayedAlong = true;
+      const notes = heardNotes(this.item);
+      const blanks = blankPositions(this.item);
+      const stop = this.nextBlank() ?? notes.length - 1;
+      const pitchAt = (index: number) => {
+        const blank = blanks.indexOf(index);
+        return blank === -1 ? notePitch(this.item.key, notes[index]) : this.answeredPitches[blank];
+      };
+      const { noteDuration } = this.model.settings;
+      const steps = Array.from({ length: Math.max(0, stop - position) }, (_, offset) => position + offset);
+      const events = steps.map((index, offset) => noteEvent([pitchAt(index)], offset * noteDuration, noteDuration));
+      this.model.player.play(events);
+      this.playAlongStep(steps, events, 0, () => {
+        if (this.nextBlank() === undefined) {
+          this.gradeAnswer(pitchAt(stop));
+          return;
+        }
+        this.waitingSlot = stop;
+        this.playingSlot = undefined;
+        this.litPitches = new Set();
+        this.notify();
+      });
+    }, delay);
+  }
+
+  /** Lights each play-along note's key and slot as it sounds, one per note length, then calls `done` a note after the last. */
+  private playAlongStep(positions: readonly number[], events: readonly NoteEvent[], index: number, done: () => void): void {
+    if (index >= positions.length) {
+      done();
+      return;
+    }
+    this.litPitches = new Set(events[index].pitches);
+    this.playingSlot = positions[index];
+    this.notify();
+    this.playAlongHandle = this.timers.set(() => {
+      this.playAlongHandle = undefined;
+      this.playAlongStep(positions, events, index + 1, done);
+    }, this.model.settings.noteDuration);
+  }
+
+  private pausePlayAlong(): void {
+    this.cancelPlayAlong();
+    this.model.player.stop();
+    this.playingSlot = undefined;
+    this.waitingSlot = undefined;
+    this.litPitches = new Set();
+  }
+
+  private cancelPlayAlong(): void {
+    if (this.playAlongHandle !== undefined) this.timers.clear(this.playAlongHandle);
+    this.playAlongHandle = undefined;
+  }
+
+  /** Lights each slot as its note sounds: `melody`'s events are the melody's notes, in order, from its start. */
+  private lightSlots(melody: readonly NoteEvent[]): void {
+    this.cancelSlotLighting();
+    const count = heardNotes(this.item).length;
+    if (count < 2) return;
+    const notes = [...melody].sort((a, b) => a.start - b.start).slice(-count);
+    if (notes.length < count) return;
+    const end = Math.max(...notes.map(noteEventEnd));
+    const step = (index: number, elapsed: number) => {
+      const start = index < count ? notes[index].start : end;
+      this.slotLightingHandle = this.timers.set(() => {
+        this.slotLightingHandle = undefined;
+        this.playingSlot = index < count ? index : undefined;
+        this.notify();
+        if (index < count) step(index + 1, start);
+      }, Math.max(0, start - elapsed));
+    };
+    step(0, 0);
+  }
+
+  private cancelSlotLighting(): void {
+    if (this.slotLightingHandle !== undefined) this.timers.clear(this.slotLightingHandle);
+    this.slotLightingHandle = undefined;
+  }
+
+  private gradeAnswer(lastSound: Pitch | undefined = this.answeredPitches.at(-1)): void {
     const result = this.exercise.grade(this.item, this.answeredPitches);
     this.result = result;
     this.score.record(result.correct);
@@ -266,14 +436,19 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
 
     // A right answer has been heard twice already, the question and the answer, so it isn't played again; the
     // resolution to do, if the exercise has one, goes on from its last note.
-    const rightLastPitch = result.correct ? this.answeredPitches.at(-1) : undefined;
+    const rightLastPitch = result.correct ? lastSound : undefined;
     const feedback = this.exercise.feedbackEvents(this.item, this.model.settings.noteDuration, rightLastPitch);
-    const events = this.afterLastNote(feedback, result.correct);
+    const events = this.afterLastNote(feedback, result.correct, lastSound);
     this.cancelLighting();
+    this.cancelPlayAlong();
+    this.waitingSlot = undefined;
+    this.playingSlot = undefined;
     this.litPitches = new Set();
     this.playAndDelayAdvance(events);
     this.notify();
     this.light(events, 0, 0);
+    // After a wrong answer the right melody plays first, so the slots light with it.
+    if (!result.correct) this.lightSlots(events.slice(1, 1 + heardNotes(this.item).length));
   }
 
   /**
@@ -281,8 +456,7 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
    * the feedback, which starts with the right note, follows a pause later; after a right one, the resolution to do
    * goes on from the key in tempo, a note's length later, as one walk.
    */
-  private afterLastNote(feedback: readonly NoteEvent[], correct: boolean): NoteEvent[] {
-    const last = this.answeredPitches.at(-1);
+  private afterLastNote(feedback: readonly NoteEvent[], correct: boolean, last: Pitch | undefined): NoteEvent[] {
     if (last === undefined) return [...feedback];
     const { noteDuration } = this.model.settings;
     if (correct && feedback.length > 0) {
@@ -292,8 +466,8 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     return [noteEvent([last], 0, duration), ...feedback.map((event) => shiftedEvent(event, duration + lastNotePause))];
   }
 
-  private playPitch(pitch: Pitch): void {
-    const event = noteEvent([pitch], 0, 1.5 * this.model.settings.noteDuration);
+  private playPitch(pitch: Pitch, duration = 1.5 * this.model.settings.noteDuration): void {
+    const event = noteEvent([pitch], 0, duration);
     this.cancelLighting();
     this.playAndDelayAdvance([event]);
     this.litPitches = new Set([pitch]);
@@ -393,9 +567,10 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
    */
   private makeExercise(): ActiveExercise {
     if (this.courseExercise !== undefined) return courseActiveExercise(this.courseExercise);
-    const { notesPerQuestion: length } = this.model.settings;
+    const { notesPerQuestion: length, missingNotes } = this.model.settings;
     const params = { tones: this.tones, context: this.context, cadenceFrequency: this.cadenceFrequency, range: this.targetRange, length };
-    return activeExercise(dictation, params);
+    const isFillIn = missingNotes !== null && missingNotes < length;
+    return activeExercise(dictation, isFillIn ? { ...params, missing: missingNotes } : params);
   }
 
   private nextItem(): void {
@@ -494,6 +669,11 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   private clearQuestionState(): void {
     this.cancelAdvance();
     this.cancelLighting();
+    this.cancelSlotLighting();
+    this.cancelPlayAlong();
+    this.hasPlayedAlong = false;
+    this.playingSlot = undefined;
+    this.waitingSlot = undefined;
     this.litPitches = new Set();
     this.answeredPitches = [];
     this.result = undefined;
@@ -516,8 +696,11 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     else if (this.droneKey !== key) this.startDrone(key);
     const prompt = withoutDrone(this.exercise.promptEvents(this.item, { noteDuration, withArpeggio }));
     this.model.player.play(prompt);
-    this.recorder.promptPlayed(Math.max(0, ...prompt.map(noteEventEnd)));
+    const end = Math.max(0, ...prompt.map(noteEventEnd));
+    this.recorder.promptPlayed(end);
     if (withArpeggio) this.lightArpeggio(arpeggioPromptEvents(key, context, noteDuration));
+    this.lightSlots(prompt);
+    if (this.isFillIn) this.playAlongFrom(0, end + playAlongPause);
   }
 
   /** Lights each arpeggio note as it sounds, then clears the keys when it ends. */

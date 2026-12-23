@@ -1,6 +1,7 @@
 import type { Exercise } from "./curriculum/course";
 import { chooseExercise } from "./curriculum/exerciseChoice";
 import type { ExerciseChoice, PreviousExercise } from "./curriculum/exerciseChoice";
+import { heardNotes } from "./exercises/exerciseType";
 import type { ExerciseType, Item } from "./exercises/exerciseType";
 import { allKeys } from "./key";
 import type { Key } from "./key";
@@ -60,7 +61,7 @@ export class Planner {
     const { repeat: repeatWeight, other } = repeatedNotesWeights(this.repeatedNotes);
     const repeat = { previous: this.previousDegree, run: Math.max(1, this.previousRun), weight: repeatWeight / other };
     const item = type.generate(params, { key, random: this.random, degreeWeights, repeat, baseDegreeWeights: baseWeights });
-    for (const { degree } of item.expected) {
+    for (const { degree } of heardNotes(item)) {
       this.previousRun = degree === this.previousDegree ? this.previousRun + 1 : 1;
       this.previousDegree = degree;
     }

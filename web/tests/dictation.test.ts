@@ -10,6 +10,9 @@ import {
   expectedPitches,
   makeNoteSet,
   melodyRule,
+  missingCount,
+  heardNotes,
+  blankPositions,
   noteEvent,
   seededRandomSource,
 } from "../src/core";
@@ -257,6 +260,88 @@ describe("dictation melodies", () => {
   it("gives the item its key and nothing given", () => {
     const item = dictation.generate(params(doMiSol), { key: 7, random: seededRandomSource(1n), degreeWeights: new Map() });
     expect(item).toMatchObject({ key: 7, given: [] });
+  });
+});
+
+describe("filling in missing notes", () => {
+  const fill = (missing: number, changes: Partial<DictationParams> = {}) => params(doMiSolDo, { length: 3, missing, ...changes });
+
+  it("leaves `missing` notes blank, in order, and gives the rest", () => {
+    for (let seed = 0n; seed < 50n; seed++) {
+      for (const [length, missing] of [[3, 1], [4, 2], [6, 5]] as const) {
+        const item = generate(params(diatonic, { length, missing }), seed);
+        expect(item.melody).toHaveLength(length);
+        expect(item.blanks).toHaveLength(missing);
+        expect([...item.blanks!].sort((a, b) => a - b)).toEqual(item.blanks);
+        expect(new Set(item.blanks).size).toBe(missing);
+        expect(item.expected).toEqual(item.blanks!.map((index) => item.melody![index]));
+        expect(item.given).toEqual(item.melody!.filter((_, index) => !item.blanks!.includes(index)));
+        expect(heardNotes(item)).toEqual(item.melody);
+        expect(blankPositions(item)).toEqual(item.blanks);
+      }
+    }
+  });
+
+  it("asks every note unless fewer than all are missing", () => {
+    for (const missing of [0, 3, 4, 1.5]) {
+      const item = generate(fill(missing), 3n);
+      expect(item.blanks).toBeUndefined();
+      expect(item.melody).toBeUndefined();
+      expect(item.expected).toHaveLength(3);
+    }
+    expect(missingCount(fill(2))).toBe(2);
+    expect(missingCount(fill(3))).toBeUndefined();
+    expect(missingCount(params(doMiSol, { length: 1, missing: 1 }))).toBeUndefined();
+  });
+
+  it("leaves blank anywhere, and on a weighted degree more often", () => {
+    const blankDegrees = (weights: ReadonlyMap<ScaleDegree, number>) =>
+      Array.from({ length: 1500 }, (_, seed) => generate(params(doMiSol, { length: 3, missing: 1 }), BigInt(seed), weights)).flatMap((item) => item.expected.map(({ degree }) => degree));
+    const share = (degrees: number[], degree: number) => degrees.filter((value) => value === degree).length / degrees.length;
+    const even = blankDegrees(new Map());
+    for (const degree of [one, three, five]) expect(share(even, degree)).toBeGreaterThan(0.25);
+    const positions = new Set(Array.from({ length: 200 }, (_, seed) => generate(fill(1), BigInt(seed)).blanks![0]));
+    expect([...positions].sort()).toEqual([0, 1, 2]);
+    expect(share(blankDegrees(new Map([[three, 3]])), three)).toBeGreaterThan(0.45);
+  });
+
+  it("plays the whole melody in the prompt, replay and feedback, and resolves from its last note", () => {
+    const melody = [note(one), note(three), note(five)];
+    const item: Item = { id: "fill", key: 0, given: [melody[0], melody[2]], expected: [melody[1]], melody, blanks: [1] };
+    const full = itemOf(...melody);
+    expect(dictation.replayEvents(item, fill(1), 0.5)).toEqual(dictation.replayEvents(full, params(doMiSolDo), 0.5));
+    expect(dictation.feedbackEvents(item, fill(1), 0.5)).toEqual(dictation.feedbackEvents(full, params(doMiSolDo), 0.5));
+    expect(dictation.promptEvents(item, fill(1), { noteDuration: 0.5, withArpeggio: false })).toEqual(
+      dictation.promptEvents(full, params(doMiSolDo), { noteDuration: 0.5, withArpeggio: false }),
+    );
+  });
+
+  it("grades only the missing notes", () => {
+    const melody = [note(one), note(three), note(five)];
+    const item: Item = { id: "fill", key: 0, given: [melody[0], melody[2]], expected: [melody[1]], melody, blanks: [1] };
+    expect(dictation.grade(item, [64]).correct).toBe(true);
+    expect(dictation.grade(item, [65]).notes).toHaveLength(1);
+  });
+
+  it("names the missing notes in the identity and the instruction", () => {
+    expect(dictation.identity(fill(1))).toBe("dictation|0.0,4.0,7.0,0.1|len3|cadence|every|oneOctave|fill1");
+    expect(dictation.identity(fill(1, { resolve: false, maxInterval: 7 }))).toBe("dictation|0.0,4.0,7.0,0.1|len3|cadence|every|oneOctave|leap7|fill1|noResolve");
+    expect(dictation.identity(fill(3))).toBe(dictation.identity(params(doMiSolDo, { length: 3 })));
+    expect(dictation.instruction(fill(1))).toBe("Fill in the missing note");
+    expect(dictation.instruction(fill(2))).toBe("Fill in the 2 missing notes");
+  });
+
+  it.each([
+    [3, 1, 4, "cadence", 2],
+    [3, 2, 4, "cadence", 2],
+    [4, 1, 4, "cadence", 2],
+    [4, 2, 4, "cadence", 3],
+    [4, 1, 6, "cadence", 3],
+    [3, 1, 4, "drone", 3],
+    [6, 5, 12, "drone", 4],
+  ] as const)("asks %i notes with %i missing from %i over a %s at difficulty %i, below the whole melody", (length, missing, noteCount, context, difficulty) => {
+    expect(dictationDifficulty(length, noteCount, context, true, missing)).toBe(difficulty);
+    expect(difficulty).toBeLessThan(dictationDifficulty(length, noteCount, context));
   });
 });
 

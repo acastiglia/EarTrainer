@@ -5,6 +5,7 @@ import type {
   DegreeRecord,
   Exercise,
   ExerciseTypeID,
+  IntroductionID,
   Item,
   MasteryProgress,
   NoteResult,
@@ -12,6 +13,7 @@ import type {
   NoteSet,
   Pitch,
   PracticeSettings,
+  PresetNote,
   ScaleDegree,
   SessionHistory,
   SessionRecord,
@@ -62,10 +64,10 @@ export interface AppModelApi extends EventTarget {
   selectCurriculum(id: string): void;
   /** Choosing the suggested course makes the selection follow the suggestion again. */
   selectCourse(id: string): void;
-  /** Whether the learner has met the exercise type before: dismissed its introduction, or has an attempt of it. */
-  isExerciseTypeIntroduced(type: ExerciseTypeID): boolean;
-  /** Dismisses the type's one-line introduction for good. */
-  markExerciseTypeIntroduced(type: ExerciseTypeID): void;
+  /** Whether the learner has met the exercise type, or way of asking, before: dismissed its introduction, or has an attempt of it. */
+  isExerciseTypeIntroduced(type: IntroductionID): boolean;
+  /** Dismisses the one-line introduction for good. */
+  markExerciseTypeIntroduced(type: IntroductionID): void;
   /** How the exercise stands against the mastery rule, in the learner's time zone. */
   masteryProgress(exercise: Exercise): MasteryProgress;
   /** Adds a custom set, or replaces the one with the same id, and selects it. */
@@ -78,6 +80,9 @@ export interface AppModelApi extends EventTarget {
   /** Clears the lifetime statistics, the session history and the curriculum progress. */
   resetStatistics(): void;
 }
+
+/** A note of the melody as the answer slots show it: given, or a blank the learner fills in (`blank` indexes `answerSlots`). */
+export type MelodySlot = { readonly given: PresetNote; readonly blank?: undefined } | { readonly given?: undefined; readonly blank: number };
 
 export interface PracticeSessionApi extends EventTarget {
   /** The current item. */
@@ -92,6 +97,12 @@ export interface PracticeSessionApi extends EventTarget {
   readonly answerSlots: readonly (ScaleDegree | undefined)[];
   /** One per expected note once the item is answered; empty before. */
   readonly noteResults: readonly NoteResult[];
+  /** One per note heard, in order; for plain dictation every one is a blank. */
+  readonly melodySlots: readonly MelodySlot[];
+  /** The position in the melody sounding now, lit in the slots; undefined between notes. */
+  readonly playingSlot: number | undefined;
+  /** For a melody with notes filled in, the blank the play-along waits at for the learner's key. */
+  readonly waitingSlot: number | undefined;
   readonly litPitches: ReadonlySet<Pitch>;
   readonly isAnswered: boolean;
   readonly answeredCorrectly: boolean;
@@ -120,6 +131,8 @@ export interface PracticeSessionApi extends EventTarget {
   setShown(isShown: boolean): void;
   replayNote(): void;
   replayArpeggio(): void;
+  /** Plays a given note of the melody, or any once answered. */
+  playSlot(position: number): void;
   answer(pitch: Pitch): void;
 }
 

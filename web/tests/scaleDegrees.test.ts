@@ -25,8 +25,9 @@ const courses = scaleDegrees.courses;
 /** Each exercise of the course as a short description of its parameters, difficulty and whether it is core. */
 function summary(course: Course): string[] {
   return course.exercises.map((exercise) => {
-    const { length, context } = exercise.params;
-    return `${length}, ${context}: ${exercise.difficulty}${exercise.core ? " core" : ""}`;
+    const { length, context, missing } = exercise.params;
+    const fill = missing === undefined ? "" : ` fill ${missing}`;
+    return `${length}${fill}, ${context}: ${exercise.difficulty}${exercise.core ? " core" : ""}`;
   });
 }
 
@@ -61,10 +62,10 @@ describe("Scale degrees: major keys", () => {
   it("gives courses 1 to 5 the proposal's exercises that exist yet, at the types' starting difficulties", () => {
     expect(courses.slice(0, 5).map(summary)).toEqual([
       ["1, cadence: 1 core"],
-      ["1, cadence: 1 core", "1, drone: 2", "3, cadence: 3"],
-      ["1, cadence: 1 core", "3, cadence: 3", "4, cadence: 4"],
-      ["1, cadence: 1 core", "3, cadence: 3"],
-      ["1, cadence: 2 core", "4, cadence: 5", "1, drone: 3"],
+      ["1, cadence: 1 core", "1, drone: 2", "3 fill 1, cadence: 2", "3, cadence: 3"],
+      ["1, cadence: 1 core", "3 fill 1, cadence: 2", "3, cadence: 3", "4 fill 2, cadence: 3", "4, cadence: 4"],
+      ["1, cadence: 1 core", "3 fill 1, cadence: 2", "3, cadence: 3"],
+      ["1, cadence: 2 core", "4 fill 1, cadence: 3", "4, cadence: 5", "1, drone: 3"],
     ]);
     expect(courses.slice(0, 5).map(({ pass }) => pass.points)).toEqual([1, 1, 1, 1, 2]);
   });
@@ -121,24 +122,35 @@ describe("Scale degrees: major keys", () => {
   });
 
   it("gives Dictation identities with its length, and its instruction", () => {
-    const dictation = courses[1].exercises[2];
+    const dictation = courses[1].exercises[3];
+    expect(exerciseIdentityOf(courses[1].exercises[2])).toBe("dictation|0.0,4.0,7.0|len3|cadence|every|oneOctave|fill1");
+    expect(exerciseInstruction(courses[1].exercises[2])).toBe("Fill in the missing note");
+    expect(exerciseInstruction(courses[2].exercises[3])).toBe("Fill in the 2 missing notes");
     expect(exerciseIdentityOf(dictation)).toBe("dictation|0.0,4.0,7.0|len3|cadence|every|oneOctave");
     expect(exerciseInstruction(dictation)).toBe("Play the 3 notes");
     expect(exerciseInstruction(courses[0].exercises[0])).toBe("Play the note");
     expect(exerciseIdentityOf(courses[1].exercises[1])).toBe("dictation|0.0,4.0,7.0|len1|drone|every|oneOctave");
   });
 
-  it("offers course 1's one note alone, and course 2's drone and melody as stretch from the start", () => {
+  it("offers course 1's one note alone, and course 2's drone, fill-in and melody as stretch from the start", () => {
     const choicesOf = (course: Course) =>
       exerciseChoices(course, emptyCurriculumProgress, new SessionHistory(), new Date(), scaleDegrees.planner).map(({ exercise, status, weight }) => [exercise.id, status, weight]);
     expect(choicesOf(courses[0])).toEqual([["dictation1", "frontier", 4]]);
     expect(choicesOf(courses[1])).toEqual([
       ["dictation1", "frontier", 4],
       ["dictation1Drone", "stretch", 1],
+      ["dictation3Fill1", "stretch", 1],
       ["dictation3", "stretch", 1],
     ]);
     // Course 3's 4-note melody is three steps above its one note, so it waits for the 3-note melody's turn.
-    expect(choicesOf(courses[2]).map(([, status]) => status)).toEqual(["frontier", "stretch", "tooHard"]);
+    expect(choicesOf(courses[2]).map(([, status]) => status)).toEqual(["frontier", "stretch", "stretch", "stretch", "tooHard"]);
+    // Course 5's fill-in is one step above its one note, so its first melodies come before mastery.
+    expect(choicesOf(courses[4]).map(([id, status]) => `${id} ${status}`)).toEqual([
+      "dictation1 frontier",
+      "dictation4Fill1 stretch",
+      "dictation4 tooHard",
+      "dictation1Drone stretch",
+    ]);
   });
 });
 

@@ -13,7 +13,8 @@ interface CourseDesign {
 }
 
 /**
- * Courses 1 to 5 of the curriculum proposal, every exercise a melody. Resolve (course 4) and Complete the I arpeggio
+ * Courses 1 to 5 of the curriculum proposal, every exercise a melody. Courses 2 to 5 also ask melodies with notes filled in, a step between one
+ * note and the whole melody. Resolve (course 4) and Complete the I arpeggio
  * (course 2) are on hold. Difficulties are the starting values (see the proposal's "as built" notes); every course
  * still passes on its one-note core exercise alone.
  */
@@ -27,22 +28,27 @@ const designedCourses: readonly CourseDesign[] = [
   },
   {
     objective: "Recognise the tonic triad: do, mi and sol",
-    exercises: (tones) => [melodyExercise(tones, 1, { context: "drone" }), melodyExercise(tones, 3)],
+    exercises: (tones) => [melodyExercise(tones, 1, { context: "drone" }), melodyExercise(tones, 3, { missing: 1 }), melodyExercise(tones, 3)],
     points: 1,
   },
   {
     objective: "Hear the octave: do below and do above",
-    exercises: (tones) => [melodyExercise(tones, 3), melodyExercise(tones, 4)],
+    exercises: (tones) => [
+      melodyExercise(tones, 3, { missing: 1 }),
+      melodyExercise(tones, 3),
+      melodyExercise(tones, 4, { missing: 2 }),
+      melodyExercise(tones, 4),
+    ],
     points: 1,
   },
   {
     objective: "Hear re and its pull down to do",
-    exercises: (tones) => [melodyExercise(tones, 3)],
+    exercises: (tones) => [melodyExercise(tones, 3, { missing: 1 }), melodyExercise(tones, 3)],
     points: 1,
   },
   {
     objective: "Hear the major pentatonic",
-    exercises: (tones) => [melodyExercise(tones, 4), melodyExercise(tones, 1, { context: "drone" })],
+    exercises: (tones) => [melodyExercise(tones, 4, { missing: 1 }), melodyExercise(tones, 4), melodyExercise(tones, 1, { context: "drone" })],
     points: 2,
   },
 ];

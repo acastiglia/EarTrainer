@@ -254,6 +254,19 @@ button.secondary-button { background: none; border: 1px solid var(--separator); 
 .slot.correct .slot-mark { color: var(--green); }
 .slot.wrong .slot-mark { color: var(--red); }
 .slot-correct { font-weight: 600; }
+/* A given note of a melody with notes filled in: muted, and a button that plays it. */
+.slot.given { padding: 0; border-color: var(--separator); background: var(--background); color: var(--secondary); }
+.slot-button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 100%; min-height: inherit; padding: 6px 2px; border: 0; border-radius: inherit;
+  background: none; color: inherit; font: inherit; cursor: pointer;
+}
+.slot-given-mark { font-size: 18px; }
+/* The note sounding now, and the gap the play-along waits at. */
+.slot.playing { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.slot.waiting { border-style: solid; border-color: var(--accent); animation: slot-waiting 1.2s ease-in-out infinite; }
+@keyframes slot-waiting { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 35%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .slot.waiting { animation: none; box-shadow: 0 0 0 2px var(--accent); } }
 .verdict span { font-size: 14px; color: var(--secondary); }
 /* Short screens, such as an iPhone SE with Safari's bars: a shorter keyboard and tighter spacing, so a
    question, its answer slots and the keyboard fit without scrolling. */

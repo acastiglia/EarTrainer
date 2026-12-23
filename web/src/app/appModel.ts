@@ -4,7 +4,8 @@ import type {
   Curriculum,
   CurriculumProgress,
   Exercise,
-  ExerciseTypeID,
+  Attempt,
+  IntroductionID,
   MasteryProgress,
   NoteSet,
   PracticeSettings,
@@ -35,7 +36,7 @@ export class AppModel extends EventTarget implements AppModelApi {
   sessionHistory: SessionHistory;
   customNoteSets: readonly NoteSet[];
   private readonly practicePath: PracticePath;
-  private introducedTypes: ExerciseTypeID[];
+  private introducedTypes: IntroductionID[];
 
   constructor(
     private readonly storage: Storage,
@@ -89,14 +90,12 @@ export class AppModel extends EventTarget implements AppModelApi {
     this.dispatchEvent(new Event(changeEvent));
   }
 
-  isExerciseTypeIntroduced(type: ExerciseTypeID): boolean {
-    return (
-      this.introducedTypes.includes(type) ||
-      this.sessionHistory.records.some(({ attempts }) => attempts.some((attempt) => attempt.type === type))
-    );
+  isExerciseTypeIntroduced(type: IntroductionID): boolean {
+    const isMet = (attempt: Attempt) => (type === "fillIn" ? attempt.exercise.split("|").some((part) => part.startsWith("fill")) : attempt.type === type);
+    return this.introducedTypes.includes(type) || this.sessionHistory.records.some(({ attempts }) => attempts.some(isMet));
   }
 
-  markExerciseTypeIntroduced(type: ExerciseTypeID): void {
+  markExerciseTypeIntroduced(type: IntroductionID): void {
     if (this.introducedTypes.includes(type)) return;
     this.introducedTypes = [...this.introducedTypes, type];
     saveIntroducedExerciseTypes(this.storage, this.introducedTypes);

@@ -27,6 +27,7 @@ describe("PracticeSettings", () => {
       instrument: "piano",
       repeatedNotes: "sometimes",
       notesPerQuestion: 1,
+      missingNotes: null,
       weightWeakNotes: false,
     });
   });
@@ -46,6 +47,7 @@ describe("PracticeSettings", () => {
       instrument: "synth",
       repeatedNotes: "anyTime",
       notesPerQuestion: 5,
+      missingNotes: 2,
       weightWeakNotes: true,
     };
     expect(parsePracticeSettings(JSON.parse(JSON.stringify(settings)))).toEqual(settings);
@@ -67,6 +69,7 @@ describe("PracticeSettings", () => {
       instrument: "piano",
       repeatedNotes: "sometimes",
       notesPerQuestion: 1,
+      missingNotes: null,
       weightWeakNotes: false,
     });
   });
@@ -157,6 +160,15 @@ describe("PracticeSettings", () => {
   it("accepts 1 to 6 notes per question", () => {
     const valid = { noteSetID: "diatonic", labelStyles: ["number"], noteDuration: 0.5 };
     for (const count of [1, 2, 3, 4, 5, 6]) expect(parsePracticeSettings({ ...valid, notesPerQuestion: count }).notesPerQuestion).toBe(count);
+  });
+
+  it("asks every note unless missing notes are set, and rejects a count outside 1 to 6", () => {
+    const valid = { noteSetID: "diatonic", labelStyles: ["number"], noteDuration: 0.5 };
+    expect(parsePracticeSettings(valid).missingNotes).toBeNull();
+    expect(parsePracticeSettings({ ...valid, missingNotes: null }).missingNotes).toBeNull();
+    expect(parsePracticeSettings({ ...valid, missingNotes: 2 }).missingNotes).toBe(2);
+    expect(() => parsePracticeSettings({ ...valid, missingNotes: 0 })).toThrow();
+    expect(() => parsePracticeSettings({ ...valid, missingNotes: "two" })).toThrow();
   });
 
   it("loads settings saved without Weight weak notes with it off", () => {

@@ -1,5 +1,5 @@
 import type { ExerciseTypeID } from "../exercises/exerciseType";
-import { dictation, maxIntervalOf } from "../exercises/dictation";
+import { dictation, maxIntervalOf, missingCount } from "../exercises/dictation";
 import type { DictationParams } from "../exercises/dictation";
 import type { PresetNote } from "../labels";
 import type { NoteSet } from "../noteSet";
@@ -60,7 +60,8 @@ export function splitExerciseTones(exercise: Exercise): { tones: NoteSet; otherP
     case "dictation": {
       const { tones, length, context, cadenceFrequency, range } = exercise.params;
       // The widest leap doesn't apply to one note.
-      const melody = length === 1 ? [] : [`leap${maxIntervalOf(exercise.params)}`];
+      const missing = missingCount(exercise.params);
+      const melody = length === 1 ? [] : [`leap${maxIntervalOf(exercise.params)}`, ...(missing === undefined ? [] : [`fill${missing}`])];
       return { tones, otherParams: [exercise.type, length, ...melody, context, cadenceFrequency, range].join("|") };
     }
   }
@@ -72,16 +73,18 @@ export interface MelodyExerciseOptions {
   range?: DictationParams["range"];
   /** Whether the feedback resolves to do; on by default. */
   resolve?: boolean;
+  /** How many notes the learner fills in, the rest filled in for them; every note if unset. */
+  missing?: number;
   core?: boolean;
 }
 
 /**
  * A melody of `length` of `tones`, leaps up to an octave, at its starting difficulty. Its id says what it asks:
- * "dictation1", "dictation1Drone", "dictation3", "dictation3NoResolve". By default after a cadence every question,
+ * "dictation1", "dictation1Drone", "dictation3", "dictation3Fill1", "dictation3NoResolve". By default after a cadence every question,
  * from one octave, resolving to do, not core.
  */
 export function melodyExercise(tones: NoteSet, length: number, options: MelodyExerciseOptions = {}): Exercise {
-  const { context = "cadence", cadenceFrequency = "every", range = "oneOctave", resolve = true, core = false } = options;
+  const { context = "cadence", cadenceFrequency = "every", range = "oneOctave", resolve = true, missing, core = false } = options;
   const params: DictationParams = {
     tones,
     length,
@@ -89,8 +92,10 @@ export function melodyExercise(tones: NoteSet, length: number, options: MelodyEx
     cadenceFrequency,
     range,
     ...(resolve ? {} : { resolve }),
+    ...(missing === undefined ? {} : { missing }),
   };
-  const id = `dictation${length}${context === "drone" ? "Drone" : ""}${resolve ? "" : "NoResolve"}`;
+  const fill = missing === undefined ? "" : `Fill${missing}`;
+  const id = `dictation${length}${fill}${context === "drone" ? "Drone" : ""}${resolve ? "" : "NoResolve"}`;
   return { id, type: "dictation", params, difficulty: dictation.defaultDifficulty(params), core };
 }
 
