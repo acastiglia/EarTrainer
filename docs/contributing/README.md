@@ -5,7 +5,7 @@ Developer documentation: how the app is put together, and why. To use the app, r
 | Page | Read it when |
 | --- | --- |
 | [Philosophy and architecture](architecture.md) | You're new to the code, or deciding where a change belongs |
-| [The learning path](learning-path.md) | You want to add or change courses, exercises, mastery rules or how the next question is chosen |
+| [The learning path](learning-path.md) | You want to add or change courses, lessons, exercises, mastery rules or how the next question is chosen |
 | [Possible future work](future-work.md) | You're looking for something to work on, or checking whether an idea has been considered |
 
 ## Getting set up

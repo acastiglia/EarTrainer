@@ -8,17 +8,20 @@ Ideas for where the app could go, grouped by theme. Nothing here is a commitment
 
 | Work | State |
 | --- | --- |
-| **Scale degrees courses from Fa onward**, now single notes only. The biggest gap in the path | Sketched in the [curriculum proposal](../proposals/curriculum.md#the-built-in-curriculum); its Resolve exercises are on hold, so it needs revisiting |
-| **Tuning with real learners:** mastery thresholds, stretch and note weights, whether upper do should stay in play so long | Questions listed in the [curriculum proposal](../proposals/curriculum.md#to-evaluate-in-testing) |
+| **Scale degrees lessons from Fa onward**, now single notes only. The biggest gap in the path | Sketched in the [course proposal](../proposals/courses.md#the-built-in-course); its Resolve exercises are on hold, so it needs revisiting |
+| **Tuning with real learners:** mastery thresholds, stretch and note weights, whether upper do should stay in play so long | Questions listed in the [course proposal](../proposals/courses.md#to-evaluate-in-testing) |
 | **Resolve** (play the note, then its steps to do) and **Complete the arpeggio** | On hold until it's clear whether they are types or kinds of melody |
 | **Keeping time through gaps:** the beat goes on, and the learner must play on it | Idea |
 | **Less help:** a cadence only when the key changes, and notes over two octaves | Outlined in [progressive exercises](../proposals/progressive-exercises.md) |
-| **Other teaching methods as curricula**, such as a Kodály-style melody-first order | [Examples](../proposals/curriculum.md#examples-of-other-methods-later-not-in-the-plan), not planned |
-| **A course editor** for learners and teachers, with sharing | Idea; an older design for editing levels is in [note sets and levels](../proposals/note-sets-and-levels.md#the-path-and-level-editors) |
+| **Other teaching methods as courses**, such as a Kodály-style melody-first order | [Examples](../proposals/courses.md#examples-of-other-methods-later-not-in-the-plan), not planned |
+| **Custom courses** that teachers make, export and share | Idea, with its open questions in the [course proposal](../proposals/courses.md#custom-courses-later-not-in-the-plan) |
 
 ## More kinds of music
 
+New subjects become [new courses](../proposals/courses.md#more-built-in-courses-later-not-in-the-plan) beside Scale degrees.
+
 - **Minor keys**, then modes. This touches keys, cadences, labels and note sets, and several other ideas wait on it.
+- **Jazz melodies**, as a course of their own.
 - **Harmony:** naming chord functions, then progressions, by Roman numeral. Likely the first real test of a second exercise type.
 - **Rhythm** dictation, and **intervals** without a key, for post-tonal music.
 - **[Note set packs](../proposals/note-set-packs.md)** for blues, bluegrass, jazz and others. Designed.
@@ -37,7 +40,7 @@ Answers are already graded as pitches, so a detected or MIDI note can be treated
 ## Interface and progress
 
 - **A simpler, less wordy UI.** Under way, screen by screen; see the [proposal](../proposals/ui-simplification.md) for the steps left.
-- **A Progress screen** showing trends and progress by course. Session history is already recorded. See [session history](../proposals/session-history.md).
+- **A Progress screen** showing trends and progress by lesson. Session history is already recorded. See [session history](../proposals/session-history.md).
 - **Export and import** of a learner's data, which today lives in one browser with no backup.
 - **Staff notation** that shows each question as it plays. Designed for the native app in the [main proposal](../proposals/ear-trainer.md); the web would need its own way to draw it.
 

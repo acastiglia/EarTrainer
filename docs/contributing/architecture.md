@@ -15,7 +15,7 @@ Ear Trainer exists to make better musicians: people who hear, think and "speak" 
 - *Exercises sound like music.* Melodies may repeat notes and turn as real phrases do.
 - *Answering is playing.* Every key sounds when pressed, right or wrong. When a melody has gaps, the app plays along and waits at each one, then carries on in tempo. Marks come at the end, not mid-phrase.
 - *The next question is unpredictable, but learning steers it.* New and weak notes come up more often. Repeats are made less likely, not banned, because a ban is a pattern a learner can use without listening.
-- *Musical material comes early.* Short melodies appear in a course before its single notes are mastered.
+- *Musical material comes early.* Short melodies appear in a lesson before its single notes are mastered.
 
 Nothing is locked, there is no account, and all data stays in the learner's browser or on their device.
 
@@ -39,7 +39,7 @@ The web app is where new work goes. The owner has [decided to freeze the native 
 3. Change the TypeScript core until its tests pass against the new fixtures.
 4. Commit all of it together.
 
-The curriculum, planner, exercise types and version 2 session records are exempt: they exist only on the web.
+Courses and lessons, the planner, exercise types and version 2 session records are exempt: they exist only on the web.
 
 The rest of this page describes the web app. The native app has the same split, with `EarTrainerCore` as its core and `App/` as everything above it.
 
@@ -52,7 +52,7 @@ ui/              Web Components: screens, the piano keyboard, styles, help text
   │                talks to the app layer through the interfaces in app/contracts.ts
 app/             State and side effects: settings, storage, the practice session, audio output
   │
-core/            Pure logic: theory, exercises, curricula, planner, mastery, audio rendering
+core/            Pure logic: theory, exercises, courses, planner, mastery, audio rendering
 ```
 
 Each layer may import from the ones below it, never from above.
@@ -63,14 +63,14 @@ Each layer may import from the ones below it, never from above.
 | --- | --- |
 | `key.ts`, `scaleDegree.ts`, `noteSet.ts`, `cadence.ts`, `drone.ts`, `resolution.ts` | Music theory and the notes an exercise can ask |
 | `exercises/` | Exercise types: how an item is generated, played and graded. `melody.ts` decides how melodies move |
-| `curriculum/` | Courses, mastery, progress and the choice of exercise; see [The learning path](learning-path.md) |
+| `course/` | Courses, lessons, mastery, progress and the choice of exercise; see [The learning path](learning-path.md) |
 | `planner.ts` | Picks the key, the exercise and the note weights for each item |
 | `sessionRecord.ts`, `sessionHistory.ts`, `statistics.ts` | What a learner has answered, and comparisons over time |
 | `toneRenderer.ts`, `pianoRenderer.ts` | Turn timed notes into audio samples |
 
 **`app/`** connects the core to the browser:
 
-- `AppModel` holds settings, statistics, history and the learner's note sets, and saves them. It delegates the curriculum, progress and chosen course to `PracticePath`.
+- `AppModel` holds settings, statistics, history and the learner's note sets, and saves them. It delegates the course, progress and chosen lesson to `PracticePath`.
 - `PracticeSession` runs the practice loop below.
 - `SessionRecorder` collects a session's answers into a record.
 - `AudioPlayer` plays the rendered audio. Much of its code works around iOS Safari suspending audio; read its header comment before changing it.
@@ -80,13 +80,13 @@ Each layer may import from the ones below it, never from above.
 
 ## What happens in a question
 
-1. `PracticeSession` asks the `Planner` for an exercise. On the path, it chooses among the course's exercises; in free practice, the learner's settings define the only one.
+1. `PracticeSession` asks the `Planner` for an exercise. On the path, it chooses among the lesson's exercises; in free practice, the learner's settings define the only one.
 2. The planner sets the key and note weights, and the exercise type generates an `Item`: the notes played and the notes expected.
 3. The exercise type turns the item into timed `NoteEvent`s. `AudioPlayer` renders them to one buffer and plays it. A drone is separate, so it can keep sounding between questions.
 4. Each key the learner presses sounds and fills the next expected note. The last one grades the item.
 5. The feedback plays: after a wrong answer the right notes, then in either case the walk to do.
 6. The answer is recorded as an attempt. The planner sees it at once, so weak notes come back within the same session.
-7. At the end, the session record is saved to the history, and `PracticePath` checks what it mastered and which courses it passed.
+7. At the end, the session record is saved to the history, and `PracticePath` checks what it mastered and which lessons it passed.
 
 ## Choices worth knowing
 

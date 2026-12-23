@@ -17,7 +17,7 @@ Design documents and project memory for Ear Trainer, written for both people and
 
 - [Contributing](contributing/README.md): where to start, and what to do before a pull request.
 - [Philosophy and architecture](contributing/architecture.md): what the app is for, its layers, and what happens in a question.
-- [The learning path](contributing/learning-path.md): how curricula, courses and mastery are defined, and how to change them.
+- [The learning path](contributing/learning-path.md): how courses, lessons and mastery are defined, and how to change them.
 - [Possible future work](contributing/future-work.md): ideas by theme, with links to their designs.
 
 ## Proposals
