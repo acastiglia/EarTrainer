@@ -14,7 +14,7 @@ On the **Practice** tab, choose **Path** or **Free practice**, then tap **Start*
 
 In a course, the app mixes its exercises question by question, mostly the one you are learning, with harder ones now and then, marked **Stretch**, so that missing one is expected. The key changes every five questions; a drone, once it starts, keeps going until the key changes. It counts toward that exercise only.
 
-**All courses ›** also lets you choose the **curriculum**. **Scale degrees: major keys** is the default: course 1 asks single notes, and from course 2 it adds single notes over a drone and short melodies. **Classic levels** asks only single notes, one course per level as before. Each curriculum keeps its own progress.
+Course 1 asks single notes. From course 2, courses add single notes over a drone and short melodies. For single notes only, use Free practice with one note per question.
 
 **Free practice** lets you choose the notes yourself from **Notes**: seven built-in sets, from Do, Mi, Sol to Chromatic, and your own sets under My Note Sets. Free practice of exactly a course's notes, with the same key context and exercise, counts toward that exercise.
 

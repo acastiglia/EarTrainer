@@ -268,8 +268,9 @@ function courseRowMarkup(model: AppModelApi, course: Course): string {
   );
 }
 
-/** A segmented control of the curricula and the selected one's description; switching keeps each one's progress. */
+/** A segmented control of the curricula, if there are several; switching keeps each one's progress. */
 function curriculumPickerMarkup(model: AppModelApi): string {
+  if (model.curricula.length < 2) return "";
   const options = model.curricula
     .map(
       (curriculum) =>
@@ -277,13 +278,10 @@ function curriculumPickerMarkup(model: AppModelApi): string {
         `data-action="select-curriculum" data-curriculum="${escapeHtml(curriculum.id)}">${escapeHtml(curriculum.title)}</button>`,
     )
     .join("");
-  return (
-    `<div class="mode-switch curriculum-switch" role="radiogroup" aria-label="Curriculum">${options}</div>` +
-    `<p class="curriculum-description">${escapeHtml(model.curriculum.description)}</p>`
-  );
+  return `<div class="mode-switch curriculum-switch" role="radiogroup" aria-label="Curriculum">${options}</div>`;
 }
 
-/** The curriculum picker, then every course of the curriculum under its unit's heading, with its status. */
+/** The curriculum picker and description, then every course of the curriculum under its unit's heading, with its status. */
 export function levelListMarkup(model: AppModelApi): string {
   const curriculum = model.curriculum;
   const listed = new Set(curriculum.units.flatMap(({ courseIDs }) => courseIDs));
@@ -305,6 +303,7 @@ export function levelListMarkup(model: AppModelApi): string {
     `<button class="back-button" data-action="hide-levels">‹ Practice</button>` +
     `<h2>Curriculum</h2></div>` +
     curriculumPickerMarkup(model) +
+    `<p class="curriculum-description">${escapeHtml(curriculum.description)}</p>` +
     units +
     `</section>`
   );

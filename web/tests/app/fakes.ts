@@ -1,5 +1,5 @@
-import { coreExercises, exerciseIdentityOf, upgradedSessionRecord } from "../../src/core";
-import type { Course, NoteEvent, ScaleDegree, SessionRecord, SessionRecordVersion1 } from "../../src/core";
+import { coreExercises, exerciseIdentityOf, scaleDegrees, upgradedSessionRecord } from "../../src/core";
+import type { Course, Curriculum, NoteEvent, ScaleDegree, SessionRecord, SessionRecordVersion1 } from "../../src/core";
 import type { Player } from "../../src/app/contracts";
 
 export class FakeStorage implements Storage {
@@ -131,9 +131,12 @@ export function passingSessions(course: Course): SessionRecord[] {
   ];
 }
 
-/** Storage with Classic levels chosen, as for a learner who was on the path before Scale degrees. */
-export function classicStorage(): FakeStorage {
-  const storage = new FakeStorage();
-  storage.setItem("earTrainer.curriculum", JSON.stringify("classic"));
-  return storage;
-}
+/** A second curriculum, for switching: courses 1 and 2 of Scale degrees under other ids, with only their core exercises. */
+export const otherCurriculum: Curriculum = {
+  ...scaleDegrees,
+  id: "other",
+  title: "Other",
+  description: "Another curriculum",
+  units: [],
+  courses: scaleDegrees.courses.slice(0, 2).map((course, index) => ({ ...course, id: `other.${index + 1}`, exercises: coreExercises(course) })),
+};

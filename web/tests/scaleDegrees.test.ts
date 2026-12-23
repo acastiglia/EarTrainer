@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   SessionHistory,
-  builtInCurricula,
-  builtInCurriculum,
-  classicLevels,
   coreExercises,
-  defaultCurriculum,
   defaultPlannerSettings,
   emptyCurriculumProgress,
   exerciseChoices,
@@ -32,19 +28,16 @@ function summary(course: Course): string[] {
 }
 
 describe("Scale degrees: major keys", () => {
-  it("is the default and listed first, before Classic levels", () => {
+  it("has an id, a title, a description and the default planner settings", () => {
     expect(scaleDegrees.id).toBe("scaleDegrees");
     expect(scaleDegrees.title).toBe("Scale degrees: major keys");
     expect(scaleDegrees.description).not.toBe("");
-    expect(defaultCurriculum).toBe(scaleDegrees);
-    expect(builtInCurricula).toEqual([scaleDegrees, classicLevels]);
-    expect(builtInCurriculum("scaleDegrees")).toBe(scaleDegrees);
     expect(scaleDegrees.planner).toBe(defaultPlannerSettings);
   });
 
   it("has a course per Major keys level, with unique ids, its notes, new notes, a short title and an objective", () => {
     expect(courses.map(({ id }) => id)).toEqual(majorKeysPath.levels.map((_, index) => `scaleDegrees.${index + 1}`));
-    expect(courses.map(({ title }) => title)).toEqual(classicLevels.courses.map(({ title }) => title));
+    expect(courses.map(({ title }) => title)).toEqual(majorKeysPath.levels.map(({ title }) => title.replace(/^Level \d+ · /, "")));
     for (const [index, course] of courses.entries()) {
       const level = majorKeysPath.levels[index];
       expect(course.tones.notes).toEqual(level.noteSet.notes);
@@ -103,22 +96,20 @@ describe("Scale degrees: major keys", () => {
     }
   });
 
-  it("shares each course's one-note exercise with the Classic levels course of the same number", () => {
-    for (const [index, course] of courses.entries()) {
-      expect(exerciseIdentityOf(course.exercises[0])).toBe(exerciseIdentityOf(classicLevels.courses[index].exercises[0]));
-    }
-  });
-
-  it("keeps courses 6 onward as Classic levels' one-note courses for now, with the same points", () => {
-    for (const [index, course] of courses.entries()) {
-      if (index < 5) continue;
-      const classic = classicLevels.courses[index];
-      expect(course.exercises).toHaveLength(1);
-      expect(course.exercises[0].difficulty).toBe(classic.exercises[0].difficulty);
-      expect(course.pass.points).toBe(classic.pass.points);
-      expect(course.objective).toBe(classic.objective);
-    }
-    expect(courses[12].exercises[0].params.context).toBe("drone");
+  it("keeps courses 6 onward to one note for now, worth its difficulty, the last over a drone", () => {
+    expect(courses.slice(5).map(summary)).toEqual([
+      ["1, cadence: 2 core"],
+      ["1, cadence: 2 core"],
+      ["1, cadence: 2 core"],
+      ["1, cadence: 3 core"],
+      ["1, cadence: 3 core"],
+      ["1, cadence: 3 core"],
+      ["1, cadence: 3 core"],
+      ["1, drone: 4 core"],
+    ]);
+    expect(courses.slice(5).map(({ pass }) => pass.points)).toEqual([2, 2, 2, 3, 3, 3, 3, 4]);
+    expect(courses[5].objective).toBe("Add fa, the half step above mi");
+    expect(courses[12].objective).toBe("Name all twelve degrees over a drone");
   });
 
   it("gives Dictation identities with its length, and its instruction", () => {
