@@ -99,11 +99,13 @@ practice-screen {
 .question-panel-slot { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; }
 .question-panel-slot:has(.card) { justify-content: center; justify-content: safe center; }
 /* The Path / Free practice switch stays at the top, so it doesn't move when the mode changes;
-   the options below it are centred in the space that's left. */
+   the options below it sit a little above the middle of the space that's left, two parts of it above and three below. */
 .question-panel-slot:has(.start-card) { justify-content: flex-start; }
 .start-card { flex: 1 0 auto; }
-.start-body { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: inherit; width: 100%; }
-.start-body.on-path { justify-content: flex-start; }
+.start-body { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; gap: inherit; width: 100%; }
+.start-body::before, .start-body::after { content: ""; }
+.start-body::before { flex: 2; margin-bottom: -12px; }
+.start-body::after { flex: 3; margin-top: -12px; }
 .keyboard-slot {
   display: block;
   flex: none;
@@ -132,6 +134,7 @@ button.link-button { background: none; padding: 4px 8px; }
 .curriculum-switch button { flex: auto; }
 .level-card { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
 .level-card p, .level-card h3 { margin: 0; }
+.level-card .course-exercises { margin-block: 8px 4px; }
 .level-path { font-size: 14px; color: var(--secondary); }
 .level-position { font-size: 22px; }
 .note-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
