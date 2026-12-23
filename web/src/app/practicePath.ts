@@ -1,21 +1,21 @@
 import {
   SessionHistory,
   builtInCurricula,
-  builtInCurriculum,
   courseInCurriculum,
-  defaultCurriculum,
   emptyCurriculumProgress,
   recordHistoryProgress,
   recordSessionProgress,
+  scaleDegrees,
   suggestedCourse,
 } from "../core";
 import type { Course, Curriculum, CurriculumProgress, Exercise, SessionProgress, SessionRecord, UtcOffset } from "../core";
 import {
+  carryOverClassicProgress,
   clearCurriculumProgress,
+  loadCurriculumID,
   loadCurriculumProgress,
   loadPracticeMode,
   loadSelectedCourseID,
-  resolveCurriculumID,
   saveCurriculumID,
   saveCurriculumProgress,
   savePracticeMode,
@@ -46,16 +46,15 @@ export class PracticePath {
     private readonly storage: Storage,
     history: SessionHistory,
     utcOffset: UtcOffset,
+    /** The curricula to choose from; the first is the default. */
+    readonly curricula: readonly Curriculum[] = builtInCurricula,
   ) {
-    this._curriculum = builtInCurriculum(resolveCurriculumID(storage)) ?? defaultCurriculum;
+    carryOverClassicProgress(storage, scaleDegrees.id);
+    this._curriculum = this.curriculumWithID(loadCurriculumID(storage)) ?? curricula[0];
     this._mode = loadPracticeMode(storage);
     this._progress = loadCurriculumProgress(storage, this._curriculum.id);
     this.chosenCourseID = loadSelectedCourseID(storage);
     this.checkHistory(history, utcOffset);
-  }
-
-  get curricula(): readonly Curriculum[] {
-    return builtInCurricula;
   }
 
   get curriculum(): Curriculum {
@@ -86,11 +85,11 @@ export class PracticePath {
   }
 
   /**
-   * Switches to a built-in curriculum and saves the choice; an unknown id is ignored. The selection follows the new
+   * Switches curriculum and saves the choice; an unknown id is ignored. The selection follows the new
    * curriculum's suggestion, after `history` is checked for exercises it already shows mastered.
    */
   selectCurriculum(id: string, history: SessionHistory, utcOffset: UtcOffset): void {
-    const curriculum = builtInCurriculum(id);
+    const curriculum = this.curriculumWithID(id);
     if (!curriculum || curriculum === this._curriculum) return;
     this._curriculum = curriculum;
     saveCurriculumID(this.storage, id);
@@ -119,6 +118,10 @@ export class PracticePath {
     this._progress = emptyCurriculumProgress;
     clearCurriculumProgress(this.storage);
     this.setChosenCourseID(undefined);
+  }
+
+  private curriculumWithID(id: string | undefined): Curriculum | undefined {
+    return this.curricula.find((curriculum) => curriculum.id === id);
   }
 
   /** Marks what `history` already shows mastered in the selected curriculum, saving only a change. */

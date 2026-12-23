@@ -60,12 +60,10 @@ export class FakeModel extends EventTarget implements AppModelApi {
     status: "running · 48 kHz · 2 made",
   };
 
-  /** On `curriculumID`, Scale degrees by default, as for a new learner. */
-  constructor(curriculumID?: string) {
+  /** With `curricula` to choose from, the built-in ones by default. */
+  constructor(curricula?: readonly Curriculum[]) {
     super();
-    const storage = new FakeStorage();
-    if (curriculumID !== undefined) storage.setItem("earTrainer.curriculum", JSON.stringify(curriculumID));
-    this.practicePath = new PracticePath(storage, this.sessionHistory, utcOffset);
+    this.practicePath = new PracticePath(new FakeStorage(), this.sessionHistory, utcOffset, curricula);
   }
 
   get noteSet(): NoteSet {

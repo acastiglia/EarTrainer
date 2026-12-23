@@ -1,16 +1,16 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import "../../src/ui";
 import type { PracticeScreen } from "../../src/ui/practiceScreen";
-import { ScaleDegree, classicLevels, fixedUtcOffset, makeNoteSet, scaleDegrees } from "../../src/core";
+import { ScaleDegree, fixedUtcOffset, makeNoteSet, scaleDegrees } from "../../src/core";
 import type { NoteSetEditor } from "../../src/ui/noteSetEditor";
-import type { Course, SessionRecord } from "../../src/core";
-import { FakeStorage, courseSessionRecord, passingSessions, sampleSessionRecord } from "../app/fakes";
+import type { Course, Curriculum, SessionRecord } from "../../src/core";
+import { FakeStorage, courseSessionRecord, otherCurriculum, passingSessions, sampleSessionRecord } from "../app/fakes";
 import { PracticePath } from "../../src/app/practicePath";
 import type { PracticeMode } from "../../src/app/storage";
 import { FakeModel, FakeSession, mount, press } from "./fakes";
 
-function setup(started = true, mode: PracticeMode = "free", curriculumID?: string) {
-  const model = new FakeModel(curriculumID);
+function setup(started = true, mode: PracticeMode = "free", curricula?: readonly Curriculum[]) {
+  const model = new FakeModel(curricula);
   model.setPracticeMode(mode);
   const session = new FakeSession();
   session.hasStarted = started;
@@ -577,7 +577,7 @@ describe("practice-screen summary of the session history", () => {
 describe("practice-screen on the path", () => {
   beforeEach(() => { document.body.innerHTML = ""; });
 
-  const levels = classicLevels.courses;
+  const levels = scaleDegrees.courses;
   const text = (element: Element | null | undefined) => element?.textContent ?? "";
   const checks = (screen: HTMLElement) => [...screen.querySelectorAll(".check-list .check")];
   const checkTexts = (screen: HTMLElement) => checks(screen).map(text);
@@ -585,7 +585,7 @@ describe("practice-screen on the path", () => {
     [...screen.querySelectorAll(".exercise-trigger")].map((row) => row.getAttribute("aria-label"));
   const rowExplanation = (screen: HTMLElement) => screen.querySelector(".exercise-row .explanation")!;
   const passBar = (screen: HTMLElement) => screen.querySelector(".to-pass [role=progressbar]");
-  const pathSetup = (started = false) => setup(started, "path", "classic");
+  const pathSetup = (started = false) => setup(started, "path");
 
   function passLevel(model: FakeModel, index: number) {
     for (const session of passingSessions(levels[index])) model.recordSession(session);
@@ -630,11 +630,11 @@ describe("practice-screen on the path", () => {
       const { model, screen } = pathSetup();
       model.selectCourse(levels[2].id);
       expect(text(screen.querySelector(".level-position"))).toBe("Course 3 · Upper do");
-      expect(text(screen.querySelector(".course-objective"))).toBe("Hear do in both octaves");
+      expect(text(screen.querySelector(".course-objective"))).toBe("Hear the octave: do below and do above");
       const chips = [...screen.querySelectorAll(".note-chip")];
       expect(chips.map(text)).toEqual(["Do", "Mi", "Sol", "Do′Upper do New"]);
       expect(chips.map((chip) => chip.classList.contains("new"))).toEqual([false, false, false, true]);
-      expect(text(screen.querySelector(".course-exercises + .level-path"))).toBe("Classic levels · All courses ›");
+      expect(text(screen.querySelector(".course-exercises + .level-path"))).toBe("Scale degrees: major keys · All courses ›");
     });
 
     it("tags no note New for a course without new notes", () => {
@@ -734,36 +734,30 @@ describe("practice-screen on the path", () => {
       expect(rows(screen).map((row) => text(row.querySelector(".level-row-title")))).toEqual(
         levels.map(({ title }, index) => `Course ${index + 1} · ${title}`),
       );
-      expect([...screen.querySelectorAll(".unit-title")].map(text)).toEqual(classicLevels.units.map(({ title }) => title));
+      expect([...screen.querySelectorAll(".unit-title")].map(text)).toEqual(scaleDegrees.units.map(({ title }) => title));
       expect(screen.querySelectorAll("ol.group")[1].querySelectorAll(".level-row")).toHaveLength(2);
       expect(text(rows(screen)[1].querySelector(".level-row-notes"))).toBe("Do Mi Sol");
       expect(screen.querySelector(".level-card")).toBeNull();
     });
 
-    it("offers each curriculum by title, describing only the current one", () => {
+    it("describes the only curriculum, with nothing to switch", () => {
       const { screen } = openList();
-      const options = [...screen.querySelectorAll<HTMLButtonElement>(".curriculum-option")];
-      const picker = screen.querySelector("[role=radiogroup]")!;
-      expect(picker.getAttribute("aria-label")).toBe("Curriculum");
-      expect(options.map(text)).toEqual(["Scale degrees: major keys", "Classic levels"]);
-      expect(options.map((option) => option.getAttribute("aria-checked"))).toEqual(["false", "true"]);
-      expect([...screen.querySelectorAll(".curriculum-description")].map(text)).toEqual([classicLevels.description]);
+      expect(text(screen.querySelector(".curriculum-description"))).toBe(scaleDegrees.description);
+      expect(screen.querySelector("[role=radiogroup]")).toBeNull();
     });
 
-    it("switches curriculum from the picker, keeping each one's progress and checking the history", () => {
-      const { model, screen } = openList();
-      screen.querySelector<HTMLButtonElement>("[data-curriculum=scaleDegrees]")!.click();
-      expect(model.curriculum).toBe(scaleDegrees);
-      expect(screen.querySelector("[data-curriculum=scaleDegrees]")!.getAttribute("aria-checked")).toBe("true");
-      expect(document.activeElement).toBe(screen.querySelector("[data-curriculum=scaleDegrees]"));
-      expect(text(rows(screen)[0].querySelector(".level-row-title"))).toBe("Course 1 · Do, Sol");
-      // Its exercise is the one Classic levels course 1 was passed on, so the history passes it here too.
-      expect(rows(screen).slice(0, 2).map((row) => text(row.querySelector(".level-symbol")))).toEqual(["✓Passed", "→"]);
-      expect(text(screen.querySelector(".curriculum-description"))).toBe(scaleDegrees.description);
-      expect(screen.querySelector(".level-list")).not.toBeNull();
-      screen.querySelector<HTMLButtonElement>("[data-curriculum=classic]")!.click();
-      expect(model.curriculum).toBe(classicLevels);
-      expect(model.curriculumProgress.passedCourseIDs).toEqual([levels[0].id]);
+    it("offers a switch between several curricula, describing only the current one", () => {
+      const { model, screen } = setup(false, "path", [scaleDegrees, otherCurriculum]);
+      button(screen, "All courses ›").click();
+      const options = () => [...screen.querySelectorAll<HTMLButtonElement>("[role=radiogroup] [role=radio]")];
+      expect(options().map(text)).toEqual(["Scale degrees: major keys", "Other"]);
+      expect(options().map((option) => option.getAttribute("aria-checked"))).toEqual(["true", "false"]);
+      options()[1].click();
+      expect(model.curriculum).toBe(otherCurriculum);
+      expect(options().map((option) => option.getAttribute("aria-checked"))).toEqual(["false", "true"]);
+      expect(document.activeElement).toBe(options()[1]);
+      expect(rows(screen)).toHaveLength(2);
+      expect([...screen.querySelectorAll(".curriculum-description")].map(text)).toEqual(["Another curriculum"]);
     });
 
     it("marks passed and suggested courses, with one word at most on each row", () => {
@@ -859,10 +853,9 @@ describe("practice-screen on the path", () => {
     });
 
     it("says every level is passed after the last one", () => {
-      const everyLevel = { classic: { passedCourseIDs: levels.map(({ id }) => id), masteredExercises: {} } };
+      const everyLevel = { scaleDegrees: { passedCourseIDs: levels.map(({ id }) => id), masteredExercises: {} } };
       const { screen } = finish(levels[12], 10, [levels[12]], (model) => {
         const storage = new FakeStorage();
-        storage.setItem("earTrainer.curriculum", JSON.stringify("classic"));
         storage.setItem("earTrainer.curriculumProgress", JSON.stringify(everyLevel));
         model.practicePath = new PracticePath(storage, model.sessionHistory, fixedUtcOffset(0));
       });

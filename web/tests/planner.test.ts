@@ -4,7 +4,7 @@ import {
   ScaleDegree,
   builtInNoteSet,
   builtInNoteSets,
-  classicLevels,
+  coreExercises,
   defaultPlannerSettings,
   emptyCurriculumProgress,
   exerciseChoices,
@@ -14,6 +14,7 @@ import {
   pitchOf,
   seededRandomSource,
   SessionHistory,
+  scaleDegrees,
 } from "../src/core";
 import type { Exercise, ExerciseChoice, DictationParams, Item, NoteSet, RandomSource, RepeatedNotes } from "../src/core";
 
@@ -394,7 +395,7 @@ describe("Planner blocks", () => {
   });
 
   it("asks a one-exercise course the same seeded sequence as before blocks", () => {
-    const course = classicLevels.courses[2];
+    const course = { ...scaleDegrees.courses[2], exercises: coreExercises(scaleDegrees.courses[2]) };
     const choices = exerciseChoices(course, emptyCurriculumProgress, new SessionHistory(), new Date(), defaultPlannerSettings);
     const planner = new Planner(5, seededRandomSource(42n));
     const questions = Array.from({ length: 12 }, () => {

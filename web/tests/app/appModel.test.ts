@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { ScaleDegree as D, SessionHistory, classicLevels, coreExercises, defaultPracticeSettings, fixedUtcOffset, makeNoteSet, scaleDegrees } from "../../src/core";
+import { ScaleDegree as D, SessionHistory, coreExercises, defaultPracticeSettings, fixedUtcOffset, makeNoteSet, scaleDegrees } from "../../src/core";
 import { AppModel } from "../../src/app/appModel";
 import { changeEvent } from "../../src/app/contracts";
 import { saveSessionHistory } from "../../src/app/storage";
-import { FakePlayer, FakeStorage, classicStorage, courseSessionRecord, passingSessions, sampleSessionRecord } from "./fakes";
+import { FakePlayer, FakeStorage, courseSessionRecord, passingSessions, sampleSessionRecord } from "./fakes";
 
 function makeModel(storage = new FakeStorage(), utcOffset = fixedUtcOffset(0)) {
   const model = new AppModel(storage, new FakePlayer(), utcOffset);
@@ -117,22 +117,13 @@ describe("AppModel", () => {
   });
 
   describe("the path", () => {
-    const levels = classicLevels.courses;
+    const levels = scaleDegrees.courses;
 
     it("starts new learners on Scale degrees at the first course", () => {
       const { model } = makeModel();
       expect(model.practiceMode).toBe("path");
       expect(model.curriculum).toBe(scaleDegrees);
-      expect(model.curricula).toEqual([scaleDegrees, classicLevels]);
       expect(model.selectedCourse).toBe(scaleDegrees.courses[0]);
-    });
-
-    it("starts learners who chose Classic levels at its first course", () => {
-      const { model } = makeModel(classicStorage());
-      expect(model.curriculum).toBe(classicLevels);
-      expect(model.curriculumProgress).toEqual({ passedCourseIDs: [], masteredExercises: {} });
-      expect(model.suggestedCourse).toBe(levels[0]);
-      expect(model.selectedCourse).toBe(levels[0]);
     });
 
     it("saves and announces the practice mode", () => {
@@ -142,20 +133,8 @@ describe("AppModel", () => {
       expect(makeModel(storage).model.practiceMode).toBe("free");
     });
 
-    it("saves and announces a chosen curriculum, keeping each one's progress and checking the history", () => {
-      const { model, storage, changes } = makeModel(classicStorage());
-      for (const session of passingSessions(levels[0])) model.recordSession(session);
-      model.selectCurriculum("scaleDegrees");
-      expect(changes()).toBe(4);
-      expect(model.curriculum).toBe(scaleDegrees);
-      expect(model.curriculumProgress.passedCourseIDs).toEqual([scaleDegrees.courses[0].id]);
-      expect(makeModel(storage).model.curriculum).toBe(scaleDegrees);
-      model.selectCurriculum("classic");
-      expect(model.curriculumProgress.passedCourseIDs).toEqual([levels[0].id]);
-    });
-
     it("saves and announces a chosen course", () => {
-      const { model, storage, changes } = makeModel(classicStorage());
+      const { model, storage, changes } = makeModel();
       model.selectCourse(levels[2].id);
       expect(model.selectedCourse).toBe(levels[2]);
       expect(changes()).toBe(1);
@@ -163,7 +142,7 @@ describe("AppModel", () => {
     });
 
     it("returns and saves the courses a recorded session passes and the exercises it masters", () => {
-      const { model, storage } = makeModel(classicStorage());
+      const { model, storage } = makeModel();
       const [first, second, third] = passingSessions(levels[0]);
       expect(model.recordSession(first)).toEqual({ passedCourses: [], masteredExercises: [] });
       expect(model.recordSession(second)).toEqual({ passedCourses: [], masteredExercises: [] });
@@ -202,7 +181,7 @@ describe("AppModel", () => {
     });
 
     it("clears the curriculum progress and the chosen course when resetting", () => {
-      const { model, storage } = makeModel(classicStorage());
+      const { model, storage } = makeModel();
       for (const session of passingSessions(levels[0])) model.recordSession(session);
       model.selectCourse(levels[4].id);
       model.resetStatistics();
@@ -212,25 +191,21 @@ describe("AppModel", () => {
     });
 
     it("passes a course on load when the saved history already meets its rule", () => {
-      const storage = classicStorage();
+      const storage = new FakeStorage();
       saveSessionHistory(storage, new SessionHistory(passingSessions(levels[0])));
       const { model } = makeModel(storage);
       expect(model.curriculumProgress.passedCourseIDs).toEqual([levels[0].id]);
       expect(model.selectedCourse).toBe(levels[1]);
     });
 
-    it("clears progress found in the history when resetting, in every curriculum", () => {
-      const storage = classicStorage();
+    it("clears progress found in the history when resetting", () => {
+      const storage = new FakeStorage();
       saveSessionHistory(storage, new SessionHistory(passingSessions(levels[0])));
       const { model } = makeModel(storage);
-      model.selectCurriculum("scaleDegrees");
-      expect(model.curriculumProgress.passedCourseIDs).toEqual([scaleDegrees.courses[0].id]);
+      expect(model.curriculumProgress.passedCourseIDs).toEqual([levels[0].id]);
       model.resetStatistics();
       for (const state of [model, makeModel(storage).model]) {
-        for (const id of ["scaleDegrees", "classic", "scaleDegrees"]) {
-          state.selectCurriculum(id);
-          expect(state.curriculumProgress).toEqual({ passedCourseIDs: [], masteredExercises: {} });
-        }
+        expect(state.curriculumProgress).toEqual({ passedCourseIDs: [], masteredExercises: {} });
       }
     });
   });

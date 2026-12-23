@@ -1,8 +1,6 @@
 import {
   SessionHistory,
   Statistics,
-  builtInCurriculum,
-  defaultCurriculum,
   defaultPracticeSettings,
   emptyCurriculumProgress,
   parseCurriculumProgress,
@@ -148,10 +146,21 @@ export function saveCurriculumID(storage: Storage, id: string): void {
   writeJSON(storage, curriculumKey, id);
 }
 
-/** The saved curriculum if it is built in, else the default, Scale degrees. */
-export function resolveCurriculumID(storage: Storage): string {
-  const saved = loadCurriculumID(storage);
-  return saved !== undefined && builtInCurriculum(saved) ? saved : defaultCurriculum.id;
+/** The saved id of the Classic levels curriculum, removed on 23 Dec 2026. */
+const classicCurriculumID = "classic";
+
+/**
+ * Moves what was mastered on the removed Classic levels curriculum to `curriculumID`, whose courses share its
+ * exercises. Exercises mastered on both keep `curriculumID`'s time. The courses this passes are left to the check of
+ * the history on load.
+ */
+export function carryOverClassicProgress(storage: Storage, curriculumID: string): void {
+  const { [classicCurriculumID]: saved, ...others } = readObject(storage, curriculumProgressKey);
+  if (saved === undefined) return;
+  const classic = parseCurriculumProgress(saved) ?? emptyCurriculumProgress;
+  const progress = parseCurriculumProgress(others[curriculumID]) ?? emptyCurriculumProgress;
+  const masteredExercises = { ...classic.masteredExercises, ...progress.masteredExercises };
+  writeJSON(storage, curriculumProgressKey, { ...others, [curriculumID]: { ...progress, masteredExercises } });
 }
 
 /** The exercise types, and ways of asking them, whose one-line introduction the learner has dismissed. */

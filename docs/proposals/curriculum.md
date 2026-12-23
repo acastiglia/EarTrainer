@@ -186,7 +186,7 @@ interface CurriculumUnit {
 interface Curriculum {
   id: string;
   title: string;
-  /** What the method is and who it suits, shown in the curriculum picker. */
+  /** What the method is and who it suits, shown on the course list. */
   description: string;
   units: CurriculumUnit[];
   courses: Course[];
@@ -390,13 +390,13 @@ Later courses follow the same pattern through today's levels 8 to 13:
 - **The chromatic courses** add Identify over a drone and short dictation.
 - **Level 13 (Drone)** becomes an exercise in the chromatic courses, not a course of its own.
 
-Every course keeps Identify after a cadence as core. **Points vary by course** (decided 20 Dec 2026): courses 1 to 5 pass on Identify alone, and the other exercises reach the learner as stretch and review blocks. From Fa on, a course needs more: Resolve is core, and the points (5) need Identify and Resolve. Later courses need Identify plus at least one other exercise. Classic levels remains for learners who only want today's exercise.
+Every course keeps Identify after a cadence as core. **Points vary by course** (decided 20 Dec 2026): courses 1 to 5 pass on Identify alone, and the other exercises reach the learner as stretch and review blocks. From Fa on, a course needs more: Resolve is core, and the points (5) need Identify and Resolve. Later courses need Identify plus at least one other exercise. Classic levels was to remain for learners who only want today's exercise; it was removed on 23 Dec 2026.
 
 As built in step 5 (20 Dec 2026): courses 1 to 5 without Complete the I arpeggio and Resolve, which come with steps 6 and 7. Difficulties are the types' starting values, so every Dictation is one higher than in the table, since Dictation's starting difficulty is its length: course 1's melodies are 2 and 3, course 2's 3, course 3's 3 and 4, course 4's 4 (5 notes in the set), course 5's 5. Identify and the drone match the table. Points are as in the table and Identify alone still reaches them; with these values course 1's 2-note melody is its stretch exercise and the 3-note one is too hard until Identify is mastered. Dictation exercises allow every shape and start anywhere (course 2's "starting on do" was dropped on 21 Dec 2026). Courses 6 to 13 are, until step 8, Classic levels 6 to 13 as Identify-only courses with the same exercises and points, so mastery is shared, and course 13 is still the drone course.
 
 ### A curriculum that changes nothing
 
-**Classic levels** is today's path, generated from `LevelPath.majorKeys`. Each course has one exercise, Identify, which is core, and the points are its difficulty. Shipping this first proves the model with no change for learners. It stays in the curriculum picker for anyone who prefers single-tone practice (decided 20 Dec 2026).
+**Removed on 23 Dec 2026** (owner). The picker stays in the code and shows once there are two curricula. What was mastered on it carries over to Scale degrees; see `decisions.md`. As it was designed: **Classic levels** is today's path, generated from `LevelPath.majorKeys`. Each course has one exercise, Identify, which is core, and the points are its difficulty. Shipping this first proves the model with no change for learners. It stays in the curriculum picker for anyone who prefers single-tone practice (decided 20 Dec 2026).
 
 ### Examples of other methods (later, not in the plan)
 
@@ -436,7 +436,7 @@ As built in step 5 (20 Dec 2026): the default is Scale degrees for new learners 
 ## UI (web)
 
 - **Practice start card:** Course or Free practice, as Path or Free practice today. The course card shows the objective, each exercise with its difficulty as dots, its status (new, learning, mastered, needs review), and points toward passing ("4 of 6 points").
-- **Curriculum screen:** replaces the level list. Courses under unit headings, each with a progress ring, the suggested one marked. A curriculum picker at the top, with each curriculum's description.
+- **Curriculum screen:** replaces the level list. Courses under unit headings, each with a progress ring, the suggested one marked. A curriculum picker at the top, with each curriculum's description (since 23 Dec 2026 the picker shows only with two or more curricula).
 - **Question header:** the exercise's instruction ("Write down the 3-note melody"), and a **Stretch** tag on stretch items. The first time a type is met, a one-line explanation with a Got it button.
 - **Answer area:** for multi-note types, a row of slots above the keyboard and a Delete key.
 - **Session summary:** per exercise, items right, plus degrees that improved or slipped, as now. Newly mastered exercises are listed, and a passed course is shown as "Course 2 · Mi passed", as levels are now.
@@ -491,7 +491,7 @@ Settled with the owner on 20 Dec 2026:
 5. **Blocks** are 5 items, one key and one key context, by default; a course can set its own length. Within a block the exercise is drawn for each item (revised 23 Dec 2026; first one exercise per block).
 6. **Mastery** uses the draft values for every type: 30 attempts, 85% of items, 80% per degree over at least 5 notes, 2 days; Needs review below 70% over 20.
 7. **Stretch** blocks have weight 1 against the frontier's 4, are labelled Stretch, and count toward their own exercise's mastery.
-8. **Classic levels stays** as an option in the curriculum picker.
+8. **Classic levels stays** as an option in the curriculum picker. Reversed on 23 Dec 2026: it is removed.
 9. **Native** waits until the web version is tested and the design and implementation are reasonably stable.
 
 Settled on 21 Dec 2026:
