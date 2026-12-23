@@ -10,13 +10,13 @@ On the **Practice** tab, choose **Path** or **Free practice**, then tap **Start*
 
 ## Path and Free practice
 
-**Path** takes you through a curriculum of 13 courses, starting with do and sol and adding a note or two at a time. The course card shows the course's objective, its notes (new ones are tagged **New**) and its exercises, each with a ring that fills as you master it. An exercise is mastered when your recent answers to it are accurate enough, on more than one day; tap the exercise to see what is left. A ✓ in the ring means mastered, and an ! means it needs review. **Harder** marks exercises above the one you are working on. The **To pass** bar shows how close you are to passing the course; tap the ⓘ beside it to see what passing takes. An ⓘ elsewhere explains the words next to it. When you pass a course, the next one is suggested, and earlier courses that use only its notes are marked passed too. Nothing is locked: tap **All courses ›** to pick any course.
+**Path** takes you through a course of 13 lessons, starting with do and sol and adding a note or two at a time. The lesson card shows the lesson's objective, its notes (new ones are tagged **New**) and its exercises, each with a ring that fills as you master it. An exercise is mastered when your recent answers to it are accurate enough, on more than one day; tap the exercise to see what is left. A ✓ in the ring means mastered, and an ! means it needs review. **Harder** marks exercises above the one you are working on. The **To pass** bar shows how close you are to passing the lesson; tap the ⓘ beside it to see what passing takes. An ⓘ elsewhere explains the words next to it. When you pass a lesson, the next one is suggested, and earlier lessons that use only its notes are marked passed too. Nothing is locked: tap **All lessons ›** to pick any lesson.
 
-In a course, the app mixes its exercises question by question, mostly the one you are learning, with harder ones now and then, marked **Stretch**, so that missing one is expected. The key changes every five questions; a drone, once it starts, keeps going until the key changes. It counts toward that exercise only.
+In a lesson, the app mixes its exercises question by question, mostly the one you are learning, with harder ones now and then, marked **Stretch**, so that missing one is expected. The key changes every five questions; a drone, once it starts, keeps going until the key changes. It counts toward that exercise only.
 
-Course 1 asks single notes. From course 2, courses add single notes over a drone and short melodies. For single notes only, use Free practice with one note per question.
+Lesson 1 asks single notes. From lesson 2, lessons add single notes over a drone and short melodies. For single notes only, use Free practice with one note per question.
 
-**Free practice** lets you choose the notes yourself from **Notes**: seven built-in sets, from Do, Mi, Sol to Chromatic, and your own sets under My Note Sets. Free practice of exactly a course's notes, with the same key context and exercise, counts toward that exercise.
+**Free practice** lets you choose the notes yourself from **Notes**: seven built-in sets, from Do, Mi, Sol to Chromatic, and your own sets under My Note Sets. Free practice of exactly a lesson's notes, with the same key context and exercise, counts toward that exercise.
 
 In Free practice, **Notes per question** sets how many notes each question plays: 1 to name a single note, or 2 to 6 for a short melody. Melodies start on any note of the set. From 2 notes, **Missing notes** chooses how many you play: **All**, or fewer, with the rest filled in for you to play along with. **Key context** sets the key with a cadence, a drone, or **Random**: a cadence or a drone drawn for each block of five questions, changing with the key.
 
@@ -32,10 +32,10 @@ In **Notes**, choose **New Note Set…**. Tap keys to turn notes on or off, or s
 
 ![A question just answered: the answer marked red, the right note lit](images/answered.jpg)
 
-Each question sets the key (a cadence, or a drone), then plays a note or a short melody: play back what you heard. On the Path, the line under the key says how many notes ("Play the 3 notes"), and the course card names each exercise the same way: **1 note**, **1 note · drone**, **3 notes**, **Fill in 1 of 3**. The first time, a one-line explanation appears; tap **Got it** to dismiss it. The key changes every five questions; the first question in a new key also plays the key's I arpeggio. A drone keeps sounding under the question, your answer and the feedback, and on into the next question in the same key; it stops while you're on another tab, and **Key** starts it again.
+Each question sets the key (a cadence, or a drone), then plays a note or a short melody: play back what you heard. On the Path, the line under the key says how many notes ("Play the 3 notes"), and the lesson card names each exercise the same way: **1 note**, **1 note · drone**, **3 notes**, **Fill in 1 of 3**. The first time, a one-line explanation appears; tap **Got it** to dismiss it. The key changes every five questions; the first question in a new key also plays the key's I arpeggio. A drone keeps sounding under the question, your answer and the feedback, and on into the next question in the same key; it stops while you're on another tab, and **Key** starts it again.
 
 - **Answer** by pressing a key on the on-screen piano. The keyboard starts on do. Any octave counts. Keys not in the exercise are dimmed and unlabelled.
-- **After answering**, the key you pressed sounds, the result is shown, and the notes walk on to do. After a right answer the walk starts from the next step, so sol is followed by la, ti, do, and an answer ending on do needs nothing more. After a wrong one, the right note or melody plays first. Some course exercises leave the walk out; they're named "· no resolution" and count as harder. You can then play any key to compare. Tap **Next**, or turn on auto-advance in Settings.
+- **After answering**, the key you pressed sounds, the result is shown, and the notes walk on to do. After a right answer the walk starts from the next step, so sol is followed by la, ti, do, and an answer ending on do needs nothing more. After a wrong one, the right note or melody plays first. Some lesson exercises leave the walk out; they're named "· no resolution" and count as harder. You can then play any key to compare. Tap **Next**, or turn on auto-advance in Settings.
 - **Melodies** have a row of slots above the keyboard. Each key you press fills the next slot, and there's no undo, so play each note as you hear it. Every key sounds its own note, right or wrong. When the last slot fills, the melody is marked, and it counts as right only if every note is. A right melody isn't played again; a wrong one is, before the walk to do.
 - **Filling in missing notes** shows the whole melody's slots, the given notes as ♪. You hear the melody once, then it plays again with you: the given notes play, each lighting its key, and it waits at each gap until you play the note, then carries on. Tap a ♪ to hear that note. The marks come when the melody ends; only the notes you played count.
 - **Replay**, **Key** and **Chord**, the replay buttons, play the note or melody, the key and the chord again; Chord is the key's I arpeggio. Replays don't count against you.
@@ -46,9 +46,9 @@ On a computer keyboard, the A–K row plays the white keys from C, and W, E, T, 
 
 ## Progress
 
-At the end of a session a summary shows your score and best streak, how it compares with your recent sessions of the same notes, notes that got better or worse, and, on the Path, any exercise you mastered and course you passed ("Course 2 · Mi passed").
+At the end of a session a summary shows your score and best streak, how it compares with your recent sessions of the same notes, notes that got better or worse, and, on the Path, any exercise you mastered and lesson you passed ("Lesson 2 · Mi passed").
 
-The **Progress** tab shows your accuracy for each note and the pairs of notes you confuse most. **Reset Progress** at the bottom clears your results, history and passed courses, but not your settings or note sets.
+The **Progress** tab shows your accuracy for each note and the pairs of notes you confuse most. **Reset Progress** at the bottom clears your results, history and passed lessons, but not your settings or note sets.
 
 ## Settings
 

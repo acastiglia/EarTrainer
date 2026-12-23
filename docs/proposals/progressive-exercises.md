@@ -98,7 +98,7 @@ Today the generator picks each degree equally often, with the degree just asked 
 
 Free practice keeps the current equal weighting unless the learner turns on **Weight weak notes** in Settings, off by default. It applies the same weights to the chosen note set, with "new" meaning nothing, so weighting can be tried before the path exists.
 
-Built on the web on 20 Dec 2026 as step 3 of the [curriculum proposal](curriculum.md#choosing-the-notes), with weak degrees at ×1.5 over each degree's last 20 answers, and without confused pairs.
+Built on the web on 20 Dec 2026 as step 3 of the [course proposal](courses.md#choosing-the-notes), with weak degrees at ×1.5 over each degree's last 20 answers, and without confused pairs.
 
 ## How it looks, how it's built, and in what order
 

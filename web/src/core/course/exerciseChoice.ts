@@ -3,12 +3,12 @@ import type { RandomSource } from "../randomSource";
 import type { SessionHistory } from "../sessionHistory";
 import { attemptCorrect } from "../sessionRecord";
 import { meetsPercent } from "../unlockRule";
-import { exerciseIdentityOf } from "./course";
-import type { Course, Exercise, ExerciseStatus, PlannerSettings } from "./course";
-import { isExerciseMastered, needsReview } from "./curriculumProgress";
-import type { CurriculumProgress } from "./curriculumProgress";
+import { exerciseIdentityOf } from "./lesson";
+import type { Lesson, Exercise, ExerciseStatus, PlannerSettings } from "./lesson";
+import { isExerciseMastered, needsReview } from "./courseProgress";
+import type { CourseProgress } from "./courseProgress";
 
-/** An exercise of a course with how the planner weighs it for the next block. */
+/** An exercise of a lesson with how the planner weighs it for the next block. */
 export interface ExerciseChoice {
   readonly exercise: Exercise;
   readonly status: ExerciseStatus;
@@ -25,7 +25,7 @@ export const exerciseChoiceRule = {
   /** A struggling stretch exercise weighs no more than this until it becomes the frontier. */
   strugglingWeight: 0.5,
   /**
-   * Unmastered exercises up to this many difficulty steps above the frontier are stretch, so a course's first melodies
+   * Unmastered exercises up to this many difficulty steps above the frontier are stretch, so a lesson's first melodies
    * come up before its single notes are mastered.
    */
   stretchSteps: 2,
@@ -50,7 +50,7 @@ function attemptsOf(exercise: Exercise, history: SessionHistory) {
 }
 
 /** The end of the latest session with an attempt of the exercise, or when it was mastered if later; undefined if neither is known. */
-function lastPractised(exercise: Exercise, progress: CurriculumProgress, history: SessionHistory): number | undefined {
+function lastPractised(exercise: Exercise, progress: CourseProgress, history: SessionHistory): number | undefined {
   const identity = exerciseIdentityOf(exercise);
   const times = history.records
     .filter(({ attempts }) => attempts.some((attempt) => attempt.exercise === identity))
@@ -61,7 +61,7 @@ function lastPractised(exercise: Exercise, progress: CurriculumProgress, history
   return known.length === 0 ? undefined : Math.max(...known);
 }
 
-function isStale(exercise: Exercise, progress: CurriculumProgress, history: SessionHistory, now: Date): boolean {
+function isStale(exercise: Exercise, progress: CourseProgress, history: SessionHistory, now: Date): boolean {
   const last = lastPractised(exercise, progress, history);
   return last === undefined || now.getTime() - last >= exerciseChoiceRule.staleDays * dayMilliseconds;
 }
@@ -80,7 +80,7 @@ function isStruggling(exercise: Exercise, history: SessionHistory): boolean {
 function exerciseStatus(
   exercise: Exercise,
   frontier: number,
-  progress: CurriculumProgress,
+  progress: CourseProgress,
   history: SessionHistory,
   now: Date,
 ): ExerciseStatus {
@@ -93,20 +93,20 @@ function exerciseStatus(
 }
 
 /**
- * Each exercise of the course with its status and its weight from `settings.statusWeights`. A struggling stretch
+ * Each exercise of the lesson with its status and its weight from `settings.statusWeights`. A struggling stretch
  * exercise weighs at most `exerciseChoiceRule.strugglingWeight`; since it stays stretch only while the frontier
  * exercise is unmastered, that lasts until the frontier is mastered. `history` should include the session in progress.
  */
 export function exerciseChoices(
-  course: Course,
-  progress: CurriculumProgress,
+  lesson: Lesson,
+  progress: CourseProgress,
   history: SessionHistory,
   now: Date,
   settings: PlannerSettings,
 ): ExerciseChoice[] {
-  const unmastered = course.exercises.filter((exercise) => !isExerciseMastered(progress, exercise));
+  const unmastered = lesson.exercises.filter((exercise) => !isExerciseMastered(progress, exercise));
   const frontier = Math.min(...unmastered.map(({ difficulty }) => difficulty));
-  return course.exercises.map((exercise) => {
+  return lesson.exercises.map((exercise) => {
     const status = exerciseStatus(exercise, frontier, progress, history, now);
     const weight = settings.statusWeights[status];
     const isStrugglingStretch = status === "stretch" && isStruggling(exercise, history);
@@ -120,7 +120,7 @@ export function exerciseChoices(
  * while the exercise changes from item to item; the first draw is over all of them, so each context comes up in
  * proportion to its exercises' weight. The exercise just asked weighs less by `exerciseChoiceRule.previousExerciseFactor`
  * for each item in a row it was asked, in a block or across blocks. Draws no random number when a single exercise has weight, so a one-exercise
- * course plays as a single exercise. With no weight at all, the block's opener, else the first choice. `choices` must
+ * lesson plays as a single exercise. With no weight at all, the block's opener, else the first choice. `choices` must
  * not be empty.
  */
 export function chooseExercise(

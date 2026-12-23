@@ -61,11 +61,11 @@ describe("masteryChecks", () => {
 describe("toPassExplanation", () => {
   it("says to master others too when the core exercises don't cover the points", () => {
     expect(toPassExplanation(["1 note"], true)).toBe(
-      "To pass this course, master “1 note”. Then master others until the bar is full; harder ones fill it more.",
+      "To pass this lesson, master “1 note”. Then master others until the bar is full; harder ones fill it more.",
     );
   });
 
   it("joins several core exercises with and", () => {
-    expect(toPassExplanation(["1 note", "3 notes"], false)).toBe("To pass this course, master “1 note” and “3 notes”.");
+    expect(toPassExplanation(["1 note", "3 notes"], false)).toBe("To pass this lesson, master “1 note” and “3 notes”.");
   });
 });

@@ -47,7 +47,7 @@ export class SessionRecorder {
 
   /**
    * Records the first answer to an item. `sessionExercise` is the session's exercise identity, the attempt's own unless
-   * a course mixes exercises. If it changed since the last answer, for example after choosing other notes mid-session,
+   * a lesson mixes exercises. If it changed since the last answer, for example after choosing other notes mid-session,
    * returns the session so far, ended early, and starts a new one.
    */
   answered(

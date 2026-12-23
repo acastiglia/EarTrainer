@@ -13,9 +13,9 @@ import {
   resolveNoteSet,
 } from "../../src/core";
 import type {
+  Lesson,
   Course,
-  Curriculum,
-  CurriculumProgress,
+  CourseProgress,
   Exercise,
   ExerciseTypeID,
   IntroductionID,
@@ -60,10 +60,10 @@ export class FakeModel extends EventTarget implements AppModelApi {
     status: "running · 48 kHz · 2 made",
   };
 
-  /** With `curricula` to choose from, the built-in ones by default. */
-  constructor(curricula?: readonly Curriculum[]) {
+  /** With `courses` to choose from, the built-in ones by default. */
+  constructor(courses?: readonly Course[]) {
     super();
-    this.practicePath = new PracticePath(new FakeStorage(), this.sessionHistory, utcOffset, curricula);
+    this.practicePath = new PracticePath(new FakeStorage(), this.sessionHistory, utcOffset, courses);
   }
 
   get noteSet(): NoteSet {
@@ -71,24 +71,24 @@ export class FakeModel extends EventTarget implements AppModelApi {
   }
 
   get practiceMode(): PracticeMode { return this.practicePath.mode; }
-  get curricula(): readonly Curriculum[] { return this.practicePath.curricula; }
-  get curriculum(): Curriculum { return this.practicePath.curriculum; }
-  get curriculumProgress(): CurriculumProgress { return this.practicePath.progress; }
-  get suggestedCourse(): Course | undefined { return this.practicePath.suggestedCourse; }
-  get selectedCourse(): Course { return this.practicePath.selectedCourse; }
+  get courses(): readonly Course[] { return this.practicePath.courses; }
+  get course(): Course { return this.practicePath.course; }
+  get courseProgress(): CourseProgress { return this.practicePath.progress; }
+  get suggestedLesson(): Lesson | undefined { return this.practicePath.suggestedLesson; }
+  get selectedLesson(): Lesson { return this.practicePath.selectedLesson; }
 
   setPracticeMode(mode: PracticeMode): void {
     this.practicePath.setMode(mode);
     this.dispatchEvent(new Event(changeEvent));
   }
 
-  selectCurriculum(id: string): void {
-    this.practicePath.selectCurriculum(id, this.sessionHistory, utcOffset);
+  selectCourse(id: string): void {
+    this.practicePath.selectCourse(id, this.sessionHistory, utcOffset);
     this.dispatchEvent(new Event(changeEvent));
   }
 
-  selectCourse(id: string): void {
-    this.practicePath.selectCourse(id);
+  selectLesson(id: string): void {
+    this.practicePath.selectLesson(id);
     this.dispatchEvent(new Event(changeEvent));
   }
 
@@ -160,10 +160,10 @@ export class FakeSession extends EventTarget implements PracticeSessionApi {
   questionCount: number | null = 20;
   questionNumber = 1;
   sessionRecord: SessionRecord | undefined;
-  course: Course | undefined;
-  courseExercise: Exercise | undefined;
+  lesson: Lesson | undefined;
+  lessonExercise: Exercise | undefined;
   isStretch = false;
-  passedCourses: Course[] = [];
+  passedLessons: Lesson[] = [];
   masteredExercises: Exercise[] = [];
   startCalls = 0;
   nextCalls = 0;

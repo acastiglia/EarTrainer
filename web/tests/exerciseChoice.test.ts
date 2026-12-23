@@ -4,12 +4,12 @@ import {
   builtInNoteSet,
   chooseExercise,
   defaultPlannerSettings,
-  emptyCurriculumProgress,
+  emptyCourseProgress,
   exerciseChoices,
   exerciseIdentityOf,
   seededRandomSource,
 } from "../src/core";
-import type { Attempt, Course, CurriculumProgress, Exercise, ExerciseChoice, KeyContext, SessionRecord } from "../src/core";
+import type { Attempt, Lesson, CourseProgress, Exercise, ExerciseChoice, KeyContext, SessionRecord } from "../src/core";
 
 function identifyExercise(id: string, difficulty: number, noteSetID: string, context: KeyContext = "cadence"): Exercise {
   const tones = builtInNoteSet(noteSetID)!;
@@ -21,10 +21,10 @@ const medium = identifyExercise("medium", 2, "doMiSol", "drone");
 const hard = identifyExercise("hard", 3, "diatonic", "drone");
 const harder = identifyExercise("harder", 4, "chromatic", "drone");
 
-function courseOf(exercises: readonly Exercise[]): Course {
+function lessonOf(exercises: readonly Exercise[]): Lesson {
   return {
-    id: "course",
-    title: "Course",
+    id: "lesson",
+    title: "Lesson",
     objective: "",
     tones: builtInNoteSet("chromatic")!,
     newTones: [],
@@ -33,7 +33,7 @@ function courseOf(exercises: readonly Exercise[]): Course {
   };
 }
 
-const course = courseOf([easy, medium, hard, harder]);
+const lesson = lessonOf([easy, medium, hard, harder]);
 const now = new Date("2026-12-20T12:00:00.000Z");
 const daysAgo = (days: number): string => new Date(now.getTime() - days * 24 * 60 * 60 * 1000).toISOString();
 
@@ -73,11 +73,11 @@ function session(sessionAttempts: Attempt[], endedAt = daysAgo(1)): SessionRecor
 
 const results = (right: number, wrong: number): boolean[] => [...Array(right).fill(true), ...Array(wrong).fill(false)];
 
-function mastered(...entries: [Exercise, string][]): CurriculumProgress {
-  return { passedCourseIDs: [], masteredExercises: Object.fromEntries(entries.map(([exercise, at]) => [exerciseIdentityOf(exercise), at])) };
+function mastered(...entries: [Exercise, string][]): CourseProgress {
+  return { passedLessonIDs: [], masteredExercises: Object.fromEntries(entries.map(([exercise, at]) => [exerciseIdentityOf(exercise), at])) };
 }
 
-function choicesFor(progress: CurriculumProgress = emptyCurriculumProgress, records: SessionRecord[] = [], target = course) {
+function choicesFor(progress: CourseProgress = emptyCourseProgress, records: SessionRecord[] = [], target = lesson) {
   return exerciseChoices(target, progress, new SessionHistory(records), now, defaultPlannerSettings);
 }
 
@@ -90,7 +90,7 @@ describe("exerciseChoices", () => {
 
   it("makes every exercise at the lowest unmastered difficulty a frontier", () => {
     const other = identifyExercise("other", 1, "diatonic");
-    expect(statusesOf(choicesFor(emptyCurriculumProgress, [], courseOf([easy, other, medium])))).toEqual([
+    expect(statusesOf(choicesFor(emptyCourseProgress, [], lessonOf([easy, other, medium])))).toEqual([
       ["frontier", 4],
       ["frontier", 4],
       ["stretch", 1],
@@ -132,17 +132,17 @@ describe("exerciseChoices", () => {
   });
 
   it("drops a stretch exercise to 0.5 when fewer than half of its last 10 attempts are right", () => {
-    expect(choicesFor(emptyCurriculumProgress, [session(attempts(medium, results(4, 6)))])[1]).toMatchObject({ status: "stretch", weight: 0.5 });
-    expect(choicesFor(emptyCurriculumProgress, [session(attempts(medium, results(5, 5)))])[1].weight).toBe(1);
+    expect(choicesFor(emptyCourseProgress, [session(attempts(medium, results(4, 6)))])[1]).toMatchObject({ status: "stretch", weight: 0.5 });
+    expect(choicesFor(emptyCourseProgress, [session(attempts(medium, results(5, 5)))])[1].weight).toBe(1);
   });
 
   it("doesn't judge a stretch exercise as struggling before it has 10 attempts", () => {
-    expect(choicesFor(emptyCurriculumProgress, [session(attempts(medium, results(0, 9)))])[1].weight).toBe(1);
+    expect(choicesFor(emptyCourseProgress, [session(attempts(medium, results(0, 9)))])[1].weight).toBe(1);
   });
 
   it("judges struggling on the last 10 attempts only", () => {
     const records = [session(attempts(medium, [...results(0, 10), ...results(10, 0)]))];
-    expect(choicesFor(emptyCurriculumProgress, records)[1].weight).toBe(1);
+    expect(choicesFor(emptyCourseProgress, records)[1].weight).toBe(1);
   });
 
   it("stops the struggling weight once the frontier is mastered", () => {
@@ -150,9 +150,9 @@ describe("exerciseChoices", () => {
     expect(choicesFor(mastered([easy, daysAgo(1)]), records)[1]).toMatchObject({ status: "frontier", weight: 4 });
   });
 
-  it("takes the weights from the curriculum's planner settings", () => {
+  it("takes the weights from the course's planner settings", () => {
     const settings = { ...defaultPlannerSettings, statusWeights: { ...defaultPlannerSettings.statusWeights, frontier: 3, stretch: 2 } };
-    const choices = exerciseChoices(course, emptyCurriculumProgress, new SessionHistory(), now, settings);
+    const choices = exerciseChoices(lesson, emptyCourseProgress, new SessionHistory(), now, settings);
     expect(choices.map(({ weight }) => weight)).toEqual([3, 2, 2, 0]);
   });
 });

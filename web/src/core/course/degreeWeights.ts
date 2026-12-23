@@ -2,14 +2,14 @@ import type { ScaleDegree } from "../scaleDegree";
 import type { SessionHistory } from "../sessionHistory";
 import type { Attempt } from "../sessionRecord";
 import { meetsPercent } from "../unlockRule";
-import type { PlannerSettings } from "./course";
+import type { PlannerSettings } from "./lesson";
 
 /** Which degrees an item weights up, before the planner's repeat weight. */
 export interface DegreeWeighting {
-  /** Weighted by `newToneWeight` until each has `degreeWeightRule.newToneAnswers` answers in `courseExercises`. */
+  /** Weighted by `newToneWeight` until each has `degreeWeightRule.newToneAnswers` answers in `lessonExercises`. */
   readonly newTones: readonly ScaleDegree[];
-  /** The identities of the course's exercises, whose answers count toward the new tones. */
-  readonly courseExercises: readonly string[];
+  /** The identities of the lesson's exercises, whose answers count toward the new tones. */
+  readonly lessonExercises: readonly string[];
   /** Whether degrees weak in the item's exercise are weighted by `weakDegreeWeight`. */
   readonly weakDegrees: boolean;
   readonly settings: PlannerSettings;
@@ -74,12 +74,12 @@ export function degreeWeights(
   history: SessionHistory,
   weighting: DegreeWeighting,
 ): Map<ScaleDegree, number> {
-  const { newTones, courseExercises, settings } = weighting;
+  const { newTones, lessonExercises, settings } = weighting;
   const attempts = history.records.flatMap((record) => record.attempts);
-  const courseAnswers = answersPerDegree(attempts.filter((attempt) => courseExercises.includes(attempt.exercise)));
+  const lessonAnswers = answersPerDegree(attempts.filter((attempt) => lessonExercises.includes(attempt.exercise)));
   const weak = weighting.weakDegrees ? weakDegrees(attempts.filter((attempt) => attempt.exercise === identity)) : new Set<ScaleDegree>();
   const isNew = (degree: ScaleDegree): boolean =>
-    newTones.includes(degree) && (courseAnswers.get(degree) ?? 0) < degreeWeightRule.newToneAnswers;
+    newTones.includes(degree) && (lessonAnswers.get(degree) ?? 0) < degreeWeightRule.newToneAnswers;
   const weights = new Map(
     degrees.map((degree) => [
       degree,

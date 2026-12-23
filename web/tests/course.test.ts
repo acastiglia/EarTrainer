@@ -3,9 +3,9 @@ import {
   ScaleDegree as D,
   SessionHistory,
   coreExercises,
-  coursePassFraction,
+  lessonPassFraction,
   focusExercise,
-  emptyCurriculumProgress,
+  emptyCourseProgress,
   exerciseIdentityOf,
   fixedUtcOffset,
   isPassRuleMet,
@@ -15,30 +15,30 @@ import {
   masteryRule,
   needsReview,
   newDegrees,
-  parseCurriculumProgress,
+  parseCourseProgress,
   recordHistoryProgress,
   recordSessionProgress,
   scaleDegrees,
-  suggestedCourse,
+  suggestedLesson,
 } from "../src/core";
-import type { Attempt, Course, Curriculum, CurriculumProgress, Exercise, PresetNote, ScaleDegree, SessionRecord } from "../src/core";
-import { courseSessionRecord } from "./app/fakes";
+import type { Attempt, Lesson, Course, CourseProgress, Exercise, PresetNote, ScaleDegree, SessionRecord } from "../src/core";
+import { lessonSessionRecord } from "./app/fakes";
 
-const courses = scaleDegrees.courses;
-const doSol = courses[0];
+const lessons = scaleDegrees.lessons;
+const doSol = lessons[0];
 const utc = fixedUtcOffset(0);
-const exerciseOf = (course: Course): Exercise => coreExercises(course)[0];
-const identityOf = (course: Course): string => exerciseIdentityOf(exerciseOf(course));
+const exerciseOf = (lesson: Lesson): Exercise => coreExercises(lesson)[0];
+const identityOf = (lesson: Lesson): string => exerciseIdentityOf(exerciseOf(lesson));
 
 const time = (day: number, hour = 9): string =>
   `2026-12-${String(day).padStart(2, "0")}T${String(hour).padStart(2, "0")}:00:00.000Z`;
 
-/** A session of the course with `count` answers cycling through its notes, the first `wrong` of them wrong. */
-const session = (id: string, course: Course, day: number, count = 15, wrong = 0, hour = 9): SessionRecord =>
-  courseSessionRecord(id, course, time(day, hour), count, wrong);
+/** A session of the lesson with `count` answers cycling through its notes, the first `wrong` of them wrong. */
+const session = (id: string, lesson: Lesson, day: number, count = 15, wrong = 0, hour = 9): SessionRecord =>
+  lessonSessionRecord(id, lesson, time(day, hour), count, wrong);
 
-const mastery = (records: SessionRecord[], course: Course = doSol, offset = utc) =>
-  masteryProgress(exerciseOf(course), new SessionHistory(records), offset);
+const mastery = (records: SessionRecord[], lesson: Lesson = doSol, offset = utc) =>
+  masteryProgress(exerciseOf(lesson), new SessionHistory(records), offset);
 
 const note = (degree: ScaleDegree, octave = 0): PresetNote => ({ degree, octave });
 
@@ -52,11 +52,11 @@ function sessionOf(id: string, day: number, attempts: Attempt[]): SessionRecord 
 
 describe("new degrees", () => {
   it("weights a degree as new only when all of its notes are new", () => {
-    expect(newDegrees(courses[0])).toEqual([D.one, D.five]);
-    expect(newDegrees(courses[1])).toEqual([D.three]);
-    // Upper do is new in course 3, but do is not.
-    expect(courses[2].newTones.map(({ degree }) => degree)).toEqual([D.one]);
-    expect(newDegrees(courses[2])).toEqual([]);
+    expect(newDegrees(lessons[0])).toEqual([D.one, D.five]);
+    expect(newDegrees(lessons[1])).toEqual([D.three]);
+    // Upper do is new in lesson 3, but do is not.
+    expect(lessons[2].newTones.map(({ degree }) => degree)).toEqual([D.one]);
+    expect(newDegrees(lessons[2])).toEqual([]);
   });
 });
 
@@ -103,8 +103,8 @@ describe("mastery", () => {
 
   it("counts calendar days at the learner's offset", () => {
     const records = [
-      courseSessionRecord("a", doSol, "2026-12-01T23:30:00.000Z", 15),
-      courseSessionRecord("b", doSol, "2026-12-02T00:30:00Z", 15),
+      lessonSessionRecord("a", doSol, "2026-12-01T23:30:00.000Z", 15),
+      lessonSessionRecord("b", doSol, "2026-12-02T00:30:00Z", 15),
     ];
     expect(mastery(records).days).toBe(2);
     expect(mastery(records, doSol, fixedUtcOffset(120)).days).toBe(1);
@@ -117,7 +117,7 @@ describe("mastery", () => {
   });
 
   it("adds no day for an unreadable time", () => {
-    const unreadable = courseSessionRecord("x", doSol, "yesterday", 15);
+    const unreadable = lessonSessionRecord("x", doSol, "yesterday", 15);
     expect(mastery([session("a", doSol, 1), unreadable]).days).toBe(1);
   });
 
@@ -157,16 +157,16 @@ describe("mastery", () => {
   });
 
   it("ignores attempts of other exercises", () => {
-    const records = [session("a", courses[1], 1), session("b", courses[1], 2)];
-    expect(mastery(records, courses[1]).isMet).toBe(true);
+    const records = [session("a", lessons[1], 1), session("b", lessons[1], 2)];
+    expect(mastery(records, lessons[1]).isMet).toBe(true);
     expect(mastery(records).attempts).toBe(0);
   });
 });
 
 describe("needs review", () => {
-  const mastered = (course: Course): CurriculumProgress => ({
-    passedCourseIDs: [],
-    masteredExercises: { [identityOf(course)]: time(1) },
+  const mastered = (lesson: Lesson): CourseProgress => ({
+    passedLessonIDs: [],
+    masteredExercises: { [identityOf(lesson)]: time(1) },
   });
 
   it("marks a mastered exercise below 70% over its last twenty attempts", () => {
@@ -186,11 +186,11 @@ describe("needs review", () => {
 
   it("doesn't mark an exercise that isn't mastered", () => {
     const history = new SessionHistory([session("a", doSol, 2, 20, 20)]);
-    expect(needsReview(emptyCurriculumProgress, exerciseOf(doSol), history)).toBe(false);
+    expect(needsReview(emptyCourseProgress, exerciseOf(doSol), history)).toBe(false);
   });
 });
 
-describe("passing a course", () => {
+describe("passing a lesson", () => {
   const tones = makeNoteSet("doMiSol", "Do, Mi, Sol", [note(D.one), note(D.three), note(D.five)])!;
   const exercise = (id: string, context: "cadence" | "drone", difficulty: number, core: boolean): Exercise => ({
     id,
@@ -201,128 +201,128 @@ describe("passing a course", () => {
   });
   const cadence = exercise("cadence", "cadence", 1, true);
   const drone = exercise("drone", "drone", 2, false);
-  const course: Course = { id: "c", title: "C", objective: "", tones, newTones: [], exercises: [cadence, drone], pass: { points: 3 } };
-  const progressWith = (...exercises: Exercise[]): CurriculumProgress => ({
-    passedCourseIDs: [],
+  const lesson: Lesson = { id: "c", title: "C", objective: "", tones, newTones: [], exercises: [cadence, drone], pass: { points: 3 } };
+  const progressWith = (...exercises: Exercise[]): CourseProgress => ({
+    passedLessonIDs: [],
     masteredExercises: Object.fromEntries(exercises.map((mastered) => [exerciseIdentityOf(mastered), time(1)])),
   });
 
   it("needs every core exercise mastered and enough points", () => {
-    expect(isPassRuleMet(progressWith(cadence, drone), course)).toBe(true);
-    expect(isPassRuleMet(progressWith(cadence), course)).toBe(false);
-    expect(isPassRuleMet(progressWith(drone), { ...course, pass: { points: 2 } })).toBe(false);
-    expect(isPassRuleMet(progressWith(cadence), { ...course, pass: { points: 1 } })).toBe(true);
+    expect(isPassRuleMet(progressWith(cadence, drone), lesson)).toBe(true);
+    expect(isPassRuleMet(progressWith(cadence), lesson)).toBe(false);
+    expect(isPassRuleMet(progressWith(drone), { ...lesson, pass: { points: 2 } })).toBe(false);
+    expect(isPassRuleMet(progressWith(cadence), { ...lesson, pass: { points: 1 } })).toBe(true);
   });
 
-  it("suggests the first course not yet passed", () => {
-    expect(suggestedCourse(emptyCurriculumProgress, scaleDegrees)).toBe(courses[0]);
-    expect(suggestedCourse({ passedCourseIDs: ["scaleDegrees.1", "scaleDegrees.3"], masteredExercises: {} }, scaleDegrees)).toBe(courses[1]);
-    expect(suggestedCourse({ passedCourseIDs: courses.map(({ id }) => id), masteredExercises: {} }, scaleDegrees)).toBeUndefined();
+  it("suggests the first lesson not yet passed", () => {
+    expect(suggestedLesson(emptyCourseProgress, scaleDegrees)).toBe(lessons[0]);
+    expect(suggestedLesson({ passedLessonIDs: ["scaleDegrees.1", "scaleDegrees.3"], masteredExercises: {} }, scaleDegrees)).toBe(lessons[1]);
+    expect(suggestedLesson({ passedLessonIDs: lessons.map(({ id }) => id), masteredExercises: {} }, scaleDegrees)).toBeUndefined();
   });
 });
 
 describe("recording a session's progress", () => {
-  const record = (progress: CurriculumProgress, records: SessionRecord[], curriculum: Curriculum = scaleDegrees) =>
-    recordSessionProgress(progress, curriculum, records.at(-1)!, new SessionHistory(records), utc);
-  const passing = (course: Course): SessionRecord[] => [session(`${course.id}-a`, course, 1, 60), session(`${course.id}-b`, course, 2)];
+  const record = (progress: CourseProgress, records: SessionRecord[], course: Course = scaleDegrees) =>
+    recordSessionProgress(progress, course, records.at(-1)!, new SessionHistory(records), utc);
+  const passing = (lesson: Lesson): SessionRecord[] => [session(`${lesson.id}-a`, lesson, 1, 60), session(`${lesson.id}-b`, lesson, 2)];
 
-  it("masters the exercise at the session's end and passes its course", () => {
-    const { progress, passedCourses } = record(emptyCurriculumProgress, passing(doSol));
-    expect(passedCourses).toEqual([doSol]);
-    expect(progress).toEqual({ passedCourseIDs: [doSol.id], masteredExercises: { [identityOf(doSol)]: time(2) } });
+  it("masters the exercise at the session's end and passes its lesson", () => {
+    const { progress, passedLessons } = record(emptyCourseProgress, passing(doSol));
+    expect(passedLessons).toEqual([doSol]);
+    expect(progress).toEqual({ passedLessonIDs: [doSol.id], masteredExercises: { [identityOf(doSol)]: time(2) } });
   });
 
   it("passes nothing while mastery isn't met", () => {
-    const { progress, passedCourses } = record(emptyCurriculumProgress, [session("a", doSol, 1, 30)]);
-    expect(passedCourses).toEqual([]);
-    expect(progress).toEqual(emptyCurriculumProgress);
+    const { progress, passedLessons } = record(emptyCourseProgress, [session("a", doSol, 1, 30)]);
+    expect(passedLessons).toEqual([]);
+    expect(progress).toEqual(emptyCourseProgress);
   });
 
-  it("masters the exercises with tones it includes and no higher difficulty, passing their courses", () => {
-    const { progress, passedCourses } = record(emptyCurriculumProgress, passing(courses[5]));
-    expect(passedCourses).toEqual(courses.slice(0, 6));
-    expect(Object.keys(progress.masteredExercises)).toEqual(courses.slice(0, 6).map(identityOf));
+  it("masters the exercises with tones it includes and no higher difficulty, passing their lessons", () => {
+    const { progress, passedLessons } = record(emptyCourseProgress, passing(lessons[5]));
+    expect(passedLessons).toEqual(lessons.slice(0, 6));
+    expect(Object.keys(progress.masteredExercises)).toEqual(lessons.slice(0, 6).map(identityOf));
   });
 
   it("doesn't master an included exercise of higher difficulty", () => {
     const tones = makeNoteSet("t", "T", [note(D.one), note(D.five)])!;
     const params = { tones, context: "cadence", length: 1, cadenceFrequency: "every", range: "oneOctave" } as const;
-    const easy: Course = { ...doSol, id: "easy", exercises: [{ ...exerciseOf(doSol), difficulty: 1 }] };
-    const hard: Course = { ...doSol, id: "hard", tones, exercises: [{ id: "x", type: "dictation", params, difficulty: 2, core: true }] };
-    const curriculum = { ...scaleDegrees, courses: [hard, courses[1]], units: [] };
-    expect(record(emptyCurriculumProgress, passing(courses[1]), curriculum).passedCourses).toEqual([courses[1]]);
-    expect(record(emptyCurriculumProgress, passing(courses[1]), { ...curriculum, courses: [easy, courses[1]] }).passedCourses).toEqual([
+    const easy: Lesson = { ...doSol, id: "easy", exercises: [{ ...exerciseOf(doSol), difficulty: 1 }] };
+    const hard: Lesson = { ...doSol, id: "hard", tones, exercises: [{ id: "x", type: "dictation", params, difficulty: 2, core: true }] };
+    const course = { ...scaleDegrees, lessons: [hard, lessons[1]], units: [] };
+    expect(record(emptyCourseProgress, passing(lessons[1]), course).passedLessons).toEqual([lessons[1]]);
+    expect(record(emptyCourseProgress, passing(lessons[1]), { ...course, lessons: [easy, lessons[1]] }).passedLessons).toEqual([
       easy,
-      courses[1],
+      lessons[1],
     ]);
   });
 
   it("doesn't master an exercise with other parameters, such as a drone", () => {
-    const { passedCourses } = record(emptyCurriculumProgress, passing(courses[11]));
-    expect(passedCourses).toEqual([courses[0], courses[1], courses[11]]);
+    const { passedLessons } = record(emptyCourseProgress, passing(lessons[11]));
+    expect(passedLessons).toEqual([lessons[0], lessons[1], lessons[11]]);
   });
 
   it("checks only the exercises practised in the session", () => {
-    const records = [...passing(doSol), session("other", courses[1], 3, 3)];
-    expect(record(emptyCurriculumProgress, records).passedCourses).toEqual([]);
+    const records = [...passing(doSol), session("other", lessons[1], 3, 3)];
+    expect(record(emptyCourseProgress, records).passedLessons).toEqual([]);
   });
 
-  it("keeps mastered exercises and passed courses, once each", () => {
-    const earlier = { passedCourseIDs: [doSol.id], masteredExercises: { [identityOf(doSol)]: time(1) } };
+  it("keeps mastered exercises and passed lessons, once each", () => {
+    const earlier = { passedLessonIDs: [doSol.id], masteredExercises: { [identityOf(doSol)]: time(1) } };
     const weak = [session("a", doSol, 1, 15, 15), session("b", doSol, 2, 15, 15)];
-    expect(record(earlier, weak)).toEqual({ progress: earlier, passedCourses: [], masteredExercises: [] });
-    const { progress } = record(earlier, passing(courses[1]));
+    expect(record(earlier, weak)).toEqual({ progress: earlier, passedLessons: [], masteredExercises: [] });
+    const { progress } = record(earlier, passing(lessons[1]));
     expect(progress).toEqual({
-      passedCourseIDs: [doSol.id, courses[1].id],
-      masteredExercises: { [identityOf(doSol)]: time(1), [identityOf(courses[1])]: time(2) },
+      passedLessonIDs: [doSol.id, lessons[1].id],
+      masteredExercises: { [identityOf(doSol)]: time(1), [identityOf(lessons[1])]: time(2) },
     });
   });
 
-  it("passes a course whose rule an earlier mastery already meets", () => {
-    const earlier = { passedCourseIDs: [], masteredExercises: { [identityOf(doSol)]: time(1) } };
-    expect(record(earlier, [session("a", courses[1], 1, 1)]).passedCourses).toEqual([doSol]);
+  it("passes a lesson whose rule an earlier mastery already meets", () => {
+    const earlier = { passedLessonIDs: [], masteredExercises: { [identityOf(doSol)]: time(1) } };
+    expect(record(earlier, [session("a", lessons[1], 1, 1)]).passedLessons).toEqual([doSol]);
   });
 
   it("parses stored progress", () => {
-    const progress = { passedCourseIDs: ["scaleDegrees.2"], masteredExercises: { a: time(1) } };
-    expect(parseCurriculumProgress(JSON.parse(JSON.stringify(progress)))).toEqual(progress);
-    expect(parseCurriculumProgress(null)).toBeUndefined();
-    expect(parseCurriculumProgress({ passedCourseIDs: [], masteredExercises: [] })).toBeUndefined();
+    const progress = { passedLessonIDs: ["scaleDegrees.2"], masteredExercises: { a: time(1) } };
+    expect(parseCourseProgress(JSON.parse(JSON.stringify(progress)))).toEqual(progress);
+    expect(parseCourseProgress(null)).toBeUndefined();
+    expect(parseCourseProgress({ passedLessonIDs: [], masteredExercises: [] })).toBeUndefined();
   });
 });
 
 describe("checking the whole history", () => {
-  const check = (progress: CurriculumProgress, records: SessionRecord[]) =>
+  const check = (progress: CourseProgress, records: SessionRecord[]) =>
     recordHistoryProgress(progress, scaleDegrees, new SessionHistory(records), utc);
   const passing = [session("a", doSol, 1, 60), session("b", doSol, 2)];
 
-  it("masters every exercise that meets the rule, at the end of its latest session, and passes its course", () => {
-    const { progress, passedCourses, masteredExercises } = check(emptyCurriculumProgress, [...passing, session("other", courses[1], 3, 3)]);
-    expect(passedCourses).toEqual([doSol]);
+  it("masters every exercise that meets the rule, at the end of its latest session, and passes its lesson", () => {
+    const { progress, passedLessons, masteredExercises } = check(emptyCourseProgress, [...passing, session("other", lessons[1], 3, 3)]);
+    expect(passedLessons).toEqual([doSol]);
     expect(masteredExercises).toEqual([exerciseOf(doSol)]);
-    expect(progress).toEqual({ passedCourseIDs: [doSol.id], masteredExercises: { [identityOf(doSol)]: time(2) } });
+    expect(progress).toEqual({ passedLessonIDs: [doSol.id], masteredExercises: { [identityOf(doSol)]: time(2) } });
   });
 
   it("masters included exercises too, when the exercise that includes them was last practised", () => {
-    const { progress } = check(emptyCurriculumProgress, [
+    const { progress } = check(emptyCourseProgress, [
       session("early", doSol, 1, 3),
-      session("a", courses[1], 2, 60),
-      session("b", courses[1], 3),
+      session("a", lessons[1], 2, 60),
+      session("b", lessons[1], 3),
     ]);
     expect(progress).toEqual({
-      passedCourseIDs: [doSol.id, courses[1].id],
-      masteredExercises: { [identityOf(doSol)]: time(3), [identityOf(courses[1])]: time(3) },
+      passedLessonIDs: [doSol.id, lessons[1].id],
+      masteredExercises: { [identityOf(doSol)]: time(3), [identityOf(lessons[1])]: time(3) },
     });
   });
 
   it("changes nothing when the history doesn't meet the rule", () => {
     for (const records of [[], [session("a", doSol, 1, 60)], [session("a", doSol, 1), session("b", doSol, 2, 15, 8)]]) {
-      expect(check(emptyCurriculumProgress, records)).toEqual({ progress: emptyCurriculumProgress, passedCourses: [], masteredExercises: [] });
+      expect(check(emptyCourseProgress, records)).toEqual({ progress: emptyCourseProgress, passedLessons: [], masteredExercises: [] });
     }
   });
 
   it("keeps earlier mastery and its time, whatever the history", () => {
-    const earlier = { passedCourseIDs: [doSol.id], masteredExercises: { [identityOf(doSol)]: time(1) } };
+    const earlier = { passedLessonIDs: [doSol.id], masteredExercises: { [identityOf(doSol)]: time(1) } };
     const weak = [session("a", doSol, 1, 15, 15), session("b", doSol, 2, 15, 15)];
     for (const records of [[], weak, passing]) expect(check(earlier, records).progress).toEqual(earlier);
   });
@@ -351,34 +351,34 @@ describe("mastery fraction", () => {
   });
 });
 
-describe("course pass fraction", () => {
-  const course = scaleDegrees.courses[4];
-  const [core, , melody] = course.exercises;
-  const progressWith = (...exercises: Exercise[]): CurriculumProgress => ({
-    passedCourseIDs: [],
+describe("lesson pass fraction", () => {
+  const lesson = scaleDegrees.lessons[4];
+  const [core, , melody] = lesson.exercises;
+  const progressWith = (...exercises: Exercise[]): CourseProgress => ({
+    passedLessonIDs: [],
     masteredExercises: Object.fromEntries(exercises.map((mastered) => [exerciseIdentityOf(mastered), time(1)])),
   });
   const half = () => 0.5;
 
   it("is 0 with nothing practised", () => {
-    expect(coursePassFraction(emptyCurriculumProgress, course, () => 0)).toBe(0);
+    expect(lessonPassFraction(emptyCourseProgress, lesson, () => 0)).toBe(0);
   });
 
-  it("is 1 for a passed course", () => {
-    expect(coursePassFraction({ passedCourseIDs: [course.id], masteredExercises: {} }, course, () => 0)).toBe(1);
+  it("is 1 for a passed lesson", () => {
+    expect(lessonPassFraction({ passedLessonIDs: [lesson.id], masteredExercises: {} }, lesson, () => 0)).toBe(1);
   });
 
   it("counts part of the focus exercise's points", () => {
-    expect(focusExercise(emptyCurriculumProgress, course)).toBe(core);
-    expect(coursePassFraction(emptyCurriculumProgress, course, half)).toBeCloseTo((0.5 * core.difficulty) / course.pass.points);
+    expect(focusExercise(emptyCourseProgress, lesson)).toBe(core);
+    expect(lessonPassFraction(emptyCourseProgress, lesson, half)).toBeCloseTo((0.5 * core.difficulty) / lesson.pass.points);
   });
 
   it("waits on the core exercise even with a melody's points mastered", () => {
-    expect(melody.difficulty).toBeGreaterThanOrEqual(course.pass.points);
-    expect(coursePassFraction(progressWith(melody), course, half)).toBe(0.5);
+    expect(melody.difficulty).toBeGreaterThanOrEqual(lesson.pass.points);
+    expect(lessonPassFraction(progressWith(melody), lesson, half)).toBe(0.5);
   });
 
-  it("never looks full while the course isn't passed", () => {
-    expect(coursePassFraction(progressWith(core, melody), course, half)).toBe(0.95);
+  it("never looks full while the lesson isn't passed", () => {
+    expect(lessonPassFraction(progressWith(core, melody), lesson, half)).toBe(0.95);
   });
 });

@@ -31,8 +31,8 @@ export function activeExercise<Params>(type: ExerciseType<Params>, params: Param
   };
 }
 
-/** A course's exercise, at the difficulty the course gives it. */
-export function courseActiveExercise(exercise: Exercise): ActiveExercise {
+/** A lesson's exercise, at the difficulty the lesson gives it. */
+export function lessonActiveExercise(exercise: Exercise): ActiveExercise {
   switch (exercise.type) {
     case "dictation":
       return { ...activeExercise(dictation, exercise.params), difficulty: exercise.difficulty };

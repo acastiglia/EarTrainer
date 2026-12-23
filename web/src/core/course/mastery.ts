@@ -4,8 +4,8 @@ import { attemptCorrect } from "../sessionRecord";
 import type { Attempt } from "../sessionRecord";
 import { calendarDay, meetsPercent, weakestDegree } from "../unlockRule";
 import type { DegreeResult, UtcOffset } from "../unlockRule";
-import { exerciseDegrees, exerciseIdentityOf } from "./course";
-import type { Exercise } from "./course";
+import { exerciseDegrees, exerciseIdentityOf } from "./lesson";
+import type { Exercise } from "./lesson";
 
 /** When an exercise counts as mastered, judged over the learner's latest attempts of it. */
 export interface MasteryRule {
@@ -35,7 +35,7 @@ export const masteryRule: MasteryRule = {
   reviewPercent: 70,
 };
 
-/** How an exercise stands against the mastery rule, for the course card. */
+/** How an exercise stands against the mastery rule, for the lesson card. */
 export interface MasteryProgress {
   /** Attempts in the window. */
   attempts: number;

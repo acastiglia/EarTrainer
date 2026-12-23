@@ -10,9 +10,9 @@ Planned answers by singing or playing into a microphone, and by MIDI, fit this c
 
 ## Where things stand
 
-- **The web app is the main line.** It has everything the native app has, plus the Path and courses, session history and summaries, practice options, the key arpeggio, melodic dictation and, soon, weighted practice. It is about 6,000 lines of TypeScript.
+- **The web app is the main line.** It has everything the native app has, plus the Path and lessons, session history and summaries, practice options, the key arpeggio, melodic dictation and, soon, weighted practice. It is about 6,000 lines of TypeScript.
 - **The native app has fallen behind.** It has the practice screen, custom note sets, the Progress screen and four settings (see `status.md`). It is about 5,500 lines of Swift, of which 2,600 are core tests. It builds in CI but has never run on a device.
-- **Keeping them in step is real work.** `fixtures/` (11 files) is written by the Swift tests and read by the web tests, and `CLAUDE.md` asks that the two cores behave identically. The curriculum work is already a web-only exception, because porting each step twice would slow it down. Each new feature widens the gap.
+- **Keeping them in step is real work.** `fixtures/` (11 files) is written by the Swift tests and read by the web tests, and `CLAUDE.md` asks that the two cores behave identically. The course work is already a web-only exception, because porting each step twice would slow it down. Each new feature widens the gap.
 - **SwiftUI reaches only Apple devices.** There is no Windows, Linux or Android version, and none is possible without another codebase.
 - **The web version proposal** planned an installable, offline web app from the start. Its PWA step was never done and is still listed in `status.md`.
 

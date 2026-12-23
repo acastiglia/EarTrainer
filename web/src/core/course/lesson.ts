@@ -6,23 +6,23 @@ import type { NoteSet } from "../noteSet";
 import type { ScaleDegree } from "../scaleDegree";
 
 interface ExerciseOf<Type extends ExerciseTypeID, Params> {
-  /** Unique within its course. */
+  /** Unique within its lesson. */
   readonly id: string;
   readonly type: Type;
   readonly params: Params;
   /** 1 (easiest) to 5. */
   readonly difficulty: number;
-  /** A course can't be passed until its core exercises are mastered. */
+  /** A lesson can't be passed until its core exercises are mastered. */
   readonly core: boolean;
 }
 
 /**
- * An exercise type with its parameters and a difficulty, as used in a course. One type for now; another joins as
+ * An exercise type with its parameters and a difficulty, as used in a lesson. One type for now; another joins as
  * `| ExerciseOf<"sing", SingParams>`, with a case in each switch below.
  */
 export type Exercise = ExerciseOf<"dictation", DictationParams>;
 
-/** The exercise type's identity of the exercise's parameters, shared by every course and free practice. */
+/** The exercise type's identity of the exercise's parameters, shared by every lesson and free practice. */
 export function exerciseIdentityOf(exercise: Exercise): string {
   switch (exercise.type) {
     case "dictation":
@@ -38,7 +38,7 @@ export function exerciseDegrees(exercise: Exercise): readonly ScaleDegree[] {
   }
 }
 
-/** The exercise type's starting difficulty for the exercise's parameters, which a course may override. */
+/** The exercise type's starting difficulty for the exercise's parameters, which a lesson may override. */
 export function exerciseDefaultDifficulty(exercise: Exercise): number {
   switch (exercise.type) {
     case "dictation":
@@ -100,13 +100,13 @@ export function melodyExercise(tones: NoteSet, length: number, options: MelodyEx
 }
 
 /**
- * The degrees first met in `course`: those of its new tones that it has in no other octave. Upper do is a new tone of
- * a course that already has do, but not a new degree, so it doesn't make do weigh more.
+ * The degrees first met in `lesson`: those of its new tones that it has in no other octave. Upper do is a new tone of
+ * a lesson that already has do, but not a new degree, so it doesn't make do weigh more.
  */
-export function newDegrees(course: Course): ScaleDegree[] {
-  const isNew = (note: PresetNote) => course.newTones.some(({ degree, octave }) => degree === note.degree && octave === note.octave);
-  const degrees = course.newTones.map(({ degree }) => degree);
-  return [...new Set(degrees)].filter((degree) => course.tones.notes.filter((note) => note.degree === degree).every(isNew));
+export function newDegrees(lesson: Lesson): ScaleDegree[] {
+  const isNew = (note: PresetNote) => lesson.newTones.some(({ degree, octave }) => degree === note.degree && octave === note.octave);
+  const degrees = lesson.newTones.map(({ degree }) => degree);
+  return [...new Set(degrees)].filter((degree) => lesson.tones.notes.filter((note) => note.degree === degree).every(isNew));
 }
 
 export interface PassRule {
@@ -115,28 +115,28 @@ export interface PassRule {
 }
 
 /** A learning objective, the tones it works with, the exercises that serve it and how it is passed. */
-export interface Course {
+export interface Lesson {
   readonly id: string;
   readonly title: string;
-  /** One sentence for the course card. */
+  /** One sentence for the lesson card. */
   readonly objective: string;
-  /** The tones the course works with. */
+  /** The tones the lesson works with. */
   readonly tones: NoteSet;
-  /** The tones first met in this course, in pitch order. */
+  /** The tones first met in this lesson, in pitch order. */
   readonly newTones: readonly PresetNote[];
   readonly exercises: readonly Exercise[];
   readonly pass: PassRule;
-  /** Items in a row from one exercise; the curriculum's if unset. */
+  /** Items in a row from one exercise; the course's if unset. */
   readonly blockLength?: number;
 }
 
-/** A heading that groups courses, for display only. */
-export interface CurriculumUnit {
+/** A heading that groups lessons, for display only. */
+export interface CourseUnit {
   readonly title: string;
-  readonly courseIDs: readonly string[];
+  readonly lessonIDs: readonly string[];
 }
 
-/** How the planner weighs an exercise of a course by the learner's standing on it. */
+/** How the planner weighs an exercise of a lesson by the learner's standing on it. */
 export type ExerciseStatus = "frontier" | "stretch" | "tooHard" | "needsReview" | "masteredStale" | "masteredRecent";
 
 /** A teaching method's planner defaults. */
@@ -149,7 +149,7 @@ export interface PlannerSettings {
   readonly maxDegreeWeightRatio: number;
 }
 
-/** The curriculum proposal's starting values, to evaluate in testing. */
+/** The course proposal's starting values, to evaluate in testing. */
 export const defaultPlannerSettings: PlannerSettings = {
   blockLength: 5,
   statusWeights: { frontier: 4, stretch: 1, tooHard: 0, needsReview: 2, masteredStale: 1, masteredRecent: 0.5 },
@@ -158,21 +158,21 @@ export const defaultPlannerSettings: PlannerSettings = {
   maxDegreeWeightRatio: 3,
 };
 
-/** An ordered list of courses, grouped into units, with a teaching method's planner settings. */
-export interface Curriculum {
+/** An ordered list of lessons, grouped into units, with a teaching method's planner settings. */
+export interface Course {
   readonly id: string;
   readonly title: string;
   /** What the method is and who it suits. */
   readonly description: string;
-  readonly units: readonly CurriculumUnit[];
-  readonly courses: readonly Course[];
+  readonly units: readonly CourseUnit[];
+  readonly lessons: readonly Lesson[];
   readonly planner: PlannerSettings;
 }
 
-export function courseInCurriculum(curriculum: Curriculum, id: string): Course | undefined {
-  return curriculum.courses.find((course) => course.id === id);
+export function lessonInCourse(course: Course, id: string): Lesson | undefined {
+  return course.lessons.find((lesson) => lesson.id === id);
 }
 
-export function coreExercises(course: Course): Exercise[] {
-  return course.exercises.filter(({ core }) => core);
+export function coreExercises(lesson: Lesson): Exercise[] {
+  return lesson.exercises.filter(({ core }) => core);
 }

@@ -134,7 +134,7 @@ export function degreeFactors(model: MelodyModel, targets: ReadonlyMap<ScaleDegr
   return factors;
 }
 
-/** Fitted factors by model and targets: a course asks the same few, and fitting takes 60 passes over the model. */
+/** Fitted factors by model and targets: a lesson asks the same few, and fitting takes 60 passes over the model. */
 const fittedFactors = new Map<string, number[]>();
 const fittedFactorsLimit = 64;
 
