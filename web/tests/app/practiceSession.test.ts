@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ScaleDegree as D } from "../../src/core";
-import type { ContextChoice, Course, Exercise, DictationParams, KeyContext, NoteEvent, RepeatedNotes, ScaleDegree } from "../../src/core";
+import type { ContextChoice, Lesson, Exercise, DictationParams, KeyContext, NoteEvent, RepeatedNotes, ScaleDegree } from "../../src/core";
 import {
   arpeggioEvents,
   arpeggioPromptEvents,
@@ -13,7 +13,6 @@ import {
   parseSessionRecord,
   expectedPitches,
   fixedUtcOffset,
-  classicLevels,
   coreExercises,
   exerciseIdentityOf,
   makeNoteSet,
@@ -29,7 +28,7 @@ import {
 import { AppModel } from "../../src/app/appModel";
 import { changeEvent } from "../../src/app/contracts";
 import { PracticeSession, autoAdvancePause, lastNotePause, playAlongPause, systemTimers } from "../../src/app/practiceSession";
-import { FakePlayer, FakeStorage, classicStorage, courseSessionRecord, passingSessions } from "./fakes";
+import { FakePlayer, FakeStorage, lessonSessionRecord, passingSessions } from "./fakes";
 
 function makeSession() {
   const player = new FakePlayer();
@@ -1042,8 +1041,8 @@ describe("dictation in free practice", () => {
     expect(model.sessionHistory.records.map(({ exercise }) => exercise.split("|")[2])).toEqual(["len3", "len4"]);
   });
 
-  it("asks the course's exercises on the path, whatever the notes per question", async () => {
-    const model = new AppModel(classicStorage(), new FakePlayer());
+  it("asks the lesson's exercises on the path, whatever the notes per question", async () => {
+    const model = new AppModel(new FakeStorage(), new FakePlayer());
     model.updateSettings({ notesPerQuestion: 4 });
     model.setPracticeMode("path");
     const session = new PracticeSession(model, seededRandomSource(7n), systemTimers);
@@ -1084,14 +1083,14 @@ describe("dictation in free practice", () => {
   });
 });
 
-describe("path courses", () => {
-  const levels = classicLevels.courses;
+describe("path lessons", () => {
+  const levels = scaleDegrees.lessons;
   const fa = levels[5];
   const drone = levels[12];
 
   function makeLevelSession(level = fa) {
-    const model = new AppModel(classicStorage(), new FakePlayer(), fixedUtcOffset(0));
-    model.selectCourse(level.id);
+    const model = new AppModel(new FakeStorage(), new FakePlayer(), fixedUtcOffset(0));
+    model.selectLesson(level.id);
     const now = Date.parse("2026-12-19T12:00:00.000Z");
     const session = new PracticeSession(model, seededRandomSource(7n), systemTimers, () => now);
     return { model, session, player: model.player as FakePlayer };
@@ -1113,7 +1112,7 @@ describe("path courses", () => {
       degrees.add(degreeAsked(session));
       session.next();
     }
-    expect(session.course).toBe(fa);
+    expect(session.lesson).toBe(fa);
     expect([...degrees].sort((a, b) => a - b)).toEqual([...fa.tones.degrees]);
   });
 
@@ -1161,7 +1160,7 @@ describe("path courses", () => {
     }
   });
 
-  it("records the course, its curriculum, its notes and its exercise", async () => {
+  it("records the lesson, its course, its notes and its exercise", async () => {
     const { model, session } = makeLevelSession(drone);
     await session.start();
     await answerAll(session, 2);
@@ -1170,8 +1169,8 @@ describe("path courses", () => {
     expect(record.exercise).toBe(exerciseIdentityOf(coreExercises(drone)[0]));
     expect(record.attempts[0].difficulty).toBe(coreExercises(drone)[0].difficulty);
     expect(record.settings).toMatchObject({
-      course: drone.id,
-      curriculum: "classic",
+      lesson: drone.id,
+      course: "scaleDegrees",
       noteSet: { id: drone.id, title: drone.tones.title, notes: drone.tones.notes },
       context: "drone",
       cadenceFrequency: "every",
@@ -1189,9 +1188,9 @@ describe("path courses", () => {
     await session.start();
     await answerAll(session, 10);
     expect(session.isFinished).toBe(true);
-    expect(session.passedCourses).toEqual([levels[0]]);
-    expect(model.curriculumProgress.passedCourseIDs).toEqual([levels[0].id]);
-    expect(model.selectedCourse).toBe(levels[1]);
+    expect(session.passedLessons).toEqual([levels[0]]);
+    expect(model.courseProgress.passedLessonIDs).toEqual([levels[0].id]);
+    expect(model.selectedLesson).toBe(levels[1]);
   });
 
   it("passes nothing for a session that doesn't meet the rule", async () => {
@@ -1199,8 +1198,8 @@ describe("path courses", () => {
     model.updateSettings({ questionCount: 10 });
     await session.start();
     await answerAll(session, 10);
-    expect(session.passedCourses).toEqual([]);
-    expect(model.curriculumProgress.passedCourseIDs).toEqual([]);
+    expect(session.passedLessons).toEqual([]);
+    expect(model.courseProgress.passedLessonIDs).toEqual([]);
   });
 
   it("passes a level with the same notes in free practice", async () => {
@@ -1213,10 +1212,10 @@ describe("path courses", () => {
     model.updateSettings({ noteSetID: "doMiSol", questionCount: 10 });
     await session.start();
     await answerAll(session, 10);
-    expect(session.course).toBeUndefined();
+    expect(session.lesson).toBeUndefined();
     expect(session.sessionRecord!.settings).not.toHaveProperty("level");
-    expect(session.passedCourses).toEqual([levels[0], doMiSol]);
-    expect(model.curriculumProgress.passedCourseIDs).toEqual([levels[0].id, doMiSol.id]);
+    expect(session.passedLessons).toEqual([levels[0], doMiSol]);
+    expect(model.courseProgress.passedLessonIDs).toEqual([levels[0].id, doMiSol.id]);
   });
 
   it("forgets the passed levels when the next session starts", async () => {
@@ -1229,23 +1228,23 @@ describe("path courses", () => {
     await answerAll(session, 10);
     session.reset();
     await session.start();
-    expect(session.passedCourses).toEqual([]);
-    expect(session.course).toBe(levels[1]);
+    expect(session.passedLessons).toEqual([]);
+    expect(session.lesson).toBe(levels[1]);
   });
 });
 
 describe("planned blocks and degree weights", () => {
-  const levels = classicLevels.courses;
+  const levels = scaleDegrees.lessons;
   const now = Date.parse("2026-12-20T12:00:00.000Z");
 
-  /** An app model whose path practises `course`, which needn't belong to the curriculum. */
-  class CourseModel extends AppModel {
-    constructor(private readonly course: Course) {
+  /** An app model whose path practises `lesson`, which needn't belong to the course. */
+  class LessonModel extends AppModel {
+    constructor(private readonly lesson: Lesson) {
       super(new FakeStorage(), new FakePlayer(), fixedUtcOffset(0));
     }
 
-    override get selectedCourse(): Course {
-      return this.course;
+    override get selectedLesson(): Lesson {
+      return this.lesson;
     }
   }
 
@@ -1256,13 +1255,16 @@ describe("planned blocks and degree weights", () => {
 
   const cadence = identifyExercise("cadence", 1, "cadence", true);
   const drone = identifyExercise("drone", 2, "drone", false);
-  const twoExerciseCourse: Course = {
+  const twoExerciseLesson: Lesson = {
     ...levels[1],
     id: "mixed",
     exercises: [cadence, drone],
     pass: { points: 1 },
     blockLength: 3,
   };
+
+  /** Lesson 2 with its core exercise alone, one note after a cadence. */
+  const oneNoteLesson: Lesson = { ...levels[1], exercises: coreExercises(levels[1]) };
 
   function pathSession(model: AppModel, seed = 7n) {
     model.setPracticeMode("path");
@@ -1273,7 +1275,7 @@ describe("planned blocks and degree weights", () => {
   function unansweredItems(session: PracticeSession, count: number) {
     return Array.from({ length: count }, (_, index) => {
       if (index > 0) session.next();
-      return { key: session.item.key, expected: session.item.expected, exercise: session.courseExercise?.id, isStretch: session.isStretch };
+      return { key: session.item.key, expected: session.item.expected, exercise: session.lessonExercise?.id, isStretch: session.isStretch };
     });
   }
 
@@ -1281,8 +1283,8 @@ describe("planned blocks and degree weights", () => {
     return items.filter(({ expected }) => expected[0].degree === degree).length / items.length;
   }
 
-  it("asks a block of one of the course's exercises in one key, then a block in a new key", async () => {
-    const model = new CourseModel(twoExerciseCourse);
+  it("asks a block of one of the lesson's exercises in one key, then a block in a new key", async () => {
+    const model = new LessonModel(twoExerciseLesson);
     model.updateSettings({ questionCount: null });
     const session = pathSession(model);
     await session.start();
@@ -1297,7 +1299,7 @@ describe("planned blocks and degree weights", () => {
   });
 
   it("marks the items of a stretch exercise", async () => {
-    const model = new CourseModel(twoExerciseCourse);
+    const model = new LessonModel(twoExerciseLesson);
     model.updateSettings({ questionCount: null });
     const session = pathSession(model);
     await session.start();
@@ -1307,13 +1309,13 @@ describe("planned blocks and degree weights", () => {
   });
 
   it("records each attempt with its exercise's identity, type and difficulty, in one session", async () => {
-    const model = new CourseModel(twoExerciseCourse);
+    const model = new LessonModel(twoExerciseLesson);
     model.updateSettings({ questionCount: 6 });
     const session = pathSession(model);
     await session.start();
     const asked: (string | undefined)[] = [];
     for (let index = 0; index < 6; index++) {
-      asked.push(session.courseExercise?.id);
+      asked.push(session.lessonExercise?.id);
       session.answer(targetOf(session));
       session.next();
     }
@@ -1327,10 +1329,9 @@ describe("planned blocks and degree weights", () => {
     expect(model.sessionHistory.records).toEqual([record]);
   });
 
-  it("asks a Classic levels course's core exercise, never as a stretch, in blocks of the curriculum's length", async () => {
-    const model = new AppModel(classicStorage(), new FakePlayer(), fixedUtcOffset(0));
+  it("asks a one-exercise lesson's exercise, never as a stretch, in blocks of the course's length", async () => {
+    const model = new LessonModel(oneNoteLesson);
     model.updateSettings({ questionCount: null });
-    model.selectCourse(levels[1].id);
     const session = pathSession(model);
     await session.start();
     const items = unansweredItems(session, 15);
@@ -1338,14 +1339,12 @@ describe("planned blocks and degree weights", () => {
     for (let start = 0; start < 15; start += 5) expect(new Set(items.slice(start, start + 5).map(({ key }) => key)).size).toBe(1);
   });
 
-  it("asks a one-exercise course exactly as free practice of the same notes when no degree is weighted", async () => {
-    const course = levels[1];
+  it("asks a one-exercise lesson exactly as free practice of the same notes when no degree is weighted", async () => {
     const withHistory = (): AppModel => {
-      const model = new AppModel(classicStorage(), new FakePlayer(), fixedUtcOffset(0));
-      model.recordSession(courseSessionRecord("a", course, "2026-12-19T09:00:00.000Z", 30));
-      model.recordSession(courseSessionRecord("b", course, "2026-12-19T10:00:00.000Z", 30));
+      const model = new LessonModel(oneNoteLesson);
+      model.recordSession(lessonSessionRecord("a", oneNoteLesson, "2026-12-19T09:00:00.000Z", 30));
+      model.recordSession(lessonSessionRecord("b", oneNoteLesson, "2026-12-19T10:00:00.000Z", 30));
       model.updateSettings({ questionCount: null, noteSetID: "doMiSol" });
-      model.selectCourse(course.id);
       return model;
     };
     const path = pathSession(withHistory(), 42n);
@@ -1358,19 +1357,16 @@ describe("planned blocks and degree weights", () => {
     expect(strip(unansweredItems(path, 40))).toEqual(strip(unansweredItems(free, 40)));
   });
 
-  it("asks a course's new tone twice as often until it has 20 answers", async () => {
-    const course = levels[1];
-    const fresh = new AppModel(classicStorage(), new FakePlayer(), fixedUtcOffset(0));
+  it("asks a lesson's new tone twice as often until it has 20 answers", async () => {
+    const fresh = new LessonModel(oneNoteLesson);
     fresh.updateSettings({ questionCount: null, repeatedNotes: "anyTime" });
-    fresh.selectCourse(course.id);
     const freshSession = pathSession(fresh, 3n);
     await freshSession.start();
     expect(Math.abs(shareOf(D.three, unansweredItems(freshSession, 3_000)) - 0.5)).toBeLessThan(0.03);
 
-    const practised = new AppModel(classicStorage(), new FakePlayer(), fixedUtcOffset(0));
-    practised.recordSession(courseSessionRecord("a", course, "2026-12-19T09:00:00.000Z", 60));
+    const practised = new LessonModel(oneNoteLesson);
+    practised.recordSession(lessonSessionRecord("a", oneNoteLesson, "2026-12-19T09:00:00.000Z", 60));
     practised.updateSettings({ questionCount: null, repeatedNotes: "anyTime" });
-    practised.selectCourse(course.id);
     const practisedSession = pathSession(practised, 3n);
     await practisedSession.start();
     expect(Math.abs(shareOf(D.three, unansweredItems(practisedSession, 3_000)) - 1 / 3)).toBeLessThan(0.03);
@@ -1378,10 +1374,10 @@ describe("planned blocks and degree weights", () => {
 
   /** Free practice of Do, Mi, Sol whose history has do answered wrong 10 times. */
   function freeSessionWithWeakDo(weightWeakNotes: boolean) {
-    const model = new AppModel(classicStorage(), new FakePlayer(), fixedUtcOffset(0));
+    const model = new AppModel(new FakeStorage(), new FakePlayer(), fixedUtcOffset(0));
     model.setPracticeMode("free");
     model.updateSettings({ questionCount: null, repeatedNotes: "anyTime", noteSetID: "doMiSol", weightWeakNotes });
-    const record = courseSessionRecord("weak", levels[1], "2026-12-19T09:00:00.000Z", 30);
+    const record = lessonSessionRecord("weak", levels[1], "2026-12-19T09:00:00.000Z", 30);
     const weakDo = { ...record, attempts: record.attempts.map((attempt) => (attempt.expected[0].degree === D.one ? { ...attempt, answered: [D.two] } : attempt)) };
     model.recordSession(weakDo);
     return new PracticeSession(model, seededRandomSource(5n), systemTimers, () => now);
@@ -1400,7 +1396,7 @@ describe("planned blocks and degree weights", () => {
   });
 
   it("weights a note missed within the session from the next item", async () => {
-    const model = new AppModel(classicStorage(), new FakePlayer(), fixedUtcOffset(0));
+    const model = new AppModel(new FakeStorage(), new FakePlayer(), fixedUtcOffset(0));
     model.setPracticeMode("free");
     model.updateSettings({ questionCount: null, repeatedNotes: "anyTime", noteSetID: "doMiSol", weightWeakNotes: true });
     const session = new PracticeSession(model, seededRandomSource(9n), systemTimers, () => now);
@@ -1417,56 +1413,56 @@ describe("planned blocks and degree weights", () => {
   });
 });
 
-describe("Scale degrees courses", () => {
+describe("Scale degrees lessons", () => {
   const now = Date.parse("2026-12-20T12:00:00.000Z");
 
-  async function courseSession(questionCount: number | null, course = scaleDegrees.courses[0]) {
+  async function lessonSession(questionCount: number | null, lesson = scaleDegrees.lessons[0]) {
     const model = new AppModel(new FakeStorage(), new FakePlayer(), fixedUtcOffset(0));
     model.updateSettings({ questionCount });
-    model.selectCourse(course.id);
+    model.selectLesson(lesson.id);
     const session = new PracticeSession(model, seededRandomSource(11n), systemTimers, () => now);
     await session.start();
     return { model, session };
   }
 
-  it("asks only one note in course 1", async () => {
-    const { model, session } = await courseSession(null);
-    expect(model.curriculum).toBe(scaleDegrees);
+  it("asks only one note in lesson 1", async () => {
+    const { model, session } = await lessonSession(null);
+    expect(model.course).toBe(scaleDegrees);
     const seen = new Set<string>();
     for (let index = 0; index < 100; index++) {
       if (index > 0) session.next();
-      seen.add(session.courseExercise!.id);
+      seen.add(session.lessonExercise!.id);
       expect(session.item.expected).toHaveLength(1);
     }
     expect([...seen]).toEqual(["dictation1"]);
     expect(session.instruction).toBe("Play the note");
   });
 
-  it("asks course 2's drone exercise, fill-in and 3-note melody as stretch blocks", async () => {
-    const { session } = await courseSession(null, scaleDegrees.courses[1]);
+  it("asks lesson 2's drone exercise, fill-in and 3-note melody as stretch blocks", async () => {
+    const { session } = await lessonSession(null, scaleDegrees.lessons[1]);
     const seen = new Map<string, boolean>();
     for (let index = 0; index < 200; index++) {
       if (index > 0) session.next();
-      seen.set(session.courseExercise!.id, session.isStretch);
+      seen.set(session.lessonExercise!.id, session.isStretch);
     }
     expect(seen).toEqual(new Map([["dictation1", false], ["dictation1Drone", true], ["dictation3Fill1", true], ["dictation3", true]]));
   });
 
-  it("records a course's exercises in one session, with the course and the curriculum", async () => {
-    const { model, session } = await courseSession(30, scaleDegrees.courses[1]);
+  it("records a lesson's exercises in one session, with the lesson and the course", async () => {
+    const { model, session } = await lessonSession(30, scaleDegrees.lessons[1]);
     const asked = new Set<string>();
     for (let index = 0; index < 30; index++) {
-      asked.add(exerciseIdentityOf(session.courseExercise!));
+      asked.add(exerciseIdentityOf(session.lessonExercise!));
       answerItem(session);
       session.next();
     }
     const record = session.sessionRecord!;
-    const course = scaleDegrees.courses[1];
+    const lesson = scaleDegrees.lessons[1];
     expect(asked.size).toBeGreaterThan(1);
     expect(new Set(record.attempts.map(({ exercise }) => exercise))).toEqual(asked);
     expect(new Set(record.attempts.map(({ type }) => type))).toEqual(new Set(["dictation"]));
-    expect(record.exercise).toBe(exerciseIdentityOf(course.exercises[0]));
-    expect(record.settings).toMatchObject({ course: "scaleDegrees.2", curriculum: "scaleDegrees" });
+    expect(record.exercise).toBe(exerciseIdentityOf(lesson.exercises[0]));
+    expect(record.settings).toMatchObject({ lesson: "scaleDegrees.2", course: "scaleDegrees" });
     expect(model.sessionHistory.records).toEqual([record]);
     expect(session.masteredExercises).toEqual([]);
   });

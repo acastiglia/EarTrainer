@@ -1,5 +1,5 @@
-import { coreExercises, exerciseIdentityOf, upgradedSessionRecord } from "../../src/core";
-import type { Course, NoteEvent, ScaleDegree, SessionRecord, SessionRecordVersion1 } from "../../src/core";
+import { coreExercises, exerciseIdentityOf, scaleDegrees, upgradedSessionRecord } from "../../src/core";
+import type { Lesson, Course, NoteEvent, ScaleDegree, SessionRecord, SessionRecordVersion1 } from "../../src/core";
 import type { Player } from "../../src/app/contracts";
 
 export class FakeStorage implements Storage {
@@ -95,23 +95,23 @@ export function sampleSessionRecord(id: string, correct = 4, count = 5): Session
   return upgradedSessionRecord(sampleSessionRecordVersion1(id, correct, count));
 }
 
-/** A session of the course's core exercise whose first `wrong` answers are wrong, cycling through the course's notes. */
-export function courseSessionRecord(id: string, course: Course, startedAt: string, count = 20, wrong = 0): SessionRecord {
-  const exercise = coreExercises(course)[0];
-  const { title, notes } = course.tones;
+/** A session of the lesson's core exercise whose first `wrong` answers are wrong, cycling through the lesson's notes. */
+export function lessonSessionRecord(id: string, lesson: Lesson, startedAt: string, count = 20, wrong = 0): SessionRecord {
+  const exercise = coreExercises(lesson)[0];
+  const { title, notes } = lesson.tones;
   return upgradedSessionRecord({
     id,
     startedAt,
     endedAt: startedAt,
     exercise: exerciseIdentityOf(exercise),
     settings: {
-      noteSet: { id: course.id, title, notes: [...notes] },
+      noteSet: { id: lesson.id, title, notes: [...notes] },
       context: exercise.params.context,
       cadenceFrequency: exercise.params.cadenceFrequency,
       keyboardRange: "oneOctave",
       questionCount: count,
       playKeyArpeggio: false,
-      level: course.id,
+      level: lesson.id,
     },
     answers: Array.from({ length: count }, (_, index) => {
       const { degree, octave } = notes[index % notes.length];
@@ -122,18 +122,21 @@ export function courseSessionRecord(id: string, course: Course, startedAt: strin
   });
 }
 
-/** Three sessions of the course, all correct, whose last 30 answers are on two days: enough to pass it. */
-export function passingSessions(course: Course): SessionRecord[] {
+/** Three sessions of the lesson, all correct, whose last 30 answers are on two days: enough to pass it. */
+export function passingSessions(lesson: Lesson): SessionRecord[] {
   return [
-    courseSessionRecord(`${course.id}-a`, course, "2026-12-18T09:00:00.000Z"),
-    courseSessionRecord(`${course.id}-b`, course, "2026-12-18T10:00:00.000Z"),
-    courseSessionRecord(`${course.id}-c`, course, "2026-12-19T09:00:00.000Z"),
+    lessonSessionRecord(`${lesson.id}-a`, lesson, "2026-12-18T09:00:00.000Z"),
+    lessonSessionRecord(`${lesson.id}-b`, lesson, "2026-12-18T10:00:00.000Z"),
+    lessonSessionRecord(`${lesson.id}-c`, lesson, "2026-12-19T09:00:00.000Z"),
   ];
 }
 
-/** Storage with Classic levels chosen, as for a learner who was on the path before Scale degrees. */
-export function classicStorage(): FakeStorage {
-  const storage = new FakeStorage();
-  storage.setItem("earTrainer.curriculum", JSON.stringify("classic"));
-  return storage;
-}
+/** A second course, for switching: lessons 1 and 2 of Scale degrees under other ids, with only their core exercises. */
+export const otherCourse: Course = {
+  ...scaleDegrees,
+  id: "other",
+  title: "Other",
+  description: "Another course",
+  units: [],
+  lessons: scaleDegrees.lessons.slice(0, 2).map((lesson, index) => ({ ...lesson, id: `other.${index + 1}`, exercises: coreExercises(lesson) })),
+};

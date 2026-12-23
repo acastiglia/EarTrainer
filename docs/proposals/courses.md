@@ -1,18 +1,18 @@
-# Ear Trainer: curricula, courses and exercise types
+# Ear Trainer: courses, lessons and exercise types
 
 20 Dec 2026
 
 ## Summary
 
-Replace the path of levels with a **curriculum** of **courses**. A course states a learning objective and mixes several **exercise types** that serve it: naming a tone after a cadence, naming it over a drone, resolving it to do, writing down a short melody, completing an arpeggio. Each exercise in a course has a **difficulty**. A course is passed when its exercises are mastered, with harder exercises counting for more. Within a session, a **planner** chooses which exercise comes next and which notes it asks for, weighted by what the learner has mastered and where they are weak.
+Replace the path of levels with a **course** of **lessons**. A lesson states a learning objective and mixes several **exercise types** that serve it: naming a tone after a cadence, naming it over a drone, resolving it to do, writing down a short melody, completing an arpeggio. Each exercise in a lesson has a **difficulty**. A lesson is passed when its exercises are mastered, with harder exercises counting for more. Within a session, a **planner** chooses which exercise comes next and which notes it asks for, weighted by what the learner has mastered and where they are weak.
 
-The main motivation is to bring harder and more useful skills in early. Melodic dictation with only do and sol is a fair first-week exercise; today it would wait until every degree is learned. Splitting the method (which courses, in what order, with which exercises) from the machinery (exercise types, scoring, the planner) also lets different teaching methods live in the same app as different curricula.
+The main motivation is to bring harder and more useful skills in early. Melodic dictation with only do and sol is a fair first-week exercise; today it would wait until every degree is learned. Splitting the method (which lessons, in what order, with which exercises) from the machinery (exercise types, scoring, the planner) also lets different teaching methods live in the same app as different courses.
 
 **Web only for now.** The new types live in `web/src/core` and are not in the shared fixtures. The native app keeps today's levels until the design settles, then gets a port. This is a deliberate exception to "keep the two cores identical", recorded in `decisions.md` when the first step lands.
 
 **Revised 21 Dec 2026: one exercise type.** Naming a note is the simplest melodic dictation, a melody of one note. So Identify and Dictation become one type: every exercise is a melody of 1 to 6 notes, after a cadence or over a drone. See [One exercise type](#one-exercise-type). The code keeps the `ExerciseType` interface, so other types can be added later.
 
-Today's 13 levels map onto the new model with no change in behaviour: each level becomes a course with one exercise. So the restructure can ship first, and new exercise types are added afterwards one at a time.
+Today's 13 levels map onto the new model with no change in behaviour: each level becomes a lesson with one exercise. So the restructure can ship first, and new exercise types are added afterwards one at a time.
 
 ## Where the code is today
 
@@ -27,16 +27,16 @@ The pieces that carry over are the exercise identity idea (practice counts where
 
 | Term | Meaning | Example |
 | --- | --- | --- |
-| **Curriculum** | An ordered list of courses, grouped into units, with a teaching method's defaults for the planner | "Scale degrees: major keys" |
-| **Unit** | A heading that groups courses, for display only | "The tonic triad" |
-| **Course** | A learning objective, the tones it works with, the exercises that serve it, and how it is passed | "Hear do and sol" |
+| **Course** | An ordered list of lessons, grouped into units, with a teaching method's defaults for the planner | "Scale degrees: major keys" |
+| **Unit** | A heading that groups lessons, for display only | "The tonic triad" |
+| **Lesson** | A learning objective, the tones it works with, the exercises that serve it, and how it is passed | "Hear do and sol" |
 | **Exercise type** | A kind of task: how an item is generated, played, answered and graded. Written in code | Melodic dictation |
-| **Exercise** | An exercise type with its parameters and a difficulty, as used in a course | Dictation, 3 notes of do, mi, sol, after a cadence, difficulty 3 |
+| **Exercise** | An exercise type with its parameters and a difficulty, as used in a lesson | Dictation, 3 notes of do, mi, sol, after a cadence, difficulty 3 |
 | **Item** | One generated question of an exercise | The melody mi, sol, do in E♭ |
 | **Attempt** | A learner's answer to an item, with its result | Answered mi, sol, mi: 2 of 3 notes right |
 | **Mastery** | Whether the learner is reliably good at one exercise now, judged from recent attempts | Mastered on 20 Dec |
 
-A course is the new name for a level, and the UI says so too: "Course 4 · Re", and "Curriculum" for the whole sequence (decided 20 Dec 2026). The difference is that a level had exactly one exercise and a course has several.
+A lesson is the new name for a level, and the UI says so too: "Lesson 4 · Re", and "Course" for the whole sequence (decided 20 Dec 2026; renamed 23 Dec 2026, when a curriculum became a course and a course became a lesson, here and in the code). The difference is that a level had exactly one exercise and a lesson has several.
 
 ## Exercise types
 
@@ -51,7 +51,7 @@ Each type is a small module behind one interface, so a new type touches one file
 | Later: **Which way does it lead?** | A cadence, then a tendency tone (ti, fa, le, fi …) | The note it resolves to | Right or wrong | `tones` |
 | Later: **Sing it back** | A cadence, then a tone | Sung, judged by pitch detection | Within a tolerance | as Identify |
 
-**Identify over a drone** is Identify with `context: "drone"`. It shows as its own exercise in a course, because a course lists exercises, not types.
+**Identify over a drone** is Identify with `context: "drone"`. It shows as its own exercise in a lesson, because a lesson lists exercises, not types.
 
 **Feedback.** Each type gives feedback after the answer.
 - **Identify and Resolve:** the resolution to do plays, as now.
@@ -70,7 +70,7 @@ interface ExerciseType<Params> {
   instruction(params: Params): string;
   /** The parameters that change what is heard, in a fixed order; see Identity below. */
   identity(params: Params): string;
-  /** A starting difficulty from the parameters; a course can override it. */
+  /** A starting difficulty from the parameters; a lesson can override it. */
   defaultDifficulty(params: Params): number;
   /** The degrees an item of these parameters can ask for, for per-degree statistics and weighting. */
   degrees(params: Params): readonly ScaleDegree[];
@@ -121,7 +121,7 @@ Revised 21 Dec 2026. Naming a note and writing down a melody are the same task a
 
 **Why.**
 - **One thing to learn.** Learners meet one idea ("play what you heard") with one introduction, not a new type to explain each time.
-- **Simpler screens.** One Replay button, no type names in course cards, and exercises named by what they ask for: "1 note", "3 notes", "2 notes · drone".
+- **Simpler screens.** One Replay button, no type names in lesson cards, and exercises named by what they ask for: "1 note", "3 notes", "2 notes · drone".
 - **The drone for melodies.** Melodies were cadence-only; now any length works over a drone.
 
 **The type.** One type, `dictation`, with these parameters: `tones`, `length` (1–6), `context` (cadence or drone), `cadenceFrequency`, `range`, and, from 2 notes, `shapes` (`maxInterval` since 22 Dec 2026, see *Melodies*) and `missing` (since 22 Dec 2026, see *Filling in missing notes*). Since 21 Dec 2026 also `resolve` (see *Resolution at every length* below).
@@ -143,62 +143,62 @@ At length 1 this is exactly today's Identify difficulty, so Classic levels and t
 
 **Free practice** shows "Notes per question" (1–6) in place of the Exercise menu. The Exercise menu returns when a second type exists. Saved settings carry over: Identify becomes 1 note, and Dictation keeps its length.
 
-**Course cards** list exercises as "1 note ★", "1 note · drone", "3 notes" and so on. There is one first-time introduction: "You'll hear the key, then a note or a short melody. Play what you heard."
+**Lesson cards** list exercises as "1 note ★", "1 note · drone", "3 notes" and so on. There is one first-time introduction: "You'll hear the key, then a note or a short melody. Play what you heard."
 
-**Resolution at every length** (21 Dec 2026). The walk to do, once Identify's feedback alone, ends every answer, so one note is the shortest melody rather than a special case. After a wrong answer the right melody plays, then the steps from its last note to do; after a right one, only the steps from the note just played (it isn't repeated), and nothing when it ends on do. A course exercise can turn this off with `resolve: false` (`melodyExercise(…, { resolve: false })`, id `dictation3NoResolve`, named "3 notes · no resolution"); that adds 1 to its difficulty and `|noResolve` to its identity. Every built-in exercise and free practice resolve.
+**Resolution at every length** (21 Dec 2026). The walk to do, once Identify's feedback alone, ends every answer, so one note is the shortest melody rather than a special case. After a wrong answer the right melody plays, then the steps from its last note to do; after a right one, only the steps from the note just played (it isn't repeated), and nothing when it ends on do. A lesson exercise can turn this off with `resolve: false` (`melodyExercise(…, { resolve: false })`, id `dictation3NoResolve`, named "3 notes · no resolution"); that adds 1 to its difficulty and `|noResolve` to its identity. Every built-in exercise and free practice resolve.
 
-As built in step 6 (21 Dec 2026): saved data from before step 6 is not carried over, since there were no learners yet (decided 21 Dec 2026). So the identity is `dictation|<notes>|len1|cadence|every|oneOctave` at one note, the same form as longer melodies without the start and shapes, not today's Identify string; attempts saved with type `identify` aren't read; the old free-practice settings and introduction flags are ignored. Generation, feedback, answering and difficulty at one note are as above, and Classic levels keeps its points. The question line reads "Play the note" or "Play the 3 notes". Free practice shows Notes per question (default 1) on its own row. Course 4's 3-note melody is difficulty 3 (it was 4); no other Scale degrees difficulty changed.
+As built in step 6 (21 Dec 2026): saved data from before step 6 is not carried over, since there were no learners yet (decided 21 Dec 2026). So the identity is `dictation|<notes>|len1|cadence|every|oneOctave` at one note, the same form as longer melodies without the start and shapes, not today's Identify string; attempts saved with type `identify` aren't read; the old free-practice settings and introduction flags are ignored. Generation, feedback, answering and difficulty at one note are as above, and Classic levels keeps its points. The question line reads "Play the note" or "Play the 3 notes". Free practice shows Notes per question (default 1) on its own row. Lesson 4's 3-note melody is difficulty 3 (it was 4); no other Scale degrees difficulty changed.
 
-## Courses and curricula
+## Lessons and courses
 
 ```ts
 interface Exercise {
-  /** Unique within the course, e.g. "dictation3". */
+  /** Unique within the lesson, e.g. "dictation3". */
   id: string;
   type: ExerciseTypeID;
   params: ExerciseParams;
   /** 1 (easiest) to 5. */
   difficulty: number;
-  /** A course can't be passed until its core exercises are mastered. */
+  /** A lesson can't be passed until its core exercises are mastered. */
   core: boolean;
+}
+
+interface Lesson {
+  id: string;
+  title: string;
+  /** One sentence, shown on the lesson card: "Recognise do, mi and sol after a cadence." */
+  objective: string;
+  /** The tones the lesson works with; exercises use these unless their params narrow them. */
+  tones: NoteSet;
+  /** The tones first met in this lesson, for display and for the "new tone" weighting. */
+  newTones: PresetNote[];
+  exercises: Exercise[];
+  pass: PassRule;
+  /** Items in a row from one exercise; the course's `blockLength` (5) if unset. */
+  blockLength?: number;
+}
+
+interface CourseUnit {
+  title: string;
+  lessonIDs: string[];
 }
 
 interface Course {
   id: string;
   title: string;
-  /** One sentence, shown on the course card: "Recognise do, mi and sol after a cadence." */
-  objective: string;
-  /** The tones the course works with; exercises use these unless their params narrow them. */
-  tones: NoteSet;
-  /** The tones first met in this course, for display and for the "new tone" weighting. */
-  newTones: PresetNote[];
-  exercises: Exercise[];
-  pass: PassRule;
-  /** Items in a row from one exercise; the curriculum's `blockLength` (5) if unset. */
-  blockLength?: number;
-}
-
-interface CurriculumUnit {
-  title: string;
-  courseIDs: string[];
-}
-
-interface Curriculum {
-  id: string;
-  title: string;
-  /** What the method is and who it suits, shown in the curriculum picker. */
+  /** What the method is and who it suits, shown on the lesson list. */
   description: string;
-  units: CurriculumUnit[];
-  courses: Course[];
+  units: CourseUnit[];
+  lessons: Lesson[];
   planner: PlannerSettings;
 }
 ```
 
-Courses are defined as data, as levels are today. A learner-made course editor is later work; the shape allows it.
+Lessons are defined as data, as levels are today. A course editor, for learners and teachers, is later work; the shape allows it. See [custom courses](#custom-courses-later-not-in-the-plan).
 
 ### Identity
 
-An exercise's identity is its type plus the parameters that change what is heard, for example `dictation|0.0,4.0,7.0|len3|startDo|cadence|every|oneOctave`. Difficulty and the `core` flag are not part of it. Mastery is per identity, not per course. So the same exercise in two courses, or in two curricula, or in free practice, shares its history, as levels and free practice do today.
+An exercise's identity is its type plus the parameters that change what is heard, for example `dictation|0.0,4.0,7.0|len3|startDo|cadence|every|oneOctave`. Difficulty and the `core` flag are not part of it. Mastery is per identity, not per lesson. So the same exercise in two lessons, or in two courses, or in free practice, shares its history, as levels and free practice do today.
 
 For Identify, the identity is today's string, `0.0,4.0,7.0|cadence|every|oneOctave`, so existing history keeps counting.
 
@@ -221,12 +221,12 @@ Sessions now mix exercises, so the window is counted in **attempts**, not sessio
 - **Starting values.** These numbers, and the 70% for Needs review, are the defaults for every type (decided 20 Dec 2026), with difficulty, not a lower threshold, reflecting how much harder long dictation is. Evaluate them in testing, especially for dictation of 4 notes or more.
 - **Existing history counts.** A session record from before the change becomes Identify attempts with that session's identity, so learners who passed levels keep the evidence.
 
-### Passing a course
+### Passing a lesson
 
-A course is passed when:
+A lesson is passed when:
 
 1. every **core** exercise is mastered, and
-2. the difficulties of its mastered exercises add up to at least the course's `points`.
+2. the difficulties of its mastered exercises add up to at least the lesson's `points`.
 
 ```ts
 interface PassRule {
@@ -235,25 +235,25 @@ interface PassRule {
 }
 ```
 
-Points are set per course (decided 20 Dec 2026), so a curriculum can make some courses passable on Identify alone and require more of others; see [the built-in curriculum](#the-built-in-curriculum).
+Points are set per lesson (decided 20 Dec 2026), so a course can make some lessons passable on Identify alone and require more of others; see [the built-in course](#the-built-in-course).
 
-This is where difficulty does the evaluation work. A course can have a small core, for example Identify after a cadence, and several harder optional exercises. A learner reaches the points total by whichever route suits them. A learner who masters 3-note dictation early gets as much credit as one who masters the drone. A method that wants a fixed route marks everything core and sets `points` to the total.
+This is where difficulty does the evaluation work. A lesson can have a small core, for example Identify after a cadence, and several harder optional exercises. A learner reaches the points total by whichever route suits them. A learner who masters 3-note dictation early gets as much credit as one who masters the drone. A method that wants a fixed route marks everything core and sets `points` to the total.
 
-Passed courses are sticky, as now.
+Passed lessons are sticky, as now.
 
-### Passing earlier courses
+### Passing earlier lessons
 
 Today, passing a level passes earlier levels whose notes it includes. The generalisation:
 - Mastering an exercise also masters every exercise of the **same type** and **same other parameters** whose tones are a subset of its tones and whose difficulty is no higher.
-- A course whose pass rule is then met is passed.
+- A lesson whose pass rule is then met is passed.
 
-On the built-in curriculum this behaves as today, and it also covers dictation and the other types.
+On the built-in course this behaves as today, and it also covers dictation and the other types.
 
-As built in step 2 (20 Dec 2026), on Classic levels it differs from today's rule in two places: mastering level 11 also masters level 12 (the same notes without upper do, at the same difficulty), and level 13's drone exercise no longer passes the cadence levels whose notes it includes, since its other parameters differ. Every attempt counts toward mastery, however short its session; a degree with fewer than 5 notes in the window is judged on its last 5 notes in all attempts of the exercise; Needs review judges only a full 20 attempts. Mastery is checked at the end of each session for the curriculum's exercises among its attempts. See `decisions.md` for where passing differs from the unlock rule.
+As built in step 2 (20 Dec 2026), on Classic levels it differs from today's rule in two places: mastering level 11 also masters level 12 (the same notes without upper do, at the same difficulty), and level 13's drone exercise no longer passes the cadence levels whose notes it includes, since its other parameters differ. Every attempt counts toward mastery, however short its session; a degree with fewer than 5 notes in the window is judged on its last 5 notes in all attempts of the exercise; Needs review judges only a full 20 attempts. Mastery is checked at the end of each session for the course's exercises among its attempts. See `decisions.md` for where passing differs from the unlock rule.
 
 ### Difficulty
 
-Difficulty is an integer from 1 to 5, set per exercise by the curriculum's author. Each type's `defaultDifficulty` gives a starting value:
+Difficulty is an integer from 1 to 5, set per exercise by the course's author. Each type's `defaultDifficulty` gives a starting value:
 
 | Type | Starting difficulty |
 | --- | --- |
@@ -265,8 +265,8 @@ Difficulty is an integer from 1 to 5, set per exercise by the curriculum's autho
 
 Difficulty does three things:
 - **Points toward passing,** as above.
-- **Order within a course:** the planner introduces exercises from easy to hard.
-- **The Progress screen:** "highest difficulty mastered" per course, a simple measure of how far a learner has gone beyond the minimum.
+- **Order within a lesson:** the planner introduces exercises from easy to hard.
+- **The Progress screen:** "highest difficulty mastered" per lesson, a simple measure of how far a learner has gone beyond the minimum.
 
 Revised 21 Dec 2026: with [one exercise type](#one-exercise-type), the Identify and Dictation rows become one formula, `min(5, length + (1 at 6 or more notes) + (1 at 10 or more) + (1 over a drone))`. The Resolve and Complete the arpeggio rows are on hold with their types.
 
@@ -274,13 +274,13 @@ An adaptive difficulty from results, such as an Elo-style rating per exercise fr
 
 ## The planner: what comes next
 
-A session in a course is a mix of its exercises. The planner decides which exercise each item comes from, then the exercise type generates the item using the planner's degree weights.
+A session in a lesson is a mix of its exercises. The planner decides which exercise each item comes from, then the exercise type generates the item using the planner's degree weights.
 
 ### Choosing the exercise
 
-Items come in **blocks**, 5 by default. A course can set its own `blockLength`, falling back to the curriculum's (decided 20 Dec 2026). A block is always one key and one key context: the key changes when a block starts, so with the default a block lines up with today's key change every 5 questions, and a drone sounds through its block. Within a block, **each item draws its exercise** among those in the block's context (since 23 Dec 2026; until then a block was one exercise). The instruction line names each item's exercise. Mixing single notes and melodies item by item interleaves them, which the research behind the progressive exercises proposal favours, and keeps the next question from being predictable.
+Items come in **blocks**, 5 by default. A lesson can set its own `blockLength`, falling back to the course's (decided 20 Dec 2026). A block is always one key and one key context: the key changes when a block starts, so with the default a block lines up with today's key change every 5 questions, and a drone sounds through its block. Within a block, **each item draws its exercise** among those in the block's context (since 23 Dec 2026; until then a block was one exercise). The instruction line names each item's exercise. Mixing single notes and melodies item by item interleaves them, which the research behind the progressive exercises proposal favours, and keeps the next question from being predictable.
 
-For each item, every exercise in the course gets a weight from its status:
+For each item, every exercise in the lesson gets a weight from its status:
 
 | Status | Weight | Why |
 | --- | --- | --- |
@@ -297,16 +297,16 @@ Two adjustments:
 - **Starting values.** The weights (4 for the frontier, 1 for stretch) and the struggling rule are starting values. Evaluate in testing whether stretch exercises feel introduced or intrusive.
 - **Back to back.** Within a block, the exercise just asked weighs half for each item in a row it was asked, as repeated notes do, so runs of one exercise die out fast without strict alternation. A block's first item discounts the exercise just asked once only, so a long run doesn't all but force the other context next. (Until 23 Dec 2026, the previous block's exercise weighed half; until 22 Dec 2026, it never got two blocks in a row.)
 
-As built in step 3 (20 Dec 2026): the mastered statuses are `masteredStale` and `masteredRecent`, and "last practised" is the end of the latest session with an attempt of the exercise, or its mastery time if later. A struggling stretch exercise weighs at most 0.5. Statuses are worked out at the start of each block, over the saved history plus the session so far; a new session forgets the previous block. A pick draws a random number only when two or more exercises have weight, so one-exercise courses ask the same seeded items as before. A course session's record keeps its first core exercise's identity while each attempt has its own exercise's, so changing exercise between blocks doesn't split the session. The Stretch label waits for step 5.
+As built in step 3 (20 Dec 2026): the mastered statuses are `masteredStale` and `masteredRecent`, and "last practised" is the end of the latest session with an attempt of the exercise, or its mastery time if later. A struggling stretch exercise weighs at most 0.5. Statuses are worked out at the start of each block, over the saved history plus the session so far; a new session forgets the previous block. A pick draws a random number only when two or more exercises have weight, so one-exercise lessons ask the same seeded items as before. A lesson session's record keeps its first core exercise's identity while each attempt has its own exercise's, so changing exercise between blocks doesn't split the session. The Stretch label waits for step 5.
 
-Changed 22 Dec 2026, from feedback that stretch exercises such as short melodies should come before single notes are mastered: with one step, a course's melodies (difficulty 3 against the one note's 1) waited for mastery, which takes at least 2 days. Measured over 300 fresh path sessions of 20: course 2 asks the one note 62%, the drone 20% and 3-note melodies 18%; courses 3 and 4 the one note 75% and 3-note melodies 25%. Course 5's 4-note melodies (5 against 2) still wait; its design could add a shorter melody.
+Changed 22 Dec 2026, from feedback that stretch exercises such as short melodies should come before single notes are mastered: with one step, a lesson's melodies (difficulty 3 against the one note's 1) waited for mastery, which takes at least 2 days. Measured over 300 fresh path sessions of 20: lesson 2 asks the one note 62%, the drone 20% and 3-note melodies 18%; lessons 3 and 4 the one note 75% and 3-note melodies 25%. Lesson 5's 4-note melodies (5 against 2) still wait; its design could add a shorter melody.
 
-Changed 23 Dec 2026, from feedback that a session played as mostly single notes or mostly melodies: with one exercise per block, every run was 5 or more items of one exercise, and no block mixed single notes with melodies. Measured over 300 fresh path sessions of 20, before and after: on courses 3 and 4 the mean run of one exercise went from 8.3 items to 1.7, blocks mixing single notes and melodies from 0% to 99%, and the longest run from 20 to 6; the melody share rose from 25% to 32%. On course 2, runs went from 6.8 to 1.8, mixed blocks from 0% to 81% (the rest are drone blocks), and the shares are the one note 56%, the drone 18% and melodies 26%. Course 5, whose only other exercise is over a drone, is unchanged: 75% and 25% by block.
+Changed 23 Dec 2026, from feedback that a session played as mostly single notes or mostly melodies: with one exercise per block, every run was 5 or more items of one exercise, and no block mixed single notes with melodies. Measured over 300 fresh path sessions of 20, before and after: on lessons 3 and 4 the mean run of one exercise went from 8.3 items to 1.7, blocks mixing single notes and melodies from 0% to 99%, and the longest run from 20 to 6; the melody share rose from 25% to 32%. On lesson 2, runs went from 6.8 to 1.8, mixed blocks from 0% to 81% (the rest are drone blocks), and the shares are the one note 56%, the drone 18% and melodies 26%. Lesson 5, whose only other exercise is over a drone, is unchanged: 75% and 25% by block.
 
 ### Choosing the notes
 
 Within an item, the type asks for degrees with the planner's weights. These are the progressive exercises proposal's weighting, never built, now applied to every type:
-- **New tones** (`newTones`): ×2 until each has 20 answers in the course's exercises.
+- **New tones** (`newTones`): ×2 until each has 20 answers in the lesson's exercises.
 - **Weak degrees** (below 80% over their last 20 answers in this exercise): ×1.5. The open question there suggests ×1.5 rather than ×2, and a short, per-degree window rather than the unlock window.
 - **Repeats:** the degree just asked keeps its `RepeatedNotes` weight. For melodies, this applies note to note within the melody.
 - **Cap:** no degree is more than 3 times as likely as the least likely one.
@@ -315,7 +315,7 @@ As built in step 3 (20 Dec 2026): new and weak multiply, the cap then lowers any
 
 ### Melodies
 
-Revised 22 Dec 2026, from feedback that melodies should do what melodies do: repeat notes, and turn as often as they like. A melody is any series of the course's tones, weighted by how melodies move, so it sounds like music, not random notes. Moves count the course's tones in pitch order, not scale steps, so "step" means the next tone of the course (with do, mi, sol, a step is a third). The weights (`melodyRule`, starting values):
+Revised 22 Dec 2026, from feedback that melodies should do what melodies do: repeat notes, and turn as often as they like. A melody is any series of the lesson's tones, weighted by how melodies move, so it sounds like music, not random notes. Moves count the lesson's tones in pitch order, not scale steps, so "step" means the next tone of the lesson (with do, mi, sol, a step is a third). The weights (`melodyRule`, starting values):
 
 | Move | Weight | Example with do, mi, sol, upper do |
 | --- | --- | --- |
@@ -325,7 +325,7 @@ Revised 22 Dec 2026, from feedback that melodies should do what melodies do: rep
 | Leap over two or more | halves again per tone | do to upper do |
 | Any move further the same way **after a leap** | ×0.5 | do, sol, upper do is less likely than do, sol, mi |
 
-- **Widest leap:** an exercise can set `maxInterval` in semitones, an octave if unset; the identity names it (`…|leap7`) only when narrower. This replaces shapes as a course's lever on how melodies move.
+- **Widest leap:** an exercise can set `maxInterval` in semitones, an octave if unset; the identity names it (`…|leap7`) only when narrower. This replaces shapes as a lesson's lever on how melodies move.
 - **Balance by degree:** each degree weighs a factor fitted so its share of the notes is its share of the base degree weights (new and weak tones still count), as since 21 Dec 2026.
 - **Repeats:** notes repeated inside a melody are part of it, whatever the Repeated notes setting; that setting weighs only a melody starting on the note just asked.
 - There is no start-on-do option: starting on do turns dictation into recognising intervals, which scale-degree training avoids.
@@ -349,17 +349,17 @@ Added 22 Dec 2026, from the owner: an easier step between one note and a whole m
 
 **Which notes go missing:** drawn one by one among the melody's notes, each weighted by its degree's base weight, so a gap falls on a new or weak note more often. **Identity:** `…|fill1`, after `leap…` and before `noResolve`. **Difficulty:** missing notes + 1 (hearing them within a melody) + the usual extras, at least 1 and always one below the whole melody: 3 notes with 1 missing is 2, 4 with 2 missing is 3.
 
-**In courses** (Scale degrees): course 2 adds 1 missing of 3; course 3, 1 of 3 and 2 of 4; course 4, 1 of 3; course 5, 1 of 4, which gives it a melody before mastery. Course cards name them "Fill in 1 of 3". **In free practice**, a **Missing notes** row from 2 notes per question: All (dictation), or 1 to one fewer than the notes.
+**In lessons** (Scale degrees): lesson 2 adds 1 missing of 3; lesson 3, 1 of 3 and 2 of 4; lesson 4, 1 of 3; lesson 5, 1 of 4, which gives it a melody before mastery. Lesson cards name them "Fill in 1 of 3". **In free practice**, a **Missing notes** row from 2 notes per question: All (dictation), or 1 to one fewer than the notes.
 
-As built (22 Dec 2026), measured on 23 Dec 2026 with exercises mixed question by question (see *Choosing the exercise*), over 150 fresh path sessions of 20, answered right: course 2 asks the one note 49%, fill-in 19%, 3 notes 17%, over a drone 15%, and its gaps fall on mi, the new tone, 61% of the time; course 3, the one note 50%, the three melody exercises 16–17% each; course 4, the one note 57%, fill-in 22%, gaps on re 49%; course 5, the one note 56%, fill-in 25%, over a drone 19%, gaps on la 43%. Course 5's cadence blocks now mix too (80% of blocks mix single notes and melodies), and a run of one exercise averages 1.3 to 1.9 questions. Gaps fall evenly across positions. On the web, the session's slots light during every melody prompt, plain dictation included.
+As built (22 Dec 2026), measured on 23 Dec 2026 with exercises mixed question by question (see *Choosing the exercise*), over 150 fresh path sessions of 20, answered right: lesson 2 asks the one note 49%, fill-in 19%, 3 notes 17%, over a drone 15%, and its gaps fall on mi, the new tone, 61% of the time; lesson 3, the one note 50%, the three melody exercises 16–17% each; lesson 4, the one note 57%, fill-in 22%, gaps on re 49%; lesson 5, the one note 56%, fill-in 25%, over a drone 19%, gaps on la 43%. Lesson 5's cadence blocks now mix too (80% of blocks mix single notes and melodies), and a run of one exercise averages 1.3 to 1.9 questions. Gaps fall evenly across positions. On the web, the session's slots light during every melody prompt, plain dictation included.
 
 **Later:** keeping time through gaps (the beat goes on, and the learner must play on it), as a harder option; plain dictation as a play-along with every note a gap; and Complete the I arpeggio (on hold) as a case of this, do, mi, then two gaps.
 
-### Settings per curriculum
+### Settings per course
 
 ```ts
 interface PlannerSettings {
-  blockLength: number;              // 5; a course can override it
+  blockLength: number;              // 5; a lesson can override it
   statusWeights: Record<ExerciseStatus, number>;
   weakDegreeWeight: number;         // 1.5
   newToneWeight: number;            // 2
@@ -369,13 +369,13 @@ interface PlannerSettings {
 
 These are part of what makes a teaching method. For example, one method might use long blocks and no stretch exercises, and another short blocks and a heavy stretch weight.
 
-## Teaching methods as curricula
+## Teaching methods as courses
 
-### The built-in curriculum
+### The built-in course
 
-**Scale degrees: major keys** keeps today's order of tones and adds exercise types early. (Renamed from "Functional hearing" on 20 Dec 2026, so the app isn't confused with the Functional Ear Trainer app.) Its first five courses:
+**Scale degrees: major keys** keeps today's order of tones and adds exercise types early. (Renamed from "Functional hearing" on 20 Dec 2026, so the app isn't confused with the Functional Ear Trainer app.) Its first five lessons:
 
-| Course | Objective | Exercises (difficulty, ★ = core) | Points |
+| Lesson | Objective | Exercises (difficulty, ★ = core) | Points |
 | --- | --- | --- | --- |
 | 1 · Do, Sol | Tell do from sol after a cadence | Identify ★ (1) (the 2- and 3-note melodies were dropped on 21 Dec 2026: with two notes there are only two melodies of each length) | 1 |
 | 2 · Mi | Recognise the tonic triad: do, mi, sol | Identify ★ (1); Identify over a drone (2); Dictation, 3 notes (2); Complete the I arpeggio (2) | 1 |
@@ -385,24 +385,32 @@ These are part of what makes a teaching method. For example, one method might us
 | 6 · Fa | Hear fa and resolve it down to do | Identify ★ (2); Resolve ★ (3); Dictation, 3 notes (2) | 5 |
 | 7 · Ti | Hear ti and resolve it up to do | Identify ★ (2); Resolve ★ (3); Dictation, 4 notes (3); Identify over a drone (3) | 5 |
 
-Later courses follow the same pattern through today's levels 8 to 13:
+Later lessons follow the same pattern through today's levels 8 to 13:
 - **Fa and Ti** make Resolve core, since resolving is their objective.
-- **The chromatic courses** add Identify over a drone and short dictation.
-- **Level 13 (Drone)** becomes an exercise in the chromatic courses, not a course of its own.
+- **The chromatic lessons** add Identify over a drone and short dictation.
+- **Level 13 (Drone)** becomes an exercise in the chromatic lessons, not a lesson of its own.
 
-Every course keeps Identify after a cadence as core. **Points vary by course** (decided 20 Dec 2026): courses 1 to 5 pass on Identify alone, and the other exercises reach the learner as stretch and review blocks. From Fa on, a course needs more: Resolve is core, and the points (5) need Identify and Resolve. Later courses need Identify plus at least one other exercise. Classic levels remains for learners who only want today's exercise.
+Every lesson keeps Identify after a cadence as core. **Points vary by lesson** (decided 20 Dec 2026): lessons 1 to 5 pass on Identify alone, and the other exercises reach the learner as stretch and review blocks. From Fa on, a lesson needs more: Resolve is core, and the points (5) need Identify and Resolve. Later lessons need Identify plus at least one other exercise. Classic levels was to remain for learners who only want today's exercise; it was removed on 23 Dec 2026.
 
-As built in step 5 (20 Dec 2026): courses 1 to 5 without Complete the I arpeggio and Resolve, which come with steps 6 and 7. Difficulties are the types' starting values, so every Dictation is one higher than in the table, since Dictation's starting difficulty is its length: course 1's melodies are 2 and 3, course 2's 3, course 3's 3 and 4, course 4's 4 (5 notes in the set), course 5's 5. Identify and the drone match the table. Points are as in the table and Identify alone still reaches them; with these values course 1's 2-note melody is its stretch exercise and the 3-note one is too hard until Identify is mastered. Dictation exercises allow every shape and start anywhere (course 2's "starting on do" was dropped on 21 Dec 2026). Courses 6 to 13 are, until step 8, Classic levels 6 to 13 as Identify-only courses with the same exercises and points, so mastery is shared, and course 13 is still the drone course.
+As built in step 5 (20 Dec 2026): lessons 1 to 5 without Complete the I arpeggio and Resolve, which come with steps 6 and 7. Difficulties are the types' starting values, so every Dictation is one higher than in the table, since Dictation's starting difficulty is its length: lesson 1's melodies are 2 and 3, lesson 2's 3, lesson 3's 3 and 4, lesson 4's 4 (5 notes in the set), lesson 5's 5. Identify and the drone match the table. Points are as in the table and Identify alone still reaches them; with these values lesson 1's 2-note melody is its stretch exercise and the 3-note one is too hard until Identify is mastered. Dictation exercises allow every shape and start anywhere (lesson 2's "starting on do" was dropped on 21 Dec 2026). Lessons 6 to 13 are, until step 8, Classic levels 6 to 13 as Identify-only lessons with the same exercises and points, so mastery is shared, and lesson 13 is still the drone lesson.
 
-### A curriculum that changes nothing
+### A course that changes nothing
 
-**Classic levels** is today's path, generated from `LevelPath.majorKeys`. Each course has one exercise, Identify, which is core, and the points are its difficulty. Shipping this first proves the model with no change for learners. It stays in the curriculum picker for anyone who prefers single-tone practice (decided 20 Dec 2026).
+**Removed on 23 Dec 2026** (owner). The picker stays in the code and shows once there are two courses. What was mastered on it carries over to Scale degrees; see `decisions.md`. As it was designed: **Classic levels** is today's path, generated from `LevelPath.majorKeys`. Each lesson has one exercise, Identify, which is core, and the points are its difficulty. Shipping this first proves the model with no change for learners. It stays in the course picker for anyone who prefers single-tone practice (decided 20 Dec 2026).
 
 ### Examples of other methods (later, not in the plan)
 
 - **Melody first.** A Kodály-style order: sol and mi, then la, do and re, with dictation and Complete the arpeggio as the core exercises and Identify as optional.
 - **Tendency tones.** A Berklee-style order: the tonic triad, then ti, fa and their resolutions, with Resolve core from the start.
-- **Pack curricula.** The note set packs proposal's "customised learning paths": a Blues pack could ship a short curriculum of its own.
+- **Pack courses.** The note set packs proposal's "customised learning paths": a Blues pack could ship a short course of its own.
+
+### More built-in courses (later, not in the plan)
+
+Added 23 Dec 2026, from the owner. A course is a whole subject, so new subjects become new courses beside Scale degrees: major keys. Ideas so far: minor scale degrees, the modes, and jazz melodies. The course switch appears once there are two. Minor keys and modes need the key and its cadence to support more than major first.
+
+### Custom courses (later, not in the plan)
+
+Added 23 Dec 2026, from the owner. Instructors and music educators could make their own courses, export them, and share them for others to import. Courses are already plain data, which helps. To settle in its own proposal: the file format and its version, checking a file on import, ids that can't clash with built-in courses, what happens to progress when a course is changed and imported again, and the editor.
 
 ## Free practice
 
@@ -411,7 +419,7 @@ Free practice becomes "choose an exercise":
 - **Notes:** the note set picker, as now.
 - **The type's other parameters:** cadence or drone, dictation length and so on.
 
-It records attempts with the same identity as a course exercise, so it counts toward mastery, as today.
+It records attempts with the same identity as a lesson exercise, so it counts toward mastery, as today.
 
 Revised 21 Dec 2026: with one exercise type, free practice offers **Notes per question** (1–6) and cadence or drone, in place of the Exercise menu.
 
@@ -419,30 +427,34 @@ Revised 21 Dec 2026: with one exercise type, free practice offers **Notes per qu
 
 | Key | Holds | Migration |
 | --- | --- | --- |
-| `earTrainer.sessions` | Session records, version 2: each has `attempts`, each with the exercise identity, type, difficulty, key, the expected notes, the answered notes, replays and seconds. A session's settings gain `course` and `curriculum` | Version 1 records are read as Identify attempts with the record's identity. They're converted on load and saved as version 2 on the next write |
-| `earTrainer.curriculumProgress` | Curriculum id → `{ passedCourseIDs, masteredExercises: { identity → date } }` | From `earTrainer.pathProgress`: `majorKeys.N` maps to course N of Classic levels, and to course N of Scale degrees for N up to 12; level 13 there is the drone exercise of course 12. The passed levels' Identify exercises are marked mastered |
-| `earTrainer.curriculum` | The selected curriculum | Default: Scale degrees |
-| `earTrainer.selectedCourse` | The course picked, as `selectedLevel` today | From `earTrainer.selectedLevel` |
+| `earTrainer.sessions` | Session records, version 2: each has `attempts`, each with the exercise identity, type, difficulty, key, the expected notes, the answered notes, replays and seconds. A session's settings gain `lesson` and `course` | Version 1 records are read as Identify attempts with the record's identity. They're converted on load and saved as version 2 on the next write |
+| `earTrainer.courseProgress` | Course id → `{ passedLessonIDs, masteredExercises: { identity → date } }` | From `earTrainer.pathProgress`: `majorKeys.N` maps to lesson N of Classic levels, and to lesson N of Scale degrees for N up to 12; level 13 there is the drone exercise of lesson 12. The passed levels' Identify exercises are marked mastered |
+| `earTrainer.course` | The selected course | Default: Scale degrees |
+| `earTrainer.selectedLesson` | The lesson picked, as `selectedLevel` today | From `earTrainer.selectedLevel` |
 
 - **Mastered exercises are stored,** not only derived from history, so they survive the 500-session history limit, as passed levels do now.
 - **Old keys are left in place** for one release. Then they're removed.
 
-As built in step 2 (20 Dec 2026): the migration runs once, while `earTrainer.curriculumProgress` is absent, and dates each mastered exercise by the newest session with an attempt of it, else the time of migration.
+As built in step 2 (20 Dec 2026): the migration runs once, while `earTrainer.courseProgress` is absent, and dates each mastered exercise by the newest session with an attempt of it, else the time of migration.
 
-Revised 21 Dec 2026: with no learners yet, the migration from `earTrainer.pathProgress` and the seeding below were removed. The default is the saved curriculum, else Scale degrees, and each curriculum keeps its own progress.
+Revised 23 Dec 2026: the keys above were renamed with the terms, and data saved under the old ones moves over on load; see *Courses and lessons* in `decisions.md`.
 
-As built in step 5 (20 Dec 2026): the default is Scale degrees for new learners only; with no saved curriculum, a learner who was on the path (Classic levels progress, a chosen course or a path session) keeps Classic levels, and the choice is then saved. Scale degrees progress is seeded once, the first time it is opened, from Classic levels progress: course N passed for N up to 12, and 13 while course 13 is the interim drone course; mastered exercises are copied by identity. After that each curriculum keeps its own progress. A course session's settings have `course` and `curriculum` in place of `level`, which is still read.
+Revised 21 Dec 2026: with no learners yet, the migration from `earTrainer.pathProgress` and the seeding below were removed. The default is the saved course, else Scale degrees, and each course keeps its own progress.
+
+As built in step 5 (20 Dec 2026): the default is Scale degrees for new learners only; with no saved course, a learner who was on the path (Classic levels progress, a chosen lesson or a path session) keeps Classic levels, and the choice is then saved. Scale degrees progress is seeded once, the first time it is opened, from Classic levels progress: lesson N passed for N up to 12, and 13 while lesson 13 is the interim drone lesson; mastered exercises are copied by identity. After that each course keeps its own progress. A lesson session's settings have `lesson` and `course` in place of `level`, which is still read.
 
 ## UI (web)
 
-- **Practice start card:** Course or Free practice, as Path or Free practice today. The course card shows the objective, each exercise with its difficulty as dots, its status (new, learning, mastered, needs review), and points toward passing ("4 of 6 points").
-- **Curriculum screen:** replaces the level list. Courses under unit headings, each with a progress ring, the suggested one marked. A curriculum picker at the top, with each curriculum's description.
+- **Practice start card:** Lesson or Free practice, as Path or Free practice today. The lesson card shows the objective, each exercise with its difficulty as dots, its status (new, learning, mastered, needs review), and points toward passing ("4 of 6 points").
+- **Course screen:** replaces the level list. Lessons under unit headings, each with a progress ring, the suggested one marked. A course picker at the top, with each course's description (since 23 Dec 2026 the picker shows only with two or more courses).
 - **Question header:** the exercise's instruction ("Write down the 3-note melody"), and a **Stretch** tag on stretch items. The first time a type is met, a one-line explanation with a Got it button.
 - **Answer area:** for multi-note types, a row of slots above the keyboard and a Delete key.
-- **Session summary:** per exercise, items right, plus degrees that improved or slipped, as now. Newly mastered exercises are listed, and a passed course is shown as "Course 2 · Mi passed", as levels are now.
-- **Progress screen:** per course, the highest difficulty mastered, and a per-type view of accuracy per degree.
+- **Session summary:** per exercise, items right, plus degrees that improved or slipped, as now. Newly mastered exercises are listed, and a passed lesson is shown as "Lesson 2 · Mi passed", as levels are now.
+- **Progress screen:** per lesson, the highest difficulty mastered, and a per-type view of accuracy per degree.
 
-As built in step 5 (20 Dec 2026): the course list keeps the start card's All courses › link (moved into the card's first line) and gains the picker and unit headings; progress rings aren't built. The course card shows the mastery checks of the exercise being worked on, on a line or two, so it stays as tall as the level card was. The instruction line shows on course sessions only, and the Stretch tag reads "Stretch" with "harder than your current exercise" as its accessible text and tooltip. The summary lists only the exercises the session's attempts mastered.
+As built in step 5 (20 Dec 2026): the lesson list keeps the start card's All lessons › link (moved into the card's first line) and gains the picker and unit headings; progress rings aren't built. The lesson card shows the mastery checks of the exercise being worked on, on a line or two, so it stays as tall as the level card was. The instruction line shows on lesson sessions only, and the Stretch tag reads "Stretch" with "harder than your current exercise" as its accessible text and tooltip. The summary lists only the exercises the session's attempts mastered.
+
+Revised 23 Dec 2026: the lesson card shows a mastery ring per exercise and a To pass bar in place of the dots, statuses and points, and the lesson list has a compact course switch; see the [UI simplification](ui-simplification.md).
 
 ## Native app
 
@@ -459,37 +471,37 @@ Each step is a pull request, web only.
 | Step | What | Learner sees |
 | --- | --- | --- |
 | 1 | `ExerciseType` interface; Identify as its first type, with `Question` and the prompt helpers moved under it; attempts in session records (version 2) with version 1 read on load. Tests that Identify generates, plays and grades exactly as today | Nothing |
-| 2 | `Course`, `Curriculum`, `PassRule`, mastery over attempts, passing by core and points, the subset rule. The Classic levels curriculum generated from `LevelPath.majorKeys`. Progress migration. The Path tab runs on curricula | Nothing, except passing now uses the attempt window. Check that the 13 levels pass on the same sessions in tests, and note any difference |
-| 3 | The planner: blocks, exercise weights, degree weights. Still one exercise per course, so only the note weighting shows | Weak and new tones come up more |
+| 2 | `Lesson`, `Course`, `PassRule`, mastery over attempts, passing by core and points, the subset rule. The Classic levels course generated from `LevelPath.majorKeys`. Progress migration. The Path tab runs on courses | Nothing, except passing now uses the attempt window. Check that the 13 levels pass on the same sessions in tests, and note any difference |
+| 3 | The planner: blocks, exercise weights, degree weights. Still one exercise per lesson, so only the note weighting shows | Weak and new tones come up more |
 | 4 | Dictation type with melody shapes, slots and the Delete key, feedback | Free practice offers Dictation |
-| 5 | The Scale degrees curriculum, courses 1–5 with Dictation and the drone. Course card with exercises, difficulty and points. Curriculum picker | Dictation from course 1 |
-| 6 | **One exercise type** (revised 21 Dec 2026): Identify becomes the one-note melody; melodies over a drone; one introduction and one Replay button; Notes per question in free practice; course cards name exercises by length | One kind of exercise, of 1 to 6 notes |
+| 5 | The Scale degrees course, lessons 1–5 with Dictation and the drone. Lesson card with exercises, difficulty and points. Course picker | Dictation from lesson 1 |
+| 6 | **One exercise type** (revised 21 Dec 2026): Identify becomes the one-note melody; melodies over a drone; one introduction and one Replay button; Notes per question in free practice; lesson cards name exercises by length | One kind of exercise, of 1 to 6 notes |
 | 7 | **On hold** (21 Dec 2026): Resolve and Complete the arpeggio, to be revisited with the one-type model | |
-| 8 | Scale degrees courses 6–12 | |
-| 9 | Progress screen by course and type | |
+| 8 | Scale degrees lessons 6–12 | |
+| 9 | Progress screen by lesson and type | |
 | 10 | Docs: `decisions.md` and `status.md`, with the results of the testing notes below | |
 
 Steps 1–3 replace the plan's remaining "weighted generator" step from the progressive exercises proposal. Step 2 replaces the native-app step of the custom note sets and levels proposal, for the web.
 
 ## How this fits the other proposals
 
-- **Progressive exercises.** Its order of tones and research stay. Its levels become courses, and its stage 5 ("less help") becomes exercises with harder parameters inside courses, not extra levels.
-- **Custom note sets and levels.** Note sets are unchanged and are what courses and exercises use for tones. The path and level editors become a course editor later.
-- **Note set packs.** Cadence types become an exercise parameter (`cadence`), already part of the identity. A pack can later ship courses or a curriculum. The "melodic dictation" later use is step 4 here.
+- **Progressive exercises.** Its order of tones and research stay. Its levels become lessons, and its stage 5 ("less help") becomes exercises with harder parameters inside lessons, not extra levels.
+- **Custom note sets and levels.** Note sets are unchanged and are what lessons and exercises use for tones. The path and level editors become a lesson editor later.
+- **Note set packs.** Cadence types become an exercise parameter (`cadence`), already part of the identity. A pack can later ship lessons or a course. The "melodic dictation" later use is step 4 here.
 - **Session history.** Comparisons ("85%, up from 72% over your last 5 … sessions") move from sessions of one identity to attempts of one exercise.
 
 ## Decisions
 
 Settled with the owner on 20 Dec 2026:
 
-1. **Naming.** The UI says "Course" ("Course 2 · Mi") and "Curriculum".
-2. **Points vary by course.** Courses 1–5 of Scale degrees pass on Identify alone; from Fa on, a course needs Identify and at least one other exercise (Resolve for Fa and Ti).
+1. **Naming.** The UI says "Lesson" ("Lesson 2 · Mi") and "Course" (revised 23 Dec 2026; first "Course" and "Curriculum").
+2. **Points vary by lesson.** Lessons 1–5 of Scale degrees pass on Identify alone; from Fa on, a lesson needs Identify and at least one other exercise (Resolve for Fa and Ti).
 3. **Dictation is all or nothing** per item toward the overall check; per-degree accuracy counts each note.
-4. **Melodies move like melodies:** any series of the course's tones, weighted towards steps, with repeated notes and leaps (revised 22 Dec 2026; first built from five shapes).
-5. **Blocks** are 5 items, one key and one key context, by default; a course can set its own length. Within a block the exercise is drawn for each item (revised 23 Dec 2026; first one exercise per block).
+4. **Melodies move like melodies:** any series of the lesson's tones, weighted towards steps, with repeated notes and leaps (revised 22 Dec 2026; first built from five shapes).
+5. **Blocks** are 5 items, one key and one key context, by default; a lesson can set its own length. Within a block the exercise is drawn for each item (revised 23 Dec 2026; first one exercise per block).
 6. **Mastery** uses the draft values for every type: 30 attempts, 85% of items, 80% per degree over at least 5 notes, 2 days; Needs review below 70% over 20.
 7. **Stretch** blocks have weight 1 against the frontier's 4, are labelled Stretch, and count toward their own exercise's mastery.
-8. **Classic levels stays** as an option in the curriculum picker.
+8. **Classic levels stays** as an option in the course picker. Reversed on 23 Dec 2026: it is removed.
 9. **Native** waits until the web version is tested and the design and implementation are reasonably stable.
 
 Settled on 21 Dec 2026:
@@ -500,12 +512,12 @@ Settled on 21 Dec 2026:
 
 Settled on 22 Dec 2026:
 
-13. **Filling in missing notes** is a melody option, mixed into courses 2 to 5 as an easier step than the whole melody. The learner hears the melody, then plays along, and the melody waits at each gap.
+13. **Filling in missing notes** is a melody option, mixed into lessons 2 to 5 as an easier step than the whole melody. The learner hears the melody, then plays along, and the melody waits at each gap.
 
 ## To evaluate in testing
 
 - The mastery numbers (decision 6), especially for dictation of 4 or more notes, where all-or-nothing grading at 85% may be too strict.
 - The stretch weight and the struggling rule (decision 7): whether harder exercises feel introduced or intrusive.
-- Block length (decision 5) once a course has three or four exercises.
+- Block length (decision 5) once a lesson has three or four exercises.
 - Melodies over a drone: whether they need a difficulty point of their own beyond the formula's.
-- Whether passing courses 1–5 on Identify alone leaves dictation too optional, now that stretch blocks are the only way it reaches learners there.
+- Whether passing lessons 1–5 on Identify alone leaves dictation too optional, now that stretch blocks are the only way it reaches learners there.

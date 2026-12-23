@@ -1,24 +1,27 @@
 import {
   SessionHistory,
   Statistics,
-  builtInCurriculum,
-  defaultCurriculum,
   defaultPracticeSettings,
-  emptyCurriculumProgress,
-  parseCurriculumProgress,
+  emptyCourseProgress,
+  parseCourseProgress,
   parsePracticeSettings,
   parseSessionRecord,
 } from "../core";
-import type { CurriculumProgress, IntroductionID, PracticeSettings, SessionRecord } from "../core";
+import type { CourseProgress, IntroductionID, PracticeSettings, SessionRecord } from "../core";
 import { isIntroductionID } from "../core";
 
 export const settingsKey = "earTrainer.settings";
 export const statisticsKey = "earTrainer.statistics";
 export const sessionsKey = "earTrainer.sessions";
 export const practiceModeKey = "earTrainer.practiceMode";
-export const curriculumProgressKey = "earTrainer.curriculumProgress";
-export const curriculumKey = "earTrainer.curriculum";
-export const selectedCourseKey = "earTrainer.selectedCourse";
+export const courseProgressKey = "earTrainer.courseProgress";
+export const courseKey = "earTrainer.course";
+export const selectedLessonKey = "earTrainer.selectedLesson";
+/** The keys used until 23 Dec 2026, when a curriculum became a course and a course became a lesson. */
+const oldProgressKey = "earTrainer.curriculumProgress";
+const oldCourseKey = "earTrainer.curriculum";
+/** Holds a lesson, despite its name. */
+const oldLessonKey = "earTrainer.selectedCourse";
 export const introducedExerciseTypesKey = "earTrainer.introducedExerciseTypes";
 
 /** Practising the levels of a path, or any note set with the learner's own settings. */
@@ -124,34 +127,72 @@ function writeOrRemove(storage: Storage, key: string, value: string | undefined)
   }
 }
 
-/** The progress saved for a curriculum; none if it is missing or malformed. */
-export function loadCurriculumProgress(storage: Storage, curriculumID: string): CurriculumProgress {
-  return parseCurriculumProgress(readObject(storage, curriculumProgressKey)[curriculumID]) ?? emptyCurriculumProgress;
+/** Moves what is saved under the keys from before the rename to courses and lessons; data under the new keys wins. */
+export function migrateRenamedKeys(storage: Storage): void {
+  moveKey(storage, oldProgressKey, courseProgressKey, () =>
+    Object.fromEntries(
+      Object.entries(readObject(storage, oldProgressKey)).map(([courseID, saved]) => {
+        const { passedCourseIDs, masteredExercises } = (saved ?? {}) as Record<string, unknown>;
+        return [courseID, { passedLessonIDs: passedCourseIDs, masteredExercises }];
+      }),
+    ),
+  );
+  moveKey(storage, oldCourseKey, courseKey, () => readString(storage, oldCourseKey));
+  moveKey(storage, oldLessonKey, selectedLessonKey, () => readString(storage, oldLessonKey));
 }
 
-/** Saves one curriculum's progress, keeping the other curricula's. */
-export function saveCurriculumProgress(storage: Storage, curriculumID: string, progress: CurriculumProgress): void {
-  writeJSON(storage, curriculumProgressKey, { ...readObject(storage, curriculumProgressKey), [curriculumID]: progress });
+/** Saves `convert()` under `newKey`, unless it is undefined or `newKey` is taken; drops `oldKey` once that is saved. */
+function moveKey(storage: Storage, oldKey: string, newKey: string, convert: () => unknown): void {
+  if (storage.getItem(oldKey) === null) return;
+  if (storage.getItem(newKey) === null) {
+    const value = convert();
+    if (value !== undefined) {
+      writeJSON(storage, newKey, value);
+      if (storage.getItem(newKey) === null) return;
+    }
+  }
+  storage.removeItem(oldKey);
 }
 
-/** Forgets every curriculum's progress. */
-export function clearCurriculumProgress(storage: Storage): void {
-  writeJSON(storage, curriculumProgressKey, {});
+/** The progress saved for a course; none if it is missing or malformed. */
+export function loadCourseProgress(storage: Storage, courseID: string): CourseProgress {
+  return parseCourseProgress(readObject(storage, courseProgressKey)[courseID]) ?? emptyCourseProgress;
 }
 
-/** The id of the curriculum the learner chose, if any. */
-export function loadCurriculumID(storage: Storage): string | undefined {
-  return readString(storage, curriculumKey);
+/** Saves one course's progress, keeping the other courses'. */
+export function saveCourseProgress(storage: Storage, courseID: string, progress: CourseProgress): void {
+  writeJSON(storage, courseProgressKey, { ...readObject(storage, courseProgressKey), [courseID]: progress });
 }
 
-export function saveCurriculumID(storage: Storage, id: string): void {
-  writeJSON(storage, curriculumKey, id);
+/** Forgets every course's progress. */
+export function clearCourseProgress(storage: Storage): void {
+  writeJSON(storage, courseProgressKey, {});
 }
 
-/** The saved curriculum if it is built in, else the default, Scale degrees. */
-export function resolveCurriculumID(storage: Storage): string {
-  const saved = loadCurriculumID(storage);
-  return saved !== undefined && builtInCurriculum(saved) ? saved : defaultCurriculum.id;
+/** The id of the course the learner chose, if any. */
+export function loadCourseID(storage: Storage): string | undefined {
+  return readString(storage, courseKey);
+}
+
+export function saveCourseID(storage: Storage, id: string): void {
+  writeJSON(storage, courseKey, id);
+}
+
+/** The saved id of the Classic levels course, removed on 23 Dec 2026. */
+const classicCourseID = "classic";
+
+/**
+ * Moves what was mastered on the removed Classic levels course to `courseID`, whose lessons share its
+ * exercises. Exercises mastered on both keep `courseID`'s time. The lessons this passes are left to the check of
+ * the history on load.
+ */
+export function carryOverClassicProgress(storage: Storage, courseID: string): void {
+  const { [classicCourseID]: saved, ...others } = readObject(storage, courseProgressKey);
+  if (saved === undefined) return;
+  const classic = parseCourseProgress(saved) ?? emptyCourseProgress;
+  const progress = parseCourseProgress(others[courseID]) ?? emptyCourseProgress;
+  const masteredExercises = { ...classic.masteredExercises, ...progress.masteredExercises };
+  writeJSON(storage, courseProgressKey, { ...others, [courseID]: { ...progress, masteredExercises } });
 }
 
 /** The exercise types, and ways of asking them, whose one-line introduction the learner has dismissed. */
@@ -168,12 +209,12 @@ export function saveIntroducedExerciseTypes(storage: Storage, types: readonly In
   writeJSON(storage, introducedExerciseTypesKey, types);
 }
 
-/** The id of the course the learner chose, if any. */
-export function loadSelectedCourseID(storage: Storage): string | undefined {
-  return readString(storage, selectedCourseKey);
+/** The id of the lesson the learner chose, if any. */
+export function loadSelectedLessonID(storage: Storage): string | undefined {
+  return readString(storage, selectedLessonKey);
 }
 
 /** Undefined removes the saved choice. */
-export function saveSelectedCourseID(storage: Storage, id: string | undefined): void {
-  writeOrRemove(storage, selectedCourseKey, id);
+export function saveSelectedLessonID(storage: Storage, id: string | undefined): void {
+  writeOrRemove(storage, selectedLessonKey, id);
 }

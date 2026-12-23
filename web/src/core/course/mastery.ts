@@ -4,8 +4,8 @@ import { attemptCorrect } from "../sessionRecord";
 import type { Attempt } from "../sessionRecord";
 import { calendarDay, meetsPercent, weakestDegree } from "../unlockRule";
 import type { DegreeResult, UtcOffset } from "../unlockRule";
-import { exerciseDegrees, exerciseIdentityOf } from "./course";
-import type { Exercise } from "./course";
+import { exerciseDegrees, exerciseIdentityOf } from "./lesson";
+import type { Exercise } from "./lesson";
 
 /** When an exercise counts as mastered, judged over the learner's latest attempts of it. */
 export interface MasteryRule {
@@ -35,7 +35,7 @@ export const masteryRule: MasteryRule = {
   reviewPercent: 70,
 };
 
-/** How an exercise stands against the mastery rule, for the course card. */
+/** How an exercise stands against the mastery rule, for the lesson card. */
 export interface MasteryProgress {
   /** Attempts in the window. */
   attempts: number;
@@ -126,6 +126,23 @@ export function masteryProgress(
     hasEnoughDays,
     isMet: hasEnoughAttempts && isOverallMet && isEveryDegreeMet && hasEnoughDays,
   };
+}
+
+/** An unmet exercise is never shown as quite full. */
+const unmetFractionLimit = 0.95;
+
+/**
+ * How far the exercise is towards mastery, from 0 to 1, as its ring shows it: the mean of equal parts for the answers
+ * given, the overall accuracy, the degrees met and the days. Accuracy counts only as far as there are answers behind
+ * it. 1 only when the rule is met.
+ */
+export function masteryFraction(progress: MasteryProgress, rule: MasteryRule = masteryRule): number {
+  if (progress.isMet) return 1;
+  const evidence = Math.min(1, progress.attempts / rule.attempts);
+  const accuracy = progress.isOverallMet ? 1 : Math.min(1, (progress.overallAccuracy ?? 0) / (rule.overallPercent / 100));
+  const degrees = progress.degrees.filter(({ isMet }) => isMet).length / progress.degrees.length;
+  const days = Math.min(1, progress.days / rule.days);
+  return Math.min(unmetFractionLimit, (evidence + evidence * accuracy + degrees + days) / 4);
 }
 
 /**

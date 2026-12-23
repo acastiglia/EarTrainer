@@ -198,7 +198,7 @@ export function identityWithContext(identity: string, context: ContextChoice): s
 
 /**
  * A melody of 1 to 6 notes after a cadence or over a drone, played back note by note, each by its degree in any
- * octave. The one exercise type for now; see the curriculum proposal's "One exercise type".
+ * octave. The one exercise type for now; see the course proposal's "One exercise type".
  */
 export const dictation: ExerciseType<DictationParams> = {
   id: "dictation",

@@ -13,69 +13,78 @@ const devices = [
   { name: "desktop", viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 },
 ];
 
-/** Level 6 of the Major keys path (Fa): its notes as [degree, octave] and its exercise identity. */
-const levelSix = {
+/** Lesson 6 of Scale degrees (Fa): its id, title, notes as [degree, octave] and exercise identity. */
+const lessonSix = {
+  id: "scaleDegrees.6",
+  title: "Lesson 6 · Fa",
   notes: [[0, 0], [2, 0], [4, 0], [5, 0], [7, 0], [9, 0], [0, 1]],
   exercise: "dictation|0.0,2.0,4.0,5.0,7.0,9.0,0.1|len1|cadence|every|oneOctave",
 };
 
-/** A 20-answer session of level 6, started `hoursAgo`, with wrong answers at `wrongIndices`. */
-function levelSixSession(id, hoursAgo, wrongIndices) {
+/** Lesson 2 of Scale degrees (Mi), described as `lessonSix` is. */
+const lessonTwo = {
+  id: "scaleDegrees.2",
+  title: "Lesson 2 · Mi",
+  notes: [[0, 0], [4, 0], [7, 0]],
+  exercise: "dictation|0.0,4.0,7.0|len1|cadence|every|oneOctave",
+};
+
+/** A session of a lesson with `count` answers, started `hoursAgo`, with wrong answers at `wrongIndices`. */
+function lessonSession(lesson, id, hoursAgo, wrongIndices, count = 20) {
   const startedAt = new Date(Date.now() - hoursAgo * 3_600_000).toISOString();
-  const answers = Array.from({ length: 20 }, (_, index) => {
-    const [degree, octave] = levelSix.notes[index % levelSix.notes.length];
+  const answers = Array.from({ length: count }, (_, index) => {
+    const [degree, octave] = lesson.notes[index % lesson.notes.length];
     const answered = wrongIndices.includes(index) ? (degree + 1) % 12 : degree;
     return { key: index % 12, degree, octave, answered, replays: 0, seconds: 1.5 };
   });
-  const notes = levelSix.notes.map(([degree, octave]) => ({ degree, octave }));
+  const notes = lesson.notes.map(([degree, octave]) => ({ degree, octave }));
   return {
     id,
     startedAt,
     endedAt: startedAt,
-    exercise: levelSix.exercise,
+    exercise: lesson.exercise,
     settings: {
-      noteSet: { id: "majorKeys.6", title: "Level 6 · Fa", notes },
+      noteSet: { id: lesson.id, title: lesson.title, notes },
       context: "cadence",
       cadenceFrequency: "every",
       keyboardRange: "oneOctave",
-      questionCount: 20,
+      questionCount: count,
       playKeyArpeggio: false,
-      level: "majorKeys.6",
+      level: lesson.id,
     },
     answers,
     endedEarly: false,
   };
 }
 
-/** Two sessions of level 6 on one day, with fa still weak. */
-const levelSixUnderway = [levelSixSession("a", 3, [3]), levelSixSession("b", 2, [1, 10, 17])];
+const lessonSixSession = (id, hoursAgo, wrongIndices) => lessonSession(lessonSix, id, hoursAgo, wrongIndices);
+
+/** Two sessions of lesson 6 on one day, with fa still weak. */
+const lessonSixUnderway = [lessonSixSession("a", 3, [3]), lessonSixSession("b", 2, [1, 10, 17])];
 /**
- * Strong sessions of level 6 on two days, the last two without a mistake, so one more answer, right or
- * wrong, masters it: the last 30 answers then span two days with every degree at 80% or more.
+ * A strong session of lesson 6 on an earlier day, so one more answer today, right or wrong, masters it: the last 30
+ * answers then span two days with every degree at 80% or more.
  */
-const levelSixReady = [levelSixSession("a", 50, [1]), levelSixSession("b", 26, []), levelSixSession("c", 1, [])];
+const lessonSixReady = [lessonSession(lessonSix, "a", 26, [], 40)];
 
 /**
- * Replaces the saved progress with courses 1 to `passedCount` of `curriculum` passed and `sessions`, and reloads on
- * the path.
+ * Replaces the saved progress with lessons 1 to `passedCount` passed and `sessions`, and reloads on the path.
  */
-async function openPath(page, sessions, curriculum = "classic", passedCount = 5) {
-  const prefix = curriculum === "classic" ? "majorKeys" : curriculum;
-  const passed = Array.from({ length: passedCount }, (_, index) => `${prefix}.${index + 1}`);
+async function openPath(page, sessions, passedCount = 5) {
+  const passed = Array.from({ length: passedCount }, (_, index) => `scaleDegrees.${index + 1}`);
   await page.evaluate(
-    ({ passed, sessions, curriculum }) => {
+    ({ passed, sessions }) => {
       localStorage.setItem("earTrainer.practiceMode", JSON.stringify("path"));
-      localStorage.setItem("earTrainer.curriculum", JSON.stringify(curriculum));
       localStorage.setItem("earTrainer.introducedExerciseTypes", JSON.stringify(["dictation"]));
       localStorage.setItem(
-        "earTrainer.curriculumProgress",
-        JSON.stringify({ [curriculum]: { passedCourseIDs: passed, masteredExercises: {} } }),
+        "earTrainer.courseProgress",
+        JSON.stringify({ scaleDegrees: { passedLessonIDs: passed, masteredExercises: {} } }),
       );
-      localStorage.removeItem("earTrainer.selectedCourse");
+      localStorage.removeItem("earTrainer.selectedLesson");
       localStorage.setItem("earTrainer.sessions", JSON.stringify(sessions));
       location.hash = "#practice";
     },
-    { passed, sessions, curriculum },
+    { passed, sessions },
   );
   await page.reload();
 }
@@ -140,23 +149,26 @@ try {
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Done" }).click();
     await page.locator("[data-role=notesPerQuestion]").selectOption("1");
-    await openPath(page, levelSixUnderway);
-    await page.getByText("Course 6 · Fa", { exact: true }).waitFor();
+    await openPath(page, lessonSixUnderway);
+    await page.getByText("Lesson 6 · Fa", { exact: true }).waitFor();
     await shoot("path");
-    await page.getByRole("button", { name: "All courses ›" }).click();
+    await page.getByRole("button", { name: "All lessons ›" }).click();
     await shoot("levels");
-    await openPath(page, [], "scaleDegrees", 1);
-    await page.getByText("Course 2 · Mi", { exact: true }).waitFor();
-    await shoot("course-card");
-    await page.getByRole("button", { name: "All courses ›" }).click();
-    await page.getByRole("radiogroup", { name: "Curriculum" }).waitFor();
-    await shoot("curriculum-picker");
-    await openPath(page, levelSixReady);
+    await openPath(page, [lessonSession(lessonTwo, "d", 2, [1, 10])], 1);
+    await page.getByText("Lesson 2 · Mi", { exact: true }).waitFor();
+    await shoot("lesson-card");
+    await page.locator(".exercise-trigger").first().click();
+    await shoot("exercise-explained");
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "How to pass this lesson" }).click();
+    await shoot("to-pass-explained");
+    await page.keyboard.press("Escape");
+    await openPath(page, lessonSixReady);
     await page.getByRole("button", { name: "Start", exact: true }).click();
     await page.getByText("Which note was it?").waitFor();
     await page.keyboard.press("s");
     await page.keyboard.press("Escape");
-    await page.getByText("Course 6 · Fa passed").waitFor();
+    await page.getByText("Lesson 6 · Fa passed").waitFor();
     await shoot("path-summary");
     await context.close();
   }

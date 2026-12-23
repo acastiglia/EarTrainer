@@ -44,11 +44,11 @@ export interface SessionSettings {
   /** Absent for an unlimited session. */
   questionCount?: number;
   playKeyArpeggio: boolean;
-  /** The path level practised, if any; written by the native app and by the web before courses were recorded. */
+  /** The path level practised, if any; written by the native app and by the web before lessons were recorded. */
   level?: string;
-  /** The course practised, if any, and its curriculum. */
+  /** The lesson practised, if any, and its course. */
+  lesson?: string;
   course?: string;
-  curriculum?: string;
 }
 
 /** One answered item of a recorded session. */
@@ -164,7 +164,7 @@ function isNoteSetSnapshot(value: unknown): value is NoteSetSnapshot {
 }
 
 function isSessionSettings(value: unknown): value is SessionSettings {
-  const { noteSet, context, cadenceFrequency, keyboardRange, practiceKey, questionCount, playKeyArpeggio, level, course, curriculum } =
+  const { noteSet, context, cadenceFrequency, keyboardRange, practiceKey, questionCount, playKeyArpeggio, level, lesson, course } =
     fieldsOf(value);
   const isString = (text: unknown): text is string => typeof text === "string";
   return (
@@ -176,8 +176,8 @@ function isSessionSettings(value: unknown): value is SessionSettings {
     isOptional(questionCount, isCount) &&
     typeof playKeyArpeggio === "boolean" &&
     isOptional(level, isString) &&
-    isOptional(course, isString) &&
-    isOptional(curriculum, isString)
+    isOptional(lesson, isString) &&
+    isOptional(course, isString)
   );
 }
 
@@ -227,16 +227,25 @@ function hasSessionFields(fields: Fields): boolean {
 }
 
 /**
+ * The stored record's fields, with settings from before 23 Dec 2026 in today's terms: a lesson was saved as `course`,
+ * and its course as `curriculum`.
+ */
+function withCurrentTerms(fields: Fields): Fields {
+  const { curriculum, course, ...settings } = fieldsOf(fields.settings);
+  return curriculum === undefined ? fields : { ...fields, settings: { ...settings, lesson: course, course: curriculum } };
+}
+
+/**
  * The record stored as `json`, or undefined if any field is missing or invalid. A version 1 record, without a
  * `version` and with `answers`, is read as one-note melody attempts.
  */
 export function parseSessionRecord(json: unknown): SessionRecord | undefined {
-  const fields = fieldsOf(json);
+  const fields = withCurrentTerms(fieldsOf(json));
   if (!hasSessionFields(fields)) return undefined;
   const { version, answers, attempts } = fields;
   if (version === undefined && Array.isArray(answers) && answers.every(isAnswerRecord)) {
-    return upgradedSessionRecord(json as SessionRecordVersion1);
+    return upgradedSessionRecord(fields as unknown as SessionRecordVersion1);
   }
-  if (version === 2 && Array.isArray(attempts) && attempts.every(isAttempt)) return json as SessionRecord;
+  if (version === 2 && Array.isArray(attempts) && attempts.every(isAttempt)) return fields as unknown as SessionRecord;
   return undefined;
 }
