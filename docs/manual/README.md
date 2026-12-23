@@ -12,7 +12,7 @@ On the **Practice** tab, choose **Path** or **Free practice**, then tap **Start*
 
 **Path** takes you through a curriculum of 13 courses, starting with do and sol and adding a note or two at a time. The course card shows the course's objective, its notes (new ones are marked) and its exercises: each with its difficulty as dots (one to five) and whether it is new, being learned, mastered or needs review. An exercise is mastered when your recent answers to it are accurate enough, on more than one day; the line under the exercise you are working on shows how close you are. A course passes when its required exercise (★) is mastered and the difficulties of its mastered exercises add up to its points ("1 of 2 points"). When you pass a course, the next one is suggested, and earlier courses that use only its notes are marked passed too. Nothing is locked: tap **All courses ›** to pick any course.
 
-In a course, the app mixes its exercises in blocks of five questions, mostly the one you are learning, with an occasional block of a harder one, marked **Stretch**, so that missing it is expected. It counts toward that exercise only.
+In a course, the app mixes its exercises question by question, mostly the one you are learning, with harder ones now and then, marked **Stretch**, so that missing one is expected. The key changes every five questions; a drone, once it starts, keeps going until the key changes. It counts toward that exercise only.
 
 **All courses ›** also lets you choose the **curriculum**. **Scale degrees: major keys** is the default: course 1 asks single notes, and from course 2 it adds single notes over a drone and short melodies. **Classic levels** asks only single notes, one course per level as before. Each curriculum keeps its own progress.
 

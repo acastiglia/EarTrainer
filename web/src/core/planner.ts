@@ -1,5 +1,6 @@
-import { chooseBlockExercise } from "./curriculum/exerciseChoice";
-import type { ExerciseChoice } from "./curriculum/exerciseChoice";
+import type { Exercise } from "./curriculum/course";
+import { chooseExercise } from "./curriculum/exerciseChoice";
+import type { ExerciseChoice, PreviousExercise } from "./curriculum/exerciseChoice";
 import { heardNotes } from "./exercises/exerciseType";
 import type { ExerciseType, Item } from "./exercises/exerciseType";
 import { allKeys } from "./key";
@@ -9,15 +10,17 @@ import { RepeatedNotes, defaultRepeatedNotes, repeatedNotesWeights } from "./rep
 import type { ScaleDegree } from "./scaleDegree";
 
 /**
- * Plans items in blocks of `blockLength`: each block is one exercise in one key, and the key changes when a block
- * starts. Chooses each block's exercise and each item's degree weights, and has the exercise type generate the item.
+ * Plans items in blocks of `blockLength`: each block is in one key and one key context, and the key changes when a
+ * block starts. Chooses each item's exercise and degree weights, and has the exercise type generate the item.
  */
 export class Planner {
   fixedKey: Key | undefined;
   private key: Key | undefined;
   /** Undefined until the first item after a restart. */
   private itemsInBlock: number | undefined;
-  private block: ExerciseChoice | undefined;
+  /** The first exercise of the current block, which sets its context. */
+  private blockOpener: Exercise | undefined;
+  private previousExercise: PreviousExercise | undefined;
   private previousDegree: ScaleDegree | undefined;
   /** How many notes in a row, to the last one asked, were `previousDegree`. */
   private previousRun = 0;
@@ -34,13 +37,21 @@ export class Planner {
   }
 
   /**
-   * The exercise of the next item: the block's, or at the start of a block one of `choices()` by weight, never the
-   * previous block's unless it is the only one weighted. Call it before `next`.
+   * The exercise of the next item, one of `choices()` by weight: any at the start of a block, then those in the
+   * block's context, with the exercise just asked weighing less (see `chooseExercise`). Call it once before each `next`.
    */
   exerciseFor(choices: () => readonly ExerciseChoice[]): ExerciseChoice {
-    if (this.block !== undefined && !this.startsBlock) return this.block;
-    this.block = chooseBlockExercise(choices(), this.block?.exercise.id, this.random);
-    return this.block;
+    const startsBlock = this.startsBlock;
+    const previous = this.previousExercise;
+    // A block's first item discounts the exercise just asked once, not for its whole run, so a long run of one
+    // exercise doesn't all but force the other context next.
+    const choice = startsBlock
+      ? chooseExercise(choices(), undefined, this.random, previous && { id: previous.id, run: 1 })
+      : chooseExercise(choices(), this.blockOpener, this.random, previous);
+    if (startsBlock) this.blockOpener = choice.exercise;
+    const { id } = choice.exercise;
+    this.previousExercise = { id, run: id === previous?.id ? previous.run + 1 : 1 };
+    return choice;
   }
 
   /** `baseWeights` are the degrees' weights before the repeat weight; a degree without one weighs 1. */
@@ -65,7 +76,8 @@ export class Planner {
   restart(): void {
     this.key = undefined;
     this.itemsInBlock = undefined;
-    this.block = undefined;
+    this.blockOpener = undefined;
+    this.previousExercise = undefined;
     this.previousDegree = undefined;
     this.previousRun = 0;
   }

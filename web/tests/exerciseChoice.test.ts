@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   SessionHistory,
   builtInNoteSet,
-  chooseBlockExercise,
+  chooseExercise,
   defaultPlannerSettings,
   emptyCurriculumProgress,
   exerciseChoices,
@@ -157,42 +157,49 @@ describe("exerciseChoices", () => {
   });
 });
 
-describe("chooseBlockExercise", () => {
+describe("chooseExercise", () => {
   const choice = (exercise: Exercise, weight: number): ExerciseChoice => ({ exercise, status: "frontier", weight });
+  const cadenceToo = identifyExercise("cadenceToo", 2, "diatonic");
   const neverCalled = (): number => {
     throw new Error("drew a random number");
   };
+  const share = (picks: Exercise[], exercise: Exercise) => picks.filter((pick) => pick === exercise).length / picks.length;
 
-  it("picks by weight", () => {
+  it("picks by weight at the start of a block", () => {
     const choices = [choice(easy, 4), choice(medium, 1)];
     const random = seededRandomSource(5n);
-    const picks = Array.from({ length: 5_000 }, () => chooseBlockExercise(choices, undefined, random).exercise);
-    expect(Math.abs(picks.filter((exercise) => exercise === easy).length / picks.length - 0.8)).toBeLessThan(0.02);
+    const picks = Array.from({ length: 5_000 }, () => chooseExercise(choices, undefined, random).exercise);
+    expect(Math.abs(share(picks, easy) - 0.8)).toBeLessThan(0.02);
   });
 
   it("never picks an exercise with weight 0", () => {
     const choices = [choice(easy, 4), choice(medium, 0), choice(hard, 1)];
     const random = seededRandomSource(6n);
-    for (let index = 0; index < 500; index++) expect(chooseBlockExercise(choices, undefined, random).exercise).not.toBe(medium);
+    for (let index = 0; index < 500; index++) expect(chooseExercise(choices, undefined, random).exercise).not.toBe(medium);
   });
 
-  it("halves the previous block's exercise's weight while another has weight", () => {
-    const choices = [choice(easy, 4), choice(medium, 1)];
+  it("within a block, picks by weight among the exercises in the block's context", () => {
+    const choices = [choice(easy, 4), choice(cadenceToo, 1), choice(medium, 4), choice(hard, 1)];
     const random = seededRandomSource(8n);
-    const picks = Array.from({ length: 10_000 }, () => chooseBlockExercise(choices, "easy", random).exercise);
-    expect(Math.abs(picks.filter((exercise) => exercise === medium).length / picks.length - 1 / 3)).toBeLessThan(0.02);
+    const afterCadence = Array.from({ length: 5_000 }, () => chooseExercise(choices, easy, random).exercise);
+    expect(new Set(afterCadence)).toEqual(new Set([easy, cadenceToo]));
+    expect(Math.abs(share(afterCadence, cadenceToo) - 0.2)).toBeLessThan(0.02);
+    const afterDrone = Array.from({ length: 2_000 }, () => chooseExercise(choices, hard, random).exercise);
+    expect(new Set(afterDrone)).toEqual(new Set([medium, hard]));
   });
 
-  it("picks the previous block's exercise again when it is the only one with weight", () => {
-    expect(chooseBlockExercise([choice(easy, 4), choice(medium, 0)], "easy", neverCalled).exercise).toBe(easy);
+  it("leaves the block's context only when nothing in it has weight", () => {
+    expect(chooseExercise([choice(easy, 0), choice(medium, 4)], easy, neverCalled).exercise).toBe(medium);
+    expect(chooseExercise([choice(easy, 0), choice(medium, 0)], medium, neverCalled).exercise).toBe(medium);
   });
 
   it("draws no random number when a single exercise is left", () => {
-    expect(chooseBlockExercise([choice(easy, 0.5)], undefined, neverCalled).exercise).toBe(easy);
-    expect(chooseBlockExercise([choice(easy, 4), choice(medium, 0)], "medium", neverCalled).exercise).toBe(easy);
+    expect(chooseExercise([choice(easy, 0.5)], undefined, neverCalled).exercise).toBe(easy);
+    expect(chooseExercise([choice(easy, 4), choice(medium, 0)], undefined, neverCalled).exercise).toBe(easy);
+    expect(chooseExercise([choice(easy, 4), choice(medium, 4)], medium, neverCalled).exercise).toBe(medium);
   });
 
   it("falls back to the first exercise when none has weight", () => {
-    expect(chooseBlockExercise([choice(easy, 0), choice(medium, 0)], undefined, neverCalled).exercise).toBe(easy);
+    expect(chooseExercise([choice(easy, 0), choice(medium, 0)], undefined, neverCalled).exercise).toBe(easy);
   });
 });
