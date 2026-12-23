@@ -155,8 +155,8 @@ button.link-button { background: none; padding: 4px 8px; }
 .card .earlier-passed { margin: 0; font-size: 15px; color: var(--secondary); }
 .level-list { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 480px; }
 .level-list-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
-.level-list-header h2 { font-size: 17px; }
-.level-list-header .back-button { justify-self: start; background: none; padding-inline: 0; }
+.level-list-header h2 { font-size: 17px; text-align: center; }
+.level-list-header .back-button { white-space: nowrap; justify-self: start; background: none; padding-inline: 0; }
 .level-row { background: none; color: var(--text); }
 li + li > .level-row { border-top: 1px solid var(--separator); }
 .level-row.selected { background: color-mix(in srgb, var(--accent) 10%, transparent); }
