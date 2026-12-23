@@ -45,7 +45,7 @@ As checked on a 390 px phone on 21 Dec 2026, before step 1.
 - **Passing:** one "To pass" bar instead of "★ required", "0 of 1 point" and the difficulty dots. An ⓘ beside it names what passing takes. Difficulty shows only as a **Harder** badge, with the Stretch tag's meaning: harder than the easiest exercise of the course not yet mastered, so badges go as the learner progresses.
 - **Jargon:** an ⓘ after the course's objective explains cadence, drone, tonic triad and pentatonic when it uses them; a drone exercise explains the drone in its row's popover.
 - **New notes:** a **New** tag instead of the unexplained "•".
-- **Layout:** the card sits higher; the curriculum name moves off the top line, to beside All courses › below the exercises.
+- **Layout:** the card sits a little above the middle (first built at the very top, which left all the empty space below; revised 23 Dec 2026); the curriculum name moves off the top line, to beside All courses › below the exercises.
 - **Course list:** a compact curriculum switch, with the full description only for the selected curriculum. Drop the "in order is recommended" caption, "Not yet passed" on every row, and "Suggested" stacked with "Selected" (one mark is enough). New notes aren't marked here, since each course's title names them.
 - **A small "explain this" popover**, reusable from Settings and Progress: an ⓘ button that opens a short explanation from `explanations.ts`, closed by tapping elsewhere or Escape.
 

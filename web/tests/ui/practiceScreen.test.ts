@@ -644,13 +644,6 @@ describe("practice-screen on the path", () => {
       expect(screen.querySelector(".new-tag")).toBeNull();
     });
 
-    it("aligns the card to the top on the path only", () => {
-      const { screen } = pathSetup();
-      expect(screen.querySelector(".start-body")!.classList.contains("on-path")).toBe(true);
-      button(screen, "Free practice").click();
-      expect(screen.querySelector(".start-body")!.classList.contains("on-path")).toBe(false);
-    });
-
     it("explains the one musical word in an objective", () => {
       const { screen } = pathSetup();
       const info = named(screen, "What is a cadence?")!;
