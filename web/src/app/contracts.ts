@@ -104,6 +104,8 @@ export interface PracticeSessionApi extends EventTarget {
   /** For a melody with notes filled in, the blank the play-along waits at for the learner's key. */
   readonly waitingSlot: number | undefined;
   readonly litPitches: ReadonlySet<Pitch>;
+  /** Whether given notes of a melody with notes filled in show their names before the answer. */
+  readonly givenNotesNamed: boolean;
   readonly isAnswered: boolean;
   readonly answeredCorrectly: boolean;
   readonly hasStarted: boolean;

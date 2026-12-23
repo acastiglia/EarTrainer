@@ -779,6 +779,18 @@ describe("filling in missing notes", () => {
     expect(made.session.instruction).toBe("Play the 3 notes");
   });
 
+  it("names the given notes, and records the attempt as named, when free practice is set to", async () => {
+    const made = makeSession();
+    made.model.updateSettings({ notesPerQuestion: 3, missingNotes: 1, nameGivenNotes: true });
+    await made.session.start();
+    expect(made.session.givenNotesNamed).toBe(true);
+    vi.advanceTimersByTime(60_000);
+    made.session.answer(notePitch(made.session.item.key, made.session.item.expected[0]));
+    vi.advanceTimersByTime(60_000);
+    made.session.end();
+    expect(made.session.sessionRecord!.attempts[0].exercise).toMatch(/\|fill1\|named$/);
+  });
+
   it("plays the whole melody first, then plays along, lighting each given note and waiting at the blank", async () => {
     const { session, player, promptEnd, d } = await startFillIn([1]);
     expect(notesOnly(player.played[0]).length).toBeGreaterThan(3);

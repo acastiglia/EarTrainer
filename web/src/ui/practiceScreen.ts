@@ -268,6 +268,7 @@ function settingsChange(role: string | undefined, value: string): Partial<Practi
   if (role === "practiceKey") return { practiceKey: value === "random" ? "random" : Number(value) };
   if (role === "notesPerQuestion") return { notesPerQuestion: Number(value) };
   if (role === "missingNotes") return { missingNotes: value === "all" ? null : Number(value) };
+  if (role === "nameGivenNotes") return { nameGivenNotes: value === "named" };
   if (role === "context" && isContextChoice(value)) return { context: value };
   if (role === "questionCount") return { questionCount: value === "unlimited" ? null : Number(value) };
   return undefined;
@@ -334,27 +335,33 @@ function modeSwitchMarkup(selected: PracticeMode): string {
  * back an Exercise menu above them.
  */
 function exerciseRows(model: AppModelApi): string {
-  const { notesPerQuestion, missingNotes, context } = model.settings;
+  const { notesPerQuestion, missingNotes, nameGivenNotes, context } = model.settings;
   const counts = Array.from({ length: maxDictationLength - minDictationLength + 1 }, (_, index) => String(minDictationLength + index));
   const options = optionsMarkup(counts.map((count) => [count, count] as const), String(notesPerQuestion));
   const contexts = optionsMarkup(contextChoices.map((choice) => [choice, contextChoiceTitle(choice)] as const), context);
   return (
     `<label class="row"><span>Notes per question</span><select data-role="notesPerQuestion">${options}</select></label>` +
-    missingNotesRow(notesPerQuestion, missingNotes) +
+    missingNotesRow(notesPerQuestion, missingNotes, nameGivenNotes) +
     `<label class="row"><span>Key context</span><select data-role="context">${contexts}</select></label>`
   );
 }
 
 /**
  * From 2 notes per question, how many are missing: All, plain dictation, or fewer, with the rest filled in to play
- * along with.
+ * along with. With fewer, a second row picks whether those given notes are named.
  */
-function missingNotesRow(notesPerQuestion: number, missingNotes: number | null): string {
+function missingNotesRow(notesPerQuestion: number, missingNotes: number | null, nameGivenNotes: boolean): string {
   if (notesPerQuestion < 2) return "";
   const fewer = Array.from({ length: notesPerQuestion - 1 }, (_, index) => [String(index + 1), String(index + 1)] as const);
   const selected = missingNotes !== null && missingNotes < notesPerQuestion ? String(missingNotes) : "all";
   const options = optionsMarkup([["all", "All"] as const, ...fewer], selected);
-  return `<label class="row"><span>Missing notes</span><select data-role="missingNotes">${options}</select></label>`;
+  const row = `<label class="row"><span>Missing notes</span><select data-role="missingNotes">${options}</select></label>`;
+  return selected === "all" ? row : row + givenNotesRow(nameGivenNotes);
+}
+
+function givenNotesRow(nameGivenNotes: boolean): string {
+  const options = optionsMarkup([["hidden", "♪ only"], ["named", "Named"]], nameGivenNotes ? "named" : "hidden");
+  return `<label class="row"><span>Given notes</span><select data-role="nameGivenNotes">${options}</select></label>`;
 }
 
 function startMarkup(model: AppModelApi): string {
@@ -519,16 +526,19 @@ function slotStateClasses(session: PracticeSessionApi, position: number): string
 }
 
 /**
- * A note given in a melody with notes filled in: a muted marker that plays the note when tapped, named once the item
- * is answered, so the learner listens rather than reads while playing along.
+ * A note given in a melody with notes filled in: a muted button that plays the note when tapped. It is named once the
+ * item is answered, or from the start if the exercise names given notes; otherwise the learner listens rather than
+ * reads while playing along.
  */
 function givenSlotMarkup(session: PracticeSessionApi, position: number, note: PresetNote, styles: readonly DegreeLabelStyle[]): string {
   const { item } = session;
   const number = position + 1;
-  const name = labelLines(styles, note.degree, item.key).join(", ");
-  const label = session.isAnswered ? `Note ${number}: ${name}, given` : `Note ${number}: given, play it`;
-  const content = session.isAnswered
-    ? `<div class="slot-note">${labelLines(styles, note.degree, item.key).map((line) => `<span>${escapeHtml(line)}</span>`).join("")}</div>`
+  const lines = labelLines(styles, note.degree, item.key);
+  const isNamed = session.isAnswered || session.givenNotesNamed;
+  const action = session.isAnswered ? "" : ", play it";
+  const label = isNamed ? `Note ${number}: ${lines.join(", ")}, given${action}` : `Note ${number}: given${action}`;
+  const content = isNamed
+    ? `<div class="slot-note">${lines.map((line) => `<span>${escapeHtml(line)}</span>`).join("")}</div>`
     : `<span class="slot-given-mark" aria-hidden="true">♪</span>`;
   return (
     `<li class="slot given${slotStateClasses(session, position)}">` +

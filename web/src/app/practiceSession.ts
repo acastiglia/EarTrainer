@@ -9,7 +9,6 @@ import {
   defaultPlannerSettings,
   degreeOf,
   degreeWeights,
-  dictation,
   droneLevel,
   dronePitches,
   exerciseChoices,
@@ -48,7 +47,7 @@ import type {
   SessionRecord,
   SessionSettings,
 } from "../core";
-import { activeExercise, courseActiveExercise } from "./activeExercise";
+import { activeDictation, courseActiveExercise } from "./activeExercise";
 import type { ActiveExercise } from "./activeExercise";
 import { changeEvent } from "./contracts";
 import type { AppModelApi, MelodySlot, PracticeSessionApi } from "./contracts";
@@ -176,6 +175,10 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   /** Empty until the item is answered. */
   get noteResults(): readonly NoteResult[] {
     return this.result?.notes ?? [];
+  }
+
+  get givenNotesNamed(): boolean {
+    return this.exercise.nameGiven;
   }
 
   get isAnswered(): boolean {
@@ -567,10 +570,10 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
    */
   private makeExercise(): ActiveExercise {
     if (this.courseExercise !== undefined) return courseActiveExercise(this.courseExercise);
-    const { notesPerQuestion: length, missingNotes } = this.model.settings;
+    const { notesPerQuestion: length, missingNotes, nameGivenNotes } = this.model.settings;
     const params = { tones: this.tones, context: this.context, cadenceFrequency: this.cadenceFrequency, range: this.targetRange, length };
     const isFillIn = missingNotes !== null && missingNotes < length;
-    return activeExercise(dictation, isFillIn ? { ...params, missing: missingNotes } : params);
+    return activeDictation(isFillIn ? { ...params, missing: missingNotes, ...(nameGivenNotes ? { nameGiven: true } : {}) } : params);
   }
 
   private nextItem(): void {

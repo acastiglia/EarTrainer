@@ -11,6 +11,7 @@ import {
   makeNoteSet,
   melodyRule,
   missingCount,
+  namesGiven,
   heardNotes,
   blankPositions,
   noteEvent,
@@ -342,6 +343,29 @@ describe("filling in missing notes", () => {
   ] as const)("asks %i notes with %i missing from %i over a %s at difficulty %i, below the whole melody", (length, missing, noteCount, context, difficulty) => {
     expect(dictationDifficulty(length, noteCount, context, true, missing)).toBe(difficulty);
     expect(difficulty).toBeLessThan(dictationDifficulty(length, noteCount, context));
+  });
+
+  it.each([
+    [3, 1, "cadence", 2, 1],
+    [4, 2, "cadence", 3, 2],
+    [4, 1, "drone", 3, 2],
+  ] as const)("asks %i notes with %i missing over a %s one easier with the given notes named", (length, missing, context, hidden, named) => {
+    expect(dictation.defaultDifficulty(params(doMiSolDo, { length, missing, context }))).toBe(hidden);
+    expect(dictation.defaultDifficulty(params(doMiSolDo, { length, missing, context, nameGiven: true }))).toBe(named);
+  });
+
+  it("ends the identity's fill part with named when the given notes are named", () => {
+    expect(dictation.identity(fill(1, { nameGiven: true }))).toBe(`${dictation.identity(fill(1))}|named`);
+    expect(dictation.identity(fill(1, { nameGiven: true, resolve: false }))).toBe(`${dictation.identity(fill(1))}|named|noResolve`);
+    expect(dictation.identity(fill(1, { nameGiven: false }))).toBe(dictation.identity(fill(1)));
+  });
+
+  it("ignores naming the given notes without notes filled in", () => {
+    const plain = params(doMiSolDo, { length: 3 });
+    const named = params(doMiSolDo, { length: 3, nameGiven: true });
+    expect(namesGiven(named)).toBe(false);
+    expect(dictation.identity(named)).toBe(dictation.identity(plain));
+    expect(dictation.defaultDifficulty(named)).toBe(dictation.defaultDifficulty(plain));
   });
 });
 

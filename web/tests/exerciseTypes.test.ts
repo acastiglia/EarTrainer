@@ -12,7 +12,7 @@ import {
 } from "../src/core";
 import type { ExerciseType, ExerciseTypeID, Item } from "../src/core";
 import { activeExercise } from "../src/app/activeExercise";
-import { melodyExercise } from "../src/core/curriculum/course";
+import { melodyExercise, splitExerciseTones } from "../src/core/curriculum/course";
 import { exerciseName } from "../src/ui/levelMarkup";
 import { courseSessionRecord } from "./app/fakes";
 
@@ -83,6 +83,24 @@ describe("course melody exercises", () => {
     expect(exerciseName(resolving)).toBe("3 notes");
     expect(exerciseName(plain)).toBe("3 notes · no resolution");
     expect(exerciseName(melodyExercise(doMiSol, 1, { context: "drone", resolve: false }))).toBe("1 note · drone · no resolution");
+  });
+});
+
+describe("course fill-in exercises", () => {
+  const doMiSol = builtInNoteSet("doMiSol")!;
+
+  it("can name the given notes, one easier, with their own id, identity and name", () => {
+    const hidden = melodyExercise(doMiSol, 4, { missing: 2 });
+    const named = melodyExercise(doMiSol, 4, { missing: 2, nameGiven: true });
+    expect(hidden.params).not.toHaveProperty("nameGiven");
+    expect(named).toMatchObject({ id: "dictation4Fill2Named", difficulty: hidden.difficulty - 1 });
+    expect(exerciseIdentityOf(named)).toBe(`${exerciseIdentityOf(hidden)}|named`);
+    expect(splitExerciseTones(named).otherParams).toContain("|fill2|named|");
+    expect(exerciseName(named)).toBe("Fill in 2 of 4 · named");
+  });
+
+  it("has nothing to name without notes filled in", () => {
+    expect(melodyExercise(doMiSol, 3, { nameGiven: true })).toEqual(melodyExercise(doMiSol, 3));
   });
 });
 

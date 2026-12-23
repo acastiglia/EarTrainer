@@ -928,6 +928,24 @@ describe("practice-screen on the path", () => {
       expect(select().querySelector<HTMLOptionElement>("option[selected]")!.value).toBe("all");
     });
 
+    it("offers Given notes, ♪ only or Named, only while notes are filled in", () => {
+      const { model, screen } = setup(false);
+      const select = () => screen.querySelector<HTMLSelectElement>("[data-role=nameGivenNotes]");
+      for (const missingNotes of [null, 3]) {
+        model.settings = { ...model.settings, notesPerQuestion: 3, missingNotes };
+        model.updateSettings({});
+        expect(select()).toBeNull();
+      }
+      model.updateSettings({ missingNotes: 1 });
+      expect(text(select()!.closest("label"))).toContain("Given notes");
+      expect([...select()!.options].map((option) => option.textContent)).toEqual(["♪ only", "Named"]);
+      expect(select()!.value).toBe("hidden");
+      select()!.value = "named";
+      select()!.dispatchEvent(new Event("change", { bubbles: true }));
+      expect(model.settings.nameGivenNotes).toBe(true);
+      expect(select()!.value).toBe("named");
+    });
+
     it("keeps Notes per question off the path", () => {
       const { screen } = setup(false, "path");
       expect(screen.querySelector("[data-role=notesPerQuestion]")).toBeNull();
@@ -1168,6 +1186,17 @@ describe("practice-screen on Scale degrees", () => {
       expect(slots[0].querySelector("button")!.getAttribute("aria-label")).toBe("Note 1: do, given");
       expect(slots[1].classList.contains("correct")).toBe(true);
       expect(text(screen.querySelector(".verdict span"))).toBe("The melody was do, mi, sol");
+    });
+
+    it("names the given notes before the answer when the exercise names them", () => {
+      const { screen, session } = fillInSetup();
+      session.givenNotesNamed = true;
+      session.changed();
+      const slots = [...screen.querySelectorAll(".answer-slots .slot")];
+      expect(slots.map(text)).toEqual(["do", "", "sol"]);
+      expect(slots[0].querySelector("button")!.getAttribute("aria-label")).toBe("Note 1: do, given, play it");
+      slots[2].querySelector("button")!.click();
+      expect(session.playSlotCalls).toEqual([2]);
     });
 
     it("introduces filling in the first time it comes up, until Got it", () => {

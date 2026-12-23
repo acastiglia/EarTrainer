@@ -1,4 +1,4 @@
-import { coreExercises, exerciseIdentityOf, isCoursePassed, isExerciseMastered, masteryRule, missingCount, needsReview, solfege } from "../core";
+import { coreExercises, exerciseIdentityOf, isCoursePassed, isExerciseMastered, masteryRule, missingCount, namesGiven, needsReview, solfege } from "../core";
 import type { Course, Curriculum, DegreeLabelStyle, Exercise, MasteryProgress, PresetNote } from "../core";
 import type { AppModelApi } from "../app/contracts";
 import { escapeHtml } from "./html";
@@ -42,7 +42,7 @@ export function courseTitle(curriculum: Curriculum, course: Course): string {
 
 /**
  * A short name for the exercise in a course's list, by what it asks: "1 note", "1 note · drone", "3 notes", "Fill in 1
- * of 3".
+ * of 3", "Fill in 1 of 3 · named".
  */
 export function exerciseName(exercise: Exercise): string {
   switch (exercise.type) {
@@ -50,7 +50,8 @@ export function exerciseName(exercise: Exercise): string {
       const { length, context, resolve = true } = exercise.params;
       const missing = missingCount(exercise.params);
       const what = missing === undefined ? `${length} ${length === 1 ? "note" : "notes"}` : `Fill in ${missing} of ${length}`;
-      return `${what}${context === "drone" ? " · drone" : ""}${resolve ? "" : " · no resolution"}`;
+      const named = namesGiven(exercise.params) ? " · named" : "";
+      return `${what}${named}${context === "drone" ? " · drone" : ""}${resolve ? "" : " · no resolution"}`;
     }
   }
 }

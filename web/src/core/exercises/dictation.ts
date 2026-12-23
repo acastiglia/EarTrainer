@@ -35,6 +35,11 @@ export interface DictationParams {
    */
   missing?: number;
   /**
+   * With notes filled in, whether the given notes are named in their slots from the start rather than shown as ♪
+   * until the answer; off if unset. Naming them makes the exercise one easier.
+   */
+  nameGiven?: boolean;
+  /**
    * Whether the feedback walks from the melody's last note to do, which teaches where a note leads. On if unset;
    * off makes the exercise one harder.
    */
@@ -48,18 +53,25 @@ export interface DictationParams {
  * 1 per note of the melody, plus 1 at 6 or more notes in the set, 1 more at 10 or more, 1 over a drone and 1 without
  * the resolution to do, capped at 5. Notes, not degrees, are counted, so upper do makes a set harder: it is one more
  * place to hear. At one note, resolving, this is the difficulty naming a note always had.
+ *
+ * With notes filled in, 1 per missing note, plus 1 for hearing them within a melody whose other notes aren't named,
+ * plus the same extras, always easier than the whole melody.
  */
-export function dictationDifficulty(length: number, noteCount: number, context: KeyContext, resolve = true, missing?: number): number {
+export function dictationDifficulty(length: number, noteCount: number, context: KeyContext, resolve = true, missing?: number, nameGiven = false): number {
   const extra = Number(noteCount >= 6) + Number(noteCount >= 10) + Number(context === "drone") + Number(!resolve);
   const full = Math.min(5, length + extra);
   if (missing === undefined) return full;
-  // Filling in: one per missing note, plus one for hearing it within a melody, always easier than the whole melody.
-  return Math.max(1, Math.min(full - 1, missing + 1 + extra));
+  return Math.max(1, Math.min(full - 1, missing + (nameGiven ? 0 : 1) + extra));
 }
 
 /** How many notes the learner fills in when some are filled in for them; undefined for plain dictation. */
 export function missingCount({ length, missing }: DictationParams): number | undefined {
   return missing !== undefined && Number.isInteger(missing) && missing >= 1 && missing < length ? missing : undefined;
+}
+
+/** Whether the given notes of a melody with notes filled in are named before the answer. */
+export function namesGiven(params: DictationParams): boolean {
+  return missingCount(params) !== undefined && params.nameGiven === true;
 }
 
 /** Whether the feedback resolves to do; on unless turned off. */
@@ -163,7 +175,8 @@ function feedbackNotes(item: Item, params: DictationParams, noteDuration: number
 
 /**
  * `dictation|<notes>|len3|cadence|every|oneOctave`, with `leap7` when melodies of 2 or more notes leap at most 7
- * semitones, narrower than an octave, `fill1` when one note is missing and the rest filled in, then `noResolve` without the resolution to do.
+ * semitones, narrower than an octave, `fill1` when one note is missing and the rest filled in,
+ * followed by `named` when the given notes are named, then `noResolve` without the resolution to do.
  */
 function identity(params: DictationParams): string {
   const { tones, length, context, cadenceFrequency, range } = params;
@@ -172,6 +185,7 @@ function identity(params: DictationParams): string {
   const shapeParts = [
     ...(length === 1 || maxInterval >= melodyRule.maxInterval ? [] : [`leap${maxInterval}`]),
     ...(missing === undefined ? [] : [`fill${missing}`]),
+    ...(namesGiven(params) ? ["named"] : []),
   ];
   return [
     "dictation",
@@ -209,7 +223,7 @@ export const dictation: ExerciseType<DictationParams> = {
   },
   identity,
   defaultDifficulty: (params) =>
-    dictationDifficulty(params.length, params.tones.notes.length, params.context, resolves(params), missingCount(params)),
+    dictationDifficulty(params.length, params.tones.notes.length, params.context, resolves(params), missingCount(params), namesGiven(params)),
   degrees: ({ tones }) => tones.degrees,
   generate,
   promptEvents: (item, { context }, options) => promptEvents(item.key, context, melodyNotes(item, options.noteDuration), options),

@@ -28,6 +28,7 @@ describe("PracticeSettings", () => {
       repeatedNotes: "sometimes",
       notesPerQuestion: 1,
       missingNotes: null,
+      nameGivenNotes: false,
       weightWeakNotes: false,
     });
   });
@@ -48,6 +49,7 @@ describe("PracticeSettings", () => {
       repeatedNotes: "anyTime",
       notesPerQuestion: 5,
       missingNotes: 2,
+      nameGivenNotes: true,
       weightWeakNotes: true,
     };
     expect(parsePracticeSettings(JSON.parse(JSON.stringify(settings)))).toEqual(settings);
@@ -70,6 +72,7 @@ describe("PracticeSettings", () => {
       repeatedNotes: "sometimes",
       notesPerQuestion: 1,
       missingNotes: null,
+      nameGivenNotes: false,
       weightWeakNotes: false,
     });
   });
@@ -169,6 +172,13 @@ describe("PracticeSettings", () => {
     expect(parsePracticeSettings({ ...valid, missingNotes: 2 }).missingNotes).toBe(2);
     expect(() => parsePracticeSettings({ ...valid, missingNotes: 0 })).toThrow();
     expect(() => parsePracticeSettings({ ...valid, missingNotes: "two" })).toThrow();
+  });
+
+  it("shows given notes as ♪ unless set to name them, and rejects a value that isn't a boolean", () => {
+    const valid = { noteSetID: "diatonic", labelStyles: ["number"], noteDuration: 0.5 };
+    expect(parsePracticeSettings(valid).nameGivenNotes).toBe(false);
+    expect(parsePracticeSettings({ ...valid, nameGivenNotes: true }).nameGivenNotes).toBe(true);
+    expect(() => parsePracticeSettings({ ...valid, nameGivenNotes: "named" })).toThrow();
   });
 
   it("loads settings saved without Weight weak notes with it off", () => {
