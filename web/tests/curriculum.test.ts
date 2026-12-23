@@ -20,6 +20,7 @@ import {
   newDegrees,
   newlyPassedLevels,
   parseCurriculumProgress,
+  recordHistoryProgress,
   recordSessionProgress,
   suggestedCourse,
 } from "../src/core";
@@ -339,6 +340,43 @@ describe("recording a session's progress", () => {
     expect(parseCurriculumProgress(JSON.parse(JSON.stringify(progress)))).toEqual(progress);
     expect(parseCurriculumProgress(null)).toBeUndefined();
     expect(parseCurriculumProgress({ passedCourseIDs: [], masteredExercises: [] })).toBeUndefined();
+  });
+});
+
+describe("checking the whole history", () => {
+  const check = (progress: CurriculumProgress, records: SessionRecord[]) =>
+    recordHistoryProgress(progress, classicLevels, new SessionHistory(records), utc);
+  const passing = [session("a", doSol, 1, 60), session("b", doSol, 2)];
+
+  it("masters every exercise that meets the rule, at the end of its latest session, and passes its course", () => {
+    const { progress, passedCourses, masteredExercises } = check(emptyCurriculumProgress, [...passing, session("other", courses[1], 3, 3)]);
+    expect(passedCourses).toEqual([doSol]);
+    expect(masteredExercises).toEqual([exerciseOf(doSol)]);
+    expect(progress).toEqual({ passedCourseIDs: [doSol.id], masteredExercises: { [identityOf(doSol)]: time(2) } });
+  });
+
+  it("masters included exercises too, when the exercise that includes them was last practised", () => {
+    const { progress } = check(emptyCurriculumProgress, [
+      session("early", doSol, 1, 3),
+      session("a", courses[1], 2, 60),
+      session("b", courses[1], 3),
+    ]);
+    expect(progress).toEqual({
+      passedCourseIDs: [doSol.id, courses[1].id],
+      masteredExercises: { [identityOf(doSol)]: time(3), [identityOf(courses[1])]: time(3) },
+    });
+  });
+
+  it("changes nothing when the history doesn't meet the rule", () => {
+    for (const records of [[], [session("a", doSol, 1, 60)], [session("a", doSol, 1), session("b", doSol, 2, 15, 8)]]) {
+      expect(check(emptyCurriculumProgress, records)).toEqual({ progress: emptyCurriculumProgress, passedCourses: [], masteredExercises: [] });
+    }
+  });
+
+  it("keeps earlier mastery and its time, whatever the history", () => {
+    const earlier = { passedCourseIDs: [doSol.id], masteredExercises: { [identityOf(doSol)]: time(1) } };
+    const weak = [session("a", doSol, 1, 15, 15), session("b", doSol, 2, 15, 15)];
+    for (const records of [[], weak, passing]) expect(check(earlier, records).progress).toEqual(earlier);
   });
 });
 
