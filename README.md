@@ -48,7 +48,7 @@ web/                         Web version: TypeScript port of the core plus the w
 fixtures/                    JSON test cases written by the Swift tests and checked by both cores
 web/public/samples/piano/    Recorded piano notes, played by both apps (the Xcode project bundles this folder)
 scripts/                     Piano sample and screenshot helper scripts
-docs/                        User manual, design proposals and project memory (decisions and status)
+docs/                        User manual, developer documentation, design proposals and project memory (decisions and status)
 ```
 
 All music and training logic lives in `EarTrainerCore` (Swift) and its TypeScript port in `web/src/core`, which build and test without Xcode. The app layers handle screens, input and audio playback. The web UI is plain TypeScript Web Components with no UI framework.
@@ -119,6 +119,7 @@ Pull requests that touch the web UI (`web/src/ui/`, `web/src/main.ts` or `web/in
 
 Issues and pull requests are welcome at <https://github.com/acastiglia/EarTrainer>; the web app links there too, from Settings › About › Source code. Before you start:
 
+- Start with the [developer documentation](docs/contributing/README.md): the philosophy, the architecture and how the learning path is configured.
 - Read [`CLAUDE.md`](CLAUDE.md) for the conventions, and the [decision log](docs/memory/decisions.md) and [status](docs/memory/status.md) so you know what has been settled and what is in progress.
 - Keep the Swift and TypeScript cores' behaviour identical, checked through `fixtures/`. The exception is the curriculum work, which is web-only until its design settles.
 - For a larger feature, write or update a proposal in [`docs/proposals/`](docs/proposals/) first.
@@ -127,6 +128,7 @@ Issues and pull requests are welcome at <https://github.com/acastiglia/EarTraine
 ## Documentation
 
 - [User manual](docs/manual/README.md): how to use the web app.
+- [Developer documentation](docs/contributing/README.md): the architecture, the learning path and possible future work.
 - [Design proposals](docs/proposals/): the reasoning behind the app and its larger features.
 - [Decision log](docs/memory/decisions.md) and [status](docs/memory/status.md): what has been decided and what is built.
 - [`docs/README.md`](docs/README.md): the index of all of the above.
