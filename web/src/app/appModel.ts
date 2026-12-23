@@ -48,7 +48,7 @@ export class AppModel extends EventTarget implements AppModelApi {
     this.statistics = loadStatistics(storage);
     this.sessionHistory = loadSessionHistory(storage);
     this.customNoteSets = loadCustomNoteSets(storage);
-    this.practicePath = new PracticePath(storage);
+    this.practicePath = new PracticePath(storage, this.sessionHistory, utcOffset);
     this.introducedTypes = loadIntroducedExerciseTypes(storage);
   }
 
@@ -86,7 +86,7 @@ export class AppModel extends EventTarget implements AppModelApi {
   }
 
   selectCurriculum(id: string): void {
-    this.practicePath.selectCurriculum(id);
+    this.practicePath.selectCurriculum(id, this.sessionHistory, this.utcOffset);
     this.dispatchEvent(new Event(changeEvent));
   }
 

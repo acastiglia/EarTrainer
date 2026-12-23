@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import "../../src/ui";
 import type { PracticeScreen } from "../../src/ui/practiceScreen";
-import { ScaleDegree, classicLevels, makeNoteSet, scaleDegrees } from "../../src/core";
+import { ScaleDegree, classicLevels, fixedUtcOffset, makeNoteSet, scaleDegrees } from "../../src/core";
 import type { NoteSetEditor } from "../../src/ui/noteSetEditor";
 import type { Course, SessionRecord } from "../../src/core";
 import { FakeStorage, courseSessionRecord, passingSessions, sampleSessionRecord } from "../app/fakes";
@@ -757,14 +757,15 @@ describe("practice-screen on the path", () => {
       expect([...screen.querySelectorAll(".curriculum-description")].map(text)).toEqual([classicLevels.description]);
     });
 
-    it("switches curriculum from the picker, keeping each one's progress", () => {
+    it("switches curriculum from the picker, keeping each one's progress and checking the history", () => {
       const { model, screen } = openList();
       screen.querySelector<HTMLButtonElement>("[data-curriculum=scaleDegrees]")!.click();
       expect(model.curriculum).toBe(scaleDegrees);
       expect(screen.querySelector("[data-curriculum=scaleDegrees]")!.getAttribute("aria-checked")).toBe("true");
       expect(document.activeElement).toBe(screen.querySelector("[data-curriculum=scaleDegrees]"));
       expect(text(rows(screen)[0].querySelector(".level-row-title"))).toBe("Course 1 · Do, Sol");
-      expect(text(rows(screen)[0].querySelector(".level-status"))).toBe("Suggested");
+      // Its exercise is the one Classic levels course 1 was passed on, so the history passes it here too.
+      expect(rows(screen).slice(0, 2).map((row) => text(row.querySelector(".level-symbol")))).toEqual(["✓Passed", "→"]);
       expect(text(screen.querySelector(".curriculum-description"))).toBe(scaleDegrees.description);
       expect(screen.querySelector(".level-list")).not.toBeNull();
       screen.querySelector<HTMLButtonElement>("[data-curriculum=classic]")!.click();
@@ -870,7 +871,7 @@ describe("practice-screen on the path", () => {
         const storage = new FakeStorage();
         storage.setItem("earTrainer.curriculum", JSON.stringify("classic"));
         storage.setItem("earTrainer.curriculumProgress", JSON.stringify(everyLevel));
-        model.practicePath = new PracticePath(storage);
+        model.practicePath = new PracticePath(storage, model.sessionHistory, fixedUtcOffset(0));
       });
       expect(text(screen.querySelector(".next-level"))).toBe("Every course passed");
       expect(button(screen, "Practice Again")).toBeDefined();

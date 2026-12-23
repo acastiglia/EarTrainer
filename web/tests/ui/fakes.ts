@@ -65,7 +65,7 @@ export class FakeModel extends EventTarget implements AppModelApi {
     super();
     const storage = new FakeStorage();
     if (curriculumID !== undefined) storage.setItem("earTrainer.curriculum", JSON.stringify(curriculumID));
-    this.practicePath = new PracticePath(storage);
+    this.practicePath = new PracticePath(storage, this.sessionHistory, utcOffset);
   }
 
   get noteSet(): NoteSet {
@@ -85,7 +85,7 @@ export class FakeModel extends EventTarget implements AppModelApi {
   }
 
   selectCurriculum(id: string): void {
-    this.practicePath.selectCurriculum(id);
+    this.practicePath.selectCurriculum(id, this.sessionHistory, utcOffset);
     this.dispatchEvent(new Event(changeEvent));
   }
 

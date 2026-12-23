@@ -60,7 +60,10 @@ export interface AppModelApi extends EventTarget {
   readonly selectedCourse: Course;
   updateSettings(changes: Partial<PracticeSettings>): void;
   setPracticeMode(mode: PracticeMode): void;
-  /** Switches curriculum, keeping each curriculum's progress; the selection follows its suggested course. */
+  /**
+   * Switches curriculum, keeping each curriculum's progress and adding what the session history already shows
+   * mastered; the selection follows its suggested course.
+   */
   selectCurriculum(id: string): void;
   /** Choosing the suggested course makes the selection follow the suggestion again. */
   selectCourse(id: string): void;

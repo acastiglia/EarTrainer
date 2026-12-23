@@ -95,12 +95,13 @@ function includesExercise(mastered: Exercise, other: Exercise): boolean {
   );
 }
 
+/** What checking the history changed. */
 export interface SessionProgress {
   progress: CurriculumProgress;
   /** In curriculum order. */
   passedCourses: Course[];
   /**
-   * The exercises the session's attempts newly mastered, one per identity, in curriculum order; not those marked
+   * The exercises newly mastered by their own attempts, one per identity, in curriculum order; not those marked
    * mastered only because a newly mastered exercise includes them.
    */
   masteredExercises: Exercise[];
@@ -118,20 +119,53 @@ export function recordSessionProgress(
   history: SessionHistory,
   utcOffset: UtcOffset,
 ): SessionProgress {
+  const practisedAt = new Map(session.attempts.map(({ exercise }) => [exercise, session.endedAt]));
+  return recordProgress(progress, curriculum, practisedAt, history, utcOffset);
+}
+
+/**
+ * Checks mastery of every exercise of the curriculum against the saved history, for a history that already meets the
+ * rule without a session having recorded it, then passes every course whose rule is now met. An exercise counts as
+ * mastered at the end of its latest session, not now, so the time says when it was last practised.
+ */
+export function recordHistoryProgress(
+  progress: CurriculumProgress,
+  curriculum: Curriculum,
+  history: SessionHistory,
+  utcOffset: UtcOffset,
+): SessionProgress {
+  const practisedAt = new Map(
+    history.records.flatMap(({ attempts, endedAt }) => attempts.map(({ exercise }) => [exercise, endedAt] as const)),
+  );
+  return recordProgress(progress, curriculum, practisedAt, history, utcOffset);
+}
+
+/**
+ * Checks the curriculum's exercises whose identity is in `practisedAt`, which gives the time each is marked mastered.
+ * An exercise mastered because others include it takes the latest of their times.
+ */
+function recordProgress(
+  progress: CurriculumProgress,
+  curriculum: Curriculum,
+  practisedAt: ReadonlyMap<string, string>,
+  history: SessionHistory,
+  utcOffset: UtcOffset,
+): SessionProgress {
   const exercises = curriculum.courses.flatMap((course) => course.exercises);
-  const practised = new Set(session.attempts.map((attempt) => attempt.exercise));
   const newlyMastered = exercises.filter(
     (exercise) =>
-      practised.has(exerciseIdentityOf(exercise)) &&
+      practisedAt.has(exerciseIdentityOf(exercise)) &&
       !isExerciseMastered(progress, exercise) &&
       masteryProgress(exercise, history, utcOffset).isMet,
   );
+  const newTimes = new Map(newlyMastered.map((exercise) => [exerciseIdentityOf(exercise), practisedAt.get(exerciseIdentityOf(exercise))!]));
   const masteredExercises = { ...progress.masteredExercises };
   for (const exercise of exercises) {
     const identity = exerciseIdentityOf(exercise);
-    if (!Object.hasOwn(masteredExercises, identity) && newlyMastered.some((mastered) => includesExercise(mastered, exercise))) {
-      masteredExercises[identity] = session.endedAt;
-    }
+    if (Object.hasOwn(masteredExercises, identity)) continue;
+    const including = newlyMastered.filter((mastered) => includesExercise(mastered, exercise));
+    const time = newTimes.get(identity) ?? including.map((mastered) => newTimes.get(exerciseIdentityOf(mastered))!).sort().at(-1);
+    if (time !== undefined) masteredExercises[identity] = time;
   }
   const withMastery = { ...progress, masteredExercises };
   const passedCourses = curriculum.courses.filter((course) => !isCoursePassed(progress, course) && isPassRuleMet(withMastery, course));
