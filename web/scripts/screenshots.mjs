@@ -13,39 +13,51 @@ const devices = [
   { name: "desktop", viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 },
 ];
 
-/** Level 6 of the Major keys path (Fa): its notes as [degree, octave] and its exercise identity. */
+/** Level 6 of the Major keys path (Fa): its course, notes as [degree, octave] and exercise identity. */
 const levelSix = {
+  id: "majorKeys.6",
+  title: "Level 6 · Fa",
   notes: [[0, 0], [2, 0], [4, 0], [5, 0], [7, 0], [9, 0], [0, 1]],
   exercise: "dictation|0.0,2.0,4.0,5.0,7.0,9.0,0.1|len1|cadence|every|oneOctave",
 };
 
-/** A 20-answer session of level 6, started `hoursAgo`, with wrong answers at `wrongIndices`. */
-function levelSixSession(id, hoursAgo, wrongIndices) {
+/** Course 2 of Scale degrees (Mi), described as `levelSix` is. */
+const courseTwo = {
+  id: "scaleDegrees.2",
+  title: "Course 2 · Mi",
+  notes: [[0, 0], [4, 0], [7, 0]],
+  exercise: "dictation|0.0,4.0,7.0|len1|cadence|every|oneOctave",
+};
+
+/** A 20-answer session of a course, started `hoursAgo`, with wrong answers at `wrongIndices`. */
+function courseSession(course, id, hoursAgo, wrongIndices) {
   const startedAt = new Date(Date.now() - hoursAgo * 3_600_000).toISOString();
   const answers = Array.from({ length: 20 }, (_, index) => {
-    const [degree, octave] = levelSix.notes[index % levelSix.notes.length];
+    const [degree, octave] = course.notes[index % course.notes.length];
     const answered = wrongIndices.includes(index) ? (degree + 1) % 12 : degree;
     return { key: index % 12, degree, octave, answered, replays: 0, seconds: 1.5 };
   });
-  const notes = levelSix.notes.map(([degree, octave]) => ({ degree, octave }));
+  const notes = course.notes.map(([degree, octave]) => ({ degree, octave }));
   return {
     id,
     startedAt,
     endedAt: startedAt,
-    exercise: levelSix.exercise,
+    exercise: course.exercise,
     settings: {
-      noteSet: { id: "majorKeys.6", title: "Level 6 · Fa", notes },
+      noteSet: { id: course.id, title: course.title, notes },
       context: "cadence",
       cadenceFrequency: "every",
       keyboardRange: "oneOctave",
       questionCount: 20,
       playKeyArpeggio: false,
-      level: "majorKeys.6",
+      level: course.id,
     },
     answers,
     endedEarly: false,
   };
 }
+
+const levelSixSession = (id, hoursAgo, wrongIndices) => courseSession(levelSix, id, hoursAgo, wrongIndices);
 
 /** Two sessions of level 6 on one day, with fa still weak. */
 const levelSixUnderway = [levelSixSession("a", 3, [3]), levelSixSession("b", 2, [1, 10, 17])];
@@ -145,9 +157,15 @@ try {
     await shoot("path");
     await page.getByRole("button", { name: "All courses ›" }).click();
     await shoot("levels");
-    await openPath(page, [], "scaleDegrees", 1);
+    await openPath(page, [courseSession(courseTwo, "d", 2, [1, 10])], "scaleDegrees", 1);
     await page.getByText("Course 2 · Mi", { exact: true }).waitFor();
     await shoot("course-card");
+    await page.locator(".exercise-trigger").first().click();
+    await shoot("exercise-explained");
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "How to pass this course" }).click();
+    await shoot("to-pass-explained");
+    await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "All courses ›" }).click();
     await page.getByRole("radiogroup", { name: "Curriculum" }).waitFor();
     await shoot("curriculum-picker");

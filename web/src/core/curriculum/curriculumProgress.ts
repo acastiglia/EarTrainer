@@ -38,8 +38,47 @@ export function suggestedCourse(progress: CurriculumProgress, curriculum: Curric
 /** Every core exercise mastered, and the difficulties of the mastered exercises add up to the course's points. */
 export function isPassRuleMet(progress: CurriculumProgress, course: Course): boolean {
   const mastered = course.exercises.filter((exercise) => isExerciseMastered(progress, exercise));
-  const points = mastered.reduce((sum, { difficulty }) => sum + difficulty, 0);
-  return coreExercises(course).every((exercise) => mastered.includes(exercise)) && points >= course.pass.points;
+  return coreExercises(course).every((exercise) => mastered.includes(exercise)) && difficultySum(mastered) >= course.pass.points;
+}
+
+const difficultySum = (exercises: readonly Exercise[]): number => exercises.reduce((sum, { difficulty }) => sum + difficulty, 0);
+
+/**
+ * The exercise that passing the course waits on next: the first core exercise not mastered, else the easiest exercise
+ * not mastered; none once the course is passed or every exercise is mastered.
+ */
+export function focusExercise(progress: CurriculumProgress, course: Course): Exercise | undefined {
+  if (isCoursePassed(progress, course)) return undefined;
+  const unmastered = course.exercises.filter((exercise) => !isExerciseMastered(progress, exercise));
+  const core = unmastered.find(({ core }) => core);
+  if (core) return core;
+  const easiest = Math.min(...unmastered.map(({ difficulty }) => difficulty));
+  return unmastered.find(({ difficulty }) => difficulty === easiest);
+}
+
+/** An unpassed course is never shown as quite there. */
+const unpassedFractionLimit = 0.95;
+
+/**
+ * How far the course is towards passing, from 0 to 1, with `fractionOf` saying how far an unmastered exercise is
+ * towards mastery. The lesser of the two halves of the pass rule: the core exercises, weighted by difficulty, and the
+ * points, counting part of the focus exercise's.
+ */
+export function coursePassFraction(
+  progress: CurriculumProgress,
+  course: Course,
+  fractionOf: (exercise: Exercise) => number,
+): number {
+  if (isCoursePassed(progress, course)) return 1;
+  const fraction = (exercise: Exercise) => (isExerciseMastered(progress, exercise) ? 1 : fractionOf(exercise));
+  const core = coreExercises(course);
+  const coreShare =
+    core.length === 0 ? 1 : core.reduce((sum, exercise) => sum + exercise.difficulty * fraction(exercise), 0) / difficultySum(core);
+  const focus = focusExercise(progress, course);
+  const points =
+    difficultySum(course.exercises.filter((exercise) => isExerciseMastered(progress, exercise))) +
+    (focus ? fraction(focus) * focus.difficulty : 0);
+  return Math.min(unpassedFractionLimit, coreShare, points / course.pass.points);
 }
 
 /**

@@ -1,6 +1,6 @@
 # Ear Trainer user manual
 
-How to use the web app at <https://acastiglia.github.io/EarTrainer/>. It describes the app as of 20 December 2026; the app is still changing, and the iPhone, iPad and Mac app has fewer features (see [Native app](#native-app)).
+How to use the web app at <https://acastiglia.github.io/EarTrainer/>. It describes the app as of 23 December 2026; the app is still changing, and the iPhone, iPad and Mac app has fewer features (see [Native app](#native-app)).
 
 ## Getting started
 
@@ -10,7 +10,7 @@ On the **Practice** tab, choose **Path** or **Free practice**, then tap **Start*
 
 ## Path and Free practice
 
-**Path** takes you through a curriculum of 13 courses, starting with do and sol and adding a note or two at a time. The course card shows the course's objective, its notes (new ones are marked) and its exercises: each with its difficulty as dots (one to five) and whether it is new, being learned, mastered or needs review. An exercise is mastered when your recent answers to it are accurate enough, on more than one day; the line under the exercise you are working on shows how close you are. A course passes when its required exercise (★) is mastered and the difficulties of its mastered exercises add up to its points ("1 of 2 points"). When you pass a course, the next one is suggested, and earlier courses that use only its notes are marked passed too. Nothing is locked: tap **All courses ›** to pick any course.
+**Path** takes you through a curriculum of 13 courses, starting with do and sol and adding a note or two at a time. The course card shows the course's objective, its notes (new ones are tagged **New**) and its exercises, each with a ring that fills as you master it. An exercise is mastered when your recent answers to it are accurate enough, on more than one day; tap the exercise to see what is left. A ✓ in the ring means mastered, and an ! means it needs review. **Harder** marks exercises above the one you are working on. The **To pass** bar shows how close you are to passing the course; tap the ⓘ beside it to see what passing takes. An ⓘ elsewhere explains the words next to it. When you pass a course, the next one is suggested, and earlier courses that use only its notes are marked passed too. Nothing is locked: tap **All courses ›** to pick any course.
 
 In a course, the app mixes its exercises question by question, mostly the one you are learning, with harder ones now and then, marked **Stretch**, so that missing one is expected. The key changes every five questions; a drone, once it starts, keeps going until the key changes. It counts toward that exercise only.
 
