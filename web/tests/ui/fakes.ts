@@ -172,6 +172,7 @@ export class FakeSession extends EventTarget implements PracticeSessionApi {
   resetCalls = 0;
   replayNoteCalls = 0;
   replayContextCalls = 0;
+  isIntroducingKey = false;
   replayArpeggioCalls = 0;
   answers: Pitch[] = [];
 

@@ -106,6 +106,11 @@ export interface PracticeSessionApi extends EventTarget {
   readonly playingSlot: number | undefined;
   /** Whether the melody's prompt, replay or feedback is playing, the key context before it included. */
   readonly isMelodyPlaying: boolean;
+  /**
+   * Whether a new key is being introduced, from its first context to the end of its I arpeggio. The question isn't
+   * shown or answered until then; a replay ends the introduction early.
+   */
+  readonly isIntroducingKey: boolean;
   /** For a melody with notes filled in, the slot whose key the learner plays next; undefined once answered. */
   readonly waitingSlot: number | undefined;
   readonly litPitches: ReadonlySet<Pitch>;

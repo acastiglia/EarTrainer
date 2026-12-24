@@ -400,6 +400,18 @@ describe("practice-screen", () => {
     expect(session.replayContextCalls).toBe(1);
   });
 
+  it("hides the question, in its place, while a new key is introduced", () => {
+    const { session, screen } = setup();
+    session.isIntroducingKey = true;
+    session.dispatchEvent(new Event("change"));
+    expect(screen.querySelector(".feedback")!.textContent).toBe("Listen to the new key");
+    for (const part of screen.querySelectorAll(".question-part")) expect(part.classList.contains("unrevealed")).toBe(true);
+    session.isIntroducingKey = false;
+    session.dispatchEvent(new Event("change"));
+    expect(screen.querySelector(".feedback")!.textContent).toBe("Which note was it?");
+    expect(screen.querySelector(".unrevealed")).toBeNull();
+  });
+
   it("offers the chord replay only when the arpeggio option is on", () => {
     const { model, session, screen } = setup();
     model.updateSettings({ playKeyArpeggio: false });

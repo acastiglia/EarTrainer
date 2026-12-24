@@ -225,6 +225,8 @@ li + li > .level-row { border-top: 1px solid var(--separator); }
 .mastered-exercises li + li::before { content: "· "; color: var(--secondary); }
 .header-level { color: var(--secondary); font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .question-panel { display: flex; flex-direction: column; gap: 16px; align-items: center; width: 100%; max-width: 640px; }
+.question-part { display: contents; }
+.question-part.unrevealed > * { visibility: hidden; }
 .question-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; }
 .question-header h2 { font-size: 22px; white-space: nowrap; }
 .header-actions { display: flex; gap: 8px; align-items: center; min-width: 0; }

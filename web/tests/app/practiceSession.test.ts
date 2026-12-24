@@ -35,6 +35,8 @@ function makeSession() {
   const player = new FakePlayer();
   const model = new AppModel(new FakeStorage(), player);
   model.setPracticeMode("free");
+  // Questions can be answered at once; the tests of a new key's introduction turn it on.
+  model.updateSettings({ playKeyArpeggio: false });
   const session = new PracticeSession(model, seededRandomSource(7n), systemTimers);
   let changes = 0;
   session.addEventListener(changeEvent, () => changes++);
@@ -64,6 +66,11 @@ function wrongPitch(session: PracticeSession) {
 }
 
 beforeEach(() => vi.useFakeTimers());
+
+/** Lets a new key's introduction play through, if one is playing. */
+function finishIntroduction(session: PracticeSession): void {
+  if (session.isIntroducingKey) vi.advanceTimersByTime(60_000);
+}
 
 /** Answers the item with `pitches`, its expected ones by default; a melody's given notes are played between them. */
 function answerItem(session: PracticeSession, pitches: readonly number[] = expectedPitches(session.item)): void {
@@ -285,7 +292,10 @@ describe("PracticeSession", () => {
     });
 
     it("is on by default", async () => {
-      const { session, model, player } = makeSession();
+      const player = new FakePlayer();
+      const model = new AppModel(new FakeStorage(), player);
+      model.setPracticeMode("free");
+      const session = new PracticeSession(model, seededRandomSource(7n), systemTimers);
       await session.start();
       expect(player.played).toEqual([
         promptOf(session, fixedContext(model.settings.context), model.settings.noteDuration, true),
@@ -299,14 +309,62 @@ describe("PracticeSession", () => {
       expect(player.played).toEqual([promptOf(session, fixedContext(model.settings.context), model.settings.noteDuration)]);
     });
 
-    it("stops lighting the arpeggio when the question is answered", async () => {
-      const { session, model } = makeSession();
-      model.updateSettings({ playKeyArpeggio: true, practiceKey: 0 });
+    it.each(["cadence", "drone"] as const)("keeps the question back until the arpeggio has played, after a %s", async (context) => {
+      const { session, model, player, changes } = makeSession();
+      model.updateSettings({ playKeyArpeggio: true, context });
+      await session.start();
+      expect(session.isIntroducingKey).toBe(true);
+      const arpeggio = arpeggioPromptEvents(session.item.key, context, model.settings.noteDuration);
+      const end = Math.max(...arpeggio.map(noteEventEnd)) * 1000;
+      vi.advanceTimersByTime(end - 10);
+      expect(session.isIntroducingKey).toBe(true);
+      const before = changes();
+      vi.advanceTimersByTime(20);
+      expect(session.isIntroducingKey).toBe(false);
+      expect(changes()).toBeGreaterThan(before);
+      expect(player.played).toHaveLength(1);
+    });
+
+    it("ignores keys during the introduction, so they neither answer nor cut it", async () => {
+      const { session, model, player } = makeSession();
+      model.updateSettings({ playKeyArpeggio: true });
       await session.start();
       session.answer(targetOf(session));
-      vi.advanceTimersByTime(60_000);
-      const resolution = dictation.feedbackEvents(session.item, paramsFor(fixedContext(model.settings.context)), model.settings.noteDuration);
-      expect([...session.litPitches]).toEqual(resolution.at(-1)!.pitches);
+      expect(session.isAnswered).toBe(false);
+      expect(player.played).toHaveLength(1);
+      finishIntroduction(session);
+      session.answer(targetOf(session));
+      expect(session.answeredCorrectly).toBe(true);
+    });
+
+    it("introduces only new keys, and none with the setting off", async () => {
+      const { session, model } = makeSession();
+      model.updateSettings({ playKeyArpeggio: true, questionCount: null });
+      await session.start();
+      const introduced = [session.isIntroducingKey];
+      for (let index = 1; index < 10; index++) {
+        session.next();
+        introduced.push(session.isIntroducingKey);
+      }
+      expect(introduced.flatMap((isIntroducing, index) => (isIntroducing ? [index] : []))).toEqual([0, 5]);
+      session.end();
+      session.reset();
+      model.updateSettings({ playKeyArpeggio: false });
+      await session.start();
+      expect(session.isIntroducingKey).toBe(false);
+    });
+
+    it("ends the introduction early on a replay, or when the session ends", async () => {
+      const { session, model } = makeSession();
+      model.updateSettings({ playKeyArpeggio: true });
+      await session.start();
+      session.replayNote();
+      expect(session.isIntroducingKey).toBe(false);
+      session.reset();
+      await session.start();
+      expect(session.isIntroducingKey).toBe(true);
+      session.end();
+      expect(session.isIntroducingKey).toBe(false);
     });
 
     it("replays the arpeggio on its own, lighting the keys", async () => {
@@ -539,6 +597,7 @@ describe("session recording", () => {
     let now = startTime;
     const model = new AppModel(storage, new FakePlayer());
     model.setPracticeMode("free");
+    model.updateSettings({ playKeyArpeggio: false });
     const session = new PracticeSession(model, seededRandomSource(7n), systemTimers, () => now);
     const promptLength = () => {
       const { context, noteDuration, playKeyArpeggio } = model.settings;
@@ -550,6 +609,7 @@ describe("session recording", () => {
 
   async function answerAll(session: PracticeSession, count: number) {
     for (let index = 0; index < count; index++) {
+      finishIntroduction(session);
       session.answer(targetOf(session));
       session.next();
     }
@@ -672,8 +732,10 @@ describe("session recording", () => {
   });
 
   it("times each answer from the end of its prompt, to a tenth of a second", async () => {
-    const { session, promptLength, advance } = makeRecordedSession();
+    const { model, session, promptLength, advance } = makeRecordedSession();
+    model.updateSettings({ playKeyArpeggio: true });
     await session.start();
+    finishIntroduction(session);
     advance(promptLength() + 1.26);
     session.answer(targetOf(session));
     advance(5);
@@ -1318,6 +1380,7 @@ describe("planned blocks and degree weights", () => {
 
   function pathSession(model: AppModel, seed = 7n) {
     model.setPracticeMode("path");
+    model.updateSettings({ playKeyArpeggio: false });
     return new PracticeSession(model, seededRandomSource(seed), systemTimers, () => now);
   }
 
@@ -1448,7 +1511,7 @@ describe("planned blocks and degree weights", () => {
   it("weights a note missed within the session from the next item", async () => {
     const model = new AppModel(new FakeStorage(), new FakePlayer(), fixedUtcOffset(0));
     model.setPracticeMode("free");
-    model.updateSettings({ questionCount: null, repeatedNotes: "anyTime", noteSetID: "doMiSol", weightWeakNotes: true });
+    model.updateSettings({ questionCount: null, repeatedNotes: "anyTime", noteSetID: "doMiSol", weightWeakNotes: true, playKeyArpeggio: false });
     const session = new PracticeSession(model, seededRandomSource(9n), systemTimers, () => now);
     await session.start();
     let missedDo = 0;
