@@ -146,14 +146,41 @@ describe("mastery", () => {
     expect(result.isMet).toBe(false);
   });
 
-  it("counts a multi-note item right only if every note is, and each note toward its degree", () => {
+  it("counts each note of a multi-note item toward the overall accuracy and its degree", () => {
     const identity = identityOf(doSol);
     const result = mastery([sessionOf("a", 1, [attempt(identity, [note(D.one), note(D.five)], [D.one, D.one])])]);
-    expect(result.overallAccuracy).toBe(0);
+    expect(result.overallAccuracy).toBe(0.5);
     expect(result.degrees.map(({ correct, answers }) => [correct, answers])).toEqual([
       [1, 1],
       [0, 1],
     ]);
+  });
+
+  /** Thirty melodies of do, sol, do over two days, with one note missed in each of the first melodies. */
+  function melodiesWithMisses(doMisses: number, solMisses: number): SessionRecord[] {
+    const identity = identityOf(doSol);
+    const melody = [note(D.one), note(D.five), note(D.one)];
+    const attempts = Array.from({ length: 30 }, (_, index) => {
+      const answered = melody.map(({ degree }) => degree);
+      if (index < doMisses) answered[0] = D.five;
+      else if (index < doMisses + solMisses) answered[1] = D.one;
+      return attempt(identity, melody, answered);
+    });
+    return [sessionOf("a", 1, attempts.slice(0, 15)), sessionOf("b", 2, attempts.slice(15))];
+  }
+
+  it("is met with 85% of notes right, though far fewer melodies are fully right", () => {
+    const result = mastery(melodiesWithMisses(7, 6));
+    expect(result.overallAccuracy).toBeCloseTo(77 / 90);
+    expect(result).toMatchObject({ isOverallMet: true, isEveryDegreeMet: true, isMet: true });
+  });
+
+  it("isn't met with fewer than 85% of notes right", () => {
+    expect(mastery(melodiesWithMisses(8, 6))).toMatchObject({ isOverallMet: false, isEveryDegreeMet: true, isMet: false });
+  });
+
+  it("isn't met with one degree under 80%, though enough notes are right overall", () => {
+    expect(mastery(melodiesWithMisses(6, 7))).toMatchObject({ isOverallMet: true, isEveryDegreeMet: false, isMet: false });
   });
 
   it("ignores attempts of other exercises", () => {
@@ -177,6 +204,20 @@ describe("needs review", () => {
   it("doesn't mark one at 70% exactly", () => {
     const history = new SessionHistory([session("a", doSol, 1, 30), session("b", doSol, 2, 20, 6)]);
     expect(needsReview(mastered(doSol), exerciseOf(doSol), history)).toBe(false);
+  });
+
+  /** Twenty three-note melodies, the first `full` of them fully right and the rest with two notes right. */
+  function melodies(full: number): SessionHistory {
+    const melody = [note(D.one), note(D.five), note(D.one)];
+    const attempts = Array.from({ length: 20 }, (_, index) =>
+      attempt(identityOf(doSol), melody, [D.one, D.five, index < full ? D.one : D.five]),
+    );
+    return new SessionHistory([sessionOf("a", 2, attempts)]);
+  }
+
+  it("judges melodies on their notes, not on how many are fully right", () => {
+    expect(needsReview(mastered(doSol), exerciseOf(doSol), melodies(2))).toBe(false);
+    expect(needsReview(mastered(doSol), exerciseOf(doSol), melodies(1))).toBe(true);
   });
 
   it("doesn't judge fewer than twenty attempts", () => {

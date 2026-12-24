@@ -222,7 +222,7 @@ export class FakeSession extends EventTarget implements PracticeSessionApi {
     this.answers.push(pitch);
     if (this.isAnswered) return;
     this.answeredPitch = pitch;
-    this.score.record(dictation.grade(this.item, [pitch]).correct);
+    this.score.record(dictation.grade(this.item, [pitch]).correct ? 1 : 0);
     this.changed();
   }
 

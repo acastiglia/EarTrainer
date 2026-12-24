@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   ScaleDegree as D,
   SessionHistory,
-  attemptCorrect,
+  attemptCredit,
   builtInNoteSet,
   correctCount,
   exerciseIdentity,
@@ -174,7 +174,7 @@ describe("session records", () => {
     expect(sessionAccuracy(session("a", 3, 4))).toBe(0.75);
   });
 
-  it("counts each note of an attempt as an answer, and the attempt right only if every note is", () => {
+  it("counts each note of an attempt as an answer, and credits each attempt its share of right notes", () => {
     const attempt: Attempt = {
       exercise: "dictation",
       type: "dictation",
@@ -193,7 +193,7 @@ describe("session records", () => {
       { key: 5, degree: D.one, octave: 0, answered: D.one, replays: 2, seconds: 3 },
       { key: 5, degree: D.five, octave: 0, answered: D.five, replays: 2, seconds: 3 },
     ]);
-    expect(record.attempts.map(attemptCorrect)).toEqual([false, true]);
+    expect(record.attempts.map(attemptCredit)).toEqual([0.5, 1]);
     expect(correctCount(record)).toBe(3);
     expect(sessionAccuracy(record)).toBe(0.75);
   });
@@ -219,7 +219,45 @@ describe("SessionHistory", () => {
     expect(history.sessionsFor("other")).toEqual([]);
   });
 
+  /** A session with one melody per entry, the entry being how many of its three notes were answered right. */
+  function melodySession(id: string, rightNotes: number[]): SessionRecord {
+    const attempts = rightNotes.map((right): Attempt => ({
+      exercise: doMiSol,
+      type: "dictation",
+      difficulty: 3,
+      key: 0,
+      given: [],
+      expected: Array.from({ length: 3 }, () => ({ degree: D.one, octave: 0 })),
+      answered: Array.from({ length: 3 }, (_, index) => (index < right ? D.one : D.two)),
+      replays: 0,
+      seconds: 1,
+    }));
+    return { ...session(id, 0, 0), attempts };
+  }
+
+  it("weighs a melody's accuracy as much as a single note's", () => {
+    const melody = melodySession("a", [0]).attempts[0];
+    const record = { ...session("b", 1, 1), attempts: [...session("b", 1, 1).attempts, melody] };
+    expect(sessionAccuracy(record)).toBe(0.5);
+  });
+
+  it("credits a melody with no note right nothing and a fully right one in full", () => {
+    expect(melodySession("a", [0, 3]).attempts.map(attemptCredit)).toEqual([0, 1]);
+  });
+
   describe("comparison", () => {
+    it("doesn't count the same shares summed in another order as a personal best", () => {
+      const first = melodySession("a", [1, 2, 3, 0, 0]);
+      const second = melodySession("b", [3, 2, 1, 0, 0]);
+      expect(sessionAccuracy(second)).not.toBe(sessionAccuracy(first));
+      expect(new SessionHistory([first, second]).comparison(second)?.isPersonalBest).toBe(false);
+    });
+
+    it("counts a single extra right note as a personal best", () => {
+      const better = melodySession("b", [3, 2, 2, 0, 0]);
+      expect(new SessionHistory([melodySession("a", [3, 2, 1, 0, 0]), better]).comparison(better)?.isPersonalBest).toBe(true);
+    });
+
     it("says a first session has nothing to compare", () => {
       const first = session("a", 4, 5);
       expect(new SessionHistory([first]).comparison(first)).toEqual({ accuracy: 0.8, previousSessionCount: 0, isPersonalBest: false });

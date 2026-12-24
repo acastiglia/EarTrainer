@@ -158,9 +158,21 @@ describe("exerciseChoices", () => {
     ]);
   });
 
-  it("drops a stretch exercise to 0.5 when fewer than half of its last 10 attempts are right", () => {
-    expect(choicesFor(emptyCourseProgress, [session(attempts(medium, results(4, 6)))])[1]).toMatchObject({ status: "stretch", weight: 0.5 });
-    expect(choicesFor(emptyCourseProgress, [session(attempts(medium, results(5, 5)))])[1].weight).toBe(1);
+  it("drops a stretch exercise to 0.5 when fewer than 70% of the notes in its last 10 attempts are right", () => {
+    expect(choicesFor(emptyCourseProgress, [session(attempts(medium, results(6, 4)))])[1]).toMatchObject({ status: "stretch", weight: 0.5 });
+    expect(choicesFor(emptyCourseProgress, [session(attempts(medium, results(7, 3)))])[1].weight).toBe(1);
+  });
+
+  it("judges a stretch melody on its notes, not on how many are fully right", () => {
+    /** Ten three-note melodies with two notes right each, but for the first `full`. */
+    const melodies = (full: number): Attempt[] =>
+      attempts(medium, results(10, 0)).map((attempt, index) => ({
+        ...attempt,
+        expected: Array.from({ length: 3 }, () => ({ degree: 0, octave: 0 })),
+        answered: [0, 0, index < full ? 0 : 7],
+      }));
+    expect(choicesFor(emptyCourseProgress, [session(melodies(1))])[1].weight).toBe(1);
+    expect(choicesFor(emptyCourseProgress, [session(melodies(0))])[1].weight).toBe(0.5);
   });
 
   it("doesn't judge a stretch exercise as struggling before it has 10 attempts", () => {
