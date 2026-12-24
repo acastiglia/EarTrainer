@@ -15,7 +15,17 @@ import {
   questionCountOptions,
   solfege,
 } from "../core";
-import type { DegreeLabelStyle, IntroductionID, Key, NoteResult, NoteSet, PracticeSettings, PresetNote, ScaleDegree } from "../core";
+import type {
+  DegreeLabelStyle,
+  IntroductionID,
+  Key,
+  NoteResult,
+  NoteSet,
+  PracticeSettings,
+  PresetNote,
+  ScaleDegree,
+  SessionScore,
+} from "../core";
 import { changeEvent } from "../app/contracts";
 import type { AppModelApi, PracticeSessionApi } from "../app/contracts";
 import type { PracticeMode } from "../app/storage";
@@ -379,20 +389,26 @@ function startMarkup(model: AppModelApi): string {
 }
 
 function summaryMarkup(model: AppModelApi, session: PracticeSessionApi): string {
-  const { answered, correct, accuracy, bestStreak } = session.score;
+  const { answered } = session.score;
   const complete = session.questionCount !== null && answered >= session.questionCount;
-  const result =
-    accuracy === undefined
-      ? "No questions answered"
-      : `${correct} of ${answered} correct (${Math.round(accuracy * 100)}%)`;
+  const { result, detail } = scoreSummary(session.score);
   return (
     `<section class="card"><h2>${complete ? "Session complete" : "Session ended"}</h2>` +
     `<p class="result">${result}</p>` +
-    (answered > 0 ? `<p class="score">Best streak ${bestStreak}</p>` : "") +
+    (detail ? `<p class="score">${detail}</p>` : "") +
     levelSummaryMarkup(model, session.lesson, session.passedLessons, session.masteredExercises) +
     (session.sessionRecord ? sessionHistoryMarkup(model.sessionHistory, session.sessionRecord, model.settings.labelStyles) : "") +
     `<div class="controls">${summaryActionMarkup(model, session)}<button data-action="done">Done</button></div></section>`
   );
+}
+
+/** The session's headline and the line under it; once an item earned partial credit, the share of notes leads. */
+function scoreSummary({ answered, correct, credit, accuracy, bestStreak }: SessionScore): { result: string; detail?: string } {
+  if (accuracy === undefined) return { result: "No questions answered" };
+  const percent = Math.round(accuracy * 100);
+  const streak = `Best streak ${bestStreak}`;
+  if (credit === correct) return { result: `${correct} of ${answered} correct (${percent}%)`, detail: streak };
+  return { result: `${percent}% right`, detail: `${correct} of ${answered} fully right · ${streak}` };
 }
 
 /** Start the next suggested lesson once the session's lesson is passed, otherwise practise again. */
@@ -464,16 +480,16 @@ function replayRowMarkup(session: PracticeSessionApi, playsArpeggio: boolean): s
  */
 function sessionProgressMarkup(session: PracticeSessionApi): string {
   const { questionNumber, questionCount } = session;
-  const { correct, answered, streak } = session.score;
-  const valueText = sessionProgressText(questionNumber, questionCount, correct);
+  const { credit, answered, streak } = session.score;
+  const valueText = sessionProgressText(questionNumber, questionCount, session.score);
   const percent = (count: number) => (questionCount ? Math.min(100, (count / questionCount) * 100) : 0);
   const progress =
     questionCount === null
       ? `<span class="progress-count" aria-label="${valueText}">Question ${questionNumber}</span>`
       : `<div class="progress-bar" role="progressbar" aria-label="${sessionProgressName}" aria-valuemin="0" ` +
         `aria-valuemax="${questionCount}" aria-valuenow="${answered}" aria-valuetext="${valueText}">` +
-        `<span class="progress-correct" style="width:${percent(correct)}%"></span>` +
-        `<span class="progress-missed" style="width:${percent(answered - correct)}%"></span></div>`;
+        `<span class="progress-correct" style="width:${percent(credit)}%"></span>` +
+        `<span class="progress-missed" style="width:${percent(answered - credit)}%"></span></div>`;
   const streakBadge = streak >= minimumShownStreak ? `<span class="streak">${streakText(streak)}</span>` : "";
   return `<div class="session-progress">${progress}${streakBadge}</div>`;
 }
@@ -503,10 +519,16 @@ function feedbackMarkup(session: PracticeSessionApi, styles: readonly DegreeLabe
   return (
     `<div class="feedback answer ${correct ? "correct" : "wrong"}" role="status">` +
     `<span class="icon" aria-hidden="true">${correct ? "✓" : "✗"}</span>` +
-    `<div class="verdict"><strong>${correct ? "Correct" : "Not quite"}</strong>` +
+    `<div class="verdict"><strong>${correct ? "Correct" : wrongVerdict(session.noteResults)}</strong>` +
     `<span>${escapeHtml(detail)}</span></div>` +
     `<button class="primary" data-action="next">${nextLabel(session)}</button></div>`
   );
+}
+
+/** For a melody with some notes right, how many; in a filled-in melody, of the missing notes. */
+function wrongVerdict(notes: readonly NoteResult[]): string {
+  const right = notes.filter(({ correct }) => correct).length;
+  return right === 0 || notes.length === 1 ? "Not quite" : `${right} of ${notes.length} right`;
 }
 
 function fillInPrompt(session: PracticeSessionApi): string {

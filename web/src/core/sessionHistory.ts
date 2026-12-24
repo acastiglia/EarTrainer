@@ -28,6 +28,9 @@ export interface TrendPoint {
 
 const mean = (values: readonly number[]): number => values.reduce((sum, value) => sum + value, 0) / values.length;
 
+/** Accuracies this close differ only by the order their shares were summed in. */
+const accuracyTolerance = 1e-9;
+
 const correctIn = (results: readonly boolean[]): number => results.filter(Boolean).length;
 
 /** Recorded sessions, oldest first, and the comparisons made from them. */
@@ -78,7 +81,7 @@ export class SessionHistory {
       accuracy,
       ...(previous.length > 0 ? { previousAccuracy: mean(previous) } : {}),
       previousSessionCount: previous.length,
-      isPersonalBest: rivals.length > 0 && rivals.every((rival) => accuracy > rival),
+      isPersonalBest: rivals.length > 0 && rivals.every((rival) => accuracy - rival > accuracyTolerance),
     };
   }
 

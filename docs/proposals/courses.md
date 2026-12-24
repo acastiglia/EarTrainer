@@ -45,8 +45,8 @@ Each type is a small module behind one interface, so a new type touches one file
 | Type | The learner hears | The learner answers | Grading | Parameters |
 | --- | --- | --- | --- | --- |
 | **Identify** (today's exercise) | A cadence or a drone, then one tone | The tone's degree, one key press | Right or wrong | `tones`, `context` (cadence or drone), `cadence` type, `range` |
-| **Resolve** | A cadence, then one tone | The tone, then each step to do, as the app already plays after an answer (fa: fa, mi, re, do) | Per note; the item is right only if every note is | `tones`, `context`, `range` |
-| **Dictation** | A cadence, then a short melody | Each note of the melody, in order | Per note; the item is right only if every note is | `tones`, `length` (2–6), `maxInterval` (see [Melodies](#melodies)), `context`, `tempo` |
+| **Resolve** | A cadence, then one tone | The tone, then each step to do, as the app already plays after an answer (fa: fa, mi, re, do) | Per note, with partial credit (24 Dec 2026) | `tones`, `context`, `range` |
+| **Dictation** | A cadence, then a short melody | Each note of the melody, in order | Per note, with partial credit (24 Dec 2026) | `tones`, `length` (2–6), `maxInterval` (see [Melodies](#melodies)), `context`, `tempo` |
 | **Complete the arpeggio** | A cadence, then the first one or two notes of the I, IV or V arpeggio | The remaining notes, up to the top note | Per note | `chords` (I, IV, V), `given` (1 or 2), `direction` |
 | Later: **Which way does it lead?** | A cadence, then a tendency tone (ti, fa, le, fi …) | The note it resolves to | Right or wrong | `tones` |
 | Later: **Sing it back** | A cadence, then a tone | Sung, judged by pitch detection | Within a tolerance | as Identify |
@@ -211,14 +211,14 @@ Sessions now mix exercises, so the window is counted in **attempts**, not sessio
 | Check | Default | Today's equivalent |
 | --- | --- | --- |
 | Window | The last 30 attempts of the exercise | 3 sessions of at least 10 answers |
-| Overall | Items right: 85% | 90% |
+| Overall | Notes right: 85% (items until 24 Dec 2026) | 90% |
 | Per degree | 80% of the notes asked on each degree, over at least 5 notes | The same |
 | Days | Attempts on at least 2 calendar days | The same |
 
-- **Items and notes.** For one-note types, items and notes are the same thing. For multi-note types, the item is right only if every note is, and per-degree accuracy counts each note on its own. A 4-note dictation at 85% of items is much harder than a single note at 85%, which is what the difficulty reflects.
+- **Items and notes.** For one-note types, items and notes are the same thing. For multi-note types, an item earns the share of its asked notes answered right (partial credit, since 24 Dec 2026), and per-degree accuracy counts each note on its own. So 85% asks for the same accuracy at every length. Until then an item was right only if every note was, so 85% of 4-note melodies took 96% of notes: in a simulation, a learner with 90% of notes right met the accuracy rules after 30 items 1% of the time at 4 notes, against 72% with partial credit and about 61% for one note.
 - **The "every session at least 80%" check is dropped.** It doesn't fit mixed sessions. The days check still stops one long sitting from passing.
 - **Mastery is sticky,** like passing a level today. If accuracy on a mastered exercise falls below 70% over its last 20 attempts, it is marked **Needs review** and the planner brings it back. It stays mastered.
-- **Starting values.** These numbers, and the 70% for Needs review, are the defaults for every type (decided 20 Dec 2026), with difficulty, not a lower threshold, reflecting how much harder long dictation is. Evaluate them in testing, especially for dictation of 4 notes or more.
+- **Starting values.** These numbers, and the 70% for Needs review, are the defaults for every type (decided 20 Dec 2026), with difficulty, not another threshold, reflecting how much harder long dictation is. Evaluate them in testing.
 - **Existing history counts.** A session record from before the change becomes Identify attempts with that session's identity, so learners who passed levels keep the evidence.
 
 ### Passing a lesson
@@ -293,7 +293,7 @@ For each item, every exercise in the lesson gets a weight from its status:
 | **Mastered single note**, while the lesson has an unmastered exercise (since 24 Dec 2026) | at least 3 | Keeps single notes in the mix |
 
 Two adjustments:
-- **Struggling.** If the learner gets fewer than half the items of a stretch exercise right over its last 10 attempts, its weight drops to 0.5 until the frontier exercise is mastered.
+- **Struggling.** If the learner gets under 70% of the notes of a stretch exercise right over its last 10 attempts (under half of the items until 24 Dec 2026), its weight drops to 0.5 until the frontier exercise is mastered.
 - **Labelled.** A stretch item is marked **Stretch** in the question header ("Stretch · harder than your current exercise"), so a miss reads as expected. Its result counts toward that exercise's mastery like any other attempt, and never toward the frontier exercise's (decided 20 Dec 2026).
 - **Starting values.** The weights (4 for the frontier, 1 for stretch) and the struggling rule are starting values. Evaluate in testing whether stretch exercises feel introduced or intrusive.
 - **Back to back.** Within a block, the exercise just asked weighs half for each item in a row it was asked, as repeated notes do, so runs of one exercise die out fast without strict alternation. A block's first item discounts the exercise just asked once only, so a long run doesn't all but force the other context next. (Until 23 Dec 2026, the previous block's exercise weighed half; until 22 Dec 2026, it never got two blocks in a row.)
@@ -350,7 +350,7 @@ Changed 24 Dec 2026, from the owner: until then the app played the given notes i
 4. **Play it back.** The learner plays every note in order, given ones included, at their own pace; the app plays nothing by itself. Once the melody has sounded, the slot to play next pulses. At a given note, only its own degree, in any octave, moves on; any other key just sounds, so a stray key can't push the answers out of line. At a gap, any key sounds and fills it. A drone keeps sounding.
 5. **No marks mid-phrase.** Marking comes at the end. As in plain dictation, keys are taken during the prompt too, cutting it short, and the replays keep the learner's place. Tapping a given slot sounds its note without moving on.
 6. **Feedback.** The key for the melody's last note, given or missing, grades it. Right: ✓ on the filled slots and the walk to do in tempo from the last note. Wrong: ✗ with the right note named, then the whole right melody with the slots lighting, then the walk.
-7. **Counting.** The item is right only if every missing note is; statistics and mastery count only the missing notes, toward the fill-in exercise's own mastery.
+7. **Counting.** The item earns the share of the missing notes answered right (partial credit, 24 Dec 2026); statistics and mastery count only the missing notes, toward the fill-in exercise's own mastery.
 
 **Which notes go missing:** drawn one by one among the melody's notes, each weighted by its degree's base weight, so a gap falls on a new or weak note more often. **Identity:** `…|fill1`, after `leap…` and before `noResolve`. **Difficulty:** missing notes + 1 (hearing them within a melody) + the usual extras, at least 1 and always one below the whole melody: 3 notes with 1 missing is 2, 4 with 2 missing is 3.
 
@@ -501,10 +501,10 @@ Settled with the owner on 20 Dec 2026:
 
 1. **Naming.** The UI says "Lesson" ("Lesson 2 · Mi") and "Course" (revised 23 Dec 2026; first "Course" and "Curriculum").
 2. **Points vary by lesson.** Lessons 1–5 of Scale degrees pass on Identify alone; from Fa on, a lesson needs Identify and at least one other exercise (Resolve for Fa and Ti).
-3. **Dictation is all or nothing** per item toward the overall check; per-degree accuracy counts each note.
+3. **Dictation earns partial credit:** an item counts for the share of its asked notes answered right (revised 24 Dec 2026; first all or nothing).
 4. **Melodies move like melodies:** any series of the lesson's tones, weighted towards steps, with repeated notes and leaps (revised 22 Dec 2026; first built from five shapes).
 5. **Blocks** are 5 items, one key and one key context, by default; a lesson can set its own length. Within a block the exercise is drawn for each item (revised 23 Dec 2026; first one exercise per block).
-6. **Mastery** uses the draft values for every type: 30 attempts, 85% of items, 80% per degree over at least 5 notes, 2 days; Needs review below 70% over 20.
+6. **Mastery** uses the draft values for every type: 30 attempts, 85% of notes, 80% per degree over at least 5 notes, 2 days; Needs review below 70% over 20.
 7. **Stretch** blocks have weight 1 against the frontier's 4, are labelled Stretch, and count toward their own exercise's mastery.
 8. **Classic levels stays** as an option in the course picker. Reversed on 23 Dec 2026: it is removed.
 9. **Native** waits until the web version is tested and the design and implementation are reasonably stable.
@@ -521,7 +521,8 @@ Settled on 22 Dec 2026:
 
 ## To evaluate in testing
 
-- The mastery numbers (decision 6), especially for dictation of 4 or more notes, where all-or-nothing grading at 85% may be too strict.
+- The mastery numbers (decision 6), and whether 85% of notes is enough for a melody to count as mastered.
+- Marking by position: an extra or skipped note early in a melody can make the notes after it wrong.
 - The stretch weight and the struggling rule (decision 7): whether harder exercises feel introduced or intrusive.
 - Block length (decision 5) once a lesson has three or four exercises.
 - Melodies over a drone: whether they need a difficulty point of their own beyond the formula's.

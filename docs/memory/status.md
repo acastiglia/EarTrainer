@@ -19,7 +19,7 @@ Last updated 24 Dec 2026.
 - Try the start card with learners: whether they find that an exercise's row can be tapped, and whether the ring's four equal parts feel fair. Check the popover on a real iPhone.
 - On a 375×548 screen, the introduction and a melody's answer slots together still scroll until Got it is tapped (by 52 px, down from 71; on a 390×844 phone they now fit).
 - Try filling in missing notes on a phone: whether playing the whole melody with some notes named is easier than plain dictation, and whether the mix of single notes and melodies feels right once the single notes are mastered.
-- Try the path with learners: the 13 levels, the mastery numbers (30 attempts, 85%, 80% per degree, 2 days; 70% over 20 for review), whether upper do should stay in play from level 3 to 11, and the planner's starting values (status weights, struggling, new tones ×2 for 20 answers, weak degrees ×1.5 below 80% over 20, cap 3), and whether Scale degrees' melodies feel introduced or intrusive as stretch blocks.
+- Try the path with learners: the 13 levels, the mastery numbers (30 attempts, 85% of notes, 80% per degree, 2 days; 70% over 20 for review), whether upper do should stay in play from level 3 to 11, and the planner's starting values (status weights, struggling, new tones ×2 for 20 answers, weak degrees ×1.5 below 80% over 20, cap 3), and whether Scale degrees' melodies feel introduced or intrusive as stretch blocks.
 - Listen to the recorded piano on an iPhone, an iPad and a Mac, in both apps.
 - Drone prompts can exceed the gain ceiling (with the synth as well as the piano), which scales the whole clip down, so the target is quieter than alone. Lower `peak` or the drone and voice levels.
 
