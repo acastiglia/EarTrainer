@@ -11,9 +11,9 @@ New here? Read the [user manual](docs/manual/README.md). Want to help? See [Cont
 Each question:
 
 1. Establishes the key, either by playing an I–IV–V–I cadence or a drone on the tonic.
-2. Plays one note in that key.
-3. You press the key on the on-screen piano keyboard where you think the note sits. Any octave counts.
-4. The key you pressed sounds its own note, right or wrong. Then the notes walk stepwise to the nearest tonic, lighting each key as they sound: from the right note after a wrong answer, from the next step after a right one.
+2. Plays a note, or on the web a short melody, in that key.
+3. You play it back on the on-screen piano keyboard. Any octave counts.
+4. Each key you press sounds its own note, right or wrong. Then the notes walk stepwise to the nearest tonic, lighting each key as they sound: from the right answer after a wrong one, from the next step after a right one.
 
 The key changes every five questions, so no fixed pitch becomes a crutch. On the web, a new key is introduced by playing its I arpeggio first.
 
@@ -35,7 +35,7 @@ The approach follows the one popularised by Functional Ear Trainer: a cadence se
 
 ### Native app (iPhone, iPad, Mac)
 
-The native app currently has fewer features than the web app. It has the Practice, Progress and Settings screens, the on-screen keyboard (and the A–K row on Mac and with an iPad hardware keyboard), Replay Note and Replay Key, solfège, number or note-name labels, a cadence or drone, the recorded piano, your own note sets, accuracy per degree, and iPad layouts in both orientations. It does not yet have the Path, session history, practice options or the key arpeggio. It builds in CI but has not yet been run on a device. See [`docs/memory/status.md`](docs/memory/status.md).
+The native app currently has fewer features than the web app. It has the Practice, Progress and Settings screens, the on-screen keyboard (and the A–K row on Mac and with an iPad hardware keyboard), Replay Note and Replay Key, solfège, number or note-name labels, a cadence or drone, the recorded piano, your own note sets, accuracy per degree, and iPad layouts in both orientations. It does not yet have the Path, session history, practice options or the key arpeggio. CI tests its core but doesn't build the app for now, and it has not yet been run on a device. See [`docs/memory/status.md`](docs/memory/status.md).
 
 ## Project layout
 
