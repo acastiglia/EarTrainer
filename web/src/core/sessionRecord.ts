@@ -99,9 +99,13 @@ export function isCorrectAnswer({ degree, answered }: AnswerRecord): boolean {
   return degree === answered;
 }
 
-/** Whether every note of the attempt was answered right. */
-export function attemptCorrect({ expected, answered }: Attempt): boolean {
-  return expected.every(({ degree }, index) => answered[index] === degree);
+export function rightNoteCount({ expected, answered }: Attempt): number {
+  return expected.filter(({ degree }, index) => answered[index] === degree).length;
+}
+
+/** The share of the attempt's expected notes answered right, from 0 to 1. */
+export function attemptCredit(attempt: Attempt): number {
+  return rightNoteCount(attempt) / attempt.expected.length;
 }
 
 /** Every answered note of the session, in order. */
@@ -115,10 +119,10 @@ export function correctCount(record: SessionRecord): number {
   return noteAnswers(record).filter(isCorrectAnswer).length;
 }
 
-/** Undefined when nothing was answered. */
-export function sessionAccuracy(record: SessionRecord): number | undefined {
-  const answers = noteAnswers(record);
-  return answers.length === 0 ? undefined : correctCount(record) / answers.length;
+/** The mean credit per attempt, so a melody weighs as much as a single note; undefined when nothing was answered. */
+export function sessionAccuracy({ attempts }: SessionRecord): number | undefined {
+  if (attempts.length === 0) return undefined;
+  return attempts.reduce((sum, attempt) => sum + attemptCredit(attempt), 0) / attempts.length;
 }
 
 /** Each answer becomes a one-note melody attempt of the record's exercise. */

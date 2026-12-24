@@ -36,13 +36,13 @@ Each question sets the key (a cadence, or a drone), then plays a note or a short
 
 - **Answer** by pressing a key on the on-screen piano. The keyboard starts on do. Any octave counts. Keys not in the exercise are dimmed and unlabelled.
 - **After answering**, the key you pressed sounds, the result is shown, and the notes walk on to do. After a right answer the walk starts from the next step, so sol is followed by la, ti, do, and an answer ending on do needs nothing more. After a wrong one, the right note or melody plays first. Some lesson exercises leave the walk out; they're named "· no resolution" and count as harder. You can then play any key to compare. Tap **Next**, or turn on auto-advance in Settings.
-- **Melodies** have a row of slots above the keyboard. Each key you press fills the next slot, and there's no undo, so play each note as you hear it. Every key sounds its own note, right or wrong. The slots name notes by syllable, whatever your Labels setting. When the last slot fills, the melody is marked, and it counts as right only if every note is. A right melody isn't played again; a wrong one is, before the walk to do.
+- **Melodies** have a row of slots above the keyboard. Each key you press fills the next slot, and there's no undo, so play each note as you hear it. Every key sounds its own note, right or wrong. The slots name notes by syllable, whatever your Labels setting. When the last slot fills, the melody is marked, and each right note earns its share: 2 of 3 right counts as two thirds of a question. A right melody isn't played again; a wrong one is, before the walk to do.
 - **Filling in missing notes** shows the whole melody's slots, the given notes named. You hear the melody once, then play all of it, the given notes too, at your own pace; the slot to play next pulses. At a given note, only that note moves on. Tap a given note to hear it. The marks come when the melody ends; only the missing notes count.
 
   ![A four-note melody with two gaps: the first two notes played, sol next, then a gap](images/fill-in.jpg)
 
 - **Replay**, **Key** and **Chord**, the replay buttons, play the note or melody, the key and the chord again; Chord is the key's I arpeggio. Replays don't count against you.
-- **The bar** under them fills as you answer: green for right answers, red for missed ones. After three right in a row, a streak appears beside it.
+- **The bar** under them fills as you answer: green for what you got right, red for what you missed. After three fully right in a row, a streak appears beside it.
 - **End** stops the session early. It is still saved.
 
 On a computer keyboard, the A–K row plays the white keys from C, and W, E, T, Y and U the black keys. These are fixed pitches, so they line up with the screen only in C major. **Space** replays the note or melody, **Return** goes to the next question and **Escape** ends the session.
