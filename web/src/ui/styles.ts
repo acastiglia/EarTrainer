@@ -271,7 +271,7 @@ button.secondary-button { background: none; border: 1px solid var(--separator); 
 .slot.filled { border-color: var(--accent); }
 .slot.correct { border-color: var(--green); }
 .slot.wrong { border-color: var(--red); }
-.slot-note, .slot-correct { display: flex; flex-direction: column; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.slot-note, .slot-correct { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .slot.wrong .slot-note { text-decoration: line-through; color: var(--secondary); }
 .slot-mark { font-weight: 700; }
 .slot.correct .slot-mark { color: var(--green); }
@@ -284,7 +284,6 @@ button.secondary-button { background: none; border: 1px solid var(--separator); 
   width: 100%; min-height: inherit; padding: 6px 2px; border: 0; border-radius: inherit;
   background: none; color: inherit; font: inherit; cursor: pointer;
 }
-.slot-given-mark { font-size: 18px; }
 /* The note sounding now, and the gap the play-along waits at. */
 .slot.playing { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 .slot.waiting { border-style: solid; border-color: var(--accent); animation: slot-waiting 1.2s ease-in-out infinite; }
