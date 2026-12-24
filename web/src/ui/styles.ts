@@ -155,8 +155,8 @@ button.link-button { background: none; padding: 4px 8px; }
 .card .earlier-passed { margin: 0; font-size: 15px; color: var(--secondary); }
 .level-list { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 480px; }
 .level-list-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
-.level-list-header h2 { font-size: 17px; }
-.level-list-header .back-button { justify-self: start; background: none; padding-inline: 0; }
+.level-list-header h2 { font-size: 17px; text-align: center; }
+.level-list-header .back-button { white-space: nowrap; justify-self: start; background: none; padding-inline: 0; }
 .level-row { background: none; color: var(--text); }
 li + li > .level-row { border-top: 1px solid var(--separator); }
 .level-row.selected { background: color-mix(in srgb, var(--accent) 10%, transparent); }
@@ -271,7 +271,7 @@ button.secondary-button { background: none; border: 1px solid var(--separator); 
 .slot.filled { border-color: var(--accent); }
 .slot.correct { border-color: var(--green); }
 .slot.wrong { border-color: var(--red); }
-.slot-note, .slot-correct { display: flex; flex-direction: column; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.slot-note, .slot-correct { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .slot.wrong .slot-note { text-decoration: line-through; color: var(--secondary); }
 .slot-mark { font-weight: 700; }
 .slot.correct .slot-mark { color: var(--green); }
@@ -284,8 +284,8 @@ button.secondary-button { background: none; border: 1px solid var(--separator); 
   width: 100%; min-height: inherit; padding: 6px 2px; border: 0; border-radius: inherit;
   background: none; color: inherit; font: inherit; cursor: pointer;
 }
-.slot-given-mark { font-size: 18px; }
-/* The note sounding now, and the gap the play-along waits at. */
+.slot.given.played { border-color: var(--accent); color: var(--text); }
+/* The note sounding now, and the one the learner plays next in a melody with notes filled in. */
 .slot.playing { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 .slot.waiting { border-style: solid; border-color: var(--accent); animation: slot-waiting 1.2s ease-in-out infinite; }
 @keyframes slot-waiting { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 35%, transparent); } }

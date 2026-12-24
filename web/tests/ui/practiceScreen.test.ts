@@ -985,14 +985,15 @@ describe("practice-screen on the path", () => {
       expect(screen.querySelector("[data-action=next]")).toBeNull();
     });
 
-    it("shows a filled slot as its note name, with every selected label style", () => {
+    it("shows a filled slot as its syllable alone, whatever the label styles", () => {
       const { model, session, screen } = melodySetup();
       session.answerSlots = [4, undefined, undefined];
       session.changed();
       expect(slots(screen)[0].textContent).toBe("mi");
-      model.settings = { ...model.settings, labelStyles: ["solfege", "number"] };
-      model.updateSettings({});
-      expect(slots(screen)[0].textContent).toBe("mi3");
+      model.updateSettings({ labelStyles: ["solfege", "number", "noteName"] });
+      expect(slots(screen)[0].textContent).toBe("mi");
+      model.updateSettings({ labelStyles: ["number"] });
+      expect(slots(screen)[0].textContent).toBe("mi");
     });
 
     it("marks each note right or wrong after the answer, naming the right note", () => {
@@ -1146,33 +1147,54 @@ describe("practice-screen on Scale degrees", () => {
       return context;
     }
 
-    it("shows a melody with notes filled in: given notes as muted buttons that play them, the gap empty", () => {
-      const { screen, session } = fillInSetup();
+    it("shows a melody with notes filled in: given notes named, as muted buttons that play them, the gap empty", () => {
+      const { model, screen, session } = fillInSetup();
+      model.updateSettings({ labelStyles: ["solfege", "number", "noteName"] });
       const slots = [...screen.querySelectorAll(".answer-slots .slot")];
       expect(slots.map((slot) => slot.className)).toEqual(["slot given", "slot empty", "slot given"]);
-      expect(slots[0].querySelector("button")!.getAttribute("aria-label")).toBe("Note 1: given, play it");
-      expect(text(slots[0])).toBe("♪");
+      expect(slots[0].querySelector("button")!.getAttribute("aria-label")).toBe("Note 1: do, given, play it");
+      expect(slots.map(text)).toEqual(["do", "", "sol"]);
       expect(slots[1].getAttribute("aria-label")).toBe("Note 2: empty");
-      expect(text(screen.querySelector(".feedback"))).toBe("Listen, then play along");
+      expect(text(screen.querySelector(".feedback"))).toBe("Play the melody, filling in the gap");
       slots[2].querySelector("button")!.click();
       expect(session.playSlotCalls).toEqual([2]);
     });
 
-    it("lights the slot sounding, and the gap the play-along waits at, with a prompt to play it", () => {
+    it("marks the note to play next, with the given notes already played looking played", () => {
       const { screen, session } = fillInSetup();
-      session.playingSlot = 0;
+      const slots = () => [...screen.querySelectorAll(".answer-slots .slot")];
+      session.waitingSlot = 0;
       session.changed();
-      expect(screen.querySelectorAll(".answer-slots .slot")[0].classList.contains("playing")).toBe(true);
-      session.playingSlot = undefined;
+      expect(slots().map((slot) => slot.className)).toEqual(["slot given waiting", "slot empty", "slot given"]);
+      expect(slots()[0].querySelector("button")!.getAttribute("aria-label")).toBe("Note 1: do, given, your turn");
       session.waitingSlot = 1;
       session.changed();
-      const gap = screen.querySelectorAll(".answer-slots .slot")[1];
-      expect(gap.classList.contains("waiting")).toBe(true);
-      expect(gap.getAttribute("aria-label")).toBe("Note 2: empty, your turn");
-      expect(text(screen.querySelector(".feedback"))).toBe("Play the missing note");
+      expect(slots().map((slot) => slot.className)).toEqual(["slot given played", "slot empty waiting", "slot given"]);
+      expect(slots()[0].querySelector("button")!.getAttribute("aria-label")).toBe("Note 1: do, given, play it");
+      expect(slots()[1].getAttribute("aria-label")).toBe("Note 2: empty, your turn");
     });
 
-    it("names the given notes once the item is answered", () => {
+    it("marks no note to play next while the melody is sounding, only the slot sounding", () => {
+      const { screen, session } = fillInSetup();
+      session.waitingSlot = 1;
+      session.playingSlot = 0;
+      session.isMelodyPlaying = true;
+      session.changed();
+      const slots = [...screen.querySelectorAll(".answer-slots .slot")];
+      expect(slots.map((slot) => slot.className)).toEqual(["slot given played playing", "slot empty", "slot given"]);
+      expect(slots[1].getAttribute("aria-label")).toBe("Note 2: empty");
+    });
+
+    it("asks to fill in the gaps when more than one note is missing", () => {
+      const { screen, session } = fillInSetup();
+      const melody = session.item.melody!;
+      session.item = { id: "f", key: 0, given: [melody[1]], expected: [melody[0], melody[2]], melody, blanks: [0, 2] };
+      session.answerSlots = [undefined, undefined];
+      session.changed();
+      expect(text(screen.querySelector(".feedback"))).toBe("Play the melody, filling in the gaps");
+    });
+
+    it("keeps the given notes named once the item is answered", () => {
       const { screen, session } = fillInSetup();
       session.answerSlots = [4];
       session.noteResults = [{ expected: 4, answered: 4, correct: true }];
@@ -1188,7 +1210,7 @@ describe("practice-screen on Scale degrees", () => {
       const { model, screen } = fillInSetup();
       model.introducedTypes = ["dictation"];
       model.updateSettings({});
-      expect(text(screen.querySelector(".type-intro p"))).toContain("play along");
+      expect(text(screen.querySelector(".type-intro p"))).toContain("play the whole melody");
       button(screen, "Got it").click();
       expect(model.isExerciseTypeIntroduced("fillIn")).toBe(true);
     });

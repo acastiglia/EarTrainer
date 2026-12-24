@@ -12,6 +12,7 @@ import {
   dictation,
   parseSessionRecord,
   expectedPitches,
+  heardNotes,
   fixedUtcOffset,
   coreExercises,
   exerciseIdentityOf,
@@ -27,7 +28,7 @@ import {
 } from "../../src/core";
 import { AppModel } from "../../src/app/appModel";
 import { changeEvent } from "../../src/app/contracts";
-import { PracticeSession, autoAdvancePause, lastNotePause, playAlongPause, systemTimers } from "../../src/app/practiceSession";
+import { PracticeSession, autoAdvancePause, lastNotePause, systemTimers } from "../../src/app/practiceSession";
 import { FakePlayer, FakeStorage, lessonSessionRecord, passingSessions } from "./fakes";
 
 function makeSession() {
@@ -64,20 +65,15 @@ function wrongPitch(session: PracticeSession) {
 
 beforeEach(() => vi.useFakeTimers());
 
-/**
- * Answers the item with `pitches`, its expected ones by default: at once, or for a melody with notes filled in, each
- * when the play-along waits at its blank.
- */
+/** Answers the item with `pitches`, its expected ones by default; a melody's given notes are played between them. */
 function answerItem(session: PracticeSession, pitches: readonly number[] = expectedPitches(session.item)): void {
-  if (session.item.blanks === undefined) {
+  const { blanks, key } = session.item;
+  if (blanks === undefined) {
     for (const pitch of pitches) session.answer(pitch);
     return;
   }
-  for (const pitch of pitches) {
-    for (let step = 0; step < 200 && session.waitingSlot === undefined && !session.isAnswered; step++) vi.advanceTimersByTime(100);
-    session.answer(pitch);
-  }
-  for (let step = 0; step < 200 && !session.isAnswered; step++) vi.advanceTimersByTime(100);
+  const answers = [...pitches];
+  heardNotes(session.item).forEach((note, position) => session.answer(blanks.includes(position) ? answers.shift()! : notePitch(key, note)));
 }
 afterEach(() => vi.useRealTimers());
 
@@ -749,19 +745,19 @@ function rightNoteThenResolution(last: number, resolution: readonly NoteEvent[],
 }
 
 describe("filling in missing notes", () => {
-  const ms = (seconds: number) => seconds * 1000 + 1;
   const note = (degree: number) => ({ degree: degree as ScaleDegree, octave: 0 });
   const pitch = (degree: number) => notePitch(0, note(degree));
+  const ms = (seconds: number) => seconds * 1000;
 
-  /** A free practice fill-in session whose item is `melody` in C with `blanks` missing, and when its prompt ends. */
+  /** A started free practice session whose item is `melody` in C with `blanks` missing. */
   async function startFillIn(blanks: number[], melody = [0, 4, 7]) {
     const made = makeSession();
     made.model.updateSettings({ notesPerQuestion: melody.length, missingNotes: blanks.length, noteSetID: "diatonic", playKeyArpeggio: false, context: "cadence" });
     await made.session.start();
     const notes = melody.map(note);
     made.session.item = { id: "fill", key: 0, given: notes.filter((_, index) => !blanks.includes(index)), expected: blanks.map((index) => notes[index]), melody: notes, blanks };
-    const promptEnd = Math.max(...made.player.played[0].map(noteEventEnd));
-    return { ...made, promptEnd, d: made.model.settings.noteDuration };
+    const params: DictationParams = { tones: made.model.noteSet, length: melody.length, missing: blanks.length, context: "cadence", cadenceFrequency: "every", range: "oneOctave" };
+    return { ...made, params, d: made.model.settings.noteDuration };
   }
 
   it("asks a fill-in item from free practice's Missing notes, and every note when they aren't fewer", async () => {
@@ -775,115 +771,162 @@ describe("filling in missing notes", () => {
     made.model.updateSettings({ missingNotes: 3 });
     made.session.next();
     expect(made.session.item.blanks).toBeUndefined();
+    expect(made.session.waitingSlot).toBeUndefined();
     expect(made.session.instruction).toBe("Play the 3 notes");
   });
 
-  it("plays the whole melody first, then plays along, lighting each given note and waiting at the blank", async () => {
-    const { session, player, promptEnd, d } = await startFillIn([1]);
-    expect(notesOnly(player.played[0]).length).toBeGreaterThan(3);
-    vi.advanceTimersByTime(ms(promptEnd + playAlongPause));
-    expect(player.played.at(-1)).toEqual([noteEvent([pitch(0)], 0, d)]);
-    expect(session.playingSlot).toBe(0);
-    expect([...session.litPitches]).toEqual([pitch(0)]);
+  it("expects the first note from the start of the question, and nothing before the session starts", async () => {
+    const { session } = makeSession();
     expect(session.waitingSlot).toBeUndefined();
-    vi.advanceTimersByTime(ms(d));
-    expect(session.waitingSlot).toBe(1);
-    expect(session.playingSlot).toBeUndefined();
-    expect(session.litPitches.size).toBe(0);
-    vi.advanceTimersByTime(ms(30));
-    expect(session.waitingSlot).toBe(1);
+    const started = await startFillIn([1]);
+    expect(started.session.waitingSlot).toBe(0);
+  });
+
+  it("plays nothing by itself after the melody", async () => {
+    const { session, player } = await startFillIn([1]);
+    vi.advanceTimersByTime(60_000);
+    expect(player.played).toHaveLength(1);
+    expect(session.waitingSlot).toBe(0);
     expect(session.isAnswered).toBe(false);
   });
 
-  it("only sounds a key pressed while the melody isn't waiting at a blank", async () => {
+  it("counts the melody as playing from the key context to its last note, or until a key cuts it", async () => {
     const { session, player } = await startFillIn([1]);
-    session.answer(pitch(2));
-    expect(player.played.at(-1)![0].pitches).toEqual([pitch(2)]);
+    expect(session.isMelodyPlaying).toBe(true);
+    vi.advanceTimersByTime(ms(Math.max(...player.played[0].map(noteEventEnd))) + 1);
+    expect(session.isMelodyPlaying).toBe(false);
+    session.replayNote();
+    vi.advanceTimersByTime(1);
+    expect(session.playingSlot).toBe(0);
+    session.answer(pitch(0));
+    expect(session.isMelodyPlaying).toBe(false);
+    vi.advanceTimersByTime(60_000);
+    expect(session.playingSlot).toBeUndefined();
+  });
+
+  it("sounds a given note's key and moves on", async () => {
+    const { session, player, d } = await startFillIn([1]);
+    session.answer(pitch(0));
+    expect(player.played.at(-1)).toEqual([noteEvent([pitch(0)], 0, 1.5 * d)]);
+    expect(session.waitingSlot).toBe(1);
     expect(session.answerSlots).toEqual([undefined]);
   });
 
-  it("carries on in tempo after the blank, then grades on the last note, a given one, resolving from it", async () => {
-    const { session, model, player, promptEnd, d } = await startFillIn([1]);
-    vi.advanceTimersByTime(ms(promptEnd + playAlongPause + d));
-    session.answer(pitch(4));
-    expect(player.played.at(-1)).toEqual([noteEvent([pitch(4)], 0, d)]);
-    expect(session.playingSlot).toBe(1);
-    expect(session.isAnswered).toBe(false);
-    vi.advanceTimersByTime(ms(d));
-    expect(session.isAnswered).toBe(true);
-    expect(session.answeredCorrectly).toBe(true);
-    const params: DictationParams = { tones: model.noteSet, length: 3, missing: 1, context: "cadence", cadenceFrequency: "every", range: "oneOctave" };
-    const resolution = dictation.feedbackEvents(session.item, params, d, pitch(7));
-    expect(resolution.length).toBeGreaterThan(0);
-    expect(player.played.at(-1)).toEqual(rightNoteThenResolution(pitch(7), resolution, d));
-    // Only the missing note counts as an answer.
-    expect(model.statistics.recordFor(D.three).attempts).toBe(1);
+  it("sounds a wrong key at a given note without moving on or recording it", async () => {
+    const { session, model, player } = await startFillIn([1]);
+    session.answer(pitch(2));
+    expect(player.played.at(-1)![0].pitches).toEqual([pitch(2)]);
+    expect(session.waitingSlot).toBe(0);
+    expect(session.answerSlots).toEqual([undefined]);
     expect(model.statistics.recordFor(D.one).attempts).toBe(0);
   });
 
-  it("grades on the key when the blank is the last note", async () => {
-    const { session, player, promptEnd, d } = await startFillIn([2]);
-    vi.advanceTimersByTime(ms(promptEnd + playAlongPause + 2 * d));
-    expect(session.waitingSlot).toBe(2);
-    session.answer(pitch(7));
-    expect(session.isAnswered).toBe(true);
-    expect(player.played.at(-1)![0]).toEqual(noteEvent([pitch(7)], 0, d));
+  it("accepts a given note in another octave", async () => {
+    const { session } = await startFillIn([1]);
+    session.answer(pitch(0) + 12);
+    expect(session.waitingSlot).toBe(1);
   });
 
-  it("waits at a first blank at once, and marks a wrong note only at the end, then plays the whole right melody", async () => {
-    const { session, player, promptEnd, d } = await startFillIn([0, 2]);
-    vi.advanceTimersByTime(ms(promptEnd + playAlongPause));
-    expect(session.waitingSlot).toBe(0);
-    session.answer(pitch(2));
+  it("takes a right note at a blank, without marking it yet", async () => {
+    const { session } = await startFillIn([1]);
+    session.answer(pitch(0));
+    session.answer(pitch(4));
+    expect(session.answerSlots).toEqual([D.three]);
+    expect(session.waitingSlot).toBe(2);
     expect(session.isAnswered).toBe(false);
     expect(session.noteResults).toEqual([]);
-    vi.advanceTimersByTime(ms(d));
-    expect(player.played.at(-1)).toEqual([noteEvent([pitch(4)], 0, d)]);
-    vi.advanceTimersByTime(ms(d));
+  });
+
+  it("takes a wrong note at a blank and moves on, marking it at the end", async () => {
+    const { session, player, params, d } = await startFillIn([1]);
+    session.answer(pitch(0));
+    session.answer(pitch(2));
+    expect(session.waitingSlot).toBe(2);
+    expect(session.noteResults).toEqual([]);
+    session.answer(pitch(7));
+    expect(session.noteResults.map(({ correct }) => correct)).toEqual([false]);
+    const feedback = dictation.feedbackEvents(session.item, params, d);
+    expect(player.played.at(-1)).toEqual(lastNoteThenFeedback(pitch(7), feedback, d));
+  });
+
+  it("takes blanks at the start and two in a row", async () => {
+    const { session } = await startFillIn([0, 1]);
+    session.answer(pitch(2));
+    session.answer(pitch(4));
     expect(session.waitingSlot).toBe(2);
     session.answer(pitch(7));
     expect(session.isAnswered).toBe(true);
     expect(session.noteResults.map(({ correct }) => correct)).toEqual([false, true]);
-    const feedback = player.played.at(-1)!;
-    expect(feedback[0]).toEqual(noteEvent([pitch(7)], 0, 1.5 * d));
-    expect(feedback.slice(1, 4).map(({ pitches }) => pitches)).toEqual([[pitch(0)], [pitch(4)], [pitch(7)]]);
-    expect(feedback[1].start).toBeCloseTo(1.5 * d + lastNotePause);
   });
 
-  it("replays the melody, then plays along again: from the start before any answer, else a note before the blank", async () => {
-    const { session, player, promptEnd, d } = await startFillIn([1, 3], [0, 4, 5, 7]);
-    vi.advanceTimersByTime(ms(promptEnd + playAlongPause + d));
-    expect(session.waitingSlot).toBe(1);
-    session.replayNote();
-    expect(session.waitingSlot).toBeUndefined();
-    const replayEnd = Math.max(...player.played.at(-1)!.map(noteEventEnd));
-    vi.advanceTimersByTime(ms(replayEnd + playAlongPause));
-    expect(player.played.at(-1)![0].pitches).toEqual([pitch(0)]);
-    vi.advanceTimersByTime(ms(d));
-    expect(session.waitingSlot).toBe(1);
+  it("grades on the key when the blank is the last note", async () => {
+    const { session, player, d } = await startFillIn([2]);
+    session.answer(pitch(0));
     session.answer(pitch(4));
-    vi.advanceTimersByTime(ms(2 * d));
-    expect(session.waitingSlot).toBe(3);
-    session.replayNote();
-    const secondEnd = Math.max(...player.played.at(-1)!.map(noteEventEnd));
-    vi.advanceTimersByTime(ms(secondEnd + playAlongPause));
-    // The lead-in is the note before the blank, fa.
-    expect(player.played.at(-1)![0].pitches).toEqual([pitch(5)]);
-    vi.advanceTimersByTime(ms(d));
-    expect(session.waitingSlot).toBe(3);
+    session.answer(pitch(7));
+    expect(session.isAnswered).toBe(true);
+    expect(session.answeredCorrectly).toBe(true);
+    expect(session.waitingSlot).toBeUndefined();
+    expect(player.played.at(-1)![0]).toEqual(noteEvent([pitch(7)], 0, d));
   });
 
-  it("plays a given note when its slot is tapped, and a blank's only once answered", async () => {
-    const { session, player, promptEnd, d } = await startFillIn([2]);
+  it.each([0, 12])("grades on a given last note pressed %i semitones up, resolving from it", async (octave) => {
+    const { session, player, params, d } = await startFillIn([1]);
+    session.answer(pitch(0));
+    session.answer(pitch(4));
+    session.answer(pitch(7) + octave);
+    expect(session.answeredCorrectly).toBe(true);
+    const resolution = dictation.feedbackEvents(session.item, params, d, pitch(7) + octave);
+    expect(resolution.length).toBeGreaterThan(0);
+    expect(player.played.at(-1)).toEqual(rightNoteThenResolution(pitch(7) + octave, resolution, d));
+  });
+
+  it("keeps waiting at a given last note until it is played", async () => {
+    const { session } = await startFillIn([1]);
+    for (const degree of [0, 4, 5]) session.answer(pitch(degree));
+    expect(session.waitingSlot).toBe(2);
+    expect(session.isAnswered).toBe(false);
+  });
+
+  it("counts only the missing notes in statistics", async () => {
+    const { session, model } = await startFillIn([1]);
+    for (const degree of [0, 4, 7]) session.answer(pitch(degree));
+    expect(model.statistics.recordFor(D.three).attempts).toBe(1);
+    expect(model.statistics.recordFor(D.one).attempts).toBe(0);
+    expect(model.statistics.recordFor(D.five).attempts).toBe(0);
+  });
+
+  it("keeps the position and answers through replays", async () => {
+    const { session } = await startFillIn([1]);
+    session.answer(pitch(0));
+    session.answer(pitch(4));
+    session.replayNote();
+    session.replayContext();
+    session.replayArpeggio();
+    vi.advanceTimersByTime(60_000);
+    expect(session.waitingSlot).toBe(2);
+    expect(session.answerSlots).toEqual([D.three]);
+  });
+
+  it("plays a given note when its slot is tapped without moving on, and a blank's only once answered", async () => {
+    const { session, player } = await startFillIn([2]);
     const before = player.played.length;
     session.playSlot(2);
     expect(player.played.length).toBe(before);
     session.playSlot(0);
     expect(player.played.at(-1)![0].pitches).toEqual([pitch(0)]);
-    vi.advanceTimersByTime(ms(promptEnd + playAlongPause + 2 * d));
-    session.answer(pitch(7));
+    expect(session.waitingSlot).toBe(0);
+    for (const degree of [0, 4, 7]) session.answer(pitch(degree));
     session.playSlot(2);
     expect(player.played.at(-1)![0].pitches).toEqual([pitch(7)]);
+  });
+
+  it("starts the next question's melody from its first note", async () => {
+    const { session } = await startFillIn([1]);
+    session.answer(pitch(0));
+    session.next();
+    expect(session.waitingSlot).toBe(0);
+    expect(session.answerSlots).toEqual([undefined]);
   });
 
   it("lights each slot as the melody sounds in the question", async () => {

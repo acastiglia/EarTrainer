@@ -104,7 +104,9 @@ export interface PracticeSessionApi extends EventTarget {
   readonly melodySlots: readonly MelodySlot[];
   /** The position in the melody sounding now, lit in the slots; undefined between notes. */
   readonly playingSlot: number | undefined;
-  /** For a melody with notes filled in, the blank the play-along waits at for the learner's key. */
+  /** Whether the melody's prompt, replay or feedback is playing, the key context before it included. */
+  readonly isMelodyPlaying: boolean;
+  /** For a melody with notes filled in, the slot whose key the learner plays next; undefined once answered. */
   readonly waitingSlot: number | undefined;
   readonly litPitches: ReadonlySet<Pitch>;
   readonly isAnswered: boolean;

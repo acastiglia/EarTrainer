@@ -148,6 +148,16 @@ try {
     await shoot("dictation");
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Done" }).click();
+    await page.locator("[data-role=missingNotes]").selectOption("1");
+    await page.getByRole("button", { name: "Start" }).click();
+    await page.getByText("Play the melody, filling in the gap").waitFor();
+    await page.locator(".slot.playing").first().waitFor();
+    await page.locator(".slot.playing").waitFor({ state: "detached" });
+    await page.locator(".slot.waiting").waitFor();
+    await shoot("fill-in");
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Done" }).click();
+    await page.locator("[data-role=missingNotes]").selectOption("all");
     await page.locator("[data-role=notesPerQuestion]").selectOption("1");
     await openPath(page, lessonSixUnderway);
     await page.getByText("Lesson 6 · Fa", { exact: true }).waitFor();

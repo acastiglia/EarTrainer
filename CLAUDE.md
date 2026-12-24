@@ -9,7 +9,7 @@ The app is for making better musicians: hearing, thinking and "speaking" musical
 - Exercises should sound like music. Melodies may do what melodies do, such as repeat a note.
 - Keep the next question unpredictable, but let learning decide what comes up often, such as more practice on a weak or new note. A cluster of one note is a natural part of randomness, not a bug to engineer away.
 - Move learners towards more musical material early: stretch exercises, such as short melodies, belong in a lesson before its single notes are mastered.
-- Answering is playing: keys sound when pressed, the music keeps time, and the app plays along with the learner rather than quizzing them, for example by stopping at a blank in a melody until the learner plays it, then carrying on in tempo. Prefer flow to interruptions such as marking mid-phrase.
+- Answering is playing: keys sound when pressed, the music keeps time, and the learner plays whole phrases rather than being quizzed, for example by playing a melody through with some of its notes named, not stopping the music at each gap. Prefer flow to interruptions such as marking mid-phrase.
 
 ## Docs and memory
 
