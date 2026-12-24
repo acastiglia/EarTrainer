@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { ScaleDegree as D } from "../../src/core";
+import { ScaleDegree as D, SessionScore } from "../../src/core";
 import type { DegreeResult, MasteryProgress } from "../../src/core";
-import { masteryChecks, termsIn, toPassExplanation } from "../../src/ui/explanations";
+import { masteryChecks, needsReviewExplanation, sessionProgressText, termsIn, toPassExplanation } from "../../src/ui/explanations";
 
 const degree = (value: D, correct: number, answers: number): DegreeResult => ({
   degree: value,
@@ -39,22 +39,47 @@ describe("termsIn", () => {
   });
 });
 
+describe("sessionProgressText", () => {
+  const scored = (...credits: number[]): SessionScore => {
+    const score = new SessionScore();
+    for (const credit of credits) score.record(credit);
+    return score;
+  };
+
+  it("counts the right answers when none earned partial credit", () => {
+    expect(sessionProgressText(3, 20, scored(1, 0))).toBe("Question 3 of 20, 1 correct");
+  });
+
+  it("gives the rounded share of notes right once one earned partial credit", () => {
+    expect(sessionProgressText(3, 20, scored(1, 2 / 3, 0))).toBe("Question 3 of 20, 56% right");
+    expect(sessionProgressText(2, null, scored(2 / 3))).toBe("Question 2, 67% right");
+  });
+});
+
+describe("needsReviewExplanation", () => {
+  it("speaks of the notes in the latest questions", () => {
+    expect(needsReviewExplanation).toBe(
+      "Mastered, but fewer than 70% of the notes in your last 20 questions were right. Practise it again.",
+    );
+  });
+});
+
 describe("masteryChecks", () => {
   it("rounds percentages down, so one isn't shown as reaching what it doesn't meet", () => {
     const checked = texts(progress([degree(D.one, 4, 5)], 13, 11 / 13));
-    expect(checked[1]).toBe("Get 85% right: 84% so far");
-    expect(checked[2]).toBe("Get every note 80% right: do is lowest, at 80%");
+    expect(checked[1]).toBe("Get 85% of notes right: 84% so far");
+    expect(checked[2]).toBe("Get each note of the scale 80% right: do is lowest, at 80%");
   });
 
   it("says there are none yet with no answers", () => {
     const checked = texts(progress([degree(D.one, 0, 0)]));
-    expect(checked[1]).toBe("Get 85% right: none yet");
-    expect(checked[2]).toBe("Get every note 80% right: no answers yet");
+    expect(checked[1]).toBe("Get 85% of notes right: none yet");
+    expect(checked[2]).toBe("Get each note of the scale 80% right: no answers yet");
   });
 
   it("names the weakest note without answers when others have some", () => {
     const checked = texts(progress([degree(D.one, 0, 0), degree(D.five, 2, 2)], 2, 1));
-    expect(checked[2]).toBe("Get every note 80% right: none for do yet");
+    expect(checked[2]).toBe("Get each note of the scale 80% right: none for do yet");
   });
 });
 

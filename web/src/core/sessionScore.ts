@@ -1,6 +1,7 @@
 export class SessionScore {
   private _answered = 0;
   private _correct = 0;
+  private _credit = 0;
   private _streak = 0;
   private _bestStreak = 0;
 
@@ -12,6 +13,11 @@ export class SessionScore {
     return this._correct;
   }
 
+  /** The sum of each item's share of notes answered right. */
+  get credit(): number {
+    return this._credit;
+  }
+
   get streak(): number {
     return this._streak;
   }
@@ -21,12 +27,14 @@ export class SessionScore {
   }
 
   get accuracy(): number | undefined {
-    return this._answered === 0 ? undefined : this._correct / this._answered;
+    return this._answered === 0 ? undefined : this._credit / this._answered;
   }
 
-  record(isCorrect: boolean): void {
+  /** `credit` is the item's share of notes answered right, from 0 to 1; only 1 counts as correct. */
+  record(credit: number): void {
     this._answered += 1;
-    if (!isCorrect) {
+    this._credit += credit;
+    if (credit < 1) {
       this._streak = 0;
       return;
     }

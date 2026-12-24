@@ -1,5 +1,5 @@
 import { masteryRule } from "../core";
-import type { IntroductionID, MasteryProgress } from "../core";
+import type { IntroductionID, MasteryProgress, SessionScore } from "../core";
 import type { ExerciseProgressStatus } from "./levelMarkup";
 
 /**
@@ -28,10 +28,15 @@ export const replayButtons = {
 /** The accessible name of the session's progress bar. */
 export const sessionProgressName = "Session progress";
 
-/** The progress bar's spoken value: where the learner is and how many they've got right. */
-export function sessionProgressText(questionNumber: number, questionCount: number | null, correct: number): string {
+/** The progress bar's spoken value: where the learner is and how much they've got right. */
+export function sessionProgressText(
+  questionNumber: number,
+  questionCount: number | null,
+  { correct, credit, answered }: SessionScore,
+): string {
   const question = questionCount === null ? `Question ${questionNumber}` : `Question ${questionNumber} of ${questionCount}`;
-  return `${question}, ${correct} correct`;
+  const result = credit === correct ? `${correct} correct` : `${Math.round((credit / answered) * 100)}% right`;
+  return `${question}, ${result}`;
 }
 
 /** A run of right answers is shown from this length on; shorter ones aren't worth the space. */
@@ -101,8 +106,8 @@ export function masteryChecks(progress: MasteryProgress, weakestName: string): M
   const lowest = weakest.accuracy === undefined ? noWeakestScore : `${weakestName} is lowest, at ${unlockPercent(weakest.accuracy)}`;
   return [
     { text: `Answer ${attempts} questions: ${progress.attempts} so far`, isMet: progress.hasEnoughAttempts },
-    { text: `Get ${overallPercent}% right: ${overall}`, isMet: progress.isOverallMet },
-    { text: `Get every note ${degreePercent}% right: ${lowest}`, isMet: progress.isEveryDegreeMet },
+    { text: `Get ${overallPercent}% of notes right: ${overall}`, isMet: progress.isOverallMet },
+    { text: `Get each note of the scale ${degreePercent}% right: ${lowest}`, isMet: progress.isEveryDegreeMet },
     { text: `Practise on ${days} days: ${progress.days} so far`, isMet: progress.hasEnoughDays },
   ];
 }
@@ -110,7 +115,7 @@ export function masteryChecks(progress: MasteryProgress, weakestName: string): M
 export const masteredExplanation = "Mastered.";
 
 export const needsReviewExplanation =
-  `Mastered, but fewer than ${masteryRule.reviewPercent}% of your last ${masteryRule.reviewAttempts} answers were right. ` +
+  `Mastered, but fewer than ${masteryRule.reviewPercent}% of the notes in your last ${masteryRule.reviewAttempts} questions were right. ` +
   "Practise it again.";
 
 /** The accessible name of an exercise's row on the lesson card, saying what its ring and badge show. */

@@ -1,6 +1,5 @@
 import type { ScaleDegree } from "../scaleDegree";
 import type { SessionHistory } from "../sessionHistory";
-import { attemptCorrect } from "../sessionRecord";
 import type { Attempt } from "../sessionRecord";
 import { calendarDay, meetsPercent, weakestDegree } from "../unlockRule";
 import type { DegreeResult, UtcOffset } from "../unlockRule";
@@ -11,7 +10,7 @@ import type { Exercise } from "./lesson";
 export interface MasteryRule {
   /** How many of the latest attempts make the window. */
   readonly attempts: number;
-  /** Of items, so a multi-note item counts only if every note is right. */
+  /** Of notes, so a partly right multi-note item counts for its right notes. */
   readonly overallPercent: number;
   /** Of notes. */
   readonly degreePercent: number;
@@ -19,7 +18,7 @@ export interface MasteryRule {
   readonly degreeNotes: number;
   /** How many different calendar days the window's attempts must be on. */
   readonly days: number;
-  /** A mastered exercise needs review below `reviewPercent` of items over this many latest attempts. */
+  /** A mastered exercise needs review below `reviewPercent` of notes over this many latest attempts. */
   readonly reviewAttempts: number;
   readonly reviewPercent: number;
 }
@@ -39,7 +38,7 @@ export const masteryRule: MasteryRule = {
 export interface MasteryProgress {
   /** Attempts in the window. */
   attempts: number;
-  /** Of items; absent for an empty window. */
+  /** Of notes; absent for an empty window. */
   overallAccuracy?: number;
   /** In the exercise's order of degrees, with notes as answers. */
   degrees: DegreeResult[];
@@ -108,15 +107,15 @@ export function masteryProgress(
   const windowNotes = noteResults(window);
   const allNotes = noteResults(attempts);
   const degrees = exerciseDegrees(exercise).map((degree) => degreeResult(degree, windowNotes, allNotes, rule));
-  const correct = window.filter(({ attempt }) => attemptCorrect(attempt)).length;
+  const correct = windowNotes.filter((note) => note.correct).length;
   const days = new Set(window.map(({ startedAt }) => calendarDay(startedAt, utcOffset)).filter((day) => day !== undefined)).size;
   const hasEnoughAttempts = window.length >= rule.attempts;
-  const isOverallMet = meetsPercent(rule.overallPercent, correct, window.length);
+  const isOverallMet = meetsPercent(rule.overallPercent, correct, windowNotes.length);
   const isEveryDegreeMet = degrees.every(({ isMet }) => isMet);
   const hasEnoughDays = days >= rule.days;
   return {
     attempts: window.length,
-    ...(window.length > 0 ? { overallAccuracy: correct / window.length } : {}),
+    ...(windowNotes.length > 0 ? { overallAccuracy: correct / windowNotes.length } : {}),
     degrees,
     weakestDegree: weakestDegree(degrees),
     days,
@@ -146,12 +145,13 @@ export function masteryFraction(progress: MasteryProgress, rule: MasteryRule = m
 }
 
 /**
- * Whether the latest `rule.reviewAttempts` attempts of the exercise fall below `rule.reviewPercent` of items. Fewer
+ * Whether the latest `rule.reviewAttempts` attempts of the exercise fall below `rule.reviewPercent` of notes. Fewer
  * attempts than that are too few to judge, so they never do.
  */
 export function isSlipping(exercise: Exercise, history: SessionHistory, rule: MasteryRule = masteryRule): boolean {
   const recent = exerciseAttempts(exercise, history).slice(-rule.reviewAttempts);
   if (recent.length < rule.reviewAttempts) return false;
-  const correct = recent.filter(({ attempt }) => attemptCorrect(attempt)).length;
-  return !meetsPercent(rule.reviewPercent, correct, recent.length);
+  const notes = noteResults(recent);
+  const correct = notes.filter((note) => note.correct).length;
+  return !meetsPercent(rule.reviewPercent, correct, notes.length);
 }
