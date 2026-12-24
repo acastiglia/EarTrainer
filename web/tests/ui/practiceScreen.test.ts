@@ -985,14 +985,15 @@ describe("practice-screen on the path", () => {
       expect(screen.querySelector("[data-action=next]")).toBeNull();
     });
 
-    it("shows a filled slot as its note name, with every selected label style", () => {
+    it("shows a filled slot as its syllable alone, whatever the label styles", () => {
       const { model, session, screen } = melodySetup();
       session.answerSlots = [4, undefined, undefined];
       session.changed();
       expect(slots(screen)[0].textContent).toBe("mi");
-      model.settings = { ...model.settings, labelStyles: ["solfege", "number"] };
-      model.updateSettings({});
-      expect(slots(screen)[0].textContent).toBe("mi3");
+      model.updateSettings({ labelStyles: ["solfege", "number", "noteName"] });
+      expect(slots(screen)[0].textContent).toBe("mi");
+      model.updateSettings({ labelStyles: ["number"] });
+      expect(slots(screen)[0].textContent).toBe("mi");
     });
 
     it("marks each note right or wrong after the answer, naming the right note", () => {
@@ -1147,7 +1148,8 @@ describe("practice-screen on Scale degrees", () => {
     }
 
     it("shows a melody with notes filled in: given notes named, as muted buttons that play them, the gap empty", () => {
-      const { screen, session } = fillInSetup();
+      const { model, screen, session } = fillInSetup();
+      model.updateSettings({ labelStyles: ["solfege", "number", "noteName"] });
       const slots = [...screen.querySelectorAll(".answer-slots .slot")];
       expect(slots.map((slot) => slot.className)).toEqual(["slot given", "slot empty", "slot given"]);
       expect(slots[0].querySelector("button")!.getAttribute("aria-label")).toBe("Note 1: do, given, play it");

@@ -271,7 +271,7 @@ button.secondary-button { background: none; border: 1px solid var(--separator); 
 .slot.filled { border-color: var(--accent); }
 .slot.correct { border-color: var(--green); }
 .slot.wrong { border-color: var(--red); }
-.slot-note, .slot-correct { display: flex; flex-direction: column; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.slot-note, .slot-correct { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .slot.wrong .slot-note { text-decoration: line-through; color: var(--secondary); }
 .slot-mark { font-weight: 700; }
 .slot.correct .slot-mark { color: var(--green); }

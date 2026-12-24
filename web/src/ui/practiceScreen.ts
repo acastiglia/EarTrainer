@@ -13,6 +13,7 @@ import {
   minDictationLength,
   practiceKeyboardRange,
   questionCountOptions,
+  solfege,
 } from "../core";
 import type { DegreeLabelStyle, IntroductionID, Key, NoteResult, NoteSet, PracticeSettings, PresetNote, ScaleDegree } from "../core";
 import { changeEvent } from "../app/contracts";
@@ -118,7 +119,7 @@ export class PracticeScreen extends HTMLElement {
       replayRowMarkup(session, model.settings.playKeyArpeggio) +
       sessionProgressMarkup(session) +
       feedbackMarkup(session, model.settings.labelStyles) +
-      (isOneNote(session) ? "" : answerEntryMarkup(session, model.settings.labelStyles)) +
+      (isOneNote(session) ? "" : answerEntryMarkup(session)) +
       `</section>`
     );
   }
@@ -520,46 +521,42 @@ function slotStateClasses(session: PracticeSessionApi, position: number): string
 
 /**
  * A note given in a melody with notes filled in: a muted button, named from the start, that plays the note when
- * tapped.
+ * tapped. Slots name notes by syllable alone, whatever the label styles, so they stay quick to read.
  */
-function givenSlotMarkup(session: PracticeSessionApi, position: number, note: PresetNote, styles: readonly DegreeLabelStyle[]): string {
-  const { item } = session;
+function givenSlotMarkup(session: PracticeSessionApi, position: number, note: PresetNote): string {
   const number = position + 1;
-  const lines = labelLines(styles, note.degree, item.key);
-  const label = `Note ${number}: ${lines.join(", ")}, given${session.isAnswered ? "" : ", play it"}`;
-  const content = `<div class="slot-note">${lines.map((line) => `<span>${escapeHtml(line)}</span>`).join("")}</div>`;
+  const name = solfege(note.degree);
+  const label = `Note ${number}: ${name}, given${session.isAnswered ? "" : ", play it"}`;
   return (
     `<li class="slot given${slotStateClasses(session, position)}">` +
-    `<button class="slot-button" data-action="play-slot" data-position="${position}" aria-label="${escapeHtml(label)}">${content}</button></li>`
+    `<button class="slot-button" data-action="play-slot" data-position="${position}" aria-label="${escapeHtml(label)}"><div class="slot-note">${escapeHtml(name)}</div></button></li>`
   );
 }
 
-function slotMarkup(session: PracticeSessionApi, position: number, index: number, styles: readonly DegreeLabelStyle[]): string {
-  const { item } = session;
+function slotMarkup(session: PracticeSessionApi, position: number, index: number): string {
   const answered = session.answerSlots[index];
   const result: NoteResult | undefined = session.noteResults[index];
-  const labels = (degree: ScaleDegree) => labelLines(styles, degree, item.key).map((label) => `<span>${escapeHtml(label)}</span>`).join("");
   const number = position + 1;
   const state = slotStateClasses(session, position);
   if (answered === undefined) {
     const waiting = session.waitingSlot === position ? ", your turn" : "";
     return `<li class="slot empty${state}" aria-label="Note ${number}: empty${waiting}"></li>`;
   }
-  const answeredName = labelLines(styles, answered, item.key).join(", ");
+  const answeredName = solfege(answered);
   if (result === undefined) {
-    return `<li class="slot filled${state}" aria-label="Note ${number}: ${escapeHtml(answeredName)}"><div class="slot-note">${labels(answered)}</div></li>`;
+    return `<li class="slot filled${state}" aria-label="Note ${number}: ${escapeHtml(answeredName)}"><div class="slot-note">${escapeHtml(answeredName)}</div></li>`;
   }
   if (result.correct) {
     return (
       `<li class="slot correct${state}" aria-label="Note ${number}: ${escapeHtml(answeredName)}, correct">` +
-      `<div class="slot-note">${labels(answered)}</div><span class="slot-mark" aria-hidden="true">✓</span></li>`
+      `<div class="slot-note">${escapeHtml(answeredName)}</div><span class="slot-mark" aria-hidden="true">✓</span></li>`
     );
   }
-  const expectedName = labelLines(styles, result.expected, item.key).join(", ");
+  const expectedName = solfege(result.expected);
   return (
     `<li class="slot wrong${state}" aria-label="Note ${number}: ${escapeHtml(answeredName)}, wrong, the note was ${escapeHtml(expectedName)}">` +
-    `<div class="slot-note">${labels(answered)}</div><span class="slot-mark" aria-hidden="true">✗</span>` +
-    `<div class="slot-correct" aria-hidden="true">${labels(result.expected)}</div></li>`
+    `<div class="slot-note">${escapeHtml(answeredName)}</div><span class="slot-mark" aria-hidden="true">✗</span>` +
+    `<div class="slot-correct" aria-hidden="true">${escapeHtml(expectedName)}</div></li>`
   );
 }
 
@@ -567,9 +564,9 @@ function slotMarkup(session: PracticeSessionApi, position: number, index: number
  * One slot per note of the melody, given notes included, lit as each sounds. There's no undo: each key press is part
  * of the answer.
  */
-function answerEntryMarkup(session: PracticeSessionApi, styles: readonly DegreeLabelStyle[]): string {
+function answerEntryMarkup(session: PracticeSessionApi): string {
   const slots = session.melodySlots
-    .map((slot, position) => (slot.given !== undefined ? givenSlotMarkup(session, position, slot.given, styles) : slotMarkup(session, position, slot.blank, styles)))
+    .map((slot, position) => (slot.given !== undefined ? givenSlotMarkup(session, position, slot.given) : slotMarkup(session, position, slot.blank)))
     .join("");
   return `<div class="answer-entry"><ol class="answer-slots" aria-label="Your answer">${slots}</ol></div>`;
 }
