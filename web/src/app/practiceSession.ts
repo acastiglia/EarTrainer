@@ -360,7 +360,7 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   private gradeAnswer(lastSound: Pitch): void {
     const result = this.exercise.grade(this.item, this.answeredPitches);
     this.result = result;
-    this.score.record(result.correct);
+    this.score.record(result.notes.filter(({ correct }) => correct).length / result.notes.length);
     for (const { expected, answered } of result.notes) this.model.record(expected, answered);
     this.recordAttempt(result);
 

@@ -212,6 +212,14 @@ describe("practice-screen", () => {
       expect(screen.querySelector("h2")!.textContent).toBe("Session ended");
     });
 
+    it("leads with the share of notes right once an answer earned partial credit", () => {
+      const { session, screen } = setup();
+      for (const credit of [1, 1, 2 / 3, 0]) session.score.record(credit);
+      session.end();
+      expect(screen.querySelector(".result")!.textContent).toBe("67% right");
+      expect(screen.querySelector(".score")!.textContent).toBe("2 of 4 fully right · Best streak 2");
+    });
+
     it("reports when nothing was answered", () => {
       const { screen } = finished(0, 0);
       expect(screen.querySelector(".result")!.textContent).toBe("No questions answered");
@@ -278,6 +286,17 @@ describe("practice-screen", () => {
     expect(bar.getAttribute("aria-valuetext")).toBe("Question 1 of 20, 1 correct");
     expect(bar.querySelector<HTMLElement>(".progress-correct")!.style.width).toBe("5%");
     expect(bar.querySelector<HTMLElement>(".progress-missed")!.style.width).toBe("0%");
+  });
+
+  it("fills the progress bar by each answer's credit", () => {
+    const { session, screen } = setup();
+    session.score.record(1 / 2);
+    session.score.record(1);
+    session.changed();
+    const bar = screen.querySelector("[role=progressbar]")!;
+    expect(bar.getAttribute("aria-valuetext")).toBe("Question 1 of 20, 75% right");
+    expect(bar.querySelector<HTMLElement>(".progress-correct")!.style.width).toBe("7.5%");
+    expect(bar.querySelector<HTMLElement>(".progress-missed")!.style.width).toBe("2.5%");
   });
 
   it("shows wrong feedback after a wrong answer and Next advances", () => {
@@ -689,8 +708,8 @@ describe("practice-screen on the path", () => {
       expect(rowNames(screen)).toEqual(["1 note, not started"]);
       expect(checkTexts(screen)).toEqual([
         "Answer 30 questions: 0 so far",
-        "Get 85% right: none yet",
-        "Get every note 80% right: no answers yet",
+        "Get 85% of notes right: none yet",
+        "Get each note of the scale 80% right: no answers yet",
         "Practise on 2 days: 0 so far",
       ]);
       expect(screen.querySelector(".ring-arc")).toBeNull();
@@ -702,8 +721,8 @@ describe("practice-screen on the path", () => {
       model.recordSession(lessonSessionRecord("b", levels[0], "2026-12-19T09:00:00.000Z", 20, 5));
       expect(checkTexts(screen)).toEqual([
         "Answer 30 questions: 30 so far ✓, met",
-        "Get 85% right: 83% so far",
-        "Get every note 80% right: do is lowest, at 80% ✓, met",
+        "Get 85% of notes right: 83% so far",
+        "Get each note of the scale 80% right: do is lowest, at 80% ✓, met",
         "Practise on 2 days: 2 so far ✓, met",
       ]);
       expect(rowNames(screen)).toEqual(["1 note, 95% mastered"]);
@@ -1020,10 +1039,20 @@ describe("practice-screen on the path", () => {
       expect(slots(screen).map((slot) => slot.className)).toEqual(["slot correct", "slot wrong", "slot correct"]);
       expect(slots(screen)[1].textContent).toBe("fa✗mi");
       expect(slots(screen)[1].getAttribute("aria-label")).toBe("Note 2: fa, wrong, the note was mi");
-      expect(screen.querySelector(".verdict")!.textContent).toContain("Not quite");
+      expect(screen.querySelector(".verdict strong")!.textContent).toBe("2 of 3 right");
       expect(screen.querySelector(".verdict")!.textContent).toContain("The melody was do, mi, sol");
+      expect(screen.querySelector(".feedback")!.classList.contains("wrong")).toBe(true);
+      expect(screen.querySelector(".feedback .icon")!.textContent).toBe("✗");
       expect(screen.querySelector(".feedback")!.getAttribute("role")).toBe("status");
       expect(screen.querySelector("[data-action=next]")).not.toBeNull();
+    });
+
+    it("says Not quite when no note is right", () => {
+      const { session, screen } = melodySetup();
+      session.answerSlots = [5, 5, 5];
+      session.noteResults = [0, 4, 7].map((degree) => ({ expected: degree as 0, answered: 5 as const, correct: false }));
+      session.changed();
+      expect(screen.querySelector(".verdict strong")!.textContent).toBe("Not quite");
     });
 
     it("says Correct when every note is right", () => {
@@ -1216,6 +1245,27 @@ describe("practice-screen on Scale degrees", () => {
       expect(slots[0].querySelector("button")!.getAttribute("aria-label")).toBe("Note 1: do, given");
       expect(slots[1].classList.contains("correct")).toBe(true);
       expect(text(screen.querySelector(".verdict span"))).toBe("The melody was do, mi, sol");
+    });
+
+    it("counts only the missing notes in a partly right answer", () => {
+      const { screen, session } = fillInSetup();
+      const melody = session.item.melody!;
+      session.item = { id: "f", key: 0, given: [melody[1]], expected: [melody[0], melody[2]], melody, blanks: [0, 2] };
+      session.answerSlots = [0, 5];
+      session.noteResults = [
+        { expected: 0, answered: 0, correct: true },
+        { expected: 7, answered: 5, correct: false },
+      ];
+      session.changed();
+      expect(text(screen.querySelector(".verdict strong"))).toBe("1 of 2 right");
+    });
+
+    it("says Not quite when the one missing note is wrong", () => {
+      const { screen, session } = fillInSetup();
+      session.answerSlots = [5];
+      session.noteResults = [{ expected: 4, answered: 5, correct: false }];
+      session.changed();
+      expect(text(screen.querySelector(".verdict strong"))).toBe("Not quite");
     });
 
     it("introduces filling in the first time it comes up, until Got it", () => {

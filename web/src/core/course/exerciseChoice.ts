@@ -1,7 +1,7 @@
 import { weightedElement } from "../randomSource";
 import type { RandomSource } from "../randomSource";
 import type { SessionHistory } from "../sessionHistory";
-import { attemptCorrect } from "../sessionRecord";
+import { rightNoteCount } from "../sessionRecord";
 import { meetsPercent } from "../unlockRule";
 import { exerciseIdentityOf } from "./lesson";
 import type { Lesson, Exercise, ExerciseStatus, PlannerSettings } from "./lesson";
@@ -19,9 +19,12 @@ export interface ExerciseChoice {
 export const exerciseChoiceRule = {
   /** A mastered exercise last practised this many days ago or more is due for spaced review. */
   staleDays: 3,
-  /** A stretch exercise is struggling below `strugglingPercent` of items over its latest `strugglingAttempts` attempts. */
+  /**
+   * A stretch exercise is struggling below `strugglingPercent` of notes over its latest `strugglingAttempts` attempts.
+   * Half the notes is near guessing on a small set, and half of 3-note melodies fully right is about 80% of notes.
+   */
   strugglingAttempts: 10,
-  strugglingPercent: 50,
+  strugglingPercent: 70,
   /** A struggling stretch exercise weighs no more than this until it becomes the frontier. */
   strugglingWeight: 0.5,
   /**
@@ -75,7 +78,9 @@ function isStruggling(exercise: Exercise, history: SessionHistory): boolean {
   const { strugglingAttempts, strugglingPercent } = exerciseChoiceRule;
   const recent = attemptsOf(exercise, history).slice(-strugglingAttempts);
   if (recent.length < strugglingAttempts) return false;
-  return !meetsPercent(strugglingPercent, recent.filter(attemptCorrect).length, recent.length);
+  const correct = recent.reduce((sum, attempt) => sum + rightNoteCount(attempt), 0);
+  const notes = recent.reduce((sum, { expected }) => sum + expected.length, 0);
+  return !meetsPercent(strugglingPercent, correct, notes);
 }
 
 /**

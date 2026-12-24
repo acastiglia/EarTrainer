@@ -844,6 +844,13 @@ describe("filling in missing notes", () => {
     expect(started.session.waitingSlot).toBe(0);
   });
 
+  it("credits a partly right answer with its share of the missing notes", async () => {
+    const { session } = await startFillIn([1, 2]);
+    answerItem(session, [pitch(4), pitch(5)]);
+    expect(session.answeredCorrectly).toBe(false);
+    expect(session.score).toMatchObject({ answered: 1, correct: 0, credit: 0.5, streak: 0 });
+  });
+
   it("plays nothing by itself after the melody", async () => {
     const { session, player } = await startFillIn([1]);
     vi.advanceTimersByTime(60_000);
