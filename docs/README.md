@@ -5,12 +5,20 @@ Design documents and project memory for Ear Trainer, written for both people and
 | Folder | What it holds | When to update it |
 | --- | --- | --- |
 | [`manual/`](manual/) | The user manual for learners | When a change alters what learners see or do |
+| [`contributing/`](contributing/) | Developer documentation: philosophy, architecture, the learning path and possible future work | When a change alters how the code is organised, how the path is configured, or what might come next |
 | [`proposals/`](proposals/) | Design proposals: the reasoning behind the app and its larger features | When a design changes, or a new feature needs a write-up before code |
 | [`memory/`](memory/) | Short, current notes: decisions made and the state of the work | At the end of any change that settles a decision or changes what is built |
 
 ## User manual
 
 - [User manual](manual/README.md): how to use the web app, for learners.
+
+## Developer documentation
+
+- [Contributing](contributing/README.md): where to start, and what to do before a pull request.
+- [Philosophy and architecture](contributing/architecture.md): what the app is for, its layers, and what happens in a question.
+- [The learning path](contributing/learning-path.md): how courses, lessons and mastery are defined, and how to change them.
+- [Possible future work](contributing/future-work.md): ideas by theme, with links to their designs.
 
 ## Proposals
 
