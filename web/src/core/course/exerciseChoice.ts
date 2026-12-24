@@ -30,6 +30,11 @@ export const exerciseChoiceRule = {
    */
   stretchSteps: 2,
   /**
+   * While a lesson has an unmastered exercise, its mastered one-note exercises weigh at least this much, so single
+   * notes stay in the mix with the melodies.
+   */
+  masteredSingleNoteWeight: 3,
+  /**
    * The exercise just asked weighs this share of its weight, once for each item in a row it was asked, while another
    * exercise in the block's context has weight: runs of one exercise die out fast, as repeated notes do.
    */
@@ -92,10 +97,27 @@ function exerciseStatus(
   return exercise.difficulty <= frontier + exerciseChoiceRule.stretchSteps ? "stretch" : "tooHard";
 }
 
+function exerciseWeight(
+  exercise: Exercise,
+  status: ExerciseStatus,
+  hasUnmastered: boolean,
+  history: SessionHistory,
+  settings: PlannerSettings,
+): number {
+  const { strugglingWeight, masteredSingleNoteWeight } = exerciseChoiceRule;
+  const weight = settings.statusWeights[status];
+  if (status === "stretch" && isStruggling(exercise, history)) return Math.min(weight, strugglingWeight);
+  const isMastered = status === "masteredRecent" || status === "masteredStale" || status === "needsReview";
+  if (hasUnmastered && isMastered && exercise.params.length === 1) return Math.max(weight, masteredSingleNoteWeight);
+  return weight;
+}
+
 /**
- * Each exercise of the lesson with its status and its weight from `settings.statusWeights`. A struggling stretch
- * exercise weighs at most `exerciseChoiceRule.strugglingWeight`; since it stays stretch only while the frontier
- * exercise is unmastered, that lasts until the frontier is mastered. `history` should include the session in progress.
+ * Each exercise of the lesson with its status and its weight from `settings.statusWeights`, with two exceptions. A
+ * struggling stretch exercise weighs at most `exerciseChoiceRule.strugglingWeight`; since it stays stretch only while
+ * the frontier exercise is unmastered, that lasts until the frontier is mastered. While the lesson has an unmastered
+ * exercise, a mastered one-note exercise weighs at least `exerciseChoiceRule.masteredSingleNoteWeight`.
+ * `history` should include the session in progress.
  */
 export function exerciseChoices(
   lesson: Lesson,
@@ -108,9 +130,8 @@ export function exerciseChoices(
   const frontier = Math.min(...unmastered.map(({ difficulty }) => difficulty));
   return lesson.exercises.map((exercise) => {
     const status = exerciseStatus(exercise, frontier, progress, history, now);
-    const weight = settings.statusWeights[status];
-    const isStrugglingStretch = status === "stretch" && isStruggling(exercise, history);
-    return { exercise, status, weight: isStrugglingStretch ? Math.min(weight, exerciseChoiceRule.strugglingWeight) : weight };
+    const weight = exerciseWeight(exercise, status, unmastered.length > 0, history, settings);
+    return { exercise, status, weight };
   });
 }
 

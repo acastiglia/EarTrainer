@@ -290,6 +290,7 @@ For each item, every exercise in the lesson gets a weight from its status:
 | **Needs review:** mastered, but slipping | 2 | |
 | **Mastered**, last practised 3 or more days ago | 1 | Spaced review |
 | **Mastered** recently | 0.5 | |
+| **Mastered single note**, while the lesson has an unmastered exercise (since 24 Dec 2026) | at least 3 | Keeps single notes in the mix |
 
 Two adjustments:
 - **Struggling.** If the learner gets fewer than half the items of a stretch exercise right over its last 10 attempts, its weight drops to 0.5 until the frontier exercise is mastered.
@@ -302,6 +303,8 @@ As built in step 3 (20 Dec 2026): the mastered statuses are `masteredStale` and 
 Changed 22 Dec 2026, from feedback that stretch exercises such as short melodies should come before single notes are mastered: with one step, a lesson's melodies (difficulty 3 against the one note's 1) waited for mastery, which takes at least 2 days. Measured over 300 fresh path sessions of 20: lesson 2 asks the one note 62%, the drone 20% and 3-note melodies 18%; lessons 3 and 4 the one note 75% and 3-note melodies 25%. Lesson 5's 4-note melodies (5 against 2) still wait; its design could add a shorter melody.
 
 Changed 23 Dec 2026, from feedback that a session played as mostly single notes or mostly melodies: with one exercise per block, every run was 5 or more items of one exercise, and no block mixed single notes with melodies. Measured over 300 fresh path sessions of 20, before and after: on lessons 3 and 4 the mean run of one exercise went from 8.3 items to 1.7, blocks mixing single notes and melodies from 0% to 99%, and the longest run from 20 to 6; the melody share rose from 25% to 32%. On lesson 2, runs went from 6.8 to 1.8, mixed blocks from 0% to 81% (the rest are drone blocks), and the shares are the one note 56%, the drone 18% and melodies 26%. Lesson 5, whose only other exercise is over a drone, is unchanged: 75% and 25% by block.
+
+Changed 24 Dec 2026, from feedback that melodies crowded out single notes after a few sessions of a lesson: once the one note was mastered it weighed 0.5 against 4 for the easiest melody. Now a mastered one-note exercise weighs at least 3 (`masteredSingleNoteWeight`) while anything in the lesson is unmastered. Measured over 500 simulated sessions of 20 with the one note after a cadence just mastered, its share before and after: lesson 2, 8% → 26%; lesson 3, 8% → 29%; lesson 4, 13% → 39%; lesson 5, 8% → 27%. Lessons 2 and 5 ask about another 30% as single notes over a drone. With everything mastered, exercises weigh the same as each other, as before.
 
 ### Choosing the notes
 
@@ -336,15 +339,17 @@ Before 22 Dec 2026, melodies were built from five shapes (run, arch, neighbour, 
 
 ### Filling in missing notes
 
-Added 22 Dec 2026, from the owner: an easier step between one note and a whole melody, mixed in with dictation. Part of the melody is filled in, and the learner plays the missing notes. It is a `dictation` option, `missing` (1 to `length` − 1; every note if unset), not a type of its own, so the prompt, playback, grading, history and mastery are shared. It follows the goals in `CLAUDE.md`: answering is playing along, not filling in a form.
+Added 22 Dec 2026, from the owner: an easier step between one note and a whole melody, mixed in with dictation. Part of the melody is filled in, and the learner plays the missing notes. It is a `dictation` option, `missing` (1 to `length` − 1; every note if unset), not a type of its own, so the prompt, playback, grading, history and mastery are shared. It follows the goals in `CLAUDE.md`: answering is playing the melody, not filling in a form.
+
+Changed 24 Dec 2026, from the owner: until then the app played the given notes itself and stopped at each gap for the learner. That was harder than playing the whole melody back, because the stops broke the memory of it. Now the learner plays every note, so it is dictation with some of the answers shown.
 
 **The interaction:**
-1. **The block starts** like any other. The line under the key says "Fill in the missing note" or "Fill in the 2 missing notes", with Stretch when it applies. The first time, a one-line note explains it: "Listen, then play along: the melody waits at each gap for your note."
+1. **The block starts** like any other. The line under the key says "Fill in the missing note" or "Fill in the 2 missing notes", with Stretch when it applies. The first time, a one-line note explains it: "Listen, then play the whole melody. Some of its notes are named for you."
 2. **The slots** show every note of the melody in order: given notes muted and named from the start, by syllable alone whatever the label styles (changed 24 Dec 2026, from the owner; until then they showed ♪ until the answer), missing ones as empty dashed slots.
 3. **Hear the melody.** The cadence or drone, then the whole melody, gaps included, each slot lighting as its note sounds; the keyboard stays dark. Without this, a gap would be a guess.
-4. **Play it together.** A pause later (1 s) the melody starts again. Given notes play in tempo, each lighting its key and slot. At a gap the music stops and waits as long as needed; the slot pulses. The learner's key sounds and fills it, and the melody carries on a note's length later, as if the learner had played it in the line. A gap first waits at once; two gaps in a row wait in turn; a drone keeps sounding.
-5. **During the play-along**, wrong notes don't stop it; marking comes at the end. A key pressed while given notes play only sounds. Replay plays the whole melody again, then the play-along resumes: from the start before any gap is filled, else one note before the gap it waits at, as a lead-in; filled gaps keep the learner's notes. Tapping a given slot plays its note.
-6. **Feedback.** The last note of the melody grades it: the learner's key, or a given note as it sounds. Right: ✓ on the filled slots and the walk to do in tempo from the last note. Wrong: ✗ with the right note named, then the whole right melody with the slots lighting, then the walk.
+4. **Play it back.** The learner plays every note in order, given ones included, at their own pace; the app plays nothing by itself. Once the melody has sounded, the slot to play next pulses. At a given note, only its own degree, in any octave, moves on; any other key just sounds, so a stray key can't push the answers out of line. At a gap, any key sounds and fills it. A drone keeps sounding.
+5. **No marks mid-phrase.** Marking comes at the end. As in plain dictation, keys are taken during the prompt too, cutting it short, and the replays keep the learner's place. Tapping a given slot sounds its note without moving on.
+6. **Feedback.** The key for the melody's last note, given or missing, grades it. Right: ✓ on the filled slots and the walk to do in tempo from the last note. Wrong: ✗ with the right note named, then the whole right melody with the slots lighting, then the walk.
 7. **Counting.** The item is right only if every missing note is; statistics and mastery count only the missing notes, toward the fill-in exercise's own mastery.
 
 **Which notes go missing:** drawn one by one among the melody's notes, each weighted by its degree's base weight, so a gap falls on a new or weak note more often. **Identity:** `…|fill1`, after `leap…` and before `noResolve`. **Difficulty:** missing notes + 1 (hearing them within a melody) + the usual extras, at least 1 and always one below the whole melody: 3 notes with 1 missing is 2, 4 with 2 missing is 3.
@@ -353,7 +358,7 @@ Added 22 Dec 2026, from the owner: an easier step between one note and a whole m
 
 As built (22 Dec 2026), measured on 23 Dec 2026 with exercises mixed question by question (see *Choosing the exercise*), over 150 fresh path sessions of 20, answered right: lesson 2 asks the one note 49%, fill-in 19%, 3 notes 17%, over a drone 15%, and its gaps fall on mi, the new tone, 61% of the time; lesson 3, the one note 50%, the three melody exercises 16–17% each; lesson 4, the one note 57%, fill-in 22%, gaps on re 49%; lesson 5, the one note 56%, fill-in 25%, over a drone 19%, gaps on la 43%. Lesson 5's cadence blocks now mix too (80% of blocks mix single notes and melodies), and a run of one exercise averages 1.3 to 1.9 questions. Gaps fall evenly across positions. On the web, the session's slots light during every melody prompt, plain dictation included.
 
-**Later:** keeping time through gaps (the beat goes on, and the learner must play on it), as a harder option; plain dictation as a play-along with every note a gap; and Complete the I arpeggio (on hold) as a case of this, do, mi, then two gaps.
+**Later:** keeping time through gaps (the app plays the given notes, the beat goes on, and the learner must play on it), as a harder option; and Complete the I arpeggio (on hold) as a case of this, do, mi, then two gaps.
 
 ### Settings per course
 
@@ -512,7 +517,7 @@ Settled on 21 Dec 2026:
 
 Settled on 22 Dec 2026:
 
-13. **Filling in missing notes** is a melody option, mixed into lessons 2 to 5 as an easier step than the whole melody. The learner hears the melody, then plays along, and the melody waits at each gap.
+13. **Filling in missing notes** is a melody option, mixed into lessons 2 to 5 as an easier step than the whole melody. The learner hears the melody, then plays all of it, with the given notes named (changed 24 Dec 2026).
 
 ## To evaluate in testing
 

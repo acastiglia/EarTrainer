@@ -11,7 +11,7 @@ import type { ExerciseProgressStatus } from "./levelMarkup";
 /** The first time the learner meets an exercise type, what it asks, until they dismiss it. */
 export const exerciseTypeIntroductions: Record<IntroductionID, string> = {
   dictation: "You'll hear the key, then a note or a short melody. Play what you heard.",
-  fillIn: "Listen, then play along: the melody waits at each gap for your note.",
+  fillIn: "Listen, then play the whole melody. Some of its notes are named for you.",
 };
 
 /** What a Stretch tag on a question means. */
