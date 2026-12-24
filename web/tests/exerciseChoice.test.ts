@@ -11,9 +11,9 @@ import {
 } from "../src/core";
 import type { Attempt, Lesson, CourseProgress, Exercise, ExerciseChoice, KeyContext, SessionRecord } from "../src/core";
 
-function identifyExercise(id: string, difficulty: number, noteSetID: string, context: KeyContext = "cadence"): Exercise {
+function identifyExercise(id: string, difficulty: number, noteSetID: string, context: KeyContext = "cadence", length = 1): Exercise {
   const tones = builtInNoteSet(noteSetID)!;
-  return { id, type: "dictation", params: { tones, context, length: 1, cadenceFrequency: "every", range: "oneOctave" }, difficulty, core: id === "easy" };
+  return { id, type: "dictation", params: { tones, context, length, cadenceFrequency: "every", range: "oneOctave" }, difficulty, core: id === "easy" };
 }
 
 const easy = identifyExercise("easy", 1, "doMiSol");
@@ -97,14 +97,41 @@ describe("exerciseChoices", () => {
     ]);
   });
 
-  it("moves the frontier up once the easier exercise is mastered, weighing a recently practised one 0.5", () => {
+  it("moves the frontier up once the easier exercise is mastered", () => {
     const choices = choicesFor(mastered([easy, daysAgo(1)]));
-    expect(statusesOf(choices)).toEqual([["masteredRecent", 0.5], ["frontier", 4], ["stretch", 1], ["stretch", 1]]);
+    expect(statusesOf(choices)).toEqual([["masteredRecent", 3], ["frontier", 4], ["stretch", 1], ["stretch", 1]]);
   });
 
-  it("weighs a mastered exercise last practised 3 or more days ago 1, for spaced review", () => {
-    expect(choicesFor(mastered([easy, daysAgo(3)]))[0]).toMatchObject({ status: "masteredStale", weight: 1 });
-    expect(choicesFor(mastered([easy, daysAgo(2.9)]))[0]).toMatchObject({ status: "masteredRecent", weight: 0.5 });
+  it("weighs a mastered one-note exercise at least 3 while another exercise is unmastered, whatever its status", () => {
+    expect(choicesFor(mastered([easy, daysAgo(1)]))[0]).toMatchObject({ status: "masteredRecent", weight: 3 });
+    expect(choicesFor(mastered([easy, daysAgo(3)]))[0]).toMatchObject({ status: "masteredStale", weight: 3 });
+    const slipping = [session(attempts(easy, results(13, 7)))];
+    expect(choicesFor(mastered([easy, daysAgo(1)]), slipping)[0]).toMatchObject({ status: "needsReview", weight: 3 });
+  });
+
+  it("keeps a heavier status weight for a mastered one-note exercise", () => {
+    const settings = { ...defaultPlannerSettings, statusWeights: { ...defaultPlannerSettings.statusWeights, masteredRecent: 5 } };
+    const choices = exerciseChoices(lesson, mastered([easy, daysAgo(1)]), new SessionHistory(), now, settings);
+    expect(choices[0].weight).toBe(5);
+  });
+
+  it("leaves an unmastered one-note exercise at its status weight", () => {
+    expect(choicesFor(mastered([easy, daysAgo(1)]))[2]).toMatchObject({ status: "stretch", weight: 1 });
+  });
+
+  const melody = identifyExercise("melody", 1, "diatonic", "cadence", 3);
+
+  it("weighs a mastered melody by its status alone", () => {
+    const target = lessonOf([melody, medium]);
+    expect(choicesFor(mastered([melody, daysAgo(1)]), [], target)[0]).toMatchObject({ status: "masteredRecent", weight: 0.5 });
+    expect(choicesFor(mastered([melody, daysAgo(5)]), [], target)[0]).toMatchObject({ status: "masteredStale", weight: 1 });
+    const slipping = [session(attempts(melody, results(13, 7)))];
+    expect(choicesFor(mastered([melody, daysAgo(1)]), slipping, target)[0]).toMatchObject({ status: "needsReview", weight: 2 });
+  });
+
+  it("counts a mastered exercise last practised 3 or more days ago as stale, for spaced review", () => {
+    expect(choicesFor(mastered([easy, daysAgo(3)]))[0].status).toBe("masteredStale");
+    expect(choicesFor(mastered([easy, daysAgo(2.9)]))[0].status).toBe("masteredRecent");
   });
 
   it("counts the latest session with an attempt as the last practice, after the mastery date", () => {
@@ -113,10 +140,10 @@ describe("exerciseChoices", () => {
     expect(choicesFor(progress, [session(attempts(medium, results(5, 0)), daysAgo(1))])[0].status).toBe("masteredStale");
   });
 
-  it("weighs a mastered exercise below 70% over its last 20 attempts 2, as needing review", () => {
+  it("counts a mastered exercise below 70% over its last 20 attempts as needing review", () => {
     const progress = mastered([easy, daysAgo(1)]);
     const slipping = [session(attempts(easy, results(13, 7)))];
-    expect(choicesFor(progress, slipping)[0]).toMatchObject({ status: "needsReview", weight: 2 });
+    expect(choicesFor(progress, slipping)[0]).toMatchObject({ status: "needsReview" });
     const tooFew = [session(attempts(easy, results(12, 7)))];
     expect(choicesFor(progress, tooFew)[0].status).toBe("masteredRecent");
   });

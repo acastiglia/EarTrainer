@@ -24,7 +24,7 @@ export interface PracticeSettings {
   /** Free practice's notes per question, from `minDictationLength` (1) to `maxDictationLength`. */
   notesPerQuestion: number;
   /**
-   * Free practice's missing notes per melody, the rest filled in for the learner to play along with; null for every
+   * Free practice's missing notes per melody, the rest named for the learner; null for every
    * note. A number not below `notesPerQuestion` asks every note.
    */
   missingNotes: number | null;

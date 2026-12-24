@@ -347,8 +347,8 @@ function exerciseRows(model: AppModelApi): string {
 }
 
 /**
- * From 2 notes per question, how many are missing: All, plain dictation, or fewer, with the rest filled in to play
- * along with.
+ * From 2 notes per question, how many are missing: All, plain dictation, or fewer, with the rest named for the
+ * learner.
  */
 function missingNotesRow(notesPerQuestion: number, missingNotes: number | null): string {
   if (notesPerQuestion < 2) return "";
@@ -509,14 +509,18 @@ function feedbackMarkup(session: PracticeSessionApi, styles: readonly DegreeLabe
   );
 }
 
-/** While playing along, what to do now: play the gap the melody waits at, or listen. */
 function fillInPrompt(session: PracticeSessionApi): string {
-  return session.waitingSlot === undefined ? "Listen, then play along" : "Play the missing note";
+  return `Play the melody, filling in the gap${session.item.expected.length === 1 ? "" : "s"}`;
 }
 
-/** The slot's state classes: sounding now, or the gap the play-along waits at. */
+/** Whether the learner plays this slot's note next, shown once the melody has been heard. */
+function isTurn(session: PracticeSessionApi, position: number): boolean {
+  return !session.isMelodyPlaying && session.waitingSlot === position;
+}
+
+/** The slot's state classes: sounding now, or the note the learner plays next. */
 function slotStateClasses(session: PracticeSessionApi, position: number): string {
-  return (session.playingSlot === position ? " playing" : "") + (session.waitingSlot === position ? " waiting" : "");
+  return (session.playingSlot === position ? " playing" : "") + (isTurn(session, position) ? " waiting" : "");
 }
 
 /**
@@ -526,9 +530,11 @@ function slotStateClasses(session: PracticeSessionApi, position: number): string
 function givenSlotMarkup(session: PracticeSessionApi, position: number, note: PresetNote): string {
   const number = position + 1;
   const name = solfege(note.degree);
-  const label = `Note ${number}: ${name}, given${session.isAnswered ? "" : ", play it"}`;
+  const hint = isTurn(session, position) ? ", your turn" : ", play it";
+  const label = `Note ${number}: ${name}, given${session.isAnswered ? "" : hint}`;
+  const played = session.waitingSlot !== undefined && position < session.waitingSlot ? " played" : "";
   return (
-    `<li class="slot given${slotStateClasses(session, position)}">` +
+    `<li class="slot given${played}${slotStateClasses(session, position)}">` +
     `<button class="slot-button" data-action="play-slot" data-position="${position}" aria-label="${escapeHtml(label)}"><div class="slot-note">${escapeHtml(name)}</div></button></li>`
   );
 }
@@ -539,7 +545,7 @@ function slotMarkup(session: PracticeSessionApi, position: number, index: number
   const number = position + 1;
   const state = slotStateClasses(session, position);
   if (answered === undefined) {
-    const waiting = session.waitingSlot === position ? ", your turn" : "";
+    const waiting = isTurn(session, position) ? ", your turn" : "";
     return `<li class="slot empty${state}" aria-label="Note ${number}: empty${waiting}"></li>`;
   }
   const answeredName = solfege(answered);

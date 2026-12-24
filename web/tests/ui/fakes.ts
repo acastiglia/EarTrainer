@@ -153,6 +153,7 @@ export class FakeSession extends EventTarget implements PracticeSessionApi {
   noteResults: NoteResult[] = [];
   playingSlot: number | undefined;
   waitingSlot: number | undefined;
+  isMelodyPlaying = false;
   playSlotCalls: number[] = [];
   litPitches: ReadonlySet<Pitch> = new Set();
   hasStarted = false;
