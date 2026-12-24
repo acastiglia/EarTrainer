@@ -18,7 +18,7 @@ Course                "Scale degrees: major keys"
         └── pass.points          how much must be mastered
 ```
 
-The types are in [`lesson.ts`](../../web/src/core/course/lesson.ts). Every exercise today is a **melody of 1 to 6 notes** after a cadence or over a drone; naming a note is the one-note melody. A melody can also have some notes filled in, so the learner plays only the missing ones.
+The types are in [`lesson.ts`](../../web/src/core/course/lesson.ts). Every exercise today is a **melody of 1 to 6 notes** after a cadence or over a drone; naming a note is the one-note melody. A melody can also have some notes given, named on screen. The learner still plays the whole melody, but only the missing notes count.
 
 **Scale degrees: major keys** (`scaleDegrees.ts`) is the only built-in course. The app supports several, listed in `builtInCourses.ts`, and shows a switch once there are two.
 
@@ -86,6 +86,8 @@ Questions come in **blocks** of 5, each in one key and with one context, a caden
 | Mastered, stale | Not practised for 3 days or more | 1 |
 | Mastered, recent | | 0.5 |
 
+While the lesson has an unmastered exercise, a mastered one-note exercise weighs at least 3, so single notes stay in the mix with the melodies.
+
 An exercise's weight halves for each time in a row it was just asked. A stretch exercise drops to 0.5 if the learner got fewer than half of the last 10 right. The first question of a block chooses among all exercises; the rest stay in its context.
 
 **2. Which notes?** Each scale degree starts at 1, then:
@@ -107,7 +109,7 @@ For melodies, `melodyRule` also favours steps over leaps, while keeping each deg
 | Block length, status weights, new and weak note weights, the cap | `defaultPlannerSettings` in `course/lesson.ts`, or a course's own `planner` |
 | Block length for one lesson | `blockLength` on the lesson |
 | Mastery and review thresholds | `masteryRule` in `course/mastery.ts` |
-| How far stretch reaches, struggling, days until stale | `exerciseChoiceRule` in `course/exerciseChoice.ts` |
+| How far stretch reaches, struggling, days until stale, the least weight of a mastered single note | `exerciseChoiceRule` in `course/exerciseChoice.ts` |
 | When a note counts as new or weak | `degreeWeightRule` in `course/degreeWeights.ts` |
 | How melodies move | `melodyRule` in `exercises/melody.ts` |
 | Starting difficulty of an exercise | `dictationDifficulty` in `exercises/dictation.ts` |
@@ -169,4 +171,4 @@ Do this only for a task that isn't "play back a melody", such as singing. A vari
 1. Implement `ExerciseType<Params>` from `exercises/exerciseType.ts`.
 2. Add its id to `ExerciseTypeID` and `exerciseTypeIDs`, and its params to the `Exercise` union in `lesson.ts`.
 3. Run `npm run typecheck` in `web/`. It points to the switches that need a new case, the introduction text to write, and the places in `PracticeSession` and `exerciseChoice.ts` that assume every exercise has notes and a context.
-4. Handle its input. `PracticeSession` expects one key press per expected note.
+4. Handle its input. `PracticeSession` expects one key press per expected note, or per note of the melody when some are given.

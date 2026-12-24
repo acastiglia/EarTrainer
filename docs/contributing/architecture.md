@@ -13,7 +13,7 @@ Ear Trainer exists to make better musicians: people who hear, think and "speak" 
 **Practising should feel like playing.**
 
 - *Exercises sound like music.* Melodies may repeat notes and turn as real phrases do.
-- *Answering is playing.* Every key sounds when pressed, right or wrong. When a melody has gaps, the app plays along and waits at each one, then carries on in tempo. Marks come at the end, not mid-phrase.
+- *Answering is playing.* Every key sounds when pressed, right or wrong. When some of a melody's notes are given, the learner still plays the whole phrase, at their own pace, with the given notes named. Marks come at the end, not mid-phrase.
 - *The next question is unpredictable, but learning steers it.* New and weak notes come up more often. Repeats are made less likely, not banned, because a ban is a pattern a learner can use without listening.
 - *Musical material comes early.* Short melodies appear in a lesson before its single notes are mastered.
 
@@ -83,7 +83,7 @@ Each layer may import from the ones below it, never from above.
 1. `PracticeSession` asks the `Planner` for an exercise. On the path, it chooses among the lesson's exercises; in free practice, the learner's settings define the only one.
 2. The planner sets the key and note weights, and the exercise type generates an `Item`: the notes played and the notes expected.
 3. The exercise type turns the item into timed `NoteEvent`s. `AudioPlayer` renders them to one buffer and plays it. A drone is separate, so it can keep sounding between questions.
-4. Each key the learner presses sounds and fills the next expected note. The last one grades the item.
+4. Each key the learner presses sounds and fills the next expected note. The last one grades the item. When some of a melody's notes are given, the learner plays those too: a given note moves on only when its own degree is played, in any octave, and isn't graded, while a missing note takes any key as the answer.
 5. The feedback plays: after a wrong answer the right notes, then in either case the walk to do.
 6. The answer is recorded as an attempt. The planner sees it at once, so weak notes come back within the same session.
 7. At the end, the session record is saved to the history, and `PracticePath` checks what it mastered and which lessons it passed.
