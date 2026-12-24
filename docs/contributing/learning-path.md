@@ -41,7 +41,7 @@ Lessons 6 to 13 are placeholders until they are designed.
 
 **Mastering an exercise.** Over the learner's last 30 attempts at it:
 
-- at least 85% of questions right, where a melody counts only if every note asked for is right;
+- at least 85% of the notes asked for right, so a partly right melody counts for its right notes;
 - at least 80% right on each scale degree, over at least 5 notes;
 - on at least 2 different days.
 
@@ -54,7 +54,7 @@ In every lesson today, the core exercise alone earns enough points. The others a
 
 **When it's checked.** At the end of each session, for the exercises practised in it, and for the whole saved history when the app loads or the learner switches course.
 
-**Moving on.** The app suggests the first lesson not yet passed, but the learner can choose any. Mastery and passes are never taken away. If a mastered exercise drops below 70% over 20 attempts, it is marked as needing review and comes up more.
+**Moving on.** The app suggests the first lesson not yet passed, but the learner can choose any. Mastery and passes are never taken away. If a mastered exercise drops below 70% of notes right over its last 20 attempts, it is marked as needing review and comes up more.
 
 **Mastering a harder exercise covers easier ones.** It also masters any exercise that is otherwise the same, uses only a subset of its notes and is no more difficult. So passing a later lesson can pass earlier ones.
 
@@ -88,7 +88,7 @@ Questions come in **blocks** of 5, each in one key and with one context, a caden
 
 While the lesson has an unmastered exercise, a mastered one-note exercise weighs at least 3, so single notes stay in the mix with the melodies.
 
-An exercise's weight halves for each time in a row it was just asked. A stretch exercise drops to 0.5 if the learner got fewer than half of the last 10 right. The first question of a block chooses among all exercises; the rest stay in its context.
+An exercise's weight halves for each time in a row it was just asked. A stretch exercise drops to 0.5 if the learner got under 70% of the notes right over its last 10 questions. The first question of a block chooses among all exercises; the rest stay in its context.
 
 **2. Which notes?** Each scale degree starts at 1, then:
 
