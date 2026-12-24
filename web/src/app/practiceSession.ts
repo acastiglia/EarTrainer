@@ -80,6 +80,7 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   litPitches: ReadonlySet<Pitch> = new Set();
   /** The position in the melody sounding now, lit in the answer slots; undefined between notes. */
   playingSlot: number | undefined;
+  isIntroducingKey = false;
   hasStarted = false;
   isFinished = false;
   questionCount: number | null = null;
@@ -102,6 +103,7 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
   private result: ItemResult | undefined;
   private lightingHandle: unknown;
   private slotLightingHandle: unknown;
+  private introductionHandle: unknown;
   /** For a melody with notes filled in, how many of its notes the learner has played. */
   private melodyPosition = 0;
   private advanceHandle: unknown;
@@ -282,9 +284,11 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
 
   /**
    * Fills the next slot of the answer, and grades the item when the last one fills; once answered,
-   * keys just sound their note.
+   * keys just sound their note. While a new key is introduced the question hasn't been heard, so keys do nothing:
+   * they can't answer it, and sounding them would cut the introduction and the question after it.
    */
   answer(pitch: Pitch): void {
+    if (this.isIntroducingKey) return;
     if (this.isAnswered) {
       this.playPitch(pitch);
       return;
@@ -406,8 +410,9 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
    * own, is left out of them.
    */
   private playAndDelayAdvance(allEvents: readonly NoteEvent[]): void {
-    // A new sound cuts the one before, so the slots stop following it.
+    // A new sound cuts the one before, so the slots stop following it, and a key's introduction is over.
     this.cancelSlotLighting();
+    this.endIntroduction();
     const events = withoutDrone(allEvents);
     this.model.player.play(events);
     if (!this.isAnswered || !this.model.settings.autoAdvance) return;
@@ -594,6 +599,7 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     this.cancelAdvance();
     this.cancelLighting();
     this.cancelSlotLighting();
+    this.endIntroduction();
     this.melodyPosition = 0;
     this.litPitches = new Set();
     this.answeredPitches = [];
@@ -619,8 +625,27 @@ export class PracticeSession extends EventTarget implements PracticeSessionApi {
     this.model.player.play(prompt);
     const end = Math.max(0, ...prompt.map(noteEventEnd));
     this.recorder.promptPlayed(end);
-    if (withArpeggio) this.lightArpeggio(arpeggioPromptEvents(key, context, noteDuration));
+    if (withArpeggio) {
+      const arpeggio = arpeggioPromptEvents(key, context, noteDuration);
+      this.introduceKey(Math.max(...arpeggio.map(noteEventEnd)));
+      this.lightArpeggio(arpeggio);
+    }
     this.lightSlots(prompt);
+  }
+
+  /** Keeps the question back for `seconds`, until the arpeggio ends, so the arpeggio isn't taken for its melody. */
+  private introduceKey(seconds: number): void {
+    this.isIntroducingKey = true;
+    this.introductionHandle = this.timers.set(() => {
+      this.endIntroduction();
+      this.notify();
+    }, seconds);
+  }
+
+  private endIntroduction(): void {
+    if (this.introductionHandle !== undefined) this.timers.clear(this.introductionHandle);
+    this.introductionHandle = undefined;
+    this.isIntroducingKey = false;
   }
 
   /** Lights each arpeggio note as it sounds, then clears the keys when it ends. */

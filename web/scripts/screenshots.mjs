@@ -143,6 +143,7 @@ try {
     await page.locator("[data-role=notesPerQuestion]").selectOption("3");
     await shoot("free-start-melody");
     await page.getByRole("button", { name: "Start" }).click();
+    await shoot("new-key");
     await page.getByText("Play the notes in order").waitFor();
     await page.keyboard.press("a");
     await shoot("dictation");

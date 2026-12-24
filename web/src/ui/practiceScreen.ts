@@ -114,12 +114,11 @@ export class PracticeScreen extends HTMLElement {
     return (
       `<section class="question-panel">` +
       headerMarkup(keyName(session.item.key), model, session) +
-      exerciseLineMarkup(session) +
-      introMarkup(model, session) +
+      questionPartMarkup(session, exerciseLineMarkup(session) + introMarkup(model, session)) +
       replayRowMarkup(session, model.settings.playKeyArpeggio) +
       sessionProgressMarkup(session) +
       feedbackMarkup(session, model.settings.labelStyles) +
-      (isOneNote(session) ? "" : answerEntryMarkup(session)) +
+      questionPartMarkup(session, isOneNote(session) ? "" : answerEntryMarkup(session)) +
       `</section>`
     );
   }
@@ -418,6 +417,14 @@ function headerMarkup(keyTitle: string, model: AppModelApi, session: PracticeSes
   );
 }
 
+/**
+ * A part of the panel that shows the question. While a new key is introduced it keeps its place but is hidden, so the
+ * arpeggio isn't taken for the question's melody and nothing moves when the question appears.
+ */
+function questionPartMarkup(session: PracticeSessionApi, markup: string): string {
+  return markup === "" ? "" : `<div class="question-part${session.isIntroducingKey ? " unrevealed" : ""}">${markup}</div>`;
+}
+
 /** On a lesson, what the current block's exercise asks, and a Stretch tag when it is a step above the learner's frontier. */
 function exerciseLineMarkup(session: PracticeSessionApi): string {
   if (!session.lesson) return "";
@@ -491,6 +498,7 @@ function primaryLabel(styles: readonly DegreeLabelStyle[], degree: ScaleDegree, 
 }
 
 function feedbackMarkup(session: PracticeSessionApi, styles: readonly DegreeLabelStyle[]): string {
+  if (session.isIntroducingKey) return `<p class="feedback prompt">Listen to the new key</p>`;
   if (!session.isAnswered) {
     const prompt = isOneNote(session) ? "Which note was it?" : isFillIn(session) ? fillInPrompt(session) : "Play the notes in order";
     return `<p class="feedback prompt">${escapeHtml(prompt)}</p>`;
