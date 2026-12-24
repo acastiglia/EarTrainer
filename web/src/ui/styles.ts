@@ -284,7 +284,6 @@ button.secondary-button { background: none; border: 1px solid var(--separator); 
   width: 100%; min-height: inherit; padding: 6px 2px; border: 0; border-radius: inherit;
   background: none; color: inherit; font: inherit; cursor: pointer;
 }
-.slot-given-mark { font-size: 18px; }
 /* The note sounding now, and the gap the play-along waits at. */
 .slot.playing { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 .slot.waiting { border-style: solid; border-color: var(--accent); animation: slot-waiting 1.2s ease-in-out infinite; }

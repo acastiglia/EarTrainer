@@ -519,17 +519,15 @@ function slotStateClasses(session: PracticeSessionApi, position: number): string
 }
 
 /**
- * A note given in a melody with notes filled in: a muted marker that plays the note when tapped, named once the item
- * is answered, so the learner listens rather than reads while playing along.
+ * A note given in a melody with notes filled in: a muted button, named from the start, that plays the note when
+ * tapped.
  */
 function givenSlotMarkup(session: PracticeSessionApi, position: number, note: PresetNote, styles: readonly DegreeLabelStyle[]): string {
   const { item } = session;
   const number = position + 1;
-  const name = labelLines(styles, note.degree, item.key).join(", ");
-  const label = session.isAnswered ? `Note ${number}: ${name}, given` : `Note ${number}: given, play it`;
-  const content = session.isAnswered
-    ? `<div class="slot-note">${labelLines(styles, note.degree, item.key).map((line) => `<span>${escapeHtml(line)}</span>`).join("")}</div>`
-    : `<span class="slot-given-mark" aria-hidden="true">♪</span>`;
+  const lines = labelLines(styles, note.degree, item.key);
+  const label = `Note ${number}: ${lines.join(", ")}, given${session.isAnswered ? "" : ", play it"}`;
+  const content = `<div class="slot-note">${lines.map((line) => `<span>${escapeHtml(line)}</span>`).join("")}</div>`;
   return (
     `<li class="slot given${slotStateClasses(session, position)}">` +
     `<button class="slot-button" data-action="play-slot" data-position="${position}" aria-label="${escapeHtml(label)}">${content}</button></li>`
